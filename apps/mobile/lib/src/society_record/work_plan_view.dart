@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/activity_l10n.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 import 'activity_screens.dart';
@@ -63,6 +65,7 @@ class _WorkPlanViewState extends State<WorkPlanView> {
   @override
   Widget build(BuildContext context) {
     final plan = widget.plan;
+    final l = context.l10n;
     final approved = plan.count(ActivityStatus.approved);
     final waiting = plan.count(ActivityStatus.waitingForSpc);
     final sentBack = plan.count(ActivityStatus.sentBack);
@@ -73,7 +76,7 @@ class _WorkPlanViewState extends State<WorkPlanView> {
           children: [
             Expanded(
               child: Text(
-                'Annual Work Plan · ${plan.year}',
+                l.wpTitle('${plan.year}'),
                 style: RecordStyle.cardTitle,
               ),
             ),
@@ -82,7 +85,7 @@ class _WorkPlanViewState extends State<WorkPlanView> {
                 style: compactFilledStyle,
                 onPressed: _add,
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('Add'),
+                label: Text(l.wpAdd),
               ),
           ],
         ),
@@ -90,17 +93,17 @@ class _WorkPlanViewState extends State<WorkPlanView> {
         if (plan.activities.isEmpty)
           StateMessage(
             icon: Icons.event_note_outlined,
-            title: 'No Activities Planned for ${plan.year} Yet',
-            message: 'Add the activities the society plans for the year, with a short description and the cost allocated to each.',
-            primaryLabel: plan.canAddActivities ? 'Add first activity' : null,
+            title: l.wpEmptyTitle('${plan.year}'),
+            message: l.wpEmptyBody,
+            primaryLabel: plan.canAddActivities ? l.wpAddFirst : null,
             onPrimary: plan.canAddActivities ? _add : null,
           )
         else ...[
           SegmentedButton<bool>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('List')),
-              ButtonSegment(value: true, label: Text('Calendar')),
+            segments: [
+              ButtonSegment(value: false, label: Text(l.wpList)),
+              ButtonSegment(value: true, label: Text(l.wpCalendar)),
             ],
             selected: {_calendar},
             onSelectionChanged: (value) =>
@@ -114,21 +117,21 @@ class _WorkPlanViewState extends State<WorkPlanView> {
                 children: [
                   Expanded(
                     child: _Figure(
-                      label: 'Activities Planned',
-                      value: '${plan.activities.length}',
+                      label: l.wpPlanned,
+                      value: l.countText(plan.activities.length),
                       note: [
-                        '$approved approved',
-                        if (waiting > 0) '$waiting waiting',
-                        if (sentBack > 0) '$sentBack sent back',
+                        l.wpApproved(l.countText(approved)),
+                        if (waiting > 0) l.wpWaiting(l.countText(waiting)),
+                        if (sentBack > 0) l.wpSentBack(l.countText(sentBack)),
                       ].join(' · '),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: _Figure(
-                      label: 'Allocated (Planning)',
-                      value: formatLkr(plan.totalAllocated),
-                      note: 'Not payments',
+                      label: l.wpAllocated,
+                      value: l.lkr(plan.totalAllocated),
+                      note: l.wpNotPayments,
                     ),
                   ),
                 ],
@@ -138,7 +141,7 @@ class _WorkPlanViewState extends State<WorkPlanView> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
                 child: Text(
-                  monthNames[month - 1],
+                  l.monthName(month),
                   style: RecordStyle.sectionLabel.copyWith(
                     color: AppColors.pine,
                   ),
@@ -210,34 +213,37 @@ class _ActivityRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(activity.name, style: RecordStyle.value),
-                Text(
-                  [
-                    ?activity.sector,
-                    formatLkr(activity.allocatedCost),
-                  ].join(' · '),
-                  style: RecordStyle.caption,
-                ),
-                const SizedBox(height: 4),
-                ActivityStatusChip(activity),
-              ],
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(activity.name, style: RecordStyle.value),
+                  Text(
+                    [
+                      if (activity.sector != null) l.sector(activity.sector!),
+                      l.lkr(activity.allocatedCost),
+                    ].join(' · '),
+                    style: RecordStyle.caption,
+                  ),
+                  const SizedBox(height: 4),
+                  ActivityStatusChip(activity),
+                ],
+              ),
             ),
-          ),
-          const Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
-        ],
+            const Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// M09c: twelve month tiles with the allocation and number of activities.
@@ -257,6 +263,7 @@ class _Calendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chosen = selected;
+    final l = context.l10n;
     final inMonth = chosen == null
         ? const <WorkPlanActivity>[]
         : plan.activities.where((a) => a.month == chosen).toList();
@@ -296,14 +303,14 @@ class _Calendar extends StatelessWidget {
         if (chosen != null) ...[
           const SizedBox(height: 12),
           RecordCard(
-            title: monthNames[chosen - 1],
+            title: l.monthName(chosen),
             trailing: Text(
-              '${inMonth.length} ${inMonth.length == 1 ? 'activity' : 'activities'}',
+              l.wpActivities(inMonth.length),
               style: RecordStyle.caption,
             ),
             children: [
               if (inMonth.isEmpty)
-                const Text('Nothing planned.', style: RecordStyle.body),
+                Text(l.wpNothingPlannedDot, style: RecordStyle.body),
               for (final activity in inMonth)
                 InkWell(
                   onTap: () => onOpen(activity),
@@ -319,7 +326,8 @@ class _Calendar extends StatelessWidget {
                               Text(
                                 [
                                   ?activity.datesLabel,
-                                  ?activity.sector,
+                                  if (activity.sector != null)
+                                    l.sector(activity.sector!),
                                 ].join(' · '),
                                 style: RecordStyle.caption,
                               ),
@@ -327,7 +335,7 @@ class _Calendar extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          formatLkr(activity.allocatedCost),
+                          l.lkr(activity.allocatedCost),
                           style: RecordStyle.value,
                         ),
                         const Icon(
@@ -344,7 +352,10 @@ class _Calendar extends StatelessWidget {
         ],
         const SizedBox(height: 10),
         Text(
-          'Allocated in the plan: ${formatLkr(plan.totalAllocated)} across ${plan.activities.length} activities. Planning figures only.',
+          l.wpCalendarNote(
+            l.lkr(plan.totalAllocated),
+            l.countText(plan.activities.length),
+          ),
           style: RecordStyle.caption,
         ),
       ],
@@ -369,13 +380,18 @@ class _MonthTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = activities.fold<double>(0, (sum, a) => sum + a.allocatedCost);
     final planned = activities.isNotEmpty;
-    final name = monthNames[month - 1].substring(0, 3);
+    final l = context.l10n;
+    final name = l.monthShort(month);
     return Semantics(
       button: true,
       selected: selected,
       label: planned
-          ? '$name: ${activities.length} ${activities.length == 1 ? 'activity' : 'activities'}, ${formatLkr(total)}'
-          : '$name: nothing planned',
+          ? l.wpMonthPlanned(
+              name,
+              l.wpActivities(activities.length),
+              l.lkr(total),
+            )
+          : l.wpMonthNothing(name),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -396,12 +412,12 @@ class _MonthTile extends StatelessWidget {
             children: [
               Text(name, style: RecordStyle.value),
               Text(
-                planned ? formatLkr(total) : 'Nothing planned',
+                planned ? l.lkr(total) : l.wpNothingPlanned,
                 style: RecordStyle.caption,
               ),
               if (planned)
                 Text(
-                  '${activities.length} ${activities.length == 1 ? 'activity' : 'activities'}',
+                  l.wpActivities(activities.length),
                   style: RecordStyle.caption.copyWith(
                     color: AppColors.pine,
                     fontWeight: FontWeight.w700,

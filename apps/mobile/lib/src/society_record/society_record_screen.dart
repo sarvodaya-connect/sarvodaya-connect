@@ -1288,8 +1288,8 @@ class _WorkPlanTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _AsyncTab<WorkPlan>(
     load: (api) => api.fetchWorkPlan(record.id),
-    loadingLabel: 'Loading the work plan',
-    errorTitle: "Couldn't load the work plan",
+    loadingLabel: context.l10n.wpLoading,
+    errorTitle: context.l10n.wpLoadFailed,
     builder: (context, plan, reload) => WorkPlanView(
       plan: plan,
       societyId: record.id,
