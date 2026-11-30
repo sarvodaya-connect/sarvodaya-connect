@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/app.dart';
 import 'package:sarvodaya_connect_mobile/src/models/app_language.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
-import 'package:sarvodaya_connect_mobile/src/theme/app_theme.dart';
 
 import 'test_helpers.dart';
 
@@ -19,9 +18,19 @@ void main() {
     await tester.pumpWidget(SarvodayaConnectApp(store: store));
 
     expect(find.bySemanticsLabel('Sarvodaya Connect'), findsOneWidget);
-    expect(find.text('Village societies, connected.'), findsOneWidget);
+    // Issue #270: the colour logo on white, as on the native launch screens.
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, AppColors.splash);
+    expect(scaffold.backgroundColor, Colors.white);
+    final logo = tester.widget<Image>(find.byType(Image));
+    expect(
+      (logo.image as AssetImage).assetName,
+      'assets/branding/sarvodaya_connect_splash.png',
+    );
+    expect(tester.getSize(find.byType(Image)), const Size.square(180));
+    expect(
+      tester.getCenter(find.byType(Image)),
+      tester.getCenter(find.byType(Scaffold)),
+    );
 
     await tester.pump(const Duration(milliseconds: 901));
     await tester.pumpAndSettle();

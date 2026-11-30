@@ -462,6 +462,8 @@ class DemoStore extends ChangeNotifier {
       if (session == null) return false;
       _startNotificationSession();
       _user = session.user;
+      // Issue #270: only an interactive sign-in shows the founder welcome.
+      founderWelcomePending = true;
       notifyListeners();
       return true;
     } on AuthNetworkException {
@@ -469,6 +471,18 @@ class DemoStore extends ChangeNotifier {
     } on AuthServiceException {
       rethrow;
     }
+  }
+
+  /// Issue #270: the founder welcome is due after this sign-in. A restored
+  /// session, a token refresh or a failed sign-in leaves it false.
+  bool founderWelcomePending = false;
+
+  /// The founder welcome has finished or was skipped: continue to the signed-in
+  /// role's destination (and, with issue #271, first-login setup first).
+  void finishFounderWelcome() {
+    if (!founderWelcomePending) return;
+    founderWelcomePending = false;
+    notifyListeners();
   }
 
   Future<void> refreshIdentity() async {
@@ -492,6 +506,7 @@ class DemoStore extends ChangeNotifier {
     }
     identityApi.token = null;
     _user = null;
+    founderWelcomePending = false;
     // The saved assessments stay encrypted on the phone for this account;
     // nothing of them is kept in memory for the next person to sign in.
     assessments.forget();

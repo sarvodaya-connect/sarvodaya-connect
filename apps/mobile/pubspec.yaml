@@ -35,8 +35,10 @@ flutter:
   assets:
     - assets/branding/sarvodaya_connect_logo.jpg
     - assets/branding/sarvodaya_connect_logo_white.png
+    - assets/branding/sarvodaya_connect_splash.png
     - assets/branding/sarvodaya_connect_wordmark.png
     - assets/sdg/
+    - assets/founder/
 
 flutter_launcher_icons:
   android: true

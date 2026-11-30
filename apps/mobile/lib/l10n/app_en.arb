@@ -86,6 +86,14 @@
   "commonContinue": "Continue",
   "commonBack": "Back",
   "commonClose": "Close",
+  "founderOpening": "Opening Sarvodaya Connect",
+  "@founderOpening": {
+    "description": "Issue #270: the founder welcome after sign-in."
+  },
+  "founderSkip": "Skip",
+  "founderSkipLabel": "Skip the welcome and open Sarvodaya Connect",
+  "founderPortrait": "Watercolour portrait of Dr. A. T. Ariyaratne, founder of the Sarvodaya Shramadana Movement.",
+  "founderName": "Dr. A. T. Ariyaratne",
   "errorOffline": "The server did not answer. Check your connection and try again.",
   "errorServer": "Something went wrong on the server. Try again.",
   "errorUnreachable": "Couldn't reach Sarvodaya Connect. Check your connection and try again.",
