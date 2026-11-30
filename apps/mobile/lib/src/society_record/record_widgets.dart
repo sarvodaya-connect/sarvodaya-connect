@@ -590,12 +590,18 @@ class RecordChip extends StatelessWidget {
               children: [
                 Icon(icon, size: 11, color: foreground),
                 const SizedBox(width: 3),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                // Flexible, so a long Sinhala or Tamil label wraps inside
+                // the chip instead of running past the edge.
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: maxLines,
+                    overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

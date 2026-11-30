@@ -302,7 +302,7 @@ export async function createActivity(
   _previous: RecordFormResult,
   form: FormData,
 ): Promise<RecordFormResult> {
-  await getDesktopViewer();
+  const [, t] = await Promise.all([getDesktopViewer(), getT()]);
   const text = (name: string) => String(form.get(name) ?? "").trim();
   const body: Record<string, string | number> = {
     year: Number(form.get("year")),
@@ -313,12 +313,12 @@ export async function createActivity(
     dimension: text("dimension"),
   };
   const cost = text("allocatedCost").replaceAll(",", "");
-  if (!/^\d+(\.\d{1,2})?$/.test(cost)) return { error: "Enter the allocated cost in LKR using numbers only, for example 55000." };
+  if (!/^\d+(\.\d{1,2})?$/.test(cost)) return { error: t("act.f.costInvalid") };
   body.allocatedCost = Number(cost);
   for (const field of ACTIVITY_COUNTS) {
     const value = text(field);
     if (!value) continue;
-    if (!/^\d+$/.test(value)) return { error: "Enter the participant counts and volunteer hours as whole numbers." };
+    if (!/^\d+$/.test(value)) return { error: t("act.f.countsInvalid") };
     body[field] = Number(value);
   }
   for (const field of ["datesLabel", "partners", "resourcesNeeded"] as const) {
@@ -327,7 +327,7 @@ export async function createActivity(
   try {
     await platformApi(`/societies/${societyId}/activities`, { method: "POST", body: JSON.stringify(body) });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "The activity could not be saved. Try again." };
+    return { error: error instanceof Error ? error.message : t("act.f.saveFailed") };
   }
   revalidatePath(`/societies/${societyId}`, "layout");
   redirect(`/societies/${societyId}/work-plan?year=${body.year}&added=1`);

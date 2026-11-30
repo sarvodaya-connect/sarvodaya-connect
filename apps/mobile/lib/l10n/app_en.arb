@@ -2114,6 +2114,435 @@
       }
     }
   },
+  "wpTitle": "Annual Work Plan · {year}",
+  "@wpTitle": {
+    "description": "Issue #108 phase 5: activities and work plans.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "wpAdd": "Add",
+  "wpEmptyTitle": "No Activities Planned for {year} Yet",
+  "@wpEmptyTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "wpEmptyBody": "Add the activities the society plans for the year, with a short description and the cost allocated to each.",
+  "wpAddFirst": "Add first activity",
+  "wpList": "List",
+  "wpCalendar": "Calendar",
+  "wpPlanned": "Activities Planned",
+  "wpApproved": "{count} approved",
+  "@wpApproved": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpWaiting": "{count} waiting",
+  "@wpWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpSentBack": "{count} sent back",
+  "@wpSentBack": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpAllocated": "Allocated (Planning)",
+  "wpNotPayments": "Not payments",
+  "wpActivities": "{count, plural, =1{{count} activity} other{{count} activities}}",
+  "@wpActivities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wpNothingPlannedDot": "Nothing planned.",
+  "wpNothingPlanned": "Nothing planned",
+  "wpCalendarNote": "Allocated in the plan: {amount} across {count} activities. Planning figures only.",
+  "@wpCalendarNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpMonthPlanned": "{month}: {activities}, {amount}",
+  "@wpMonthPlanned": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "activities": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wpMonthNothing": "{month}: nothing planned",
+  "@wpMonthNothing": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "wpLoading": "Loading the work plan",
+  "wpLoadFailed": "Couldn't load the work plan",
+  "actStatusApproved": "Approved",
+  "actStatusApprovedSdgs": "Approved · {sdgs}",
+  "@actStatusApprovedSdgs": {
+    "placeholders": {
+      "sdgs": {
+        "type": "String"
+      }
+    }
+  },
+  "actStatusWaiting": "Waiting for SPC",
+  "actStatusSentBack": "Sent back",
+  "actSdgSelected": "{label}, selected",
+  "@actSdgSelected": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "actStepDetails": "Details and sector",
+  "actStepPeople": "Participants and Beneficiaries",
+  "actStepResources": "Resources and partners",
+  "actStepCheck": "Check and send",
+  "actNextPeople": "Next: Participants",
+  "actNextResources": "Next: Resources",
+  "actNextCheck": "Next: Check",
+  "actStepOf": "STEP {step} OF 4",
+  "@actStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "actStepSemantics": "Step {step} of 4: {title}",
+  "@actStepSemantics": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actNewTitle": "New Activity",
+  "actChangeTitle": "Change Activity",
+  "actWizardSubtitle": "{society} · Work plan {year}",
+  "@actWizardSubtitle": {
+    "placeholders": {
+      "society": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "actNameRequired": "Enter the activity name.",
+  "actDescriptionShort": "Describe the activity in at least 10 characters.",
+  "actYouthTooMany": "Youth are counted inside the female and male participants, so they cannot be more than both together.",
+  "actWomenHeadedTooMany": "Women-headed households are part of the households benefited, so they cannot be more.",
+  "actCostInvalid": "Enter the allocated cost in LKR using numbers only, for example 55000.",
+  "actOffline": "You are offline. The activity was not sent. Nothing you entered has been lost.",
+  "actServerError": "{message}. Nothing you entered has been lost.",
+  "@actServerError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "actFailureKept": "{message} Nothing you entered has been lost.",
+  "@actFailureKept": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "actNotSent": "Not Sent",
+  "actSending": "Sending…",
+  "actSendToSpc": "Send to SPC",
+  "actFieldName": "Activity name",
+  "actFieldDescription": "Description",
+  "actFieldMonth": "Month",
+  "actFieldDates": "Dates (optional)",
+  "actDatesHint": "12–14 Sep",
+  "actFieldSector": "Sector",
+  "actSectorHelp": "One of the 10 Sarvodaya sectors.",
+  "actFieldDimension": "Dimension",
+  "actPeopleIntro": "How many people take part, and who benefits? Use your best count — you can change it until the SPC approves.",
+  "actFemale": "Female participants",
+  "actMale": "Male participants",
+  "actYouth": "Youth (15–25)",
+  "actHouseholds": "Households benefited",
+  "actWomenHeaded": "Women-headed households",
+  "actNoteMembers": "Members and volunteers",
+  "actNoteIncluded": "Included above",
+  "actNoteFamilies": "Families using the result",
+  "actNoteOfHouseholds": "Of the households above",
+  "actFewer": "Fewer {label}",
+  "@actFewer": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "actMore": "More {label}",
+  "@actMore": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "actTotalParticipants": "Total participants {count}",
+  "@actTotalParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actTotalNote": "Female {female} + male {male}. Youth are counted inside these numbers.",
+  "@actTotalNote": {
+    "placeholders": {
+      "female": {
+        "type": "String"
+      },
+      "male": {
+        "type": "String"
+      }
+    }
+  },
+  "actSpcChoosesNote": "Your SPC chooses the UN SDGs when they approve the activity.",
+  "actFieldCost": "Allocated cost (LKR)",
+  "actCostHelp": "Planning amount only — not a payment or spending record.",
+  "actFieldPartners": "Partners (optional)",
+  "actFieldResources": "Resources needed (optional)",
+  "actFieldHours": "Volunteer hours (optional)",
+  "actChange": "Change",
+  "actKvActivity": "Activity",
+  "actKvWhen": "When",
+  "actKvCost": "Allocated cost",
+  "actCostPlanning": "{amount} (planning)",
+  "@actCostPlanning": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "actKvPartners": "Partners",
+  "actKvHours": "Volunteer hours",
+  "actGoesTo": "This goes to {spc}. They choose the UN SDGs and approve it. Until then it shows as \"Waiting for SPC\" in your work plan.",
+  "@actGoesTo": {
+    "placeholders": {
+      "spc": {
+        "type": "String"
+      }
+    }
+  },
+  "actYourSpc": "your SPC",
+  "actSentTitle": "Sent to Your SPC",
+  "actSentBody": "{activity} is waiting for {spc}. They will choose the UN SDGs and approve it. You get a notification when it is approved.",
+  "@actSentBody": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "spc": {
+        "type": "String"
+      }
+    }
+  },
+  "actBackToPlan": "Back to work plan",
+  "actNoAccessTitle": "You can't open this activity",
+  "actNoAccessBody": "It belongs to a society outside your assigned access. Ask your DM or HQ if you need it.",
+  "actLoadFailed": "Couldn't load the activity",
+  "actNothingChanged": "{message} Nothing has been changed.",
+  "@actNothingChanged": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "actLoading": "Loading the activity",
+  "actSentBy": "sent by {name}",
+  "@actSentBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actSentBackBy": "Sent Back by {name}",
+  "@actSentBackBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actTheSpc": "the SPC",
+  "actChangeAndResend": "Change the activity and send it again.",
+  "actSdgsChosen": "UN SDGs Chosen by the SPC",
+  "actChangeSendAgain": "Change and send again",
+  "actQueueTitle": "Activities to Approve",
+  "actQueueSubtitle": "{count, plural, =1{{waiting} waiting · your {count} society} other{{waiting} waiting · your {count} societies}}",
+  "@actQueueSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "String"
+      }
+    }
+  },
+  "actOnlySpcTitle": "Only SPCs Approve Activities",
+  "actOnlySpcBody": "Activities are approved by the SPC assigned to each society.",
+  "actQueueLoadFailed": "Couldn't load activities",
+  "actQueueLoading": "Loading activities to approve",
+  "actQueueScope": "SPC · you approve activities for your {count} assigned societies",
+  "@actQueueScope": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actWaitingForYou": "Waiting for You",
+  "actNothingWaiting": "Nothing is waiting. New activities appear here when a Society Officer sends one.",
+  "actSentWhen": "sent {when}",
+  "@actSentWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "actApprovedRecently": "Approved Recently",
+  "actNoneApproved": "No activities approved in the last 30 days.",
+  "actApprovedOn": "approved {date}",
+  "@actApprovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "actRuleCaption": "Society Officers create activities. You choose the UN SDGs and approve them. Only approved activities count in the dashboards.",
+  "actWaiting": "Waiting",
+  "actNew": "New",
+  "actDays": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@actDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actChooseOne": "Choose at least one UN SDG to approve.",
+  "actSentBackTo": "Sent back to {name}.",
+  "@actSentBackTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actTheOfficer": "the Society Officer",
+  "actReviewTitle": "Review Activity",
+  "actOnlyThisSpc": "Only the society's SPC approves its activities.",
+  "actNoLongerWaiting": "This activity is no longer waiting for approval.",
+  "actSdgs": "UN SDGs",
+  "actTapGoals": "Tap every goal that applies ({count} chosen)",
+  "@actTapGoals": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actSendBack": "Send back",
+  "actSaving": "Saving…",
+  "actApprove": "Approve",
+  "actSendBackTitle": "Send Back to {name}?",
+  "@actSendBackTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actSendBackBody": "The activity goes back to the Society Officer to change. It stays out of the dashboards until you approve it.",
+  "actWhatChange": "What should change? (optional)",
+  "actApprovedTitle": "Activity approved",
+  "actApprovedBody": "{activity} · {society}. It now counts in the activity figures for your societies, the district and HQ.",
+  "@actApprovedBody": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "society": {
+        "type": "String"
+      }
+    }
+  },
+  "actApprovedBodyNotified": "{activity} · {society}. {officer} is notified. It now counts in the activity figures for your societies, the district and HQ.",
+  "@actApprovedBodyNotified": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "society": {
+        "type": "String"
+      },
+      "officer": {
+        "type": "String"
+      }
+    }
+  },
+  "actNextActivity": "Next activity ({count} left)",
+  "@actNextActivity": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actDone": "Done",
   "roleMembershipTileSubtitle": "Members by category in your societies · counts only",
   "roleMembershipScopeDm": "All societies in {district} · counts only",
   "@roleMembershipScopeDm": {

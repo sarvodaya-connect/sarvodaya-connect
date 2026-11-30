@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { getT } from "@/i18n/server";
 import { asSpc } from "@/lib/activities-api";
 import { getSpcViewer } from "@/lib/current-viewer";
 import { platformApi } from "@/lib/platform-api";
@@ -18,12 +19,12 @@ function withSpc(init: RequestInit): RequestInit {
  * second decision.
  */
 export async function approveActivity(id: string, sdgs: number[]): Promise<{ error?: string }> {
-  await getSpcViewer();
-  if (sdgs.length === 0) return { error: "Choose at least one UN SDG to approve." };
+  const [, t] = await Promise.all([getSpcViewer(), getT()]);
+  if (sdgs.length === 0) return { error: t("act.r.chooseOne") };
   try {
     await platformApi(`/activities/${id}/approve`, withSpc({ method: "POST", body: JSON.stringify({ sdgs }) }));
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "The approval could not be saved. Try again." };
+    return { error: error instanceof Error ? error.message : t("act.r.approveFailed") };
   }
   revalidatePath("/activities-to-approve", "layout");
   redirect(`/activities-to-approve?approved=${id}`);
@@ -31,7 +32,7 @@ export async function approveActivity(id: string, sdgs: number[]): Promise<{ err
 
 /** V5 M51b on the desktop: the activity goes back to the Society Officer to change. */
 export async function sendBackActivity(id: string, comment: string): Promise<{ error?: string }> {
-  await getSpcViewer();
+  const [, t] = await Promise.all([getSpcViewer(), getT()]);
   const text = comment.trim().slice(0, 500);
   try {
     await platformApi(
@@ -39,7 +40,7 @@ export async function sendBackActivity(id: string, comment: string): Promise<{ e
       withSpc({ method: "POST", body: JSON.stringify(text ? { comment: text } : {}) }),
     );
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "The activity could not be sent back. Try again." };
+    return { error: error instanceof Error ? error.message : t("act.r.sendBackFailed") };
   }
   revalidatePath("/activities-to-approve", "layout");
   redirect(`/activities-to-approve?sentBack=${id}`);
