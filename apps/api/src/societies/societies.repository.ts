@@ -15,8 +15,6 @@ interface ProfileChange {
   summary: string;
   grade?: GradeChange;
   membershipChanged?: boolean;
-  /** Issue #271: the coordinates moved, so the old GPS accuracy and time no longer apply. */
-  locationChanged?: boolean;
 }
 
 /**
@@ -217,6 +215,18 @@ export class SocietiesRepository {
     return this.prisma.$transaction(async (tx) => {
       const { primaryContact, establishedOn } = input;
       const now = new Date();
+      if (input.latitude !== undefined || input.longitude !== undefined) {
+        // Issue #271: GPS accuracy and capture time describe the stored
+        // coordinates. Compared in the same locked statement, so a location
+        // saved at first sign-in meanwhile is never paired with older ones.
+        await tx.society.updateMany({
+          where: {
+            id,
+            NOT: { latitude: input.latitude, longitude: input.longitude },
+          },
+          data: { locationAccuracyMeters: null, locationCapturedAt: null },
+        });
+      }
       const society = await tx.society.update({
         where: { id },
         data: {
@@ -234,9 +244,6 @@ export class SocietiesRepository {
           under18Members: input.under18Members,
           // Issue #143: only a changed membership figure moves this.
           ...(change.membershipChanged ? { membershipUpdatedAt: now } : {}),
-          ...(change.locationChanged
-            ? { locationAccuracyMeters: null, locationCapturedAt: null }
-            : {}),
           societyCode: input.societyCode,
           ...(input.landline !== undefined
             ? { landline: input.landline || null }
