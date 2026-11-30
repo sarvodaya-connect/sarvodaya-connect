@@ -178,6 +178,10 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
         setState(
           () => _error = error.offline
               ? l.actOffline
+              // The app wrote this failure itself, so it has a translation;
+              // a message from the server stays as sent until phase 9.
+              : error.failure != null
+              ? l.actFailureKept(l.failure(error.failure!))
               : l.actServerError(error.message),
         );
       }
@@ -710,7 +714,9 @@ class ActivityDetailsCards extends StatelessWidget {
                   child: Text(activity.name, style: RecordStyle.cardTitle),
                 ),
                 const SizedBox(width: 8),
-                ActivityStatusChip(activity),
+                // A long Sinhala or Tamil status wraps instead of running off
+                // a small screen.
+                Flexible(child: ActivityStatusChip(activity)),
               ],
             ),
             const SizedBox(height: 4),

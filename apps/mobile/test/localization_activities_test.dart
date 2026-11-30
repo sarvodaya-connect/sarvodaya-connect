@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/activity_l10n.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/l10n.dart';
+import 'package:sarvodaya_connect_mobile/src/l10n/l10n_format.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/activity_screens.dart';
+import 'package:sarvodaya_connect_mobile/src/society_record/demo_society_record_api.dart';
+import 'package:sarvodaya_connect_mobile/src/society_record/society_record_api.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_models.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
@@ -17,6 +20,22 @@ import 'test_helpers.dart';
 
 const _pahala = 'society-pahala-kosgama';
 
+/// Sending fails the way the request layer reports a server error: with the
+/// app's own English sentence, marked as a client failure.
+class _ServerFailure extends DemoSocietyRecordApi {
+  _ServerFailure({required super.user, required super.clock})
+    : super(delay: Duration.zero);
+
+  @override
+  Future<ActivityDetail> createActivity(
+    String societyId,
+    ActivityInput input,
+  ) async => throw const SocietyRecordException(
+    'Something went wrong on the server. Try again.',
+    failure: ClientFailure.server,
+  );
+}
+
 Future<DemoStore> _pump(
   WidgetTester tester,
   Widget home, {
@@ -24,6 +43,7 @@ Future<DemoStore> _pump(
   required UserRole role,
   Size size = const Size(412, 2600),
   double textScale = 1,
+  SocietyRecordApi Function(AuthenticatedUser? Function() user)? records,
 }) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
@@ -32,8 +52,13 @@ Future<DemoStore> _pump(
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   }
-  final store = DemoStore(loadDelay: Duration.zero, clock: () => demoNow)
-    ..switchDemoRole(role);
+  DemoStore? holder;
+  final store = DemoStore(
+    loadDelay: Duration.zero,
+    clock: () => demoNow,
+    societyRecordApi: records?.call(() => holder?.user),
+  )..switchDemoRole(role);
+  holder = store;
   await tester.pumpWidget(
     DemoScope(
       store: store,
@@ -267,6 +292,40 @@ void main() {
         expect(find.text(l.actNothingWaiting), findsOneWidget);
       });
 
+      testWidgets('a server failure while sending is said in $code', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          const ActivityWizardScreen(
+            societyId: _pahala,
+            societyName: 'Pahala Kosgama SSS',
+            year: 2027,
+          ),
+          code: code,
+          role: UserRole.societyOfficer,
+          records: (user) => _ServerFailure(user: user, clock: () => demoNow),
+        );
+        final fields = find.byType(TextField);
+        await tester.enterText(fields.at(0), 'Coir rope training');
+        await tester.enterText(
+          fields.at(1),
+          'Two days of coir rope training for women members.',
+        );
+        await _tap(tester, find.text(l.actNextPeople));
+        await _tap(tester, find.text(l.actNextResources));
+        await tester.enterText(find.byType(TextField).first, '18000');
+        await _tap(tester, find.text(l.actNextCheck));
+        await _tap(tester, find.text(l.actSendToSpc));
+
+        expect(find.text(l.actNotSent), findsOneWidget);
+        expect(
+          find.text(l.actFailureKept(l.failure(ClientFailure.server))),
+          findsOneWidget,
+        );
+        _noEnglish(tester, ['Something went wrong', 'Nothing you entered']);
+      });
+
       testWidgets('only SPCs approve, said in $code', (tester) async {
         await _pump(
           tester,
@@ -298,6 +357,8 @@ void main() {
         final store = DemoStore(loadDelay: Duration.zero, clock: () => demoNow)
           ..switchDemoRole(UserRole.programmeCoordinator);
         final queue = await store.societyRecords.fetchActivityQueue();
+        // A fresh app, so the wizard pushed above is not left on top.
+        await tester.pumpWidget(const SizedBox.shrink());
         await _pump(
           tester,
           ActivityReviewScreen(activityId: queue.waiting.first.id),
@@ -307,6 +368,8 @@ void main() {
           textScale: 2,
         );
         expect(tester.takeException(), isNull);
+        expect(find.byType(ActivityReviewScreen), findsOneWidget);
+        expect(find.byType(ActivityWizardScreen), findsNothing);
         await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);

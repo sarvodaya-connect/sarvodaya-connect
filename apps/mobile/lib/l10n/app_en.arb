@@ -2280,6 +2280,14 @@
       }
     }
   },
+  "actFailureKept": "{message} Nothing you entered has been lost.",
+  "@actFailureKept": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "actNotSent": "Not Sent",
   "actSending": "Sending…",
   "actSendToSpc": "Send to SPC",
