@@ -13,6 +13,7 @@ import 'screens/language_screen.dart';
 import 'screens/more_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'screens/society_officer_home_screen.dart';
+import 'screens/founder_welcome_screen.dart';
 import 'screens/splash_screen.dart';
 import 'l10n/l10n.dart';
 import 'models/app_language.dart';
@@ -94,6 +95,10 @@ class _Root extends StatelessWidget {
     if (store.showSplash) return const SplashScreen();
     if (!store.languageChosen) return const LanguageScreen();
     if (store.user == null) return const SignInScreen();
+    // Issue #270: after an interactive sign-in, the founder welcome first.
+    if (store.founderWelcomePending) {
+      return FounderWelcomeScreen(onDone: store.finishFounderWelcome);
+    }
     return const HomeShell();
   }
 }
