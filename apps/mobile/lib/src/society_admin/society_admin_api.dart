@@ -5,19 +5,64 @@ import '../l10n/l10n_format.dart' show ClientFailure;
 
 export '../society_record/society_record_api.dart' show SocietyRecordException;
 
-/// A district HQ can create a society in.
+/// A district the signed-in user can create a society in.
 class DistrictChoice {
-  const DistrictChoice({required this.id, required this.name});
+  const DistrictChoice({
+    required this.id,
+    required this.name,
+    this.coordinators = 0,
+  });
 
-  factory DistrictChoice.fromJson(Map<String, dynamic> json) =>
-      DistrictChoice(id: json['id'] as String, name: json['nameEn'] as String);
+  factory DistrictChoice.fromJson(Map<String, dynamic> json) => DistrictChoice(
+    id: json['id'] as String,
+    name: json['nameEn'] as String,
+    coordinators: (json['coordinators'] as num?)?.toInt() ?? 0,
+  );
 
   final String id;
   final String name;
+
+  /// Active SPCs in the district (issue #272).
+  final int coordinators;
 }
 
-/// HQ's new society: its basic details only. The Exco is entered later by the
-/// Society Officer HQ assigns (the API accepts a society with no Exco).
+/// Issue #272: what the signed-in user may create. HQ chooses any district
+/// and the starting grade; a District Manager creates only in their own
+/// district, without a grade, and only where an SPC can be assigned.
+class CreationOptions {
+  const CreationOptions({
+    required this.districts,
+    required this.canSetGrade,
+    this.startingGrade = 'C',
+  });
+
+  factory CreationOptions.fromJson(Map<String, dynamic> json) =>
+      CreationOptions(
+        districts: [
+          for (final row in (json['districts'] as List?) ?? const [])
+            DistrictChoice.fromJson(row as Map<String, dynamic>),
+        ],
+        canSetGrade: json['canSetGrade'] == true,
+        startingGrade: json['startingGrade'] as String? ?? 'C',
+      );
+
+  final List<DistrictChoice> districts;
+  final bool canSetGrade;
+  final String startingGrade;
+
+  /// A District Manager's one district, shown rather than chosen.
+  DistrictChoice? get fixedDistrict =>
+      !canSetGrade && districts.length == 1 ? districts.single : null;
+
+  /// A District Manager cannot create where no SPC could be assigned.
+  bool get blockedForNoSpc =>
+      !canSetGrade &&
+      (districts.isEmpty || districts.every((d) => d.coordinators == 0));
+}
+
+/// A new society: its basic details only. The Exco is entered later by the
+/// Society Officer assigned to it (the API accepts a society with no Exco).
+/// [grade] is HQ's choice; a District Manager leaves it out (issue #272).
 class NewSociety {
   const NewSociety({
     required this.nameEn,
@@ -26,7 +71,7 @@ class NewSociety {
     required this.dsDivision,
     required this.addressLine,
     required this.memberCount,
-    required this.grade,
+    this.grade,
     this.nameLocal,
     this.gnDivision,
     this.landline,
@@ -41,7 +86,7 @@ class NewSociety {
   final String dsDivision;
   final String addressLine;
   final int memberCount;
-  final String grade;
+  final String? grade;
   final String? nameLocal;
   final String? gnDivision;
   final String? landline;
@@ -59,7 +104,7 @@ class NewSociety {
     'addressLine': addressLine.trim(),
     'memberCount': memberCount,
     if (landline?.trim().isNotEmpty == true) 'landline': landline!.trim(),
-    'grade': grade,
+    'grade': ?grade,
     if (businessDescription?.trim().isNotEmpty == true)
       'businessDescription': businessDescription!.trim(),
     if (latitude != null && longitude != null) ...{
@@ -125,11 +170,12 @@ class StaffChoices {
   final List<StaffChoice> officers;
 }
 
-/// HQ on the phone: create a society (basic details) and assign its staff,
-/// the same steps as the dashboard (V5 D05n, D05a). The server allows both to
-/// HQ only and checks every rule again.
+/// Create a society (basic details) and assign its staff, the same steps as
+/// the dashboard (V5 D05n, D05a). HQ does both anywhere and, since issue #272,
+/// a District Manager in their own district. The server checks every rule
+/// again.
 abstract interface class SocietyAdminApi {
-  Future<List<DistrictChoice>> fetchDistricts();
+  Future<CreationOptions> fetchCreationOptions();
 
   /// Returns the new society's id.
   Future<String> createSociety(NewSociety society);
@@ -174,13 +220,10 @@ class HttpSocietyAdminApi implements SocietyAdminApi {
   }
 
   @override
-  Future<List<DistrictChoice>> fetchDistricts() async {
-    final json = await _call('/districts') as Map<String, dynamic>;
-    return [
-      for (final row in json['data'] as List)
-        DistrictChoice.fromJson(row as Map<String, dynamic>),
-    ];
-  }
+  Future<CreationOptions> fetchCreationOptions() async =>
+      CreationOptions.fromJson(
+        await _call('/society-creation/options') as Map<String, dynamic>,
+      );
 
   @override
   Future<String> createSociety(NewSociety society) async {
@@ -222,16 +265,26 @@ class HttpSocietyAdminApi implements SocietyAdminApi {
 /// and assigning are refused with a plain explanation rather than pretending
 /// to save.
 class DemoSocietyAdminApi implements SocietyAdminApi {
-  const DemoSocietyAdminApi();
+  const DemoSocietyAdminApi({this.isHq});
+
+  /// Whether the demonstration user is HQ, who chooses the grade and district.
+  final bool Function()? isHq;
 
   static const _refused = SocietyRecordException(
     'Creating a society and assigning staff need the live server. They are not available with demonstration data.',
   );
 
   @override
-  Future<List<DistrictChoice>> fetchDistricts() async => const [
-    DistrictChoice(id: 'district-kurunegala', name: 'Kurunegala'),
-  ];
+  Future<CreationOptions> fetchCreationOptions() async => CreationOptions(
+    districts: const [
+      DistrictChoice(
+        id: 'district-kurunegala',
+        name: 'Kurunegala',
+        coordinators: 2,
+      ),
+    ],
+    canSetGrade: isHq?.call() ?? true,
+  );
 
   @override
   Future<String> createSociety(NewSociety society) async => throw _refused;

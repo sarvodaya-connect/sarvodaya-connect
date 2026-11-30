@@ -15,6 +15,8 @@ import surface from "@/components/dashboard/ui/surface.module.css";
 import type { MessageKey } from "@/i18n/messages/en";
 import { getT } from "@/i18n/server";
 import { localeTag, type Translator } from "@/i18n/translate";
+import { CreateSocietyGuide } from "@/components/dashboard/society-record/create-society-guide";
+import { canCreateSocieties } from "@/lib/access";
 import { getCurrentViewer } from "@/lib/current-viewer";
 import { type DirectoryFilters, getDistrictOptions, getSocietyDirectory } from "@/lib/national-api";
 import { isDemoMode, platformApi } from "@/lib/platform-api";
@@ -59,7 +61,7 @@ async function spcOptions(): Promise<{ id: string; displayName: string }[]> {
 
 /** V5 D04 Societies: search and filter every society (HQ). The API applies each user's scope. */
 export default async function SocietiesPage({ searchParams }: PageProps<"/societies">) {
-  await getCurrentViewer();
+  const viewer = await getCurrentViewer();
   const t = await getT();
   const params = await searchParams;
   const view = (VIEWS.find((item) => item.key === first(params.view))?.key ?? "all") as DirectoryView;
@@ -96,12 +98,19 @@ export default async function SocietiesPage({ searchParams }: PageProps<"/societ
           <Link className={secondaryButtonClass} href={`/reports?type=society-status${filters.districtId ? `&districtId=${filters.districtId}` : ""}`}>
             {t("s.report")}
           </Link>
-          <Link className={primaryButtonClass} href="/societies/new">
-            <Icon className="size-4" name="personAdd" strokeWidth={2} />
-            {t("s.create")}
-          </Link>
+          {canCreateSocieties(viewer) && (
+            <Link className={primaryButtonClass} href="/societies/new">
+              <Icon className="size-4" name="personAdd" strokeWidth={2} />
+              {t("s.create")}
+            </Link>
+          )}
         </div>
       </div>
+      {viewer.role === "HQ_ADMIN" && (
+        <div className="mt-4">
+          <CreateSocietyGuide viewerId={viewer.id} />
+        </div>
+      )}
 
       <div className="mt-4">
         <TabLinks

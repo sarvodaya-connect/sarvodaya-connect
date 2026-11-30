@@ -18,14 +18,18 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { AssignStaffDto, CreateSocietyDto } from './dto/society-admin.dto.js';
 import { SocietyAdminService } from './society-admin.service.js';
 
-/** V5 D05a assignments and D05n/D05c new societies. HQ only. */
+/**
+ * V5 D05a assignments and D05n/D05c new societies: HQ anywhere and, since
+ * issue #272, a District Manager in their own district. The service checks
+ * the district on every request.
+ */
 @Controller('societies')
 @UseGuards(AuthenticationGuard, RolesGuard)
 export class SocietyAdminController {
   constructor(private readonly service: SocietyAdminService) {}
 
   @Post()
-  @RequireRoles('HQ_ADMIN')
+  @RequireRoles('HQ_ADMIN', 'DISTRICT_MANAGER')
   create(
     @Body() input: CreateSocietyDto,
     @CurrentPrincipal() principal: Principal,
@@ -34,7 +38,7 @@ export class SocietyAdminController {
   }
 
   @Get(':id/staff-options')
-  @RequireRoles('HQ_ADMIN')
+  @RequireRoles('HQ_ADMIN', 'DISTRICT_MANAGER')
   @Header('Cache-Control', 'no-store')
   staffOptions(
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -44,12 +48,26 @@ export class SocietyAdminController {
   }
 
   @Put(':id/assignments')
-  @RequireRoles('HQ_ADMIN')
+  @RequireRoles('HQ_ADMIN', 'DISTRICT_MANAGER')
   assign(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() input: AssignStaffDto,
     @CurrentPrincipal() principal: Principal,
   ) {
     return this.service.assign(id, input, principal);
+  }
+}
+
+/** Issue #272: what the signed-in user may create, for the Create Society forms. */
+@Controller('society-creation')
+@UseGuards(AuthenticationGuard, RolesGuard)
+export class SocietyCreationController {
+  constructor(private readonly service: SocietyAdminService) {}
+
+  @Get('options')
+  @RequireRoles('HQ_ADMIN', 'DISTRICT_MANAGER')
+  @Header('Cache-Control', 'no-store')
+  options(@CurrentPrincipal() principal: Principal) {
+    return this.service.creationOptions(principal);
   }
 }

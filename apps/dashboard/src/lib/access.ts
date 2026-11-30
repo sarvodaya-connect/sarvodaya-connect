@@ -115,6 +115,21 @@ export function canSeeSociety(viewer: DemoViewer, record: ScopedRecord): boolean
 }
 
 /** D11 Audits & AGM: HQ nationally, and DMs, DDMs and SPCs for their own societies (issue #119). */
+/**
+ * Issue #272: HQ creates societies anywhere and a District Manager in their
+ * own district. These only decide what the dashboard offers; the API checks
+ * the district on every request.
+ */
+export function canCreateSocieties(viewer: Pick<DemoViewer, "role">): boolean {
+  return viewer.role === "HQ_ADMIN" || viewer.role === "DISTRICT_MANAGER";
+}
+
+/** Issue #272: HQ, or the District Manager for the society's district. */
+export function canAssignStaff(viewer: Pick<DemoViewer, "role" | "districtIds">, districtId: string): boolean {
+  if (viewer.role === "HQ_ADMIN") return true;
+  return viewer.role === "DISTRICT_MANAGER" && (viewer.districtIds === "ALL" || viewer.districtIds.includes(districtId));
+}
+
 export function canViewCompliance(viewer: DemoViewer): boolean {
   return viewer.role !== "SYSTEM_ADMIN";
 }

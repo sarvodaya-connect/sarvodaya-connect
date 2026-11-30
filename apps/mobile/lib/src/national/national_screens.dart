@@ -16,6 +16,7 @@ import '../society_record/society_record_models.dart'
         sdgTitle;
 import '../sarvoai/sarvoai_screen.dart';
 import '../society_admin/assign_staff_screen.dart';
+import '../society_admin/create_society_guide.dart';
 import '../society_admin/create_society_screen.dart';
 import '../society_record/society_record_screen.dart';
 import '../state/demo_store.dart';
@@ -1271,6 +1272,11 @@ class _NationalSocietiesScreenState extends State<NationalSocietiesScreen> {
                   subtitle,
                   style: const TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
+              ),
+              // Issue #272: first-use guidance on creating and assigning.
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: CreateSocietyGuide(),
               ),
               Expanded(child: body),
             ],

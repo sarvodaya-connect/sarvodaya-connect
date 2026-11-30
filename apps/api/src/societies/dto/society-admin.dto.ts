@@ -58,7 +58,8 @@ export class CreateSocietyDto {
   @IsString() @MinLength(3) @MaxLength(255) addressLine!: string;
   @IsInt() @Min(1) @Max(1_000_000) memberCount!: number;
   @IsOptional() @IsString() @MaxLength(30) landline?: string;
-  @IsIn(SOCIETY_GRADE_VALUES) grade!: SocietyGradeValue;
+  /** HQ chooses the starting grade; a District Manager leaves it out (issue #272). */
+  @IsOptional() @IsIn(SOCIETY_GRADE_VALUES) grade?: SocietyGradeValue;
   @IsOptional() @IsString() @MaxLength(1000) businessDescription?: string;
   @IsOptional() @IsLatitude() latitude?: number;
   @IsOptional() @IsLongitude() longitude?: number;

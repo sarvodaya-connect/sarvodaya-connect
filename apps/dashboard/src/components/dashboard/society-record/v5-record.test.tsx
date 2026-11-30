@@ -221,7 +221,7 @@ describe("D05n create a society", () => {
   it("saves the society details only; the Exco is entered later", async () => {
     const user = userEvent.setup();
     const action = vi.fn(async () => ({}));
-    render(<CreateSocietyForm action={action} districts={[{ id: "d1", nameEn: "Kurunegala" }]} />);
+    render(<CreateSocietyForm action={action} options={{ districts: [{ id: "d1", nameEn: "Kurunegala", code: "KG", coordinators: 2 }], canSetGrade: true, startingGrade: "C" }} />);
 
     expect(screen.queryAllByRole("textbox", { name: /full name/ })).toHaveLength(0);
     expect(screen.getByText(/The Exco is entered later\./)).toBeInTheDocument();
