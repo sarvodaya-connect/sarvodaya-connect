@@ -249,4 +249,51 @@ void main() {
     expect(find.text('Open'), findsOneWidget);
     expect(find.text('Details'), findsNothing);
   });
+
+  testWidgets(
+    'an error that appears is drawn at full size on its first frame; panels still clip',
+    (tester) async {
+      Widget slot(bool shown, Clip clip) => host(
+        Column(
+          children: [
+            MotionSize(
+              clipBehavior: clip,
+              child: shown
+                  ? const SizedBox(
+                      key: ValueKey('banner'),
+                      height: 120,
+                      width: 200,
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+          ],
+        ),
+      );
+
+      for (final (clip, clipsWhileOpening) in [
+        (Clip.none, false),
+        (Clip.hardEdge, true),
+      ]) {
+        await tester.pumpWidget(slot(false, clip));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(slot(true, clip));
+        // First frame of the change: the space is still opening.
+        final animated = tester.renderObject<RenderBox>(
+          find.byType(AnimatedSize),
+        );
+        expect(animated.size.height, lessThan(120));
+        // The banner itself is laid out at its full height straight away.
+        expect(
+          tester.getSize(find.byKey(const ValueKey('banner'))).height,
+          120,
+        );
+        expect(
+          tester.widget<AnimatedSize>(find.byType(AnimatedSize)).clipBehavior,
+          clipsWhileOpening ? Clip.hardEdge : Clip.none,
+        );
+        await tester.pumpAndSettle();
+        expect(animated.size.height, 120);
+      }
+    },
+  );
 }

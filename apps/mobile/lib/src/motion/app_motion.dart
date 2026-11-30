@@ -183,15 +183,26 @@ class _MotionPressState extends State<MotionPress> {
 }
 
 /// Changes height without keeping an outgoing copy of a control or form alive.
+///
+/// It clips while the height changes, so an expanding panel never paints over
+/// what follows. A message that must be readable on its first frame, such as
+/// a save error, passes `Clip.none`: it is drawn at full size at once and only
+/// the space beneath it opens smoothly.
 class MotionSize extends StatelessWidget {
-  const MotionSize({super.key, required this.child});
+  const MotionSize({
+    super.key,
+    required this.child,
+    this.clipBehavior = Clip.hardEdge,
+  });
   final Widget child;
+  final Clip clipBehavior;
 
   @override
   Widget build(BuildContext context) => AnimatedSize(
     duration: AppMotion.duration(context, AppMotion.state),
     curve: AppMotion.curve,
     alignment: Alignment.topCenter,
+    clipBehavior: clipBehavior,
     child: child,
   );
 }
