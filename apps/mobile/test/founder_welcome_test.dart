@@ -96,6 +96,33 @@ void main() {
       expect(store.founderWelcomePending, isFalse);
     });
 
+    testWidgets('a screen reader can use Skip', (tester) async {
+      final handle = tester.ensureSemantics();
+      var done = 0;
+      await tester.pumpWidget(
+        _alone(FounderWelcomeScreen(onDone: () => done++)),
+      );
+      await tester.pump();
+      final skip = find.bySemanticsLabel(
+        'Skip the welcome and open Sarvodaya Connect',
+      );
+      expect(
+        tester.getSemantics(skip),
+        matchesSemantics(
+          label: 'Skip the welcome and open Sarvodaya Connect',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      // A screen reader's double-tap, not a finger on the button.
+      tester.semantics.tap(
+        find.semantics.byLabel('Skip the welcome and open Sarvodaya Connect'),
+      );
+      await tester.pump();
+      expect(done, 1);
+      handle.dispose();
+    });
+
     testWidgets('Skip continues at once', (tester) async {
       final store = _store();
       await _app(tester, store);
@@ -207,7 +234,9 @@ void main() {
           await tester.pump(const Duration(seconds: 3));
           expect(tester.takeException(), isNull);
 
-          // The portrait and the quotation are drawn whole, inside the screen.
+          // The portrait and the quotation are drawn whole on the screen. At
+          // normal text size everything fits without scrolling; with large
+          // text the page may scroll, so each is scrolled into view first.
           final screen = Offset.zero & size;
           for (final asset in [
             'assets/founder/portrait-watercolour.webp',
@@ -219,12 +248,20 @@ void main() {
                   widget.image is AssetImage &&
                   (widget.image as AssetImage).assetName == asset,
             );
+            if (scale > 1) {
+              await tester.ensureVisible(image);
+              await tester.pump();
+            }
             final rect = tester.getRect(image);
             expect(rect.width, greaterThan(150), reason: asset);
+            expect(rect.height, greaterThan(100), reason: asset);
             expect(
-              screen.left <= rect.left && rect.right <= screen.right,
+              rect.left >= screen.left &&
+                  rect.right <= screen.right &&
+                  rect.top >= screen.top &&
+                  rect.bottom <= screen.bottom,
               isTrue,
-              reason: '$asset is wider than the screen',
+              reason: '$asset is not wholly on the screen: $rect',
             );
           }
           final skip = find.byType(TextButton);

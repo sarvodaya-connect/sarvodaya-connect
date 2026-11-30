@@ -130,6 +130,10 @@ class _FounderWelcomeScreenState extends State<FounderWelcomeScreen>
               child: Semantics(
                 button: true,
                 label: l.founderSkipLabel,
+                // The button's own semantics are replaced for the clearer
+                // label, so its tap action is given here: screen-reader
+                // users can skip too.
+                onTap: _finish,
                 excludeSemantics: true,
                 child: TextButton(
                   style: TextButton.styleFrom(
@@ -163,25 +167,29 @@ class _Portrait extends StatelessWidget {
       excludeSemantics: true,
       child: SizedBox(
         width: width,
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (bounds) => const RadialGradient(
-            colors: [Colors.black, Colors.black, Colors.transparent],
-            stops: [0, 0.72, 1],
-          ).createShader(bounds),
-          child: Image.asset(
-            'assets/founder/portrait-watercolour.webp',
-            fit: BoxFit.contain,
-            // If the artwork cannot load, his name stands in for it.
-            errorBuilder: (context, error, stack) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                l.founderName,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF18120A),
+        // The artwork's own shape, so the layout never moves when it loads.
+        child: AspectRatio(
+          aspectRatio: 1102 / 1427,
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) => const RadialGradient(
+              colors: [Colors.black, Colors.black, Colors.transparent],
+              stops: [0, 0.72, 1],
+            ).createShader(bounds),
+            child: Image.asset(
+              'assets/founder/portrait-watercolour.webp',
+              fit: BoxFit.contain,
+              // If the artwork cannot load, his name stands in for it.
+              errorBuilder: (context, error, stack) => Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l.founderName,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF18120A),
+                  ),
                 ),
               ),
             ),
@@ -215,17 +223,24 @@ class _Quotation extends StatelessWidget {
       excludeSemantics: true,
       child: SizedBox(
         width: width,
-        child: Image.asset(
-          'assets/founder/quotation-sithumina.webp',
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stack) => Text(
-            quotation,
-            textAlign: TextAlign.center,
-            locale: const Locale('si'),
-            style: const TextStyle(
-              fontSize: 18,
-              height: 1.7,
-              color: Color(0xFF18120A),
+        child: AspectRatio(
+          aspectRatio: 1665 / 810,
+          child: Image.asset(
+            'assets/founder/quotation-sithumina.webp',
+            fit: BoxFit.contain,
+            // The text in the same space, scaled down rather than cut off.
+            errorBuilder: (context, error, stack) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                quotation,
+                textAlign: TextAlign.center,
+                locale: const Locale('si'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  height: 1.7,
+                  color: Color(0xFF18120A),
+                ),
+              ),
             ),
           ),
         ),
@@ -266,20 +281,28 @@ class _Signature extends StatelessWidget {
             reduced: reduced,
             delay: const Duration(milliseconds: 500),
             duration: const Duration(milliseconds: 1400),
-            child: Image.asset(
-              'assets/founder/signature-name.webp',
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+            child: AspectRatio(
+              aspectRatio: 681 / 208,
+              child: Image.asset(
+                'assets/founder/signature-name.webp',
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stack) =>
+                    const SizedBox.shrink(),
+              ),
             ),
           ),
           _Write(
             reduced: reduced,
             delay: const Duration(milliseconds: 1900),
             duration: const Duration(milliseconds: 500),
-            child: Image.asset(
-              'assets/founder/signature-flourish.webp',
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+            child: AspectRatio(
+              aspectRatio: 681 / 122,
+              child: Image.asset(
+                'assets/founder/signature-flourish.webp',
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stack) =>
+                    const SizedBox.shrink(),
+              ),
             ),
           ),
         ],
