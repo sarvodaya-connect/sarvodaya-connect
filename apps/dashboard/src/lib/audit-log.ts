@@ -1,5 +1,9 @@
 import type { AuditLogEntry, AuditType, UserRole } from "@sarvodaya-connect/api-contracts";
 
+import type { MessageKey } from "@/i18n/messages/en";
+import type { Translator } from "@/i18n/translate";
+
+import { FORMULA_START } from "./reports";
 import { ROLE_LABELS } from "./society-record-format";
 
 /** V5 D24 "What" column. Unknown actions fall back to a readable form of the code. */
@@ -39,8 +43,9 @@ const ACTION_LABELS: Record<string, string> = {
   INCIDENT_CLOSED: "Incident Closed",
 };
 
-export function actionLabel(action: string) {
-  return ACTION_LABELS[action] ?? action.toLowerCase().replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+export function actionLabel(action: string, t?: Translator) {
+  if (Object.hasOwn(ACTION_LABELS, action)) return t ? t(`al.action.${action}` as MessageKey) : ACTION_LABELS[action];
+  return action.toLowerCase().replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 }
 
 /** Actions shown as coloured chips in V5 D24. */
@@ -100,7 +105,8 @@ export function roleLabel(role: UserRole | null) {
 
 /** One CSV row per entry, quoted so commas and quotes in details are safe. */
 export function auditCsv(entries: AuditLogEntry[]) {
-  const cell = (value: string) => `"${value.replaceAll('"', '""').replace(/^[=+\-@]/, "'$&")}"`;
+  // Every cell is text, so any formula start (including a tab or carriage return) gets a leading '.
+  const cell = (value: string) => `"${(FORMULA_START.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
   const header = ["When", "Who", "Role", "What", "Society or scope", "Details", "Approved by"];
   const rows = entries.map((entry) =>
     [
