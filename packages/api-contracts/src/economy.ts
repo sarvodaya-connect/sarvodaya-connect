@@ -27,6 +27,31 @@ export const ECONOMY_INDUSTRIES = [
 ] as const;
 export type EconomyIndustry = (typeof ECONOMY_INDUSTRIES)[number];
 
+/**
+ * Issue #274: the industry picker's groups, in display order, and an icon
+ * name for each industry. Every industry is in exactly one group. The clients
+ * map icon names to their own artwork. Built from today's industries until the
+ * client confirms the final list.
+ */
+export const ECONOMY_INDUSTRY_GROUPS = [
+  { code: "FARMING_AND_FOOD", industries: ["AGRICULTURE", "LIVESTOCK_DAIRY", "FISHERIES", "FOOD_PROCESSING"] },
+  { code: "MAKING_AND_CRAFTS", industries: ["TEXTILES_GARMENTS", "HANDICRAFTS"] },
+  { code: "SERVICES", industries: ["SERVICES"] },
+  { code: "OTHER", industries: ["OTHER"] },
+] as const;
+export type EconomyIndustryGroup = (typeof ECONOMY_INDUSTRY_GROUPS)[number]["code"];
+
+export const ECONOMY_INDUSTRY_ICONS = {
+  AGRICULTURE: "sprout",
+  LIVESTOCK_DAIRY: "cow",
+  FISHERIES: "fish",
+  FOOD_PROCESSING: "cooking-pot",
+  TEXTILES_GARMENTS: "shirt",
+  HANDICRAFTS: "palette",
+  SERVICES: "wrench",
+  OTHER: "more",
+} as const;
+
 export const BUSINESS_STATUSES = [
   "OPERATING",
   "SEASONAL",
@@ -178,6 +203,59 @@ export interface ProductionRecordRevision {
 }
 
 /** GET /societies/:id/economic-profile */
+/**
+ * Issue #274: a business run by a society member, apart from the society's
+ * own businesses. The member's NIC is never sent back: only `nicMasked`
+ * (last four characters). `POST /member-businesses/:id/nic/reveal` returns
+ * the full NIC for 30 seconds and is recorded.
+ */
+export interface MemberBusiness {
+  id: string;
+  societyId: string;
+  name: string;
+  member: { name: string; nicMasked: string };
+  industry: EconomyIndustry;
+  /** Required for the OTHER industry, otherwise null. */
+  otherIndustry: string | null;
+  /** Product codes from ECONOMY_PRODUCTS. */
+  products: EconomyProduct[];
+  /** Required when OTHER is one of the products, otherwise null. */
+  otherProduct: string | null;
+  description: string | null;
+  status: BusinessStatus;
+  closedAt: string | null;
+  version: number;
+  createdBy: { name: string; role: string | null };
+  updatedBy: { name: string; role: string | null } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** GET /societies/:id/member-businesses */
+export interface MemberBusinessList {
+  businesses: MemberBusiness[];
+  permissions: { canManage: boolean };
+}
+
+/** POST /societies/:id/member-businesses */
+export interface MemberBusinessInput {
+  name: string;
+  memberName: string;
+  /** 9 digits and V or X, or 12 digits. Stored only encrypted. */
+  memberNic: string;
+  industry: EconomyIndustry;
+  otherIndustry?: string | null;
+  products?: EconomyProduct[];
+  otherProduct?: string | null;
+  description?: string | null;
+  status?: BusinessStatus;
+}
+
+/** PATCH /member-businesses/:id. Send `memberNic` only to replace it. */
+export interface MemberBusinessUpdate extends Partial<MemberBusinessInput> {
+  version: number;
+}
+
 export interface SocietyEconomicProfile {
   society: { id: string; name: string; societyCode: string; districtId: string };
   /** The free-text business description from the society profile, unchanged. */
