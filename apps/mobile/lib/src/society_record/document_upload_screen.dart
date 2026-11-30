@@ -4,6 +4,7 @@ import '../l10n/l10n.dart';
 import '../l10n/l10n_format.dart';
 import '../l10n/record_l10n.dart';
 import '../format.dart';
+import '../motion/app_motion.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
@@ -107,6 +108,8 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
   }
 
   Future<void> _upload() async {
+    // One submission at a time, whichever control started it.
+    if (_progress != null) return;
     final l = context.l10n;
     setState(() {
       _submitted = true;
@@ -158,182 +161,194 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
         subtitle: l.rdDocumentsCaption(widget.record.nameEn),
         onClose: uploading ? () {} : null,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        children: [
-          FieldLabel(l.rdDocumentType, required: true),
-          DropdownButtonFormField<String>(
-            initialValue: _type,
-            isExpanded: true,
-            style: recordInputStyle,
-            decoration: _dense,
-            items: [
-              for (final type in _types)
-                DropdownMenuItem(
-                  value: type,
-                  child: Text(l.documentType(type), style: recordInputStyle),
-                ),
-            ],
-            onChanged: uploading
-                ? null
-                : (type) => setState(() => _type = type ?? _type),
-          ),
-          const SizedBox(height: 12),
-          if (!_yearly) ...[
-            FieldLabel(l.rdName, required: true),
-            TextField(
-              controller: _title,
-              enabled: !uploading,
-              maxLength: 150,
-              style: recordInputStyle,
-              decoration: _dense.copyWith(
-                hintText: l.rdTitleHint,
-                counterText: '',
-                errorText: _submitted && _title.text.trim().isEmpty
-                    ? l.rdEnterName
-                    : null,
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (_yearly) FieldLabel(l.rdFinancialYear, required: true),
-          if (_yearly)
-            DropdownButtonFormField<int>(
-              initialValue: _year,
+      body: MotionEntrance(
+        id: 'upload.${widget.record.id}.${widget.documentType}',
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          children: [
+            FieldLabel(l.rdDocumentType, required: true),
+            DropdownButtonFormField<String>(
+              initialValue: _type,
               isExpanded: true,
               style: recordInputStyle,
               decoration: _dense,
               items: [
-                for (final year in _years)
+                for (final type in _types)
                   DropdownMenuItem(
-                    value: year.startYear,
-                    child: Text(year.label),
+                    value: type,
+                    child: Text(l.documentType(type), style: recordInputStyle),
                   ),
               ],
               onChanged: uploading
                   ? null
-                  : (year) => setState(() => _year = year ?? _year),
+                  : (type) => setState(() => _type = type ?? _type),
             ),
-          const SizedBox(height: 12),
-          FieldLabel(l.rdFile, required: true),
-          Semantics(
-            button: true,
-            label: file == null ? l.rdChooseFile : l.rdChangeFile,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: uploading ? null : _choose,
-              child: RecordCard(
-                padding: const EdgeInsets.all(12),
-                borderColor: (_submitted && file == null) || fileError != null
-                    ? AppColors.danger
-                    : AppColors.line,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.insert_drive_file_outlined,
-                        size: 20,
-                        color: AppColors.inkSoft,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              file?.name ?? l.rdChooseFile,
-                              style: RecordStyle.value,
-                            ),
-                            if (file != null)
-                              Text(
-                                '${file.contentType == 'application/pdf' ? 'PDF' : l.rdPhoto} · ${l.recordFileSize(file.sizeBytes)}',
-                                style: RecordStyle.caption,
-                              ),
-                            if (uploading) ...[
-                              const SizedBox(height: 7),
-                              // A real loading state: a small spinner and text, no bar.
-                              Row(
-                                children: [
-                                  const SizedBox.square(
-                                    dimension: 14,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.forest,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 7),
-                                  Text(
-                                    l.rdUploading,
-                                    style: RecordStyle.caption,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        uploading
-                            ? '${l.number((_progress! * 100).round())}%'
-                            : file == null
-                            ? l.rdChoose
-                            : l.rdChange,
-                        style: uploading
-                            ? RecordStyle.caption
-                            : RecordStyle.link,
-                      ),
-                    ],
-                  ),
+            const SizedBox(height: 12),
+            if (!_yearly) ...[
+              FieldLabel(l.rdName, required: true),
+              TextField(
+                controller: _title,
+                enabled: !uploading,
+                maxLength: 150,
+                style: recordInputStyle,
+                decoration: _dense.copyWith(
+                  hintText: l.rdTitleHint,
+                  counterText: '',
+                  errorText: _submitted && _title.text.trim().isEmpty
+                      ? l.rdEnterName
+                      : null,
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (_yearly) FieldLabel(l.rdFinancialYear, required: true),
+            if (_yearly)
+              DropdownButtonFormField<int>(
+                initialValue: _year,
+                isExpanded: true,
+                style: recordInputStyle,
+                decoration: _dense,
+                items: [
+                  for (final year in _years)
+                    DropdownMenuItem(
+                      value: year.startYear,
+                      child: Text(year.label),
+                    ),
                 ],
+                onChanged: uploading
+                    ? null
+                    : (year) => setState(() => _year = year ?? _year),
+              ),
+            const SizedBox(height: 12),
+            FieldLabel(l.rdFile, required: true),
+            Semantics(
+              button: true,
+              label: file == null ? l.rdChooseFile : l.rdChangeFile,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: uploading ? null : _choose,
+                child: RecordCard(
+                  padding: const EdgeInsets.all(12),
+                  borderColor: (_submitted && file == null) || fileError != null
+                      ? AppColors.danger
+                      : AppColors.line,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.insert_drive_file_outlined,
+                          size: 20,
+                          color: AppColors.inkSoft,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                file?.name ?? l.rdChooseFile,
+                                style: RecordStyle.value,
+                              ),
+                              if (file != null)
+                                Text(
+                                  '${file.contentType == 'application/pdf' ? 'PDF' : l.rdPhoto} · ${l.recordFileSize(file.sizeBytes)}',
+                                  style: RecordStyle.caption,
+                                ),
+                              if (uploading) ...[
+                                const SizedBox(height: 7),
+                                // A real loading state: a small spinner and text, no bar.
+                                Row(
+                                  children: [
+                                    const SizedBox.square(
+                                      dimension: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.forest,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 7),
+                                    Text(
+                                      l.rdUploading,
+                                      style: RecordStyle.caption,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          uploading
+                              ? '${l.number((_progress! * 100).round())}%'
+                              : file == null
+                              ? l.rdChoose
+                              : l.rdChange,
+                          style: uploading
+                              ? RecordStyle.caption
+                              : RecordStyle.link,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            fileError ??
-                (_submitted && file == null
-                    ? l.rdFileRequired
-                    : l.rdUploadHint),
-            style: fileError != null || (_submitted && file == null)
-                ? RecordStyle.caption.copyWith(
-                    color: AppColors.danger,
-                    fontWeight: FontWeight.w600,
-                  )
-                : RecordStyle.caption,
-          ),
-          const SizedBox(height: 12),
-          RecordCard(
-            padding: const EdgeInsets.all(12),
-            children: [
-              KeyValueGrid([
-                KeyValue(l.rdUploader, store.user?.displayName ?? '—'),
-                KeyValue(l.rdUploadDate, l.date(store.now)),
-              ]),
-            ],
-          ),
-          const SizedBox(height: 10),
-          RecordNote(icon: Icons.info_outline, message: l.rdHqAccess),
-          if (_uploadError != null) ...[
+            const SizedBox(height: 5),
+            Text(
+              fileError ??
+                  (_submitted && file == null
+                      ? l.rdFileRequired
+                      : l.rdUploadHint),
+              style: fileError != null || (_submitted && file == null)
+                  ? RecordStyle.caption.copyWith(
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w600,
+                    )
+                  : RecordStyle.caption,
+            ),
+            const SizedBox(height: 12),
+            RecordCard(
+              padding: const EdgeInsets.all(12),
+              children: [
+                KeyValueGrid([
+                  KeyValue(l.rdUploader, store.user?.displayName ?? '—'),
+                  KeyValue(l.rdUploadDate, l.date(store.now)),
+                ]),
+              ],
+            ),
             const SizedBox(height: 10),
-            RecordNote(
-              icon: Icons.error_outline,
-              tone: NoteTone.error,
-              title: l.rdNotUploaded,
-              message: _uploadError!,
+            RecordNote(icon: Icons.info_outline, message: l.rdHqAccess),
+            // Appears at full size at once; only the space opens smoothly.
+            MotionSize(
+              clipBehavior: Clip.none,
+              child: _uploadError != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: RecordNote(
+                        icon: Icons.error_outline,
+                        tone: NoteTone.error,
+                        title: l.rdNotUploaded,
+                        message: _uploadError!,
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
           ],
-        ],
+        ),
       ),
       bottomNavigationBar: BottomActionBar(
         secondary: OutlinedButton(
           onPressed: uploading ? null : () => Navigator.of(context).maybePop(),
           child: Text(l.rdCancel),
         ),
-        primary: FilledButton(
-          onPressed: uploading ? null : _upload,
-          child: Text(uploading ? l.rdUploading : l.rdUpload),
+        primary: MotionPress(
+          enabled: !uploading,
+          child: FilledButton(
+            onPressed: uploading ? null : _upload,
+            child: Text(uploading ? l.rdUploading : l.rdUpload),
+          ),
         ),
       ),
     );

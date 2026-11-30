@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../l10n/l10n_format.dart';
 import '../l10n/record_l10n.dart';
 import '../models/society.dart';
+import '../motion/app_motion.dart';
 import '../screens/manual_pin_screen.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
@@ -907,154 +908,163 @@ class _EditSocietyScreenState extends State<EditSocietyScreen> {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                children: [
-                  // One slot whatever it holds: notices coming and going
-                  // never move the fields, so typing keeps its focus.
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _draftNotices(l),
-                  ),
-                  _text(
-                    _name,
-                    l.recSocietyName,
-                    required: true,
-                    error: _nameError,
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            FieldLabel(l.recSNumber),
-                            ReadOnlyField(record.societyCode),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 2,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            FieldLabel(l.recGrade),
-                            ReadOnlyField(record.grade ?? '–'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (record.permissions.canRequestGradeChange &&
-                      record.openGradeRequest == null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        style: compactTextStyle,
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<bool>(
-                            builder: (_) =>
-                                GradeChangeRequestScreen(record: record),
+              child: MotionEntrance(
+                id: 'edit.${record.id}',
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  children: [
+                    // One slot whatever it holds: notices coming and going
+                    // never move the fields, so typing keeps its focus.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _draftNotices(l),
+                    ),
+                    _text(
+                      _name,
+                      l.recSocietyName,
+                      required: true,
+                      error: _nameError,
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              FieldLabel(l.recSNumber),
+                              ReadOnlyField(record.societyCode),
+                            ],
                           ),
                         ),
-                        child: Text(l.editRequestLink),
-                      ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              FieldLabel(l.recGrade),
+                              ReadOnlyField(record.grade ?? '–'),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  const SizedBox(height: 12),
-                  _members(l),
-                  _text(
-                    _address,
-                    l.recAddress,
-                    required: true,
-                    error: _addressError,
-                  ),
-                  _text(
-                    _landline,
-                    l.editLandline,
-                    error: _landlineError,
-                    keyboard: TextInputType.phone,
-                    hint: l.editLandlineHint,
-                  ),
-                  _text(
-                    _business,
-                    l.editBusiness,
-                    maxLines: 4,
-                    hint: l.editBusinessHint,
-                  ),
-                  FieldLabel(l.editMapLocation),
-                  Stack(
-                    children: [
-                      SocietyStreetMap(
-                        height: 110,
-                        location: _location,
-                        onPick: _locked ? null : _setLocation,
-                        semanticLabel: _location == null
-                            ? l.editNoLocation
-                            : l.editLocationAt(
-                                _location!.latitude.toStringAsFixed(4),
-                                _location!.longitude.toStringAsFixed(4),
-                              ),
-                      ),
-                      Positioned(
-                        right: 8,
-                        bottom: 8,
-                        child: OutlinedButton.icon(
-                          style: compactOutlinedStyle.copyWith(
-                            backgroundColor: const WidgetStatePropertyAll(
-                              AppColors.surface,
-                            ),
-                            minimumSize: const WidgetStatePropertyAll(
-                              Size(0, 30),
+                    if (record.permissions.canRequestGradeChange &&
+                        record.openGradeRequest == null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          style: compactTextStyle,
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<bool>(
+                              builder: (_) =>
+                                  GradeChangeRequestScreen(record: record),
                             ),
                           ),
-                          onPressed: _locked ? null : _movePin,
-                          icon: const Icon(Icons.place_outlined, size: 14),
-                          label: Text(l.editMovePin),
+                          child: Text(l.editRequestLink),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _location == null
-                        ? l.editNoLocationYet
-                        : (_locationChanged
-                              ? l.editCoordinatesChanged
-                              : l.editCoordinates)(
-                            _location!.latitude.toStringAsFixed(4),
-                            _location!.longitude.toStringAsFixed(4),
-                          ),
-                    style: RecordStyle.caption,
-                  ),
-                  if (_conflicts.contains('location'))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        l.draftLocationConflict(
-                          _baseLocation == null
-                              ? l.editNoLocation
-                              : '${_baseLocation!.latitude.toStringAsFixed(4)}, '
-                                    '${_baseLocation!.longitude.toStringAsFixed(4)}',
-                        ),
-                        style: RecordStyle.caption.copyWith(
-                          color: AppColors.warning,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  if (_serverError != null) ...[
                     const SizedBox(height: 12),
-                    NoticeBanner(
-                      icon: Icons.error_outline,
-                      tone: NoticeTone.error,
-                      title: l.editNotSaved,
-                      message: _serverError,
+                    _members(l),
+                    _text(
+                      _address,
+                      l.recAddress,
+                      required: true,
+                      error: _addressError,
+                    ),
+                    _text(
+                      _landline,
+                      l.editLandline,
+                      error: _landlineError,
+                      keyboard: TextInputType.phone,
+                      hint: l.editLandlineHint,
+                    ),
+                    _text(
+                      _business,
+                      l.editBusiness,
+                      maxLines: 4,
+                      hint: l.editBusinessHint,
+                    ),
+                    FieldLabel(l.editMapLocation),
+                    Stack(
+                      children: [
+                        SocietyStreetMap(
+                          height: 110,
+                          location: _location,
+                          onPick: _locked ? null : _setLocation,
+                          semanticLabel: _location == null
+                              ? l.editNoLocation
+                              : l.editLocationAt(
+                                  _location!.latitude.toStringAsFixed(4),
+                                  _location!.longitude.toStringAsFixed(4),
+                                ),
+                        ),
+                        Positioned(
+                          right: 8,
+                          bottom: 8,
+                          child: OutlinedButton.icon(
+                            style: compactOutlinedStyle.copyWith(
+                              backgroundColor: const WidgetStatePropertyAll(
+                                AppColors.surface,
+                              ),
+                              minimumSize: const WidgetStatePropertyAll(
+                                Size(0, 30),
+                              ),
+                            ),
+                            onPressed: _locked ? null : _movePin,
+                            icon: const Icon(Icons.place_outlined, size: 14),
+                            label: Text(l.editMovePin),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _location == null
+                          ? l.editNoLocationYet
+                          : (_locationChanged
+                                ? l.editCoordinatesChanged
+                                : l.editCoordinates)(
+                              _location!.latitude.toStringAsFixed(4),
+                              _location!.longitude.toStringAsFixed(4),
+                            ),
+                      style: RecordStyle.caption,
+                    ),
+                    if (_conflicts.contains('location'))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l.draftLocationConflict(
+                            _baseLocation == null
+                                ? l.editNoLocation
+                                : '${_baseLocation!.latitude.toStringAsFixed(4)}, '
+                                      '${_baseLocation!.longitude.toStringAsFixed(4)}',
+                          ),
+                          style: RecordStyle.caption.copyWith(
+                            color: AppColors.warning,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    // The banner appears at full size at once; only the space opens smoothly.
+                    MotionSize(
+                      clipBehavior: Clip.none,
+                      child: _serverError == null
+                          ? const SizedBox(width: double.infinity)
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: NoticeBanner(
+                                icon: Icons.error_outline,
+                                tone: NoticeTone.error,
+                                title: l.editNotSaved,
+                                message: _serverError,
+                              ),
+                            ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
           ],
@@ -1064,9 +1074,12 @@ class _EditSocietyScreenState extends State<EditSocietyScreen> {
             onPressed: () => Navigator.of(context).maybePop(),
             child: Text(l.editCancel),
           ),
-          primary: FilledButton(
-            onPressed: dirty && !_busy && _valid ? _save : null,
-            child: Text(_saving ? l.recSaving : l.editSave),
+          primary: MotionPress(
+            enabled: dirty && !_busy && _valid,
+            child: FilledButton(
+              onPressed: dirty && !_busy && _valid ? _save : null,
+              child: Text(_saving ? l.recSaving : l.editSave),
+            ),
           ),
         ),
       ),

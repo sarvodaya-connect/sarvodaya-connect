@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../l10n/l10n_format.dart';
 import '../l10n/record_l10n.dart';
+import '../motion/app_motion.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
@@ -109,6 +110,8 @@ class _AnnualSummaryScreenState extends State<AnnualSummaryScreen> {
   }
 
   Future<void> _save() async {
+    // One submission at a time, whichever control started it.
+    if (_saving) return;
     setState(() {
       _changed = true;
       _saveError = null;
@@ -241,158 +244,167 @@ class _AnnualSummaryScreenState extends State<AnnualSummaryScreen> {
                     )
                   : summary == null
                   ? LoadingSkeleton(label: l.rdLoadingSummary)
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                      children: [
-                        FieldLabel(l.rdFinancialYear, required: true),
-                        DropdownButtonFormField<int>(
-                          initialValue: _year,
-                          isExpanded: true,
-                          style: recordInputStyle,
-                          decoration: const InputDecoration(
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                          ),
-                          items: [
-                            for (final year in _result!.financialYears)
-                              DropdownMenuItem(
-                                value: year.startYear,
-                                child: Text(
-                                  '${year.label} · ${l.date(year.startsOn).replaceFirst(RegExp(r'^0'), '')} – ${l.date(year.endsOn)}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                  : MotionEntrance(
+                      id: 'annual.${widget.record.id}',
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                        children: [
+                          FieldLabel(l.rdFinancialYear, required: true),
+                          DropdownButtonFormField<int>(
+                            initialValue: _year,
+                            isExpanded: true,
+                            style: recordInputStyle,
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
                               ),
-                          ],
-                          onChanged: _dirty
-                              ? null
-                              : (year) {
-                                  if (year == null) return;
-                                  _year = year;
-                                  _load();
-                                },
-                        ),
-                        const SizedBox(height: 14),
-                        _amountField(
-                          l.rdProfitField,
-                          _profit,
-                          summary.totalProfit,
-                          summary.profitChange,
-                          '412500',
-                          loss: true,
-                        ),
-                        _amountField(
-                          l.rdExpensesField,
-                          _expenses,
-                          summary.totalExpenses,
-                          summary.expensesChange,
-                          '1286000',
-                        ),
-                        FieldLabel(l.rdAuditThisYear),
-                        RecordCard(
-                          padding: const EdgeInsets.all(12),
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        summary.auditReport?.fileName ??
-                                            l.rdNotUploadedYet,
-                                        style: RecordStyle.value,
-                                      ),
-                                      if (summary.auditReport != null)
-                                        Text(
-                                          l.rdUploadedBy(
-                                            l.recordWhen(
-                                              summary.auditReport!.uploadedAt,
-                                              DemoScope.of(context).now,
-                                            ),
-                                            summary
-                                                .auditReport!
-                                                .uploadedBy
-                                                .displayName,
-                                          ),
-                                          style: RecordStyle.caption,
-                                        ),
-                                    ],
+                            ),
+                            items: [
+                              for (final year in _result!.financialYears)
+                                DropdownMenuItem(
+                                  value: year.startYear,
+                                  child: Text(
+                                    '${year.label} · ${l.date(year.startsOn).replaceFirst(RegExp(r'^0'), '')} – ${l.date(year.endsOn)}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                if (summary.auditReport != null)
-                                  RecordChip(
-                                    l.roleAuditsUploaded,
-                                    tone: ChipTone.success,
-                                  )
-                                else if (record
-                                    .permissions
-                                    .canUploadAuditReport)
-                                  OutlinedButton.icon(
-                                    style: compactOutlinedStyle,
-                                    onPressed: () async {
-                                      final uploaded =
-                                          await Navigator.of(context)
-                                              .push<bool>(
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      DocumentUploadScreen(
-                                                        record: record,
-                                                        documentType:
-                                                            'AUDIT_REPORT',
-                                                        financialYear: _year,
-                                                      ),
-                                                ),
-                                              );
-                                      if (uploaded == true &&
-                                          mounted &&
-                                          !_dirty) {
-                                        _load();
-                                      }
-                                    },
-                                    icon: const Icon(
-                                      Icons.upload_outlined,
-                                      size: 14,
+                            ],
+                            onChanged: _dirty
+                                ? null
+                                : (year) {
+                                    if (year == null) return;
+                                    _year = year;
+                                    _load();
+                                  },
+                          ),
+                          const SizedBox(height: 14),
+                          _amountField(
+                            l.rdProfitField,
+                            _profit,
+                            summary.totalProfit,
+                            summary.profitChange,
+                            '412500',
+                            loss: true,
+                          ),
+                          _amountField(
+                            l.rdExpensesField,
+                            _expenses,
+                            summary.totalExpenses,
+                            summary.expensesChange,
+                            '1286000',
+                          ),
+                          FieldLabel(l.rdAuditThisYear),
+                          RecordCard(
+                            padding: const EdgeInsets.all(12),
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          summary.auditReport?.fileName ??
+                                              l.rdNotUploadedYet,
+                                          style: RecordStyle.value,
+                                        ),
+                                        if (summary.auditReport != null)
+                                          Text(
+                                            l.rdUploadedBy(
+                                              l.recordWhen(
+                                                summary.auditReport!.uploadedAt,
+                                                DemoScope.of(context).now,
+                                              ),
+                                              summary
+                                                  .auditReport!
+                                                  .uploadedBy
+                                                  .displayName,
+                                            ),
+                                            style: RecordStyle.caption,
+                                          ),
+                                      ],
                                     ),
-                                    label: Text(l.rdUpload),
-                                  )
-                                else
-                                  RecordChip(
-                                    l.rdMissing,
-                                    tone: ChipTone.danger,
                                   ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        RecordNote(
-                          icon: Icons.info_outline,
-                          tone: NoteTone.warning,
-                          dashed: true,
-                          message: l.rdAnnualOnly,
-                        ),
-                        const SizedBox(height: 8),
-                        RecordNote(
-                          icon: Icons.history,
-                          tone: NoteTone.success,
-                          message: l.rdSavingHistory,
-                        ),
-                        if (_saveError != null) ...[
+                                  const SizedBox(width: 8),
+                                  if (summary.auditReport != null)
+                                    RecordChip(
+                                      l.roleAuditsUploaded,
+                                      tone: ChipTone.success,
+                                    )
+                                  else if (record
+                                      .permissions
+                                      .canUploadAuditReport)
+                                    OutlinedButton.icon(
+                                      style: compactOutlinedStyle,
+                                      onPressed: () async {
+                                        final uploaded =
+                                            await Navigator.of(context)
+                                                .push<bool>(
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        DocumentUploadScreen(
+                                                          record: record,
+                                                          documentType:
+                                                              'AUDIT_REPORT',
+                                                          financialYear: _year,
+                                                        ),
+                                                  ),
+                                                );
+                                        if (uploaded == true &&
+                                            mounted &&
+                                            !_dirty) {
+                                          _load();
+                                        }
+                                      },
+                                      icon: const Icon(
+                                        Icons.upload_outlined,
+                                        size: 14,
+                                      ),
+                                      label: Text(l.rdUpload),
+                                    )
+                                  else
+                                    RecordChip(
+                                      l.rdMissing,
+                                      tone: ChipTone.danger,
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          RecordNote(
+                            icon: Icons.info_outline,
+                            tone: NoteTone.warning,
+                            dashed: true,
+                            message: l.rdAnnualOnly,
+                          ),
                           const SizedBox(height: 8),
-                          NoticeBanner(
-                            icon: Icons.error_outline,
-                            tone: NoticeTone.error,
-                            title: l.rdNotSaved,
-                            message: _saveError,
+                          RecordNote(
+                            icon: Icons.history,
+                            tone: NoteTone.success,
+                            message: l.rdSavingHistory,
+                          ),
+                          // Appears at full size at once; only the space opens smoothly.
+                          MotionSize(
+                            clipBehavior: Clip.none,
+                            child: _saveError != null
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: NoticeBanner(
+                                      icon: Icons.error_outline,
+                                      tone: NoticeTone.error,
+                                      title: l.rdNotSaved,
+                                      message: _saveError,
+                                    ),
+                                  )
+                                : const SizedBox(width: double.infinity),
                           ),
                         ],
-                      ],
+                      ),
                     ),
             ),
           ],
@@ -402,9 +414,12 @@ class _AnnualSummaryScreenState extends State<AnnualSummaryScreen> {
             onPressed: () => Navigator.of(context).maybePop(),
             child: Text(l.rdCancel),
           ),
-          primary: FilledButton(
-            onPressed: _dirty && valid && !_saving ? _save : null,
-            child: Text(_saving ? l.rdSaving : l.rdSave),
+          primary: MotionPress(
+            enabled: _dirty && valid && !_saving,
+            child: FilledButton(
+              onPressed: _dirty && valid && !_saving ? _save : null,
+              child: Text(_saving ? l.rdSaving : l.rdSave),
+            ),
           ),
         ),
       ),
