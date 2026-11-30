@@ -62,62 +62,65 @@ model District {
 }
 
 model Society {
-  id                   String                      @id @default(uuid()) @db.Uuid
-  societyCode          String                      @unique @map("society_code") @db.VarChar(20)
-  nameEn               String                      @map("name_en") @db.VarChar(150)
-  nameLocal            String?                     @map("name_local") @db.VarChar(150)
-  districtId           String                      @map("district_id") @db.Uuid
-  district             District                    @relation(fields: [districtId], references: [id], onDelete: Restrict)
-  dsDivision           String?                     @map("ds_division") @db.VarChar(100)
-  gnDivision           String?                     @map("gn_division") @db.VarChar(100)
-  village              String?                     @db.VarChar(100)
-  addressLine          String?                     @map("address_line") @db.VarChar(255)
-  latitude             Float?
-  longitude            Float?
-  establishedOn        DateTime?                   @map("established_on") @db.Date
-  status               SocietyStatus               @default(UNDER_REVIEW)
+  id                     String                      @id @default(uuid()) @db.Uuid
+  societyCode            String                      @unique @map("society_code") @db.VarChar(20)
+  nameEn                 String                      @map("name_en") @db.VarChar(150)
+  nameLocal              String?                     @map("name_local") @db.VarChar(150)
+  districtId             String                      @map("district_id") @db.Uuid
+  district               District                    @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  dsDivision             String?                     @map("ds_division") @db.VarChar(100)
+  gnDivision             String?                     @map("gn_division") @db.VarChar(100)
+  village                String?                     @db.VarChar(100)
+  addressLine            String?                     @map("address_line") @db.VarChar(255)
+  latitude               Float?
+  longitude              Float?
+  // Issue #271: how accurate a location captured on a phone was, and when.
+  locationAccuracyMeters Float?                      @map("location_accuracy_m")
+  locationCapturedAt     DateTime?                   @map("location_captured_at") @db.Timestamptz(3)
+  establishedOn          DateTime?                   @map("established_on") @db.Date
+  status                 SocietyStatus               @default(UNDER_REVIEW)
   // SC-65: V4 society record fields (Prototype v4, M06 and D05).
-  memberCount          Int?                        @map("member_count")
+  memberCount            Int?                        @map("member_count")
   // Issue #141: the profile's female and male members. Both are null until
   // entered; once entered, member_count is always their sum (a database
   // check enforces it). Older records keep a total with no split.
-  femaleMembers        Int?                        @map("female_members")
-  maleMembers          Int?                        @map("male_members")
+  femaleMembers          Int?                        @map("female_members")
+  maleMembers            Int?                        @map("male_members")
   // Issue #143: members younger than 18, a part of the total (never added to
   // it). Only entered with the female/male split; a database check keeps it
   // between 0 and member_count.
-  under18Members       Int?                        @map("under_18_members")
+  under18Members         Int?                        @map("under_18_members")
   // Issue #143: when a membership figure (total, female, male or under 18s)
   // last changed. Other profile or Exco edits leave it alone. Null until the
   // first saved change.
-  membershipUpdatedAt  DateTime?                   @map("membership_updated_at") @db.Timestamptz(3)
-  landline             String?                     @db.VarChar(30)
+  membershipUpdatedAt    DateTime?                   @map("membership_updated_at") @db.Timestamptz(3)
+  landline               String?                     @db.VarChar(30)
   // Information only: the app keeps no sales, stock or business accounts.
-  businessDescription  String?                     @map("business_description") @db.VarChar(1000)
+  businessDescription    String?                     @map("business_description") @db.VarChar(1000)
   // Only HQ changes the grade, directly or by approving a request.
-  grade                SocietyGrade?
-  gradeChangedAt       DateTime?                   @map("grade_changed_at") @db.Timestamptz(3)
-  gradeChangedByName   String?                     @map("grade_changed_by_name") @db.VarChar(150)
-  gradeChangedByRole   String?                     @map("grade_changed_by_role") @db.VarChar(40)
-  annualSummaries      AnnualFinancialSummary[]
-  gradeRequests        GradeChangeRequest[]
-  workPlanActivities   WorkPlanActivity[]
-  contacts             SocietyContact[]
-  councilMembers       SocietyCouncilMember[]
-  memberships          SocietyMembershipCount[]
-  documents            SocietyDocument[]
-  notifications        Notification[]
-  emergencyAssessments EmergencyAssessment[]
-  emergencyActions     EmergencyResponseAction[]
-  emergencyReports     EmergencySituationReport[]
-  informationRequests  InformationRequestSociety[]
-  reportedIncidents    EmergencyIncident[]         @relation("IncidentReportingSociety")
-  helpingActions       EmergencyActionHelper[]     @relation("ActionHelperSociety")
-  emergencyEvidence    EmergencyEvidence[]
+  grade                  SocietyGrade?
+  gradeChangedAt         DateTime?                   @map("grade_changed_at") @db.Timestamptz(3)
+  gradeChangedByName     String?                     @map("grade_changed_by_name") @db.VarChar(150)
+  gradeChangedByRole     String?                     @map("grade_changed_by_role") @db.VarChar(40)
+  annualSummaries        AnnualFinancialSummary[]
+  gradeRequests          GradeChangeRequest[]
+  workPlanActivities     WorkPlanActivity[]
+  contacts               SocietyContact[]
+  councilMembers         SocietyCouncilMember[]
+  memberships            SocietyMembershipCount[]
+  documents              SocietyDocument[]
+  notifications          Notification[]
+  emergencyAssessments   EmergencyAssessment[]
+  emergencyActions       EmergencyResponseAction[]
+  emergencyReports       EmergencySituationReport[]
+  informationRequests    InformationRequestSociety[]
+  reportedIncidents      EmergencyIncident[]         @relation("IncidentReportingSociety")
+  helpingActions         EmergencyActionHelper[]     @relation("ActionHelperSociety")
+  emergencyEvidence      EmergencyEvidence[]
   // Issue #145: businesses the society itself operates.
-  businesses           SocietyBusiness[]
-  createdAt            DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  businesses             SocietyBusiness[]
+  createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([districtId])
   @@index([status])
@@ -738,31 +741,33 @@ model EmergencySituationReport {
 
 // V4 identity and access. Credentials and invitation tokens are never stored in plaintext.
 model PlatformAccount {
-  id                String              @id @default(uuid()) @db.Uuid
-  username          String              @unique @db.VarChar(100)
-  displayName       String              @map("display_name") @db.VarChar(150)
-  phone             String              @db.VarChar(30)
-  email             String?             @db.VarChar(254)
-  role              String              @db.VarChar(40)
-  districtId        String?             @map("district_id") @db.Uuid
-  district          District?           @relation(fields: [districtId], references: [id], onDelete: Restrict)
-  societyIds        String[]            @default([]) @map("society_ids") @db.Uuid
-  status            String              @default("PENDING") @db.VarChar(20)
-  passwordHash      String?             @map("password_hash")
+  id                      String              @id @default(uuid()) @db.Uuid
+  username                String              @unique @db.VarChar(100)
+  displayName             String              @map("display_name") @db.VarChar(150)
+  phone                   String              @db.VarChar(30)
+  email                   String?             @db.VarChar(254)
+  role                    String              @db.VarChar(40)
+  districtId              String?             @map("district_id") @db.Uuid
+  district                District?           @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  societyIds              String[]            @default([]) @map("society_ids") @db.Uuid
+  status                  String              @default("PENDING") @db.VarChar(20)
+  passwordHash            String?             @map("password_hash")
   // V5 D16: when HQ last set the password and how many times it has been set.
-  passwordSetAt     DateTime?           @map("password_set_at") @db.Timestamptz(3)
-  passwordSetCount  Int                 @default(0) @map("password_set_count")
+  passwordSetAt           DateTime?           @map("password_set_at") @db.Timestamptz(3)
+  passwordSetCount        Int                 @default(0) @map("password_set_count")
   // Sign-in lockout is kept in the database so it holds across API instances.
-  failedLoginCount  Int                 @default(0) @map("failed_login_count")
-  lockedUntil       DateTime?           @map("locked_until") @db.Timestamptz(3)
+  failedLoginCount        Int                 @default(0) @map("failed_login_count")
+  lockedUntil             DateTime?           @map("locked_until") @db.Timestamptz(3)
   // Amazon Cognito user (`sub`) for this account; role and scope stay here, never in the token.
-  providerSubject   String?             @unique @map("provider_subject")
+  providerSubject         String?             @unique @map("provider_subject")
   // Cognito tokens from a sign-in before this time are refused (password reset, scope change, disable).
-  sessionsRevokedAt DateTime?           @map("sessions_revoked_at") @db.Timestamptz(3)
-  invitations       AccountInvitation[]
-  sessions          AccountSession[]
-  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessionsRevokedAt       DateTime?           @map("sessions_revoked_at") @db.Timestamptz(3)
+  // Issue #271: when a Society Officer finished first-sign-in society setup.
+  societySetupCompletedAt DateTime?           @map("society_setup_completed_at") @db.Timestamptz(3)
+  invitations             AccountInvitation[]
+  sessions                AccountSession[]
+  createdAt               DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([districtId, role])
   @@map("platform_accounts")

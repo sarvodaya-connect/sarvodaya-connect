@@ -215,6 +215,18 @@ export class SocietiesRepository {
     return this.prisma.$transaction(async (tx) => {
       const { primaryContact, establishedOn } = input;
       const now = new Date();
+      if (input.latitude !== undefined || input.longitude !== undefined) {
+        // Issue #271: GPS accuracy and capture time describe the stored
+        // coordinates. Compared in the same locked statement, so a location
+        // saved at first sign-in meanwhile is never paired with older ones.
+        await tx.society.updateMany({
+          where: {
+            id,
+            NOT: { latitude: input.latitude, longitude: input.longitude },
+          },
+          data: { locationAccuracyMeters: null, locationCapturedAt: null },
+        });
+      }
       const society = await tx.society.update({
         where: { id },
         data: {

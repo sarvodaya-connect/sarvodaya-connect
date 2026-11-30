@@ -13,6 +13,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { DistrictsController } from './districts/districts.controller.js';
 import { SocietiesController } from './societies/societies.controller.js';
 import { SocietiesService } from './societies/societies.service.js';
+import { SocietySetupService } from './societies/society-setup.service.js';
 import { SocietiesRepository } from './societies/societies.repository.js';
 import { GradeQueueController } from './societies/grade-queue.controller.js';
 import { GradeQueueService } from './societies/grade-queue.service.js';
@@ -63,6 +64,7 @@ const repositoryEnvironmentFile = resolve(
   providers: [
     AppService,
     SocietiesService,
+    SocietySetupService,
     SocietiesRepository,
     SocietyRecordService,
     SocietyRecordRepository,

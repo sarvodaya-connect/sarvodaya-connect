@@ -823,6 +823,13 @@ export class IdentityService {
         expiresAt: g.expiresAt.toISOString(),
         grantedByName: grantorName.get(g.grantedById),
       })),
+      // Issue #271: only Society Officers have first-sign-in society setup.
+      ...(account.role === 'SOCIETY_OFFICER'
+        ? {
+            societySetupCompletedAt:
+              account.societySetupCompletedAt?.toISOString() ?? null,
+          }
+        : {}),
     };
   }
   /** V5 PR 10: the account linked to a Cognito user (`provider_subject`), with roles and scope from the database. */
