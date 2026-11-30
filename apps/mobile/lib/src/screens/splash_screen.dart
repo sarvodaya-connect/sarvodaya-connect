@@ -22,52 +22,58 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // V5 M01: orange screen, white logo, tagline, spinner and footer.
+    // Issue #270: the colour logo centred on white, at the same size and
+    // place as the iOS and Android launch screens, so nothing jumps or
+    // changes colour as the app takes over from them.
     return Scaffold(
-      backgroundColor: AppColors.splash,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 72),
-              child: Semantics(
-                label: 'Sarvodaya Connect',
-                image: true,
-                child: Image.asset(
-                  'assets/branding/sarvodaya_connect_logo_white.png',
-                  fit: BoxFit.contain,
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          Center(
+            child: Semantics(
+              label: 'Sarvodaya Connect',
+              image: true,
+              child: Image.asset(
+                'assets/branding/sarvodaya_connect_splash.png',
+                width: splashLogoSize,
+                height: splashLogoSize,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+          const Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.splash,
+                        semanticsLabel: 'Loading',
+                      ),
+                    ),
+                    SizedBox(height: 24),
+                    Text(
+                      'Sarvodaya Shramadana Movement',
+                      style: TextStyle(color: AppColors.inkSoft, fontSize: 11),
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Village societies, connected.',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Spacer(),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-                semanticsLabel: 'Loading',
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Sarvodaya Shramadana Movement',
-              style: TextStyle(color: Colors.white, fontSize: 11),
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
+
+/// The logo's size on every launch screen: iOS LaunchScreen.storyboard and
+/// Android's splash_logo are 180 points too.
+const splashLogoSize = 180.0;
