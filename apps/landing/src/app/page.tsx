@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { DASHBOARD_URL } from "./dashboard-url";
 import { HeroScrubFrames } from "./hero-scrub";
@@ -151,6 +152,8 @@ type Person = {
   role: string;
   /** Path under public/, e.g. "/team/jane.jpg". Leave empty to show a placeholder. */
   photo?: string;
+  /** Framing for portraits with extra space around the subject. */
+  photoStyle?: CSSProperties;
   /** Round the photo's bottom corners, for photos cropped mid-body. */
   roundedPhoto?: boolean;
   /** LinkedIn profile URL, shown as a link under the role. */
@@ -218,6 +221,17 @@ const stampxMembers: Person[] = [
     role: "Member, STAMPx",
     photo: "/team/stampx-kumaresan-piragatheesan.png",
     linkedin: "https://www.linkedin.com/in/piragatheesan/",
+  },
+  {
+    name: "Mohamed Thasreef",
+    role: "Member, STAMPx",
+    photo: "/team/stampx-mohamed-thasreef-portrait.png",
+    photoStyle: {
+      objectPosition: "50% 70%",
+      transform: "scale(1.76)",
+      transformOrigin: "48% 50%",
+    },
+    linkedin: "https://www.linkedin.com/in/-thasreef22-/",
   },
 ];
 
@@ -340,23 +354,8 @@ function Hero() {
               </span>
               <span className="rise block" style={delay(220)}>
                 For Every{" "}
-                <span className="relative inline-block whitespace-nowrap text-green-leaf">
+                <span className="whitespace-nowrap">
                   Village Society.
-                  <svg
-                    aria-hidden="true"
-                    className="absolute -bottom-2 left-0 h-3 w-full md:-bottom-3 md:h-4"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    viewBox="0 0 400 16"
-                  >
-                    <path
-                      className="draw"
-                      d="M3 11 C 90 3, 210 3, 397 9"
-                      stroke="var(--orange-splash)"
-                      strokeLinecap="round"
-                      strokeWidth="5"
-                    />
-                  </svg>
                 </span>
               </span>
             </h1>
@@ -842,13 +841,16 @@ type PlaceholderTone = "orange" | "green";
 function PersonPhoto({ person, tone }: { person: Person; tone: PlaceholderTone }) {
   if (person.photo) {
     return (
-      <Image
-        alt={person.name}
-        className={`aspect-[4/5] w-full object-cover object-bottom ${person.roundedPhoto ? "rounded-b-xl" : ""}`}
-        height={1508}
-        src={person.photo}
-        width={1336}
-      />
+      <div className={`relative aspect-[4/5] w-full overflow-hidden ${person.roundedPhoto ? "rounded-b-xl" : ""}`}>
+        <Image
+          alt={person.name}
+          className="object-cover object-bottom"
+          fill
+          sizes="(min-width: 640px) 200px, 45vw"
+          src={person.photo}
+          style={person.photoStyle}
+        />
+      </div>
     );
   }
   return (
@@ -907,9 +909,10 @@ function SiteFooter() {
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted md:flex-row md:items-center md:justify-between md:px-6">
         <p>© {new Date().getFullYear()} Sarvodaya Connect · Sarvodaya Shramadana Movement, Moratuwa, Sri Lanka</p>
-        <div className="flex gap-5">
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           <a className="hover:text-brand-leaf" href={DASHBOARD_URL}>Dashboard</a>
           <a className="hover:text-brand-leaf" href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
+          <Link className="hover:text-brand-leaf" href="/privacy">Privacy Policy</Link>
         </div>
       </div>
     </footer>
