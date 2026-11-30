@@ -1050,6 +1050,7 @@ class _EditSocietyScreenState extends State<EditSocietyScreen> {
                       ),
                     // The banner appears at full size at once; only the space opens smoothly.
                     MotionSize(
+                      clipBehavior: Clip.none,
                       child: _serverError == null
                           ? const SizedBox(width: double.infinity)
                           : Padding(

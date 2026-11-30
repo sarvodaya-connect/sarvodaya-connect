@@ -322,6 +322,7 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
             RecordNote(icon: Icons.info_outline, message: l.rdHqAccess),
             // Appears at full size at once; only the space opens smoothly.
             MotionSize(
+              clipBehavior: Clip.none,
               child: _uploadError != null
                   ? Padding(
                       padding: const EdgeInsets.only(top: 10),

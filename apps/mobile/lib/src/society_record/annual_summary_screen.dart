@@ -390,6 +390,7 @@ class _AnnualSummaryScreenState extends State<AnnualSummaryScreen> {
                           ),
                           // Appears at full size at once; only the space opens smoothly.
                           MotionSize(
+                            clipBehavior: Clip.none,
                             child: _saveError != null
                                 ? Padding(
                                     padding: const EdgeInsets.only(top: 8),
