@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/activity_l10n.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'record_widgets.dart';
 import 'society_record_models.dart';
@@ -79,7 +81,7 @@ class _SdgTile extends StatelessWidget {
     button: true,
     selected: selected,
     enabled: onTap != null,
-    label: sdgTileLabel(sdg, selected: selected),
+    label: context.l10n.sdgLabel(sdg, selected: selected),
     excludeSemantics: true,
     child: InkWell(
       borderRadius: BorderRadius.circular(8),
@@ -126,7 +128,7 @@ class _SdgTile extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '$sdg · ${sdgTitle(sdg)}',
+            '$sdg · ${context.l10n.sdg(sdg)}',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
@@ -150,8 +152,9 @@ class SdgChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colour = sdgColour(sdg);
+    final l = context.l10n;
     return Semantics(
-      label: 'SDG $sdg: ${sdgTitle(sdg)}',
+      label: l.sdgLabel(sdg),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(2, 2, 9, 2),
@@ -178,7 +181,7 @@ class SdgChip extends StatelessWidget {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                sdgTitle(sdg),
+                l.sdg(sdg),
                 style: const TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
@@ -200,21 +203,24 @@ class ActivityStatusChip extends StatelessWidget {
   final WorkPlanActivity activity;
 
   @override
-  Widget build(BuildContext context) => switch (activity.status) {
-    ActivityStatus.approved => RecordChip(
-      activity.sdgs.isEmpty
-          ? 'Approved'
-          : 'Approved · ${sdgShortList(activity.sdgs)}',
-      tone: ChipTone.success,
-      icon: Icons.check,
-    ),
-    ActivityStatus.waitingForSpc => const RecordChip(
-      'Waiting for SPC',
-      tone: ChipTone.warning,
-    ),
-    ActivityStatus.sentBack => const RecordChip(
-      'Sent back',
-      tone: ChipTone.danger,
-    ),
-  };
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return switch (activity.status) {
+      ActivityStatus.approved => RecordChip(
+        activity.sdgs.isEmpty
+            ? l.actStatusApproved
+            : l.actStatusApprovedSdgs(sdgShortList(activity.sdgs)),
+        tone: ChipTone.success,
+        icon: Icons.check,
+      ),
+      ActivityStatus.waitingForSpc => RecordChip(
+        l.actStatusWaiting,
+        tone: ChipTone.warning,
+      ),
+      ActivityStatus.sentBack => RecordChip(
+        l.actStatusSentBack,
+        tone: ChipTone.danger,
+      ),
+    };
+  }
 }

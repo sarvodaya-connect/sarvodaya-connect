@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 
+import { useI18n } from "@/i18n/provider";
+
 import { SdgSelector } from "../sdg/sdg-selector";
 
 type Decide = {
@@ -29,6 +31,7 @@ export function ActivityReview({
   initialSdgs?: number[];
   officerName: string;
 }) {
+  const { t } = useI18n();
   const [sdgs, setSdgs] = useState<number[]>(initialSdgs);
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState<"approve" | "send-back">();
@@ -39,7 +42,7 @@ export function ActivityReview({
   function run(kind: "approve" | "send-back") {
     setError(undefined);
     if (kind === "approve" && sdgs.length === 0) {
-      setError("Choose at least one UN SDG to approve.");
+      setError(t("act.r.chooseOne"));
       return;
     }
     setPending(kind);
@@ -52,7 +55,7 @@ export function ActivityReview({
 
   const busy = pending !== undefined;
   const approveLabel =
-    pending === "approve" ? "Approving…" : sdgs.length ? `Approve with ${sdgs.length} ${sdgs.length === 1 ? "SDG" : "SDGs"}` : "Approve";
+    pending === "approve" ? t("act.r.approving") : sdgs.length ? t.plural("act.r.approveWith", sdgs.length) : t("act.r.approve");
 
   return (
     <>
@@ -65,7 +68,7 @@ export function ActivityReview({
           onClick={() => setSendingBack(true)}
           type="button"
         >
-          Send Back
+          {t("act.r.sendBack")}
         </button>
         <button
           className={`${buttonBase} bg-brand-action text-white hover:bg-brand-action-pressed`}
@@ -96,12 +99,12 @@ export function ActivityReview({
           role="dialog"
         >
           <div className="w-full max-w-md rounded-card bg-surface p-5 shadow-xl">
-            <h2 className="text-[16px] font-bold text-ink" id="send-back-title">Send Back to {officerName}?</h2>
+            <h2 className="text-[16px] font-bold text-ink" id="send-back-title">{t("act.r.sendBackTitle", { name: officerName })}</h2>
             <p className="mt-1 text-[12px] text-ink-soft">
-              The activity goes back to the Society Officer to change. It stays out of the dashboards until you approve it.
+              {t("act.r.sendBackBody")}
             </p>
             <label className="mt-3 block text-[12px] font-semibold text-ink">
-              What should change? (optional)
+              {t("act.r.whatChange")}
               <textarea
                 className="mt-1 w-full rounded-input border border-line px-3 py-2 text-[12px] font-normal outline-none focus:border-brand-leaf focus:ring-2 focus:ring-brand-mint-ring"
                 disabled={busy}
@@ -118,7 +121,7 @@ export function ActivityReview({
                 onClick={() => setSendingBack(false)}
                 type="button"
               >
-                Cancel
+                {t("sr.cancel")}
               </button>
               <button
                 className={`${buttonBase} bg-brand-action text-white hover:bg-brand-action-pressed`}
@@ -126,7 +129,7 @@ export function ActivityReview({
                 onClick={() => run("send-back")}
                 type="button"
               >
-                {pending === "send-back" ? "Sending Back…" : "Send Back"}
+                {pending === "send-back" ? t("act.r.sendingBack") : t("act.r.sendBack")}
               </button>
             </div>
           </div>
@@ -138,13 +141,13 @@ export function ActivityReview({
       <section aria-labelledby="sdg-heading" className="mt-4 rounded-card border border-line bg-surface p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-[10px] font-bold tracking-[0.08em] text-brand-forest">2 · You Choose</p>
-            <h2 className="text-[15px] font-bold text-ink" id="sdg-heading">UN SDGs</h2>
+            <p className="text-[10px] font-bold tracking-[0.08em] text-brand-forest">{t("act.r.eyebrowChoose")}</p>
+            <h2 className="text-[15px] font-bold text-ink" id="sdg-heading">{t("act.r.sdgs")}</h2>
           </div>
-          <span className="rounded-full bg-[#e8f2e6] px-2.5 py-0.5 text-[10px] font-semibold text-brand-forest">Editable</span>
+          <span className="rounded-full bg-[#e8f2e6] px-2.5 py-0.5 text-[10px] font-semibold text-brand-forest">{t("act.r.editable")}</span>
         </div>
         <p className="mb-4 mt-1 text-[12px] text-ink-soft">
-          Choose every goal this activity works towards. Society Officers do not choose SDGs.
+          {t("act.r.chooseHint")}
         </p>
         <SdgSelector disabled={busy} onChange={setSdgs} selected={sdgs} />
       </section>

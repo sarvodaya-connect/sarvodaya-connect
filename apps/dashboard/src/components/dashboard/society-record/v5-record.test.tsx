@@ -136,6 +136,23 @@ describe("Edit Exco form", () => {
     expect(screen.getByText(/Saving completes the Exco/)).toBeInTheDocument();
   });
 
+  it("starts on seat 1's office only when opened from Change office bearers", () => {
+    const { rerender } = render(
+      <ExcoEditForm action={vi.fn(async () => ({}))} focusOffices members={members(["President"])} societyId="s1" />,
+    );
+    const firstOffice = screen.getByRole("combobox", { name: /seat 1\b/i });
+    expect(firstOffice).toHaveFocus();
+    // A later re-render (for example after typing elsewhere) must not pull focus back.
+    screen.getByRole("button", { name: "Save Exco" }).focus();
+    rerender(<ExcoEditForm action={vi.fn(async () => ({}))} focusOffices members={members(["President"])} societyId="s1" />);
+    expect(firstOffice).not.toHaveFocus();
+  });
+
+  it("leaves focus alone when opened to edit the whole Exco", () => {
+    render(<ExcoEditForm action={vi.fn(async () => ({}))} focusOffices={false} members={members(["President"])} societyId="s1" />);
+    expect(screen.getByRole("combobox", { name: /seat 1\b/i })).not.toHaveFocus();
+  });
+
   it("lets the officer save a partial Exco", () => {
     render(<ExcoEditForm action={vi.fn(async () => ({}))} focusOffices={false} members={members(["President"]).slice(0, 4)} societyId="s1" />);
     expect(screen.getByRole("button", { name: "Save Exco" })).toBeEnabled();
@@ -260,5 +277,24 @@ describe("D24 log helpers", () => {
     expect(row).toContain('"Pahala, Kosgama"');
     expect(row).toContain('"Society Edit"');
     expect(row).toContain('"Said ""hello"""');
+  });
+
+  it("also blocks a formula behind a leading tab or carriage return (#156)", () => {
+    const row = auditCsv([
+      {
+        id: "2",
+        createdAt: "2026-11-02T08:00:00.000Z",
+        action: "SOCIETY_PROFILE_UPDATED",
+        type: "SOCIETY",
+        actor: { displayName: "\t=1+1", role: "HQ_ADMIN" },
+        scope: "\r@cmd",
+        societyId: null,
+        detail: "-5 members",
+        approvedBy: null,
+      },
+    ]).split("\r\n")[1]!;
+    expect(row).toContain(`"'\t=1+1"`);
+    expect(row).toContain(`"'\r@cmd"`);
+    expect(row).toContain(`"'-5 members"`);
   });
 });

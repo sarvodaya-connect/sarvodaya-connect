@@ -330,11 +330,10 @@ function SocietyStatus({ index, overview }: { index: number; overview: NationalO
               <li
                 className="flex cursor-default items-center justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-muted"
                 key={row.key}
-                onBlur={() => setHighlight(null)}
-                onFocus={() => setHighlight(row.key)}
+                // Hover only highlights the matching donut segment. Each row already shows its
+                // grade, note and count as text, so it is not a keyboard stop.
                 onMouseEnter={() => setHighlight(row.key)}
                 onMouseLeave={() => setHighlight(null)}
-                tabIndex={0}
               >
                 <span className="flex min-w-0 items-start gap-2">
                   <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.colour }} />
@@ -874,6 +873,10 @@ export function HqOverview({ demo, overview, years }: { demo: boolean; overview:
 
   return (
     <div aria-busy={pending} className={`${styles.root} space-y-4`} data-pending={pending}>
+      <div className={styles.enter} style={{ "--i": 0 } as CSSProperties}>
+        <h1 className="break-words text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink">{t("nav.nationalOverview")}</h1>
+        <p className="mt-1 break-words text-[12.5px] text-ink-soft">{t("sub.national")}</p>
+      </div>
       <div className={`${styles.enter} flex flex-wrap items-center justify-between gap-x-4 gap-y-3`} style={{ "--i": 0 } as CSSProperties}>
         <div className="min-w-0">
           <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand-leaf">{t("n.reportingPeriod")}</p>

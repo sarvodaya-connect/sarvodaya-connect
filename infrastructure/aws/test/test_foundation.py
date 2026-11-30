@@ -52,12 +52,78 @@ class SarvoAiGuardrails(unittest.TestCase):
 
     def test_model_permission_only_when_enabled(self):
         policies = self.template['Resources']['ApiFunction']['Properties']['Policies']
-        bedrock = [p for p in policies if isinstance(p, dict) and 'bedrock' in str(p)]
+        bedrock = [p for p in policies if isinstance(p, dict) and 'bedrock:InvokeModel' in str(p)]
         self.assertEqual(len(bedrock), 1)
         self.assertEqual(bedrock[0]['If'][0], 'SarvoAiOn')
         self.assertEqual(bedrock[0]['If'][2], {'Ref': 'AWS::NoValue'})
         actions = {s['Action'] for s in bedrock[0]['If'][1]['Statement']}
         self.assertEqual(actions, {'bedrock:InvokeModel'})
+
+    def test_agentcore_uses_only_the_runtime_for_the_selected_stage(self):
+        test_arn = 'SarvoAiAgentCoreRuntimeArn'
+        prod_arn = 'SarvoAiProductionRuntimeArn'
+        params = self.template['Parameters']
+        for parameter, stage, other in [(test_arn, 'test', 'production'), (prod_arn, 'production', 'test')]:
+            self.assertEqual(params[parameter]['Default'], '')
+            pattern = params[parameter]['AllowedPattern']
+            arn = 'arn:aws:bedrock-agentcore:ap-southeast-1:123456789012:runtime/sarvoai_'
+            self.assertRegex(arn + stage + '-AbCd123', pattern)
+            self.assertNotRegex(arn + other + '-AbCd123', pattern)
+
+        active_arn = {'If': ['IsProduction', {'Ref': prod_arn}, {'Ref': test_arn}]}
+        self.assertEqual(self.env['SARVOAI_AGENTCORE_RUNTIME_ARN'], {
+            'If': ['SarvoAiAgentCoreOn', active_arn, ''],
+        })
+        self.assertEqual(self.template['Conditions']['IsProduction'], {'Equals': [{'Ref': 'Stage'}, 'production']})
+        self.assertEqual(self.template['Conditions']['SarvoAiAgentCoreOn'], {'And': [
+            {'Condition': 'SarvoAiOn'},
+            {'Or': [
+                {'And': [{'Condition': 'IsTest'}, {'Not': [{'Equals': [{'Ref': test_arn}, '']}]}]},
+                {'And': [{'Condition': 'IsProduction'}, {'Not': [{'Equals': [{'Ref': prod_arn}, '']}]}]},
+            ]},
+        ]})
+        policies = self.template['Resources']['ApiFunction']['Properties']['Policies']
+        [agentcore] = [p['If'] for p in policies if 'InvokeAgentRuntimeWithWebSocketStream' in str(p)]
+        self.assertEqual(agentcore[0], 'SarvoAiAgentCoreOn')
+        self.assertEqual(agentcore[1]['Statement'][0]['Resource'], [
+            active_arn,
+            {'If': [
+                'IsProduction',
+                {'Sub': '${SarvoAiProductionRuntimeArn}/runtime-endpoint/DEFAULT'},
+                {'Sub': '${SarvoAiAgentCoreRuntimeArn}/runtime-endpoint/DEFAULT'},
+            ]},
+        ])
+        self.assertEqual(agentcore[2], {'Ref': 'AWS::NoValue'})
+
+    def test_production_ai_cannot_enable_without_the_production_runtime(self):
+        rule = self.template['Rules']['ProductionAgentCore']
+        self.assertEqual(rule['RuleCondition'], {'And': [
+            {'Equals': [{'Ref': 'Stage'}, 'production']},
+            {'Equals': [{'Ref': 'SarvoAiEnabled'}, 'true']},
+        ]})
+        self.assertIn(
+            {'Not': [{'Equals': [{'Ref': 'SarvoAiProductionRuntimeArn'}, '']}]},
+            [item['Assert'] for item in rule['Assertions']],
+        )
+
+    def test_agentcore_runtime_and_log_permissions_use_the_same_stage(self):
+        template = yaml.load((ROOT.parent / 'agentcore-test.yaml').read_text(), Loader=TemplateLoader)
+        stage = template['Parameters']['Stage']
+        self.assertEqual(stage['Default'], 'test')
+        self.assertEqual(stage['AllowedValues'], ['test', 'production'])
+
+        resources = template['Resources']
+        self.assertEqual(resources['SarvoAiRuntime']['Properties']['AgentRuntimeName'],
+                         {'Sub': 'sarvoai_${Stage}'})
+        statements = resources['RuntimeRole']['Properties']['Policies'][0]['PolicyDocument']['Statement']
+        log_group = 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/bedrock-agentcore/runtimes/sarvoai_${Stage}-*'
+        resources_by_action = {
+            action: statement['Resource']
+            for statement in statements
+            for action in ([statement['Action']] if isinstance(statement['Action'], str) else statement['Action'])
+        }
+        self.assertEqual(resources_by_action['logs:CreateLogGroup'], {'Sub': log_group})
+        self.assertEqual(resources_by_action['logs:PutLogEvents'], {'Sub': log_group + ':log-stream:*'})
 
 class FoundationSafety(unittest.TestCase):
     @classmethod
@@ -115,12 +181,13 @@ class FoundationSafety(unittest.TestCase):
             self.assertNotIn(forbidden, types)
 
     def test_buckets_private_encrypted_https_retained(self):
-        for name in ['Documents', 'Artifacts']:
+        for name in ['Documents', 'Artifacts', 'DocumentAccessLogs']:
             bucket = self.resources[name]
             self.assertEqual(bucket['DeletionPolicy'], 'Retain')
             self.assertTrue(all(bucket['Properties']['PublicAccessBlockConfiguration'].values()))
             self.assertIn('BucketEncryption', bucket['Properties'])
-            statement = self.resources[name + 'Https']['Properties']['PolicyDocument']['Statement'][0]
+            policy = self.resources.get(name + 'Https', self.resources.get(name + 'Policy'))
+            statement = policy['Properties']['PolicyDocument']['Statement'][0]
             self.assertEqual(statement['Effect'], 'Deny')
             self.assertEqual(statement['Condition']['Bool']['aws:SecureTransport'], 'false')
         cors = self.resources['Documents']['Properties']['CorsConfiguration']['If'][1]['CorsRules'][0]
@@ -133,6 +200,33 @@ class FoundationSafety(unittest.TestCase):
                        'https://dashboard.sarvodayaconnect.com/', 'https://a.example,']:
             self.assertFalse(pattern.fullmatch(origin), origin)
         self.assertIn('x-amz-checksum-sha256', cors['AllowedHeaders'])
+
+    def test_document_requests_are_logged_to_a_private_expiring_bucket(self):
+        documents = self.resources['Documents']['Properties']
+        self.assertEqual(documents['LoggingConfiguration'], {
+            'DestinationBucketName': {'Ref': 'DocumentAccessLogs'}, 'LogFilePrefix': 'documents/'})
+        logs = self.resources['DocumentAccessLogs']
+        self.assertEqual(logs['UpdateReplacePolicy'], 'Retain')
+        # Log delivery supports SSE-S3 only, and the log bucket never logs itself.
+        self.assertEqual(logs['Properties']['BucketEncryption'], documents['BucketEncryption'])
+        self.assertNotIn('LoggingConfiguration', logs['Properties'])
+        self.assertEqual(logs['Properties']['OwnershipControls'],
+                         {'Rules': [{'ObjectOwnership': 'BucketOwnerEnforced'}]})
+        self.assertEqual(logs['Properties']['VersioningConfiguration'], {'Status': 'Enabled'})
+        rule = logs['Properties']['LifecycleConfiguration']['Rules'][0]
+        self.assertEqual((rule['Status'], rule['ExpirationInDays']), ('Enabled', 90))
+        self.assertEqual(rule['NoncurrentVersionExpiration'], {'NoncurrentDays': 30})
+        statements = self.resources['DocumentAccessLogsPolicy']['Properties']['PolicyDocument']['Statement']
+        self.assertEqual(len(statements), 2)
+        write = statements[1]
+        self.assertEqual(write['Effect'], 'Allow')
+        self.assertEqual(write['Principal'], {'Service': 'logging.s3.amazonaws.com'})
+        self.assertEqual(write['Action'], 's3:PutObject')
+        self.assertEqual(write['Resource'], {'Sub': '${DocumentAccessLogs.Arn}/documents/*'})
+        self.assertEqual(write['Condition']['StringEquals'], {'aws:SourceAccount': {'Ref': 'AWS::AccountId'}})
+        # The writer is the documents bucket itself, by its exact name.
+        source = write['Condition']['ArnLike']['aws:SourceArn']['Sub']
+        self.assertEqual(source.split(':::', 1)[1], documents['BucketName']['Sub'])
 
     def test_cognito_admin_only_public_clients_no_users(self):
         pool = self.resources['UserPool']['Properties']
@@ -191,8 +285,14 @@ class FoundationSafety(unittest.TestCase):
         template = yaml.load(rendered, Loader=TemplateLoader)
         self.assertEqual(set(template['Resources']), {'Documents', 'Artifacts', 'UserPool'})
         for name, resource in template['Resources'].items():
-            self.assertEqual(resource, self.resources[name])
+            expected = self.resources[name]
+            if name == 'Documents':
+                # Import cannot create the log bucket; the UPDATE after it adds logging.
+                expected = {**expected, 'Properties': {
+                    key: value for key, value in expected['Properties'].items() if key != 'LoggingConfiguration'}}
+            self.assertEqual(resource, expected)
             self.assertEqual(resource['DeletionPolicy'], 'Retain')
+        self.assertNotIn('DocumentAccessLogs', rendered)
         self.assertEqual(template['Rules'], self.template['Rules'])
         self.assertNotIn('NatImage', template['Parameters'])
         self.assertNotIn('Outputs', template)

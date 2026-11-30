@@ -37,7 +37,7 @@ Sarvodaya Connect gives authorised Sarvodaya staff a shared place to maintain vi
 | Languages | Shared English/Sinhala/Tamil localization, delivered in phases under [#108](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/108). Sinhala/Tamil remain review drafts; converted screens and build flags are documented in [Localization](docs/localization.md). |
 | SarvoAI | Existing HQ-only API integration with approved read-only tools and a spending ledger. Bedrock invocation was denied at the last owner test despite reported model availability; AWS investigation remains unresolved in the recorded status. |
 | Proposed AI work | LangGraph, AgentCore Runtime and document RAG are a design, not deployed features. |
-| Offline use | Do not assume general offline support. Restoration is tracked in [#125](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/125), [#126](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/126) and [#127](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/127). Verify each workflow against merged code. |
+| Offline use | Rapid assessments are saved on the phone and sent when the app is open and online again ([#125](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/125); see [docs/mobile-offline-assessments.md](docs/mobile-offline-assessments.md)). There is no other offline support yet: the remaining work is tracked in [#126](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/126) and [#127](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/127). Nothing is sent after the app is closed. |
 
 `main` contains merged source. An open PR, a passing build or a diagram does not establish that its changes are deployed. Database migrations, Lambda updates, Amplify builds and mobile releases have separate lifecycles.
 
@@ -410,7 +410,7 @@ flutter run -d DEVICE_ID \
   --dart-define=API_BASE_URL=http://localhost:3001/api/v1
 ```
 
-`localhost` works for an iOS simulator on the Mac hosting the API. Android emulators generally use `10.0.2.2`; physical devices need a reachable host address or a configured development tunnel. For HTTPS TEST/Cognito builds use the values and instructions in [mobile releases](docs/mobile-release.md) and [Cognito setup](docs/cognito-setup.md). Never put AWS keys or a Cognito client secret into the app.
+`localhost` works for an iOS simulator on the Mac hosting the API. Android emulators generally use `10.0.2.2`. Android debug builds allow plain HTTP only to `10.0.2.2`, `localhost` and `127.0.0.1`, so connect a physical Android phone by USB, run `adb reverse tcp:3001 tcp:3001`, and use `http://localhost:3001/api/v1`; a LAN address needs HTTPS. Release builds are HTTPS only. For HTTPS TEST/Cognito builds use the values and instructions in [mobile releases](docs/mobile-release.md) and [Cognito setup](docs/cognito-setup.md). Never put AWS keys or a Cognito client secret into the app.
 
 Sinhala/Tamil drafts are offered in debug builds. Review-only deployed dashboard builds use `SHOW_UNREVIEWED_TRANSLATIONS=true`; review-only mobile releases use `--dart-define=SC_SHOW_UNREVIEWED_TRANSLATIONS=true`. Production/release builds otherwise offer reviewed languages only. See [localization status and review](docs/localization.md).
 
