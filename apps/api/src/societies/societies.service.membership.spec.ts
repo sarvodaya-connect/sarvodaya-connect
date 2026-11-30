@@ -116,8 +116,13 @@ describe('SocietiesService profile, council and membership', () => {
       societyId,
       { latitude: 7.3, longitude: 80.6 },
       officer,
-      // SC-65: a readable entry for the change history.
-      { summary: 'Map location changed', membershipChanged: false },
+      // SC-65: a readable entry for the change history. Moving the pin
+      // clears the old GPS accuracy (#271).
+      {
+        summary: 'Map location changed',
+        membershipChanged: false,
+        locationChanged: true,
+      },
     );
   });
 

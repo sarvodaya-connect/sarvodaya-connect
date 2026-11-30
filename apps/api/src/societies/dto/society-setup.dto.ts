@@ -3,6 +3,7 @@ import {
   IsLatitude,
   IsLongitude,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   Max,
@@ -22,9 +23,14 @@ export class SocietySetupVerifyDto {
 
 /** A location captured by the phone's GPS. */
 export class CapturedLocationDto {
-  @IsLatitude() latitude!: number;
+  // IsLatitude/IsLongitude also accept numeric strings, so require a number.
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @IsLatitude()
+  latitude!: number;
 
-  @IsLongitude() longitude!: number;
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @IsLongitude()
+  longitude!: number;
 
   /** Reported by the phone, in metres. Very coarse readings are refused. */
   @IsNumber({ allowNaN: false, allowInfinity: false })
@@ -38,6 +44,7 @@ export class CapturedLocationDto {
 
 export class SocietySetupCompleteDto extends SocietySetupVerifyDto {
   @IsOptional()
+  @IsObject()
   @ValidateNested()
   @Type(() => CapturedLocationDto)
   location?: CapturedLocationDto;

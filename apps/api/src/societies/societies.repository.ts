@@ -15,6 +15,8 @@ interface ProfileChange {
   summary: string;
   grade?: GradeChange;
   membershipChanged?: boolean;
+  /** Issue #271: the coordinates moved, so the old GPS accuracy and time no longer apply. */
+  locationChanged?: boolean;
 }
 
 /**
@@ -232,6 +234,9 @@ export class SocietiesRepository {
           under18Members: input.under18Members,
           // Issue #143: only a changed membership figure moves this.
           ...(change.membershipChanged ? { membershipUpdatedAt: now } : {}),
+          ...(change.locationChanged
+            ? { locationAccuracyMeters: null, locationCapturedAt: null }
+            : {}),
           societyCode: input.societyCode,
           ...(input.landline !== undefined
             ? { landline: input.landline || null }

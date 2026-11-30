@@ -37,11 +37,15 @@ describe('Issue #271 first-sign-in society setup (PostgreSQL)', () => {
     { user: Record<string, unknown> }
   >;
 
-  const post = (path: string, who: keyof typeof ids, body: object) =>
-    request(app.getHttpServer())
-      .post(`/api/v1${path}`)
-      .set('Authorization', `Bearer ${tokens[who]}`)
-      .send(body);
+  const send =
+    (method: 'post' | 'patch') =>
+    (path: string, who: keyof typeof ids, body: object) =>
+      request(app.getHttpServer())
+        [method](`/api/v1${path}`)
+        .set('Authorization', `Bearer ${tokens[who]}`)
+        .send(body);
+  const post = send('post');
+  const patch = send('patch');
   const me = async (who: keyof typeof ids) =>
     (
       await request(app.getHttpServer())
@@ -168,6 +172,11 @@ describe('Issue #271 first-sign-in society setup (PostgreSQL)', () => {
       societyCode: code.mine,
       location: { latitude: 7.4, longitude: 80.3, accuracyMeters: 25_000 },
     }).expect(400);
+    await complete({
+      societyCode: code.mine,
+      location: { latitude: '7.4', longitude: '80.3', accuracyMeters: 9 },
+    }).expect(400);
+    await complete({ societyCode: code.mine, location: [] }).expect(400);
     const row = await db.society.findUniqueOrThrow({
       where: { id: society.mine },
     });
@@ -221,15 +230,36 @@ describe('Issue #271 first-sign-in society setup (PostgreSQL)', () => {
     expect(again.body.societySetupCompletedAt).toBe(completedAt);
   });
 
-  it('can finish without a location when the phone could not give one', async () => {
-    const done = await post(
-      `/societies/${society.other}/first-login/complete`,
-      'second',
-      { societyCode: code.other },
-    ).expect(200);
-    expect((await me('second')).societySetupCompletedAt).toBe(
-      done.body.societySetupCompletedAt,
+  it('keeps the GPS accuracy for other edits and drops it when the location is moved by hand', async () => {
+    const location = async () =>
+      (
+        await request(app.getHttpServer())
+          .get(`/api/v1/societies/${society.mine}`)
+          .set('Authorization', `Bearer ${tokens.officer}`)
+          .expect(200)
+      ).body.location;
+    const profile = `/societies/${society.mine}/profile`;
+    await patch(profile, 'officer', { village: 'Fictional Ela' }).expect(200);
+    expect(await location()).toMatchObject({ accuracyMeters: 12.4 });
+    await patch(profile, 'officer', { latitude: 7.5, longitude: 80.4 }).expect(
+      200,
     );
+    const moved = await location();
+    expect(moved).toMatchObject({ latitude: 7.5, longitude: 80.4 });
+    expect(moved).not.toHaveProperty('accuracyMeters');
+    expect(moved).not.toHaveProperty('capturedAt');
+  });
+
+  it('can finish without a location when the phone could not give one', async () => {
+    // Two taps at once still agree on a single completion time.
+    const finish = () =>
+      post(`/societies/${society.other}/first-login/complete`, 'second', {
+        societyCode: code.other,
+      }).expect(200);
+    const [first, second] = await Promise.all([finish(), finish()]);
+    const completedAt = first.body.societySetupCompletedAt;
+    expect(second.body.societySetupCompletedAt).toBe(completedAt);
+    expect((await me('second')).societySetupCompletedAt).toBe(completedAt);
     const row = await db.society.findUniqueOrThrow({
       where: { id: society.other },
     });

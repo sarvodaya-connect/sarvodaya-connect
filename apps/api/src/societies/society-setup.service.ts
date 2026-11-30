@@ -104,21 +104,22 @@ export class SocietySetupService {
             },
           });
         }
+        // Only set the time when it is still empty. A concurrent request
+        // waits on the row lock, then matches nothing and reads the first
+        // request's time, so every caller gets the same answer.
+        await tx.platformAccount.updateMany({
+          where: { id: principal.id, societySetupCompletedAt: null },
+          data: { societySetupCompletedAt: now },
+        });
         const account = await tx.platformAccount.findUnique({
           where: { id: principal.id },
           select: { societySetupCompletedAt: true },
         });
-        if (account?.societySetupCompletedAt) {
-          return {
-            societySetupCompletedAt:
-              account.societySetupCompletedAt.toISOString(),
-          };
-        }
-        await tx.platformAccount.update({
-          where: { id: principal.id },
-          data: { societySetupCompletedAt: now },
-        });
-        return { societySetupCompletedAt: now.toISOString() };
+        return {
+          societySetupCompletedAt: (
+            account?.societySetupCompletedAt ?? now
+          ).toISOString(),
+        };
       }),
     );
   }

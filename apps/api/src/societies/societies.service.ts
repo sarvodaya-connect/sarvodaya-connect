@@ -706,6 +706,8 @@ export class SocietiesService {
     memberSplit(input, current);
     checkUnder18(input, current);
     const membershipChanged = changesMembership(input, current);
+    const locationChanged =
+      latitude !== current.latitude || longitude !== current.longitude;
     if (input.landline) {
       const landline = normaliseLandline(input.landline);
       if (!landline) {
@@ -735,6 +737,7 @@ export class SocietiesService {
     await this.repository.updateProfile(id, profile, principal, {
       summary,
       membershipChanged,
+      ...(locationChanged ? { locationChanged } : {}),
       ...(grade ? { grade } : {}),
     });
     return this.getById(id, principal);
