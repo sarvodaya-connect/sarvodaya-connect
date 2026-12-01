@@ -5,9 +5,11 @@
  */
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import request from 'supertest';
 
 import { AppModule } from '../../src/app.module.js';
 import { ApiExceptionFilter } from '../../src/common/api-exception.filter.js';
+import { PrismaService } from '../../src/prisma/prisma.service.js';
 
 export async function createDbTestApp(): Promise<INestApplication> {
   const module = await Test.createTestingModule({
@@ -25,4 +27,28 @@ export async function createDbTestApp(): Promise<INestApplication> {
   app.useGlobalFilters(new ApiExceptionFilter());
   await app.init();
   return app;
+}
+
+/**
+ * Signs each test account in over HTTP with the shared test password and
+ * returns its token, by the same keys.
+ */
+export async function signInAll<K extends string>(
+  app: INestApplication,
+  ids: Record<K, string>,
+  password = 'test-password-123',
+): Promise<Record<K, string>> {
+  const db = app.get(PrismaService);
+  const tokens = {} as Record<K, string>;
+  for (const key of Object.keys(ids) as K[]) {
+    const { username } = await db.platformAccount.findUniqueOrThrow({
+      where: { id: ids[key] },
+    });
+    const login = await request(app.getHttpServer())
+      .post('/api/v1/identity/login')
+      .send({ username, password })
+      .expect(201);
+    tokens[key] = login.body.token;
+  }
+  return tokens;
 }
