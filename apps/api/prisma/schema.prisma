@@ -119,6 +119,7 @@ model Society {
   emergencyEvidence      EmergencyEvidence[]
   // Issue #145: businesses the society itself operates.
   businesses             SocietyBusiness[]
+  memberBusinesses       MemberBusiness[]
   createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -962,6 +963,39 @@ enum ProductionMeasurement {
   ESTIMATED
 
   @@map("production_measurement")
+}
+
+// Issue #274: a business run by a society member, apart from the society's
+// own businesses. The member's NIC is stored only encrypted (AES-256-GCM, as
+// for Council members); lists and logs use the last four characters.
+model MemberBusiness {
+  id                  String         @id @db.Uuid
+  societyId           String         @map("society_id") @db.Uuid
+  society             Society        @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  name                String         @db.VarChar(150)
+  memberName          String         @map("member_name") @db.VarChar(150)
+  memberNicCiphertext String         @map("member_nic_ciphertext")
+  memberNicLastFour   String         @map("member_nic_last_four") @db.VarChar(4)
+  industry            String         @db.VarChar(40)
+  otherIndustry       String?        @map("other_industry") @db.VarChar(150)
+  // Product codes from the catalogue; OTHER needs `otherProduct`.
+  products            String[]       @default([])
+  otherProduct        String?        @map("other_product") @db.VarChar(150)
+  description         String?        @db.VarChar(500)
+  status              BusinessStatus @default(OPERATING)
+  closedAt            DateTime?      @map("closed_at") @db.Timestamptz(3)
+  // Raised on every change; an update naming an older version is refused.
+  version             Int            @default(1)
+  createdById         String         @map("created_by_id") @db.VarChar(64)
+  createdByName       String         @map("created_by_name") @db.VarChar(150)
+  createdByRole       String?        @map("created_by_role") @db.VarChar(40)
+  updatedByName       String?        @map("updated_by_name") @db.VarChar(150)
+  updatedByRole       String?        @map("updated_by_role") @db.VarChar(40)
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([societyId])
+  @@map("member_businesses")
 }
 
 model SocietyBusiness {

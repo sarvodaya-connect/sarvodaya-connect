@@ -13,6 +13,8 @@ describe('Village Economic Profile catalogue (issue #145)', () => {
     const contracts = (await import(source)) as Record<string, unknown>;
     for (const name of [
       'ECONOMY_INDUSTRIES',
+      'ECONOMY_INDUSTRY_GROUPS',
+      'ECONOMY_INDUSTRY_ICONS',
       'BUSINESS_STATUSES',
       'PRODUCTION_UNITS',
       'ECONOMY_PRODUCTS',
@@ -22,6 +24,18 @@ describe('Village Economic Profile catalogue (issue #145)', () => {
       'MAX_SEASON_DAYS',
     ] as const)
       expect(api[name], name).toEqual(contracts[name]);
+  });
+
+  it('puts every industry in exactly one picker group, with an icon (issue #274)', () => {
+    const grouped = api.ECONOMY_INDUSTRY_GROUPS.flatMap(
+      (group) => group.industries as readonly string[],
+    );
+    expect([...grouped].sort()).toEqual([...api.ECONOMY_INDUSTRIES].sort());
+    expect(new Set(grouped).size).toBe(grouped.length);
+    for (const industry of api.ECONOMY_INDUSTRIES)
+      expect(api.ECONOMY_INDUSTRY_ICONS[industry], industry).toMatch(
+        /^[a-z-]+$/,
+      );
   });
 
   it('gives every standard product one known unit, and services count jobs', () => {
