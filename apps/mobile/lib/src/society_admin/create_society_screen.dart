@@ -61,6 +61,7 @@ class _CreateSocietyScreenState extends State<CreateSocietyScreen> {
   ];
   Future<CreationOptions>? _options;
   CreationOptions? _loaded;
+  var _optionsFailed = false;
   String? _districtId;
   String _grade = 'C';
   GeoLocation? _location;
@@ -90,18 +91,26 @@ class _CreateSocietyScreenState extends State<CreateSocietyScreen> {
     final options = DemoScope.read(context).societyAdmin.fetchCreationOptions();
     // The first load happens before the first build, so it needs no rebuild.
     if (rebuild) {
-      setState(() => _options = options);
+      setState(() {
+        _options = options;
+        _optionsFailed = false;
+      });
     } else {
       _options = options;
     }
-    options.then((loaded) {
-      if (!mounted) return;
-      setState(() {
-        _loaded = loaded;
-        // A District Manager's district is fixed.
-        _districtId ??= loaded.fixedDistrict?.id;
-      });
-    }, onError: (_) {});
+    options.then(
+      (loaded) {
+        if (!mounted) return;
+        setState(() {
+          _loaded = loaded;
+          // A District Manager's district is fixed.
+          _districtId ??= loaded.fixedDistrict?.id;
+        });
+      },
+      onError: (_) {
+        if (mounted) setState(() => _optionsFailed = true);
+      },
+    );
   }
 
   @override
@@ -254,7 +263,29 @@ class _CreateSocietyScreenState extends State<CreateSocietyScreen> {
   @override
   Widget build(BuildContext context) {
     final loaded = _loaded;
-    if (loaded != null && loaded.blockedForNoSpc) {
+    // Nothing to type into until it is known what this person may create,
+    // so the form never gives way to the no-SPC message mid-entry.
+    if (loaded == null) {
+      return Scaffold(
+        appBar: recordFormAppBar(
+          context,
+          title: _l.adminCreateTitle,
+          subtitle: _l.adminStep1,
+        ),
+        body: _optionsFailed
+            ? StateMessage(
+                icon: Icons.error_outline,
+                tone: StateTone.error,
+                isAlert: true,
+                title: _l.adminDistrictsError,
+                message: _l.adminCheckConnection,
+                primaryLabel: _l.commonTryAgain,
+                onPrimary: _load,
+              )
+            : LoadingSkeleton(label: _l.adminLoadingDistricts),
+      );
+    }
+    if (loaded.blockedForNoSpc) {
       // V6 DM07a: no SPC could be assigned, so the form is not offered.
       final district = loaded.districts.isEmpty
           ? ''
@@ -306,65 +337,31 @@ class _CreateSocietyScreenState extends State<CreateSocietyScreen> {
             _field(_local, _l.adminNameLocal),
             FieldLabel(
               _l.adminDistrict,
-              required: loaded?.fixedDistrict == null,
+              required: loaded.fixedDistrict == null,
             ),
-            FutureBuilder<CreationOptions>(
-              future: _options,
-              builder: (context, snapshot) {
-                final fixed = snapshot.data?.fixedDistrict;
-                if (fixed != null) {
-                  return _FixedValue(
-                    value: fixed.name,
-                    hint: _l.adminDistrictFixedHint,
-                  );
-                }
-                if (snapshot.hasError) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _l.adminDistrictsError,
-                            style: RecordStyle.caption,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: _load,
-                          child: Text(_l.commonTryAgain),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                final districts =
-                    snapshot.data?.districts ?? const <DistrictChoice>[];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _districtId,
-                    isExpanded: true,
-                    hint: Text(
-                      snapshot.connectionState == ConnectionState.done
-                          ? _l.adminChooseDistrict
-                          : _l.adminLoadingDistricts,
-                    ),
-                    decoration: changedDecoration(
-                      changed: false,
-                      error: _submitted ? errors['district'] : null,
-                    ),
-                    items: [
-                      for (final district in districts)
-                        DropdownMenuItem(
-                          value: district.id,
-                          child: Text(district.name),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _districtId = value),
+            if (loaded.fixedDistrict case final fixed?)
+              _FixedValue(value: fixed.name, hint: _l.adminDistrictFixedHint)
+            else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: DropdownButtonFormField<String>(
+                  initialValue: _districtId,
+                  isExpanded: true,
+                  hint: Text(_l.adminChooseDistrict),
+                  decoration: changedDecoration(
+                    changed: false,
+                    error: _submitted ? errors['district'] : null,
                   ),
-                );
-              },
-            ),
+                  items: [
+                    for (final district in loaded.districts)
+                      DropdownMenuItem(
+                        value: district.id,
+                        child: Text(district.name),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => _districtId = value),
+                ),
+              ),
             _field(_ds, _l.adminDs, errorKey: 'ds', required: true),
             _field(_gn, _l.adminGn),
             _field(
@@ -387,11 +384,8 @@ class _CreateSocietyScreenState extends State<CreateSocietyScreen> {
               keyboard: TextInputType.phone,
               hint: _l.editLandlineHint,
             ),
-            FieldLabel(
-              _l.adminStartingGrade,
-              required: loaded?.canSetGrade != false,
-            ),
-            if (loaded != null && !loaded.canSetGrade)
+            FieldLabel(_l.adminStartingGrade, required: loaded.canSetGrade),
+            if (!loaded.canSetGrade)
               // Issue #272: no grade field, so nothing for the API to refuse.
               _FixedValue(
                 value: _l.gradeFull(loaded.startingGrade),

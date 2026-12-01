@@ -45,7 +45,11 @@ List<ExcoMember> _fullExco({
 }
 
 class _FakeAdmin implements SocietyAdminApi {
-  _FakeAdmin({this.refuseCreate, this.options = hqOptions});
+  _FakeAdmin({
+    this.refuseCreate,
+    this.options = hqOptions,
+    this.failOptions = 0,
+  });
 
   static const hqOptions = CreationOptions(
     districts: [DistrictChoice(id: 'd1', name: 'Kurunegala', coordinators: 2)],
@@ -54,11 +58,22 @@ class _FakeAdmin implements SocietyAdminApi {
 
   final SocietyRecordException? refuseCreate;
   final CreationOptions options;
+
+  /// How many option loads fail before one succeeds.
+  int failOptions;
+  int optionLoads = 0;
   NewSociety? created;
   ({String deputy, String coordinator, String officer})? assigned;
 
   @override
-  Future<CreationOptions> fetchCreationOptions() async => options;
+  Future<CreationOptions> fetchCreationOptions() async {
+    optionLoads++;
+    if (failOptions > 0) {
+      failOptions--;
+      throw const SocietyRecordException('offline', offline: true);
+    }
+    return options;
+  }
 
   @override
   Future<String> createSociety(NewSociety society) async {
@@ -388,6 +403,47 @@ void main() {
       expect(admin.created, isNull);
     });
 
+    testWidgets('the form waits for the options, with a retry', (tester) async {
+      final admin = _FakeAdmin(options: dmOptions, failOptions: 1);
+      await _pump(tester, dmStore(admin), const CreateSocietyScreen());
+      // Nothing to type into while it is not known what may be created.
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('The districts could not be loaded.'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsWidgets);
+      expect(
+        find.text('You create societies in your own district.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the DM can assign staff later from their own society only', (
+      tester,
+    ) async {
+      final admin = _FakeAdmin(options: dmOptions);
+      // Pahala Kosgama is in the DM's district (Kurunegala).
+      await _pump(
+        tester,
+        dmStore(admin),
+        const SocietyRecordScreen(societyId: 'society-pahala-kosgama'),
+      );
+      final assign = find.byKey(const ValueKey('overview.assignStaff'));
+      await tester.ensureVisible(assign);
+      await tester.tap(assign);
+      await tester.pumpAndSettle();
+      expect(find.byType(AssignStaffScreen), findsOneWidget);
+
+      // A DDM, even assigned to it, cannot.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(
+        tester,
+        dmStore(admin, role: UserRole.deputyDistrictManager),
+        const SocietyRecordScreen(societyId: 'society-pahala-kosgama'),
+      );
+      expect(find.byKey(const ValueKey('overview.assignStaff')), findsNothing);
+    });
+
     testWidgets('only the DM gets Create society and the guidance, once', (
       tester,
     ) async {
@@ -403,10 +459,13 @@ void main() {
       await tester.tap(find.text('Got it'));
       await tester.pumpAndSettle();
       expect(find.text('New: create and assign societies'), findsNothing);
-      // Opening the screen again does not bring it back for this account.
+      // Opening the screen again does not bring it back for this account,
+      // and nothing is loaded for a guide that will not show.
+      final loads = admin.optionLoads;
       await tester.pumpWidget(const SizedBox.shrink());
       await _pump(tester, store, const DistrictSocietiesScreen());
       expect(find.text('New: create and assign societies'), findsNothing);
+      expect(admin.optionLoads, loads);
 
       // A DDM's societies screen offers neither.
       await tester.pumpWidget(const SizedBox.shrink());

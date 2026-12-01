@@ -724,8 +724,26 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
       );
       for (const role of ['ddm', 'spc2'] as const)
         await call('post', '/societies', tokens[role], dmSociety).expect(403);
+      // A grade of null is still a grade (it must not become C quietly).
+      await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        grade: null,
+      }).expect(403);
+      // Exco seats with NICs: refused before anything is saved, so a retry
+      // never meets "S number already used".
+      const withExco = await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        council: council().slice(0, 1),
+      }).expect(403);
+      expect(withExco.body.error.message).toContain(
+        'Only HQ can send Exco members',
+      );
       // HQ still creates anywhere, but must choose the grade.
       await call('post', '/societies', tokens.hq, dmSociety).expect(400);
+      await call('post', '/societies', tokens.hq, {
+        ...dmSociety,
+        grade: null,
+      }).expect(400);
       expect(
         await db.society.count({ where: { societyCode: `SD-${suffix}` } }),
       ).toBe(0);

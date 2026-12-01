@@ -264,10 +264,19 @@ export class SocietyAdminService {
       throw new ForbiddenException(
         'You can create societies only in your own district',
       );
+    // `null` counts as sent: @IsOptional lets it past the grade check.
     if (!hq && input.grade !== undefined)
       throw new ForbiddenException("Only HQ sets a society's grade");
-    if (hq && input.grade === undefined)
+    if (hq && input.grade == null)
       throw new BadRequestException('Choose the starting grade');
+    // Exco seats (with NICs) on a new society are an older HQ client's
+    // shortcut. A District Manager's society gets its Exco from the Society
+    // Officer assigned to it, and the NIC vault would refuse a DM only after
+    // the society was saved, so refuse before anything is written.
+    if (!hq && input.council !== undefined)
+      throw new ForbiddenException(
+        'Only HQ can send Exco members with a new society. The Society Officer you assign enters the Exco.',
+      );
     const grade = input.grade ?? DM_STARTING_GRADE;
     const code = input.societyCode.trim().toUpperCase();
     const existing = await this.prisma.society.findUnique({

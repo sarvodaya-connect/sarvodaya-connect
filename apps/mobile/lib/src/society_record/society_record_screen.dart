@@ -6,6 +6,7 @@ import '../l10n/record_l10n.dart';
 import '../models/society.dart';
 import '../models/user.dart';
 import '../motion/app_motion.dart';
+import '../society_admin/assign_staff_screen.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/street_map.dart';
@@ -400,6 +401,29 @@ class _OverviewTab extends StatelessWidget {
             if (!viewOnly) ...[
               const SizedBox(height: 8),
               LockedNote(l.recAssignedByHq),
+            ],
+            // Issue #272: HQ, or the District Manager for this district, can
+            // assign or change the staff, for example to finish later what
+            // was left after creating the society.
+            if (canAssignStaffHere(DemoScope.of(context).user, record)) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const ValueKey('overview.assignStaff'),
+                onPressed: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AssignStaffScreen(
+                        societyId: record.id,
+                        societyName: record.nameEn,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.manage_accounts_outlined, size: 18),
+                label: Text(
+                  officer == null ? l.summAssignStaff : l.summChangeStaff,
+                ),
+              ),
             ],
           ],
         ),
@@ -1652,4 +1676,14 @@ class _HistoryTabState extends State<_HistoryTab> {
       ],
     );
   }
+}
+
+/// Issue #272: HQ assigns staff anywhere; a District Manager only in their
+/// own district. The server checks again.
+bool canAssignStaffHere(AuthenticatedUser? user, SocietyRecord record) {
+  if (user == null) return false;
+  if (user.roles.contains(UserRole.hqAdmin)) return true;
+  return user.roles.contains(UserRole.districtManager) &&
+      record.districtId != null &&
+      user.districtIds.contains(record.districtId);
 }

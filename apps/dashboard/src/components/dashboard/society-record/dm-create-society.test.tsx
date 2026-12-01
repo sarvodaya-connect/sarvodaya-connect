@@ -111,6 +111,20 @@ describe("assigning staff as a District Manager", () => {
 });
 
 describe("first-use guidance", () => {
+  it("still hides after Got It when the browser blocks storage", async () => {
+    const user = userEvent.setup();
+    const blocked = () => {
+      throw new Error("blocked");
+    };
+    const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
+    const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
+    render(<CreateSocietyGuide viewerId="blocked-1" />);
+    await user.click(screen.getByRole("button", { name: "Got It" }));
+    expect(screen.queryByRole("heading", { name: "New: Create and Assign Societies" })).not.toBeInTheDocument();
+    get.mockRestore();
+    set.mockRestore();
+  });
+
   beforeEach(() => window.localStorage.clear());
 
   it("explains the steps once, then stays dismissed for that person", async () => {

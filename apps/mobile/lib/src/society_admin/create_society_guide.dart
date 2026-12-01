@@ -25,8 +25,14 @@ class _CreateSocietyGuideState extends State<CreateSocietyGuide> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.forDistrictManager) {
-      _options ??= DemoScope.read(context).societyAdmin.fetchCreationOptions();
+    // Only a DM still to see the guide needs the district, so a dismissed
+    // guide never makes a request whose failure nothing would handle.
+    final store = DemoScope.read(context);
+    final user = store.user;
+    if (widget.forDistrictManager &&
+        user != null &&
+        !store.createGuide.seen(user.id)) {
+      _options ??= store.societyAdmin.fetchCreationOptions();
     }
   }
 

@@ -8,7 +8,11 @@ import { Icon } from "../icon";
 
 const KEY = "sc_guide_create_societies_v1";
 
+// Dismissals this session, so Got It works even where storage is blocked.
+const dismissed = new Set<string>();
+
 const read = (viewerId: string) => {
+  if (dismissed.has(viewerId)) return true;
   try {
     return window.localStorage.getItem(`${KEY}:${viewerId}`) === "seen";
   } catch {
@@ -47,6 +51,7 @@ export function CreateSocietyGuide({ viewerId, district }: { viewerId: string; d
       <button
         className="rounded-button border border-current px-3 py-1.5 text-[12px] font-semibold"
         onClick={() => {
+          dismissed.add(viewerId);
           try {
             window.localStorage.setItem(`${KEY}:${viewerId}`, "seen");
           } catch {
