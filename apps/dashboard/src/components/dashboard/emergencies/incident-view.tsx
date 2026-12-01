@@ -194,27 +194,32 @@ export function IncidentTiles({ totals, t = ENGLISH }: { totals: EmergencyTotals
   );
 }
 
-/** V5 D31 / IR01 "Rapid assessments received". HQ sees houses and road; roles see the shorter table. */
-export function AssessmentsTable({ rows, wide, incidentId, emptyText, t = ENGLISH }: { rows: EmergencySocietyRow[]; wide: boolean; incidentId: string; emptyText: string } & WithT) {
-  if (!rows.length) return <p className="rounded-lg bg-surface-muted px-3 py-3 text-[12.5px] text-ink-soft">{emptyText}</p>;
-  const number = (value: number) => formatNumber(t.locale, value);
-  const th = "px-3 py-2.5 text-left text-[11px] font-medium text-muted";
-  const td = "px-3 py-3 text-[12.5px] text-ink";
+const th = "px-3 py-2.5 text-left text-[11px] font-medium text-muted";
+const td = "px-3 py-3 text-[12.5px] text-ink";
+
+/** A bordered table that scrolls sideways on narrow screens. Headings that are `false` are left out. */
+function IncidentTable({ headings, children }: { headings: (string | false)[]; children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full border-collapse text-left">
         <thead className="bg-surface-muted">
           <tr>
-            <th className={th} scope="col">{t("em.col.society")}</th>
-            <th className={th} scope="col">{t("em.col.status")}</th>
-            <th className={th} scope="col">{t("em.col.familiesPeople")}</th>
-            {wide && <th className={th} scope="col">{t("em.col.housesFullPart")}</th>}
-            <th className={th} scope="col">{t("em.col.topNeeds")}</th>
-            {wide && <th className={th} scope="col">{t("em.col.road")}</th>}
-            <th className={th} scope="col">{t("em.col.lastReceived")}</th>
+            {headings.map((heading, index) => heading !== false && <th className={th} key={`${index}-${heading}`} scope="col">{heading}</th>)}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line-soft">
+        <tbody className="divide-y divide-line-soft">{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+/** V5 D31 / IR01 "Rapid assessments received". HQ sees houses and road; roles see the shorter table. */
+export function AssessmentsTable({ rows, wide, incidentId, emptyText, t = ENGLISH }: { rows: EmergencySocietyRow[]; wide: boolean; incidentId: string; emptyText: string } & WithT) {
+  if (!rows.length) return <p className="rounded-lg bg-surface-muted px-3 py-3 text-[12.5px] text-ink-soft">{emptyText}</p>;
+  const number = (value: number) => formatNumber(t.locale, value);
+  const headings = [t("em.col.society"), t("em.col.status"), t("em.col.familiesPeople"), wide && t("em.col.housesFullPart"), t("em.col.topNeeds"), wide && t("em.col.road"), t("em.col.lastReceived")];
+  return (
+    <IncidentTable headings={headings}>
           {rows.map((row) => (
             <tr key={row.society.id}>
               <td className={td}>
@@ -240,28 +245,14 @@ export function AssessmentsTable({ rows, wide, incidentId, emptyText, t = ENGLIS
               </td>
             </tr>
           ))}
-        </tbody>
-      </table>
-    </div>
+    </IncidentTable>
   );
 }
 
 export function ByDistrictTable({ totals, t = ENGLISH }: { totals: EmergencyTotals } & WithT) {
   const number = (value: number) => formatNumber(t.locale, value);
-  const th = "px-3 py-2.5 text-left text-[11px] font-medium text-muted";
-  const td = "px-3 py-3 text-[12.5px] text-ink";
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
-      <table className="w-full border-collapse text-left">
-        <thead className="bg-surface-muted">
-          <tr>
-            <th className={th} scope="col">{t("em.col.district")}</th>
-            <th className={th} scope="col">{t("em.col.inArea")}</th>
-            <th className={th} scope="col">{t("em.state.AFFECTED")}</th>
-            <th className={th} scope="col">{t("em.state.NOT_ASSESSED")}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line-soft">
+    <IncidentTable headings={[t("em.col.district"), t("em.col.inArea"), t("em.state.AFFECTED"), t("em.state.NOT_ASSESSED")]}>
           {totals.byDistrict.map((row) => (
             <tr key={row.districtId}>
               <td className={td}>{row.name}</td>
@@ -270,9 +261,7 @@ export function ByDistrictTable({ totals, t = ENGLISH }: { totals: EmergencyTota
               <td className={td}>{number(row.notAssessed)}</td>
             </tr>
           ))}
-        </tbody>
-      </table>
-    </div>
+    </IncidentTable>
   );
 }
 
@@ -436,8 +425,6 @@ export function SituationReportDocument({ report, t: tr = ENGLISH }: { report: E
   const number = (value: number) => formatNumber(tr.locale, value);
   const { snapshot, incident } = report;
   const t = snapshot.totals;
-  const th = "px-3 py-2.5 text-left text-[11px] font-medium text-muted";
-  const td = "px-3 py-3 text-[12.5px] text-ink";
   const asOf = shortDateTime(report.asOf, tr);
   return (
     <article className="situation-report mx-auto flex w-full max-w-[840px] flex-col gap-4 rounded-card border border-line bg-surface px-6 py-8 md:px-10" id="situation-report">
@@ -468,29 +455,9 @@ export function SituationReportDocument({ report, t: tr = ENGLISH }: { report: E
       </div>
       {report.summary && <p className="whitespace-pre-wrap text-[12.5px] text-ink">{report.summary}</p>}
       <h3 className="text-[13px] font-bold text-ink">{tr("em.report.byDistrict")}</h3>
-      <div className="overflow-x-auto rounded-lg border border-line">
-        <table className="w-full border-collapse text-left">
-          <thead className="bg-surface-muted">
-            <tr>
-              {(
-                [
-                  "em.col.district",
-                  "em.col.inArea",
-                  "em.state.AFFECTED",
-                  "em.state.CRITICAL",
-                  "em.col.families",
-                  "em.col.people",
-                  "em.col.housesFullPart",
-                  "em.state.NOT_ASSESSED",
-                ] as const
-              )
-                .map((key) => tr(key))
-                .map((h) => (
-                <th className={th} key={h} scope="col">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line-soft">
+      <IncidentTable
+        headings={(["em.col.district", "em.col.inArea", "em.state.AFFECTED", "em.state.CRITICAL", "em.col.families", "em.col.people", "em.col.housesFullPart", "em.state.NOT_ASSESSED"] as const).map((key) => tr(key))}
+      >
             {snapshot.byDistrict.map((row) => (
               <tr key={row.districtId}>
                 <td className={td}>{row.name}</td>
@@ -513,21 +480,10 @@ export function SituationReportDocument({ report, t: tr = ENGLISH }: { report: E
               <td className={td}>{number(t.housesFully)} / {number(t.housesPartly)}</td>
               <td className={td}>{number(t.notAssessed)}</td>
             </tr>
-          </tbody>
-        </table>
-      </div>
+      </IncidentTable>
       <h3 className="text-[13px] font-bold text-ink">{tr("em.report.actions")}</h3>
       {snapshot.items.length ? (
-        <div className="overflow-x-auto rounded-lg border border-line">
-          <table className="w-full border-collapse text-left">
-            <thead className="bg-surface-muted">
-              <tr>
-                {[tr("em.col.item"), tr("em.action.NEEDED"), tr("em.action.DELIVERED"), tr("em.col.helpingSocieties")].map((h) => (
-                  <th className={th} key={h} scope="col">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-soft">
+        <IncidentTable headings={[tr("em.col.item"), tr("em.action.NEEDED"), tr("em.action.DELIVERED"), tr("em.col.helpingSocieties")]}>
               {snapshot.items.map((item) => (
                 <tr key={`${item.need}-${item.title}-${item.unit}`}>
                   <td className={td}>{item.title}</td>
@@ -536,9 +492,7 @@ export function SituationReportDocument({ report, t: tr = ENGLISH }: { report: E
                   <td className={td}>{number(item.helpingSocieties)}</td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
+        </IncidentTable>
       ) : (
         <p className="text-[12.5px] text-ink-soft">{tr("em.report.noActions")}</p>
       )}

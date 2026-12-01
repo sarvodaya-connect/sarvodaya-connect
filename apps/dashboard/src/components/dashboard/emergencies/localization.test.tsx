@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type {
-  EmergencyIncidentSummary,
   EmergencyResponseAction,
   EmergencySituationReport,
   EmergencySocietyRow,
@@ -18,6 +17,7 @@ import { I18nProvider } from "@/i18n/provider";
 import { createTranslator, type Messages } from "@/i18n/translate";
 import { dueLine, needsLine, openedByLine } from "@/lib/emergency-format";
 
+import { incident, now, society, totals as baseTotals } from "./incident-fixtures.test-helper";
 import { AssessmentWizard } from "./incident-forms";
 import {
   ActionsBoard,
@@ -45,44 +45,9 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-const now = new Date("2026-10-26T03:30:00Z");
-const society = (id: string, name: string) => ({ id, name, code: `S-${id}`, districtName: "Kurunegala" });
-
-const incident: EmergencyIncidentSummary = {
-  id: "inc-1",
-  reference: "INC-2026-09",
-  title: "Floods — North Western",
-  type: "FLOOD",
-  status: "ACTIVE",
-  description: "",
-  message: "",
-  areaDistricts: [
-    { id: "d1", name: "Kurunegala" },
-    { id: "d2", name: "Puttalam" },
-  ],
-  reportingSociety: society("s1", "Pahala Kosgama SSS"),
-  openedBy: { name: "N. Wijesinghe", role: "SOCIETY_OFFICER" },
-  startedAt: "2026-10-25T00:40:00Z",
-  openedAt: "2026-10-25T00:40:00Z",
-  assessmentsDueAt: "2026-10-27T12:30:00Z",
-  closedAt: null,
-  closedBy: null,
-  societiesInArea: 151,
-  assessed: 96,
-};
-
+/** The shared fixtures, with a district and an urgent need filled in. */
 const totals: EmergencyTotals = {
-  societiesInArea: 151,
-  assessed: 96,
-  notAssessed: 55,
-  affected: 38,
-  critical: 4,
-  families: 1240,
-  people: 4610,
-  housesFully: 36,
-  housesPartly: 412,
-  actions: 23,
-  actionsDelivered: 9,
+  ...baseTotals,
   byDistrict: [{ districtId: "d1", name: "Kurunegala", inArea: 151, affected: 38, critical: 4, families: 1240, people: 4610, housesFully: 36, housesPartly: 412, notAssessed: 55 }],
   needs: [{ need: "DRINKING_WATER", societies: 12 }],
 };
