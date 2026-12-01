@@ -1,3 +1,4 @@
+import { applyDecorators } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -39,125 +40,106 @@ const nic = ({ value }: { value: unknown }) =>
 
 const MAX_VERSION = 2_147_483_647;
 
+/*
+ * Each field's rules, written once and used by both the add and the edit
+ * request. `optional` is true for edits, where only the fields sent change.
+ */
+const maybe = (optional: boolean) => (optional ? [IsOptional()] : []);
+
+const Name = (message: string, optional = false) =>
+  applyDecorators(
+    ...maybe(optional),
+    Transform(trim),
+    IsString(),
+    MinLength(2, { message }),
+    MaxLength(150),
+  );
+
+const MemberNic = (optional = false) =>
+  applyDecorators(
+    ...maybe(optional),
+    Transform(nic),
+    IsString(),
+    Matches(NIC_PATTERN, {
+      message: "Enter the member's NIC: 9 digits and V or X, or 12 digits",
+    }),
+  );
+
+const Industry = (optional = false) =>
+  applyDecorators(
+    ...maybe(optional),
+    IsIn(ECONOMY_INDUSTRIES, { message: 'Choose an industry from the list' }),
+  );
+
+/** Optional text, stored as nothing when empty. */
+const OptionalText = (max: number) =>
+  applyDecorators(
+    IsOptional(),
+    Transform(trimOrNull),
+    IsString(),
+    MaxLength(max),
+  );
+
+const Products = () =>
+  applyDecorators(
+    IsOptional(),
+    IsArray(),
+    ArrayUnique(),
+    ArrayMaxSize(20),
+    IsIn(ECONOMY_PRODUCT_CODES, {
+      each: true,
+      message: 'Choose products or items from the list',
+    }),
+  );
+
+const Status = () => applyDecorators(IsOptional(), IsIn(BUSINESS_STATUSES));
+
+const BUSINESS_NAME = 'Enter the business name';
+const MEMBER_NAME = "Enter the member's name";
+
 /** Issue #274: POST /societies/:id/member-businesses */
 export class MemberBusinessInputDto {
-  @Transform(trim)
-  @IsString()
-  @MinLength(2, { message: 'Enter the business name' })
-  @MaxLength(150)
-  name!: string;
+  @Name(BUSINESS_NAME) name!: string;
 
-  @Transform(trim)
-  @IsString()
-  @MinLength(2, { message: "Enter the member's name" })
-  @MaxLength(150)
-  memberName!: string;
+  @Name(MEMBER_NAME) memberName!: string;
 
-  @Transform(nic)
-  @IsString()
-  @Matches(NIC_PATTERN, {
-    message: "Enter the member's NIC: 9 digits and V or X, or 12 digits",
-  })
-  memberNic!: string;
+  @MemberNic() memberNic!: string;
 
-  @IsIn(ECONOMY_INDUSTRIES, { message: 'Choose an industry from the list' })
-  industry!: EconomyIndustry;
+  @Industry() industry!: EconomyIndustry;
 
   /** Required when the industry is OTHER. */
-  @IsOptional()
-  @Transform(trimOrNull)
-  @IsString()
-  @MaxLength(150)
-  otherIndustry?: string | null;
+  @OptionalText(150) otherIndustry?: string | null;
 
-  @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @ArrayMaxSize(20)
-  @IsIn(ECONOMY_PRODUCT_CODES, {
-    each: true,
-    message: 'Choose products or items from the list',
-  })
-  products?: string[];
+  @Products() products?: string[];
 
   /** Required when OTHER is one of the products. */
-  @IsOptional()
-  @Transform(trimOrNull)
-  @IsString()
-  @MaxLength(150)
-  otherProduct?: string | null;
+  @OptionalText(150) otherProduct?: string | null;
 
-  @IsOptional()
-  @Transform(trimOrNull)
-  @IsString()
-  @MaxLength(500)
-  description?: string | null;
+  @OptionalText(500) description?: string | null;
 
-  @IsOptional()
-  @IsIn(BUSINESS_STATUSES)
-  status?: BusinessStatusValue;
+  @Status() status?: BusinessStatusValue;
 }
 
 /** PATCH /member-businesses/:id. Only the fields sent change. */
 export class MemberBusinessUpdateDto {
   @IsInt() @Min(1) @Max(MAX_VERSION) version!: number;
 
-  @IsOptional()
-  @Transform(trim)
-  @IsString()
-  @MinLength(2, { message: 'Enter the business name' })
-  @MaxLength(150)
-  name?: string;
+  @Name(BUSINESS_NAME, true) name?: string;
 
-  @IsOptional()
-  @Transform(trim)
-  @IsString()
-  @MinLength(2, { message: "Enter the member's name" })
-  @MaxLength(150)
-  memberName?: string;
+  @Name(MEMBER_NAME, true) memberName?: string;
 
   /** Sent only to replace the NIC; the saved one is never sent back. */
-  @IsOptional()
-  @Transform(nic)
-  @IsString()
-  @Matches(NIC_PATTERN, {
-    message: "Enter the member's NIC: 9 digits and V or X, or 12 digits",
-  })
-  memberNic?: string;
+  @MemberNic(true) memberNic?: string;
 
-  @IsOptional()
-  @IsIn(ECONOMY_INDUSTRIES, { message: 'Choose an industry from the list' })
-  industry?: EconomyIndustry;
+  @Industry(true) industry?: EconomyIndustry;
 
-  @IsOptional()
-  @Transform(trimOrNull)
-  @IsString()
-  @MaxLength(150)
-  otherIndustry?: string | null;
+  @OptionalText(150) otherIndustry?: string | null;
 
-  @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @ArrayMaxSize(20)
-  @IsIn(ECONOMY_PRODUCT_CODES, {
-    each: true,
-    message: 'Choose products or items from the list',
-  })
-  products?: string[];
+  @Products() products?: string[];
 
-  @IsOptional()
-  @Transform(trimOrNull)
-  @IsString()
-  @MaxLength(150)
-  otherProduct?: string | null;
+  @OptionalText(150) otherProduct?: string | null;
 
-  @IsOptional()
-  @Transform(trimOrNull)
-  @IsString()
-  @MaxLength(500)
-  description?: string | null;
+  @OptionalText(500) description?: string | null;
 
-  @IsOptional()
-  @IsIn(BUSINESS_STATUSES)
-  status?: BusinessStatusValue;
+  @Status() status?: BusinessStatusValue;
 }

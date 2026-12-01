@@ -6,16 +6,14 @@
  * every response and kept out of the audit log; reveals are recorded. Every
  * record and NIC here is fictional and removed after.
  */
-import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import type { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { AppModule } from '../../src/app.module.js';
-import { ApiExceptionFilter } from '../../src/common/api-exception.filter.js';
 import { passwordHash } from '../../src/identity/identity.service.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
+import { createDbTestApp, signInAll } from './test-app.js';
 
 const url = process.env.DATABASE_URL;
 if (!url || !['localhost', '127.0.0.1', '::1'].includes(new URL(url).hostname))
@@ -37,7 +35,7 @@ describe('Issue #274 Member Businesses (PostgreSQL)', () => {
     dm: randomUUID(),
     stranger: randomUUID(),
   };
-  const tokens = {} as Record<keyof typeof ids, string>;
+  let tokens: Record<keyof typeof ids, string>;
 
   const send = (
     method: 'get' | 'post' | 'patch',
@@ -62,20 +60,7 @@ describe('Issue #274 Member Businesses (PostgreSQL)', () => {
 
   beforeAll(async () => {
     process.env.NIC_ENCRYPTION_KEY = '22'.repeat(32);
-    const module = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = module.createNestApplication();
-    app.setGlobalPrefix('api/v1');
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
-    app.useGlobalFilters(new ApiExceptionFilter());
-    await app.init();
+    app = await createDbTestApp();
     db = app.get(PrismaService);
 
     await db.district.createMany({
@@ -126,16 +111,7 @@ describe('Issue #274 Member Businesses (PostgreSQL)', () => {
         account(ids.stranger, 'SOCIETY_OFFICER', elsewhere, [society.other]),
       ],
     });
-    for (const key of Object.keys(ids) as (keyof typeof ids)[]) {
-      const { username } = await db.platformAccount.findUniqueOrThrow({
-        where: { id: ids[key] },
-      });
-      const login = await request(app.getHttpServer())
-        .post('/api/v1/identity/login')
-        .send({ username, password: 'test-password-123' })
-        .expect(201);
-      tokens[key] = login.body.token;
-    }
+    tokens = await signInAll(app, ids);
   });
 
   afterAll(async () => {
