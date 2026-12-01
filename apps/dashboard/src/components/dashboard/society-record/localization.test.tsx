@@ -209,7 +209,7 @@ describe.each([
 
   it("D05n: creating a society shows its validation in the language", async () => {
     const user = userEvent.setup();
-    const { container } = render(wrap(<CreateSocietyForm action={vi.fn(async () => ({}))} districts={[{ id: "d1", nameEn: "Kurunegala" }]} />));
+    const { container } = render(wrap(<CreateSocietyForm action={vi.fn(async () => ({}))} options={{ districts: [{ id: "d1", nameEn: "Kurunegala", code: "KG", coordinators: 2 }], canSetGrade: true, startingGrade: "C" }} />));
     await user.click(screen.getByRole("button", { name: t("sr.cr.submit") }));
     expect(screen.getByText(t("sr.cr.required.name"))).toBeInTheDocument();
     expect(screen.getByText(t("sr.cr.required.district"))).toBeInTheDocument();

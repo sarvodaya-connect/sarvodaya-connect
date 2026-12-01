@@ -13,6 +13,8 @@ import '../national/national_screens.dart'
         NationalActivitiesScreen,
         RoleAuditsScreen,
         RoleMembershipScreen;
+import '../society_admin/create_society_guide.dart';
+import '../society_admin/create_society_screen.dart';
 import '../society_record/activity_screens.dart';
 import '../society_record/society_record_screen.dart';
 import '../state/demo_store.dart';
@@ -376,6 +378,7 @@ class _SocietyRow extends StatelessWidget {
 /// The list of societies with search and filters (M05s, M05d, DD04, M20).
 class _SocietyList extends StatefulWidget {
   const _SocietyList({
+    super.key,
     required this.showScope,
     this.district = false,
     this.searchHint,
@@ -1088,15 +1091,40 @@ class _Card extends StatelessWidget {
   );
 }
 
-/// V5 M20 for the DM: every society in the district, view only, with filters.
-class DistrictSocietiesScreen extends StatelessWidget {
+/// V5 M20 for the DM: every society in the district, with filters. Since
+/// issue #272 (V6 DM07) a District Manager can also create a society here.
+class DistrictSocietiesScreen extends StatefulWidget {
   const DistrictSocietiesScreen({super.key});
+
+  @override
+  State<DistrictSocietiesScreen> createState() =>
+      _DistrictSocietiesScreenState();
+}
+
+class _DistrictSocietiesScreenState extends State<DistrictSocietiesScreen> {
+  // Changes after creating a society, so the list loads again.
+  var _version = 0;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final user = DemoScope.of(context).user!;
+    final isDm = user.primaryRole == UserRole.districtManager;
     return Scaffold(
+      floatingActionButton: isDm
+          ? FloatingActionButton.extended(
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CreateSocietyScreen(),
+                  ),
+                );
+                if (mounted) setState(() => _version++);
+              },
+              icon: const Icon(Icons.add),
+              label: Text(l.dirCreate),
+            )
+          : null,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -1112,7 +1140,8 @@ class DistrictSocietiesScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 10),
-            const _SocietyList(showScope: false),
+            if (isDm) const CreateSocietyGuide(forDistrictManager: true),
+            _SocietyList(key: ValueKey(_version), showScope: false),
           ],
         ),
       ),

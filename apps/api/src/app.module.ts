@@ -17,7 +17,10 @@ import { SocietySetupService } from './societies/society-setup.service.js';
 import { SocietiesRepository } from './societies/societies.repository.js';
 import { GradeQueueController } from './societies/grade-queue.controller.js';
 import { GradeQueueService } from './societies/grade-queue.service.js';
-import { SocietyAdminController } from './societies/society-admin.controller.js';
+import {
+  SocietyAdminController,
+  SocietyCreationController,
+} from './societies/society-admin.controller.js';
 import { SocietyAdminService } from './societies/society-admin.service.js';
 import { SocietyRecordController } from './societies/society-record.controller.js';
 import { SocietyRecordRepository } from './societies/society-record.repository.js';
@@ -59,6 +62,7 @@ const repositoryEnvironmentFile = resolve(
     SocietiesController,
     SocietyRecordController,
     SocietyAdminController,
+    SocietyCreationController,
     GradeQueueController,
   ],
   providers: [

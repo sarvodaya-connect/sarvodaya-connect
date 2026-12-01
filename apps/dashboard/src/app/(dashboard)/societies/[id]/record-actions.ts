@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getT } from "@/i18n/server";
+import { canCreateSocieties } from "@/lib/access";
 import { getDesktopViewer } from "@/lib/current-viewer";
 import { parseCount } from "@/lib/count";
 import { platformApi } from "@/lib/platform-api";
@@ -207,7 +208,8 @@ export type CreateSocietyResult = RecordFormResult & { field?: "societyCode" };
  */
 export async function createSociety(_previous: CreateSocietyResult, form: FormData): Promise<CreateSocietyResult> {
   const [viewer, t] = await Promise.all([getDesktopViewer(), getT()]);
-  if (viewer.role !== "HQ_ADMIN") return { error: t("sr.err.onlyHqCreate") };
+  // Issue #272: HQ, or a District Manager in their own district (the API checks).
+  if (!canCreateSocieties(viewer)) return { error: t("sr.err.onlyHqDmCreate") };
   const text = (name: string) => String(form.get(name) ?? "").trim();
   const number = (name: string) => (text(name) === "" ? undefined : Number(text(name)));
   const body = {
@@ -220,7 +222,8 @@ export async function createSociety(_previous: CreateSocietyResult, form: FormDa
     addressLine: text("addressLine"),
     memberCount: number("memberCount"),
     landline: text("landline") || undefined,
-    grade: text("grade"),
+    // HQ chooses it; a District Manager's form has no grade (issue #272).
+    grade: text("grade") || undefined,
     businessDescription: text("businessDescription") || undefined,
     latitude: number("latitude"),
     longitude: number("longitude"),
