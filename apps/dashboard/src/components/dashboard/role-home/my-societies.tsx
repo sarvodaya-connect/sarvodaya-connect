@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import type { HomeSocietyList } from "@sarvodaya-connect/api-contracts";
 
@@ -68,12 +69,18 @@ export function MySocieties({
   role,
   now = new Date(),
   t = ENGLISH,
+  actions,
+  guide,
 }: {
   list: HomeSocietyList;
   filters: HomeSocietyFilters;
   role?: "PROGRAMME_COORDINATOR" | "DEPUTY_DISTRICT_MANAGER" | "DISTRICT_MANAGER";
   now?: Date;
   t?: Translator;
+  /** Issue #272: the DM's Create Society button. */
+  actions?: ReactNode;
+  /** Issue #272: first-use guidance under the heading. */
+  guide?: ReactNode;
 }) {
   const isDm = list.viewOnly;
   const isDdm = role === "DEPUTY_DISTRICT_MANAGER";
@@ -88,6 +95,7 @@ export function MySocieties({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="text-[22px] font-bold text-ink">{isDm || isDdm ? t("home.societies") : t("home.mySocieties")}</h1>
         <p className="text-[12.5px] text-ink-soft">
@@ -100,6 +108,9 @@ export function MySocieties({
                 : t.plural("ms.assignedByHq", list.scopeTotal)}
         </p>
       </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      </div>
+      {guide}
 
       {list.recentlyEnded && <AccessEndedBanner assigned={list.tabs.mine} ended={list.recentlyEnded} t={t} />}
       {districtScope && list.access ? (

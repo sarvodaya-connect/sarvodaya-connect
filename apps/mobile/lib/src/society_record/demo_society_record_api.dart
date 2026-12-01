@@ -462,6 +462,7 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       nameEn: society.name,
       nameLocal: society.nameLocal,
       districtName: society.districtName,
+      districtId: society.districtId,
       memberCount: society.memberCount,
       femaleMembers: society.femaleMembers,
       maleMembers: society.maleMembers,

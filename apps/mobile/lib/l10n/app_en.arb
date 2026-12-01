@@ -1899,6 +1899,38 @@
   "adminGn": "GN division",
   "adminStartingGrade": "Starting grade",
   "adminGradeHint": "Only HQ sets or changes the grade.",
+  "adminDistrictFixedHint": "You create societies in your own district.",
+  "@adminDistrictFixedHint": {
+    "description": "Issue #272: District Managers create and assign societies."
+  },
+  "adminGradeStartHint": "New societies start at grade C. HQ confirms or changes the grade.",
+  "adminNoSpcTitle": "No SPC available in {district}",
+  "@adminNoSpcTitle": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoSpcBody": "Every society needs an SPC, and {district} has no active SPC yet. Ask HQ to add or reactivate an SPC for the district, then create the society.",
+  "@adminNoSpcBody": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "guideCreateTitle": "New: create and assign societies",
+  "guideCreateBodyHq": "Choose Create society and enter the details, then assign the society's DDM, SPC and Society Officer. The Society Officer enters the Exco. District Managers can now create societies in their own district too.",
+  "guideCreateBodyDm": "You can now create societies in {district}. Choose Create society and enter the details, then assign the DDM, SPC and Society Officer. New societies start at grade C, and HQ confirms the grade.",
+  "@guideCreateBodyDm": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "guideDismiss": "Got it",
   "adminBusiness": "Business run by the society (optional)",
   "adminLocationOptional": "Optional. It can be set later by HQ or the society's staff.",
   "adminNotCreated": "The Society Was Not Created",

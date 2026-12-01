@@ -597,6 +597,7 @@ class SocietyRecord {
     required this.districtName,
     required this.annualSummary,
     required this.permissions,
+    this.districtId,
     this.nameLocal,
     this.memberCount,
     this.femaleMembers,
@@ -631,6 +632,7 @@ class SocietyRecord {
       nameEn: json['nameEn'] as String,
       nameLocal: json['nameLocal'] as String?,
       districtName: (json['district'] as Map)['nameEn'] as String,
+      districtId: (json['district'] as Map)['id'] as String?,
       memberCount: json['memberCount'] as int?,
       femaleMembers: json['femaleMembers'] as int?,
       maleMembers: json['maleMembers'] as int?,
@@ -690,6 +692,9 @@ class SocietyRecord {
   final String nameEn;
   final String? nameLocal;
   final String districtName;
+
+  /// Issue #272: decides whether the District Manager may assign staff here.
+  final String? districtId;
   final int? memberCount;
 
   /// Issue #141: both null until the split is entered (an older record may

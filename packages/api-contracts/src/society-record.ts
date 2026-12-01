@@ -353,6 +353,21 @@ export interface StaffOptions {
   officers: StaffOption[];
 }
 
+/**
+ * Issue #272: what the signed-in user may create. HQ may create in any
+ * district and chooses the starting grade. A District Manager creates only in
+ * their own district, without a grade (it starts at
+ * `startingGrade` until HQ decides), and only where an active SPC can be
+ * assigned: `coordinators` counts them.
+ */
+export interface SocietyCreationOptions {
+  districts: { id: string; nameEn: string; code: string; coordinators: number }[];
+  /** HQ only. */
+  canSetGrade: boolean;
+  /** The grade a society starts with when the creator cannot choose one. */
+  startingGrade: SocietyGrade;
+}
+
 /** V5 D05a. null leaves the role without anyone. */
 export interface AssignStaffInput {
   deputyId: string | null;

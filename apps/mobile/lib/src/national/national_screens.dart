@@ -16,6 +16,7 @@ import '../society_record/society_record_models.dart'
         sdgTitle;
 import '../sarvoai/sarvoai_screen.dart';
 import '../society_admin/assign_staff_screen.dart';
+import '../society_admin/create_society_guide.dart';
 import '../society_admin/create_society_screen.dart';
 import '../society_record/society_record_screen.dart';
 import '../state/demo_store.dart';
@@ -1272,6 +1273,20 @@ class _NationalSocietiesScreenState extends State<NationalSocietiesScreen> {
                   style: const TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
               ),
+              // Issue #272: first-use guidance on creating and assigning. It
+              // never takes more than a fifth of the screen, scrolls inside
+              // that, and steps aside while the keyboard is open, so search
+              // and the filters always have room.
+              if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.2,
+                  ),
+                  child: const SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                    child: CreateSocietyGuide(),
+                  ),
+                ),
               Expanded(child: body),
             ],
           ),
