@@ -8,114 +8,87 @@ import type {
   EmergencySocietyState,
 } from "@sarvodaya-connect/api-contracts";
 
-import { SHORT_ROLE, shortDateTime, timeLeft } from "./home-format";
+import { ENGLISH } from "@/i18n/english";
+import { en, type MessageKey } from "@/i18n/messages/en";
+import { formatNumber, type Translator } from "@/i18n/translate";
+
+import { shortDateTime, shortRole, timeLeft } from "./home-format";
 
 /** Mirrors packages/api-contracts/src/emergency.ts (types only cross into the dashboard bundle). */
 export const INCIDENT_TYPES = ["FLOOD", "LANDSLIDE", "CYCLONE", "DROUGHT", "FIRE", "PUBLIC_HEALTH", "OTHER"] as const satisfies readonly EmergencyIncidentType[];
 export const NEEDS = ["DRINKING_WATER", "DRY_RATIONS", "TEMPORARY_SHELTER", "MEDICAL_HELP", "CLOTHING", "VOLUNTEERS", "OTHER"] as const satisfies readonly EmergencyNeed[];
 export const ROAD_ACCESS = ["OPEN", "PARTLY_BLOCKED", "CUT_OFF", "UNKNOWN"] as const satisfies readonly EmergencyRoadAccess[];
 
-/** V5 PR 8: words for disaster response (D30–D33, IR01–IR05). */
-export const INCIDENT_TYPE_LABELS: Record<EmergencyIncidentType, string> = {
-  FLOOD: "Flood",
-  LANDSLIDE: "Landslide",
-  CYCLONE: "Cyclone",
-  DROUGHT: "Drought",
-  FIRE: "Fire",
-  PUBLIC_HEALTH: "Public Health",
-  OTHER: "Other",
-};
-
-export const NEED_LABELS: Record<EmergencyNeed, string> = {
-  DRINKING_WATER: "Drinking Water",
-  DRY_RATIONS: "Dry Rations",
-  TEMPORARY_SHELTER: "Temporary Shelter",
-  MEDICAL_HELP: "Medical Help",
-  CLOTHING: "Clothing",
-  VOLUNTEERS: "Volunteers",
-  OTHER: "Other",
-};
-
-export const ROAD_LABELS: Record<EmergencyRoadAccess, string> = {
-  OPEN: "Open",
-  PARTLY_BLOCKED: "Partly Blocked",
-  CUT_OFF: "Cut Off",
-  UNKNOWN: "Unknown",
-};
-
-export const STATE_LABELS: Record<EmergencySocietyState, string> = {
-  SAFE: "Safe",
-  AFFECTED: "Affected",
-  CRITICAL: "Critical",
-  NOT_ASSESSED: "Not Assessed",
-};
-
-export const ACTION_STATE_LABELS: Record<EmergencyActionState, string> = {
-  NEEDED: "Needed",
-  ASSIGNED: "Assigned",
-  IN_PROGRESS: "In Progress",
-  DELIVERED: "Delivered",
-};
-
-export const HELPER_STATUS_LABELS: Record<EmergencyHelperStatus, string> = {
-  ASSIGNED: "Assigned",
-  IN_PROGRESS: "In Progress",
-  DELIVERED: "Delivered",
-};
+/**
+ * V5 PR 8: words for disaster response (D30–D33, IR01–IR05). Issue #108
+ * phase 6: each takes the reader's translator and keeps English by default.
+ * Stored codes such as "FLOOD" stay as the API sends them.
+ */
+export const incidentTypeLabel = (type: EmergencyIncidentType, t: Translator = ENGLISH) => t(`em.type.${type}` as MessageKey);
+export const needLabel = (need: EmergencyNeed, t: Translator = ENGLISH) => t(`em.need.${need}` as MessageKey);
+export const roadLabel = (road: EmergencyRoadAccess, t: Translator = ENGLISH) => t(`em.road.${road}` as MessageKey);
+export const stateLabel = (state: EmergencySocietyState, t: Translator = ENGLISH) => t(`em.state.${state}` as MessageKey);
+export const actionStateLabel = (state: EmergencyActionState | EmergencyHelperStatus, t: Translator = ENGLISH) => t(`em.action.${state}` as MessageKey);
 
 /** Short need labels for the Top Needs column. */
-export function needsLine(needs: EmergencyNeed[]) {
+export function needsLine(needs: EmergencyNeed[], t: Translator = ENGLISH) {
   if (!needs.length) return "—";
-  const words = needs.slice(0, 2).map((need) => NEED_LABELS[need]);
-  return words.join(", ");
+  return needs
+    .slice(0, 2)
+    .map((need) => needLabel(need, t))
+    .join(", ");
 }
 
 /** "Kurunegala and Puttalam districts" */
-export function areaLine(incident: Pick<EmergencyIncidentSummary, "areaDistricts">) {
+export function areaLine(incident: Pick<EmergencyIncidentSummary, "areaDistricts">, t: Translator = ENGLISH) {
   const names = incident.areaDistricts.map((d) => d.name);
-  if (names.length <= 1) return `${names[0] ?? "One"} district`;
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)} districts`;
+  if (!names.length) return t("em.area.unknown");
+  if (names.length === 1) return t("em.area.one", { name: names[0]! });
+  return t("em.area.many", { names: names.slice(0, -1).join(", "), last: names.at(-1)! });
 }
 
 /** "N. Wijesinghe (Society Officer, Pahala Kosgama SSS)" */
-export function openedByLine(incident: Pick<EmergencyIncidentSummary, "openedBy" | "reportingSociety">) {
-  const role = incident.openedBy.role ? (SHORT_ROLE[incident.openedBy.role] ?? incident.openedBy.role) : null;
+export function openedByLine(incident: Pick<EmergencyIncidentSummary, "openedBy" | "reportingSociety">, t: Translator = ENGLISH) {
+  const role = incident.openedBy.role ? shortRole(incident.openedBy.role, t) : null;
   const detail = [role, incident.reportingSociety?.name].filter(Boolean).join(", ");
-  return `${incident.openedBy.name ?? "Someone"}${detail ? ` (${detail})` : ""}`;
+  return `${incident.openedBy.name ?? t("em.someone")}${detail ? ` (${detail})` : ""}`;
+}
+
+/** The deadline and time left, or "deadline passed". */
+function dueParts(dueAt: string, now: Date, t: Translator) {
+  const left = timeLeft(dueAt, now, t);
+  return { at: shortDateTime(dueAt, t), left: new Date(dueAt).getTime() <= now.getTime() ? t("em.deadlinePassed") : left };
 }
 
 /** "assessments due 27 Oct, 6:00 p.m. · 1 day 6 hours left" (time left as words, never a bar). */
-export function dueLine(incident: Pick<EmergencyIncidentSummary, "assessmentsDueAt" | "status">, now = new Date()) {
+export function dueLine(incident: Pick<EmergencyIncidentSummary, "assessmentsDueAt" | "status">, now = new Date(), t: Translator = ENGLISH) {
   if (!incident.assessmentsDueAt) return null;
-  const at = shortDateTime(incident.assessmentsDueAt);
-  if (incident.status === "CLOSED") return `assessments were due ${at}`;
-  const left = timeLeft(incident.assessmentsDueAt, now);
-  return `assessments due ${at} · ${left === "Ended" ? "deadline passed" : left}`;
+  if (incident.status === "CLOSED") return t("em.dueWas", { at: shortDateTime(incident.assessmentsDueAt, t) });
+  return t("em.due", dueParts(incident.assessmentsDueAt, now, t));
+}
+
+/** "Due 27 Oct, 6:00 p.m. · 1 day 6 hours left", for the incident list. */
+export function dueShort(incident: Pick<EmergencyIncidentSummary, "assessmentsDueAt">, now = new Date(), t: Translator = ENGLISH) {
+  return incident.assessmentsDueAt ? t("em.dueShort", dueParts(incident.assessmentsDueAt, now, t)) : "—";
 }
 
 /** "K. Mendis (HQ) on 19 Oct, 4:00 p.m." */
-export function closedLine(incident: Pick<EmergencyIncidentSummary, "closedAt" | "closedBy">) {
+export function closedLine(incident: Pick<EmergencyIncidentSummary, "closedAt" | "closedBy">, t: Translator = ENGLISH) {
   if (!incident.closedAt) return null;
-  const role = incident.closedBy?.role ? ` (${SHORT_ROLE[incident.closedBy.role] ?? incident.closedBy.role})` : "";
-  return `${incident.closedBy?.name ?? "Someone"}${role} on ${shortDateTime(incident.closedAt)}`;
+  const role = incident.closedBy?.role ? ` (${shortRole(incident.closedBy.role, t)})` : "";
+  return t("em.closedOn", { name: incident.closedBy?.name ?? t("em.someone"), role, at: shortDateTime(incident.closedAt, t) });
 }
 
-/** "200 L", "40 packs", "15" */
-export function quantityLine(quantity: number, unit: string) {
-  return `${quantity.toLocaleString("en-GB")}${unit ? ` ${unit}` : ""}`;
+/** "200 L", "40 packs", "15". The unit stays as HQ typed it. */
+export function quantityLine(quantity: number, unit: string, t: Translator = ENGLISH) {
+  return `${formatNumber(t.locale, quantity)}${unit ? ` ${unit}` : ""}`;
 }
 
-/** Words for the incident history (IR01). */
-export const HISTORY_LABELS: Record<string, string> = {
-  INCIDENT_OPENED: "Incident Opened",
-  INCIDENT_ASSESSMENT_SENT: "Assessment Received",
-  INCIDENT_NEED_ADDED: "Need Added",
-  INCIDENT_HELPERS_ASSIGNED: "Helpers Assigned",
-  INCIDENT_DELIVERY_UPDATED: "Delivery Updated",
-  INCIDENT_REMINDER_SENT: "Reminder Sent",
-  INCIDENT_REPORT_CREATED: "Situation Report",
-  INCIDENT_CLOSED: "Incident Closed",
-};
+/** Words for the incident history (IR01). An action the app does not know stays as sent. */
+export function historyLabel(action: string, t: Translator = ENGLISH) {
+  const key = `em.history.${action}` as MessageKey;
+  return /^INCIDENT_[A-Z_]+$/.test(action) && key in en ? t(key) : action;
+}
 
 export const INCIDENT_TABS = ["overview", "assessments", "actions", "reports"] as const;
 export type IncidentTab = (typeof INCIDENT_TABS)[number];

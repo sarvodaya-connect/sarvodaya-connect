@@ -6,9 +6,11 @@ import { primaryButtonClass } from "@/components/dashboard/data-states";
 import { OpenIncidentPanel } from "@/components/dashboard/emergencies/open-incident-panel";
 import { Badge } from "@/components/dashboard/emergencies/incident-view";
 import { Icon } from "@/components/dashboard/icon";
+import { getT } from "@/i18n/server";
+import { formatNumber } from "@/i18n/translate";
 import { getDesktopViewer } from "@/lib/current-viewer";
 import { failureMessage, getIncidents } from "@/lib/emergency-api";
-import { closedLine, dueLine, INCIDENT_TYPE_LABELS } from "@/lib/emergency-format";
+import { closedLine, dueShort, incidentTypeLabel } from "@/lib/emergency-format";
 import { shortDateTime } from "@/lib/home-format";
 
 function first(value: string | string[] | undefined) {
@@ -21,7 +23,7 @@ function first(value: string | string[] | undefined) {
  * the API decides which incidents each user sees.
  */
 export default async function DisasterResponsePage({ searchParams }: PageProps<"/emergencies">) {
-  const viewer = await getDesktopViewer();
+  const [viewer, t] = await Promise.all([getDesktopViewer(), getT()]);
   const params = await searchParams;
   const status = first(params.status) === "CLOSED" ? "CLOSED" : "ACTIVE";
   const panel = first(params.panel);
@@ -31,7 +33,7 @@ export default async function DisasterResponsePage({ searchParams }: PageProps<"
   try {
     list = await getIncidents(status);
   } catch (failure) {
-    error = failureMessage(failure);
+    error = failureMessage(failure, t);
   }
   const th = "px-4 py-3 text-left text-[11px] font-medium text-muted";
   const td = "px-4 py-3.5 text-[12.5px] text-ink";
@@ -40,16 +42,16 @@ export default async function DisasterResponsePage({ searchParams }: PageProps<"
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold text-ink">Disaster Response</h1>
-          <p className="text-[12.5px] text-ink-soft">Incidents, Rapid Assessments, Response Actions and Situation Reports · Kept Separate from Society Records</p>
+          <h1 className="text-[22px] font-bold text-ink">{t("em.title")}</h1>
+          <p className="text-[12.5px] text-ink-soft">{t("em.subtitle")}</p>
         </div>
         <Link className={primaryButtonClass} href={`/emergencies?${status === "CLOSED" ? "status=CLOSED&" : ""}panel=open`}>
           <Icon className="size-4" name="alert" strokeWidth={2} />
-          {viewer.role === "HQ_ADMIN" ? "Open an Incident" : "Report an Incident"}
+          {viewer.role === "HQ_ADMIN" ? t("em.openIncident") : t("em.reportIncident")}
         </Link>
       </div>
 
-      <nav aria-label="Incident Status" className="flex gap-6 border-b border-line">
+      <nav aria-label={t("em.statusNav")} className="flex gap-6 border-b border-line">
         {(["ACTIVE", "CLOSED"] as const).map((tab) => (
           <Link
             aria-current={tab === status ? "page" : undefined}
@@ -57,37 +59,35 @@ export default async function DisasterResponsePage({ searchParams }: PageProps<"
             href={tab === "ACTIVE" ? "/emergencies" : "/emergencies?status=CLOSED"}
             key={tab}
           >
-            {tab === "ACTIVE" ? "Active" : "Closed"}
-            {list && <span className="rounded-pill bg-surface-muted px-1.5 text-[10px] font-semibold text-ink-soft">{tab === "ACTIVE" ? list.counts.active : list.counts.closed}</span>}
+            {tab === "ACTIVE" ? t("em.tab.active") : t("em.tab.closed")}
+            {list && <span className="rounded-pill bg-surface-muted px-1.5 text-[10px] font-semibold text-ink-soft">{formatNumber(t.locale, tab === "ACTIVE" ? list.counts.active : list.counts.closed)}</span>}
           </Link>
         ))}
       </nav>
 
       {error ? (
         <section className="rounded-card border border-[#efc4bd] bg-surface p-6" role="alert">
-          <h2 className="text-[15px] font-bold text-ink">We Couldn’t Load the Incidents</h2>
+          <h2 className="text-[15px] font-bold text-ink">{t("em.loadFailed")}</h2>
           <p className="mt-1 text-[12.5px] text-ink-soft">{error}</p>
           <Link className="mt-3 inline-block text-[12.5px] font-semibold text-brand-forest underline underline-offset-2" href={`/emergencies${status === "CLOSED" ? "?status=CLOSED" : ""}`}>
-            Try Again
+            {t("em.tryAgain")}
           </Link>
         </section>
       ) : !list?.data.length ? (
         <section className="rounded-card border border-line bg-surface p-8 text-center" role="status">
-          <h2 className="text-[15px] font-bold text-ink">{status === "ACTIVE" ? "No Active Incidents" : "No Closed Incidents"}</h2>
-          <p className="mt-1 text-[12.5px] text-ink-soft">
-            {status === "ACTIVE" ? "Incidents covering your societies appear here as soon as someone opens one." : "Closed incidents covering your societies appear here."}
-          </p>
+          <h2 className="text-[15px] font-bold text-ink">{status === "ACTIVE" ? t("em.noActive") : t("em.noClosed")}</h2>
+          <p className="mt-1 text-[12.5px] text-ink-soft">{status === "ACTIVE" ? t("em.noActiveText") : t("em.noClosedText")}</p>
         </section>
       ) : (
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full border-collapse text-left">
             <thead className="bg-surface-muted">
               <tr>
-                <th className={th} scope="col">Incident</th>
-                <th className={th} scope="col">Area</th>
-                <th className={th} scope="col">Opened</th>
-                <th className={th} scope="col">Assessed</th>
-                <th className={th} scope="col">{status === "ACTIVE" ? "Assessments" : "Closed"}</th>
+                <th className={th} scope="col">{t("em.col.incident")}</th>
+                <th className={th} scope="col">{t("em.col.area")}</th>
+                <th className={th} scope="col">{t("em.col.opened")}</th>
+                <th className={th} scope="col">{t("em.col.assessed")}</th>
+                <th className={th} scope="col">{status === "ACTIVE" ? t("em.col.assessments") : t("em.tab.closed")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-soft">
@@ -95,21 +95,21 @@ export default async function DisasterResponsePage({ searchParams }: PageProps<"
                 <tr key={incident.id}>
                   <td className={td}>
                     <Link className="font-semibold text-brand-forest underline underline-offset-2" href={`/emergencies/${incident.id}`}>{incident.title}</Link>
-                    <span className="block text-[11px] text-ink-soft">{incident.reference} · {INCIDENT_TYPE_LABELS[incident.type]}</span>
+                    <span className="block text-[11px] text-ink-soft">{incident.reference} · {incidentTypeLabel(incident.type, t)}</span>
                   </td>
                   <td className={td}>{incident.areaDistricts.map((d) => d.name).join(", ")}</td>
                   <td className={td}>
-                    {shortDateTime(incident.openedAt)}
+                    {shortDateTime(incident.openedAt, t)}
                     <span className="block text-[11px] text-ink-soft">{incident.openedBy.name ?? "—"}</span>
                   </td>
-                  <td className={td}>{incident.assessed} of {incident.societiesInArea}</td>
+                  <td className={td}>{t("em.assessedOf", { assessed: formatNumber(t.locale, incident.assessed), total: formatNumber(t.locale, incident.societiesInArea) })}</td>
                   <td className={td}>
                     {status === "ACTIVE" ? (
-                      incident.assessmentsDueAt ? (dueLine(incident, now) ?? "").replace(/^assessments due /, "Due ") : "—"
+                      dueShort(incident, now, t)
                     ) : (
                       <>
-                        <Badge tone="grey">Closed</Badge>
-                        <span className="mt-1 block text-[11px] text-ink-soft">{closedLine(incident)}</span>
+                        <Badge tone="grey">{t("em.tab.closed")}</Badge>
+                        <span className="mt-1 block text-[11px] text-ink-soft">{closedLine(incident, t)}</span>
                       </>
                     )}
                   </td>

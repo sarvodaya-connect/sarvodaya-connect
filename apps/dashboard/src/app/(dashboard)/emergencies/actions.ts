@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import type { EmergencyAssessmentInput, EmergencyEvidenceUpload } from "@sarvodaya-connect/api-contracts";
 
+import { getT } from "@/i18n/server";
+import type { MessageKey } from "@/i18n/messages/en";
 import { getDesktopViewer } from "@/lib/current-viewer";
 import { failureMessage } from "@/lib/emergency-api";
 import { isUuid, safeLinkPath } from "@/lib/emergency-format";
@@ -15,6 +17,11 @@ import { platformApi } from "@/lib/platform-api";
  * request; the API decides every permission again (scope, HQ-only actions).
  */
 export type IncidentFormState = { error?: string };
+
+/** Issue #108 phase 6: a message the dashboard writes, in the reader's language. API messages stay as sent. */
+async function localized(key: MessageKey) {
+  return (await getT())(key);
+}
 
 /** datetime-local has no offset: read it as Sri Lanka time (UTC+05:30). */
 function sriLankaTime(value: string): Date {
@@ -43,10 +50,10 @@ export async function openIncident(_state: IncidentFormState, form: FormData): P
   const startedAt = sriLankaTime(text(form, "startedAt", 16));
   const dueValue = text(form, "assessmentsDueAt", 16);
   const dueAt = dueValue ? sriLankaTime(dueValue) : null;
-  if (!isUuid(reportingSocietyId)) return { error: "Choose the society reporting it." };
-  if (!districtIds.length) return { error: "Choose the districts affected." };
-  if (!Number.isFinite(startedAt.getTime())) return { error: "Enter when it started." };
-  if (dueAt && !Number.isFinite(dueAt.getTime())) return { error: "Enter when assessments are due." };
+  if (!isUuid(reportingSocietyId)) return { error: await localized("em.e.chooseReporting") };
+  if (!districtIds.length) return { error: await localized("em.e.chooseDistricts") };
+  if (!Number.isFinite(startedAt.getTime())) return { error: await localized("em.e.started") };
+  if (dueAt && !Number.isFinite(dueAt.getTime())) return { error: await localized("em.e.due") };
   const title = text(form, "title", 160);
   const description = text(form, "description", 1000);
   const message = text(form, "message", 1000);
@@ -64,7 +71,7 @@ export async function openIncident(_state: IncidentFormState, form: FormData): P
     });
     id = opened.id;
   } catch (error) {
-    return { error: failureMessage(error) };
+    return { error: failureMessage(error, await getT()) };
   }
   refresh(id);
   redirect(`/emergencies/${id}?opened=1`);
@@ -73,13 +80,13 @@ export async function openIncident(_state: IncidentFormState, form: FormData): P
 /** V5 IR03 / M42: send a rapid assessment. Sent online only; a retry with the same id is safe. */
 export async function sendAssessment(incidentId: string, input: EmergencyAssessmentInput): Promise<{ id?: string; error?: string }> {
   await getDesktopViewer();
-  if (!isUuid(incidentId)) return { error: "This incident could not be found." };
+  if (!isUuid(incidentId)) return { error: await localized("em.e.incident") };
   try {
     const sent: { id: string } = await post(`/emergencies/incidents/${incidentId}/assessments`, input);
     refresh(incidentId);
     return { id: sent.id };
   } catch (error) {
-    return { error: failureMessage(error) };
+    return { error: failureMessage(error, await getT()) };
   }
 }
 
@@ -89,23 +96,23 @@ export async function startEvidenceUpload(
   file: { contentType: string; sizeBytes: number; checksumSha256: string },
 ): Promise<{ error?: string; evidenceId?: string; upload?: EmergencyEvidenceUpload["upload"] }> {
   await getDesktopViewer();
-  if (!isUuid(assessmentId)) return { error: "This assessment could not be found." };
+  if (!isUuid(assessmentId)) return { error: await localized("em.e.assessment") };
   try {
     const started: EmergencyEvidenceUpload = await post(`/emergencies/assessments/${assessmentId}/evidence`, file);
     return { evidenceId: started.evidence.id, upload: started.upload };
   } catch (error) {
-    return { error: failureMessage(error) };
+    return { error: failureMessage(error, await getT()) };
   }
 }
 
 export async function completeEvidenceUpload(evidenceId: string): Promise<{ error?: string }> {
   await getDesktopViewer();
-  if (!isUuid(evidenceId)) return { error: "This photo could not be found." };
+  if (!isUuid(evidenceId)) return { error: await localized("em.e.photo") };
   try {
     await post(`/emergencies/evidence/${evidenceId}/complete`, {});
     return {};
   } catch (error) {
-    return { error: failureMessage(error) };
+    return { error: failureMessage(error, await getT()) };
   }
 }
 
@@ -153,8 +160,8 @@ export async function addNeed(_state: IncidentFormState, form: FormData): Promis
   await getDesktopViewer();
   const incidentId = text(form, "incidentId", 36);
   const quantity = Number(text(form, "quantity", 10));
-  if (!isUuid(incidentId)) return { error: "This incident could not be found." };
-  if (!Number.isInteger(quantity) || quantity < 1) return { error: "Enter how many are needed." };
+  if (!isUuid(incidentId)) return { error: await localized("em.e.incident") };
+  if (!Number.isInteger(quantity) || quantity < 1) return { error: await localized("em.e.quantity") };
   const due = text(form, "dueAt", 16);
   try {
     await post(`/emergencies/incidents/${incidentId}/actions`, {
@@ -167,7 +174,7 @@ export async function addNeed(_state: IncidentFormState, form: FormData): Promis
       ...(due ? { dueAt: sriLankaTime(due).toISOString() } : {}),
     });
   } catch (error) {
-    return { error: failureMessage(error) };
+    return { error: failureMessage(error, await getT()) };
   }
   refresh(incidentId);
   redirect(`/emergencies/${incidentId}?tab=actions&added=1`);
@@ -178,21 +185,21 @@ export async function assignHelpers(_state: IncidentFormState, form: FormData): 
   await getDesktopViewer();
   const incidentId = text(form, "incidentId", 36);
   const actionId = text(form, "actionId", 36);
-  if (!isUuid(incidentId) || !isUuid(actionId)) return { error: "This need could not be found." };
+  if (!isUuid(incidentId) || !isUuid(actionId)) return { error: await localized("em.e.need") };
   const helpers = form
     .getAll("helper")
     .map(String)
     .filter(isUuid)
     .map((societyId) => ({ societyId, quantity: Number(form.get(`quantity-${societyId}`)) }));
-  if (!helpers.length) return { error: "Choose at least one society to help." };
-  if (helpers.some((h) => !Number.isInteger(h.quantity) || h.quantity < 1)) return { error: "Enter what each society provides." };
+  if (!helpers.length) return { error: await localized("em.e.helpers") };
+  if (helpers.some((h) => !Number.isInteger(h.quantity) || h.quantity < 1)) return { error: await localized("em.e.provides") };
   const due = sriLankaTime(text(form, "dueAt", 16));
-  if (!Number.isFinite(due.getTime())) return { error: "Enter when it must be delivered." };
+  if (!Number.isFinite(due.getTime())) return { error: await localized("em.e.deliverBy") };
   const note = text(form, "note", 1000);
   try {
     await post(`/emergencies/actions/${actionId}/helpers`, { helpers, dueAt: due.toISOString(), ...(note ? { note } : {}) });
   } catch (error) {
-    return { error: failureMessage(error) };
+    return { error: failureMessage(error, await getT()) };
   }
   refresh(incidentId);
   redirect(`/emergencies/${incidentId}?tab=actions&assigned=${helpers.length}`);
