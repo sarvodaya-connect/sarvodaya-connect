@@ -409,16 +409,13 @@ class _OverviewTab extends StatelessWidget {
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 key: const ValueKey('overview.assignStaff'),
-                onPressed: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => AssignStaffScreen(
-                        societyId: record.id,
-                        societyName: record.nameEn,
-                      ),
-                    ),
-                  );
-                },
+                // Through `open`, so the record reloads after a saved change.
+                onPressed: () => open(
+                  AssignStaffScreen(
+                    societyId: record.id,
+                    societyName: record.nameEn,
+                  ),
+                ),
                 icon: const Icon(Icons.manage_accounts_outlined, size: 18),
                 label: Text(
                   officer == null ? l.summAssignStaff : l.summChangeStaff,

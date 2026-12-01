@@ -5,6 +5,7 @@ import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/society_admin/assign_staff_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/society_admin/create_society_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/society_admin/society_admin_api.dart';
+import 'package:sarvodaya_connect_mobile/src/society_record/demo_society_record_api.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/exco_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_models.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_screen.dart';
@@ -149,6 +150,20 @@ Future<void> _pump(WidgetTester tester, DemoStore store, Widget home) async {
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Counts how often a record is loaded, to see the overview reload.
+class _CountingRecords extends DemoSocietyRecordApi {
+  _CountingRecords({required super.user, required super.clock})
+    : super(delay: Duration.zero);
+
+  int loads = 0;
+
+  @override
+  Future<SocietyRecord> fetchRecord(String id) {
+    loads++;
+    return super.fetchRecord(id);
+  }
 }
 
 Future<void> _choose(WidgetTester tester, String hint, String option) async {
@@ -422,10 +437,22 @@ void main() {
       tester,
     ) async {
       final admin = _FakeAdmin(options: dmOptions);
+      DemoStore? holder;
+      late final _CountingRecords records;
+      final store = DemoStore(
+        loadDelay: Duration.zero,
+        clock: () => demoNow,
+        societyAdminApi: admin,
+        societyRecordApi: records = _CountingRecords(
+          user: () => holder?.user,
+          clock: () => demoNow,
+        ),
+      )..switchDemoRole(UserRole.districtManager);
+      holder = store;
       // Pahala Kosgama is in the DM's district (Kurunegala).
       await _pump(
         tester,
-        dmStore(admin),
+        store,
         const SocietyRecordScreen(societyId: 'society-pahala-kosgama'),
       );
       final assign = find.byKey(const ValueKey('overview.assignStaff'));
@@ -433,6 +460,21 @@ void main() {
       await tester.tap(assign);
       await tester.pumpAndSettle();
       expect(find.byType(AssignStaffScreen), findsOneWidget);
+
+      // Saving returns to the record, which loads again with the new staff.
+      final before = records.loads;
+      await _choose(tester, 'Choose a person', 'P. Dissanayake');
+      await _choose(tester, 'Choose a person', 'M. Herath');
+      await _choose(tester, 'Choose a person', 'N. Wijesinghe');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save assignments'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AssignStaffScreen), findsNothing);
+      expect(admin.assigned, (
+        deputy: 'ddm',
+        coordinator: 'spc',
+        officer: 'so',
+      ));
+      expect(records.loads, greaterThan(before));
 
       // A DDM, even assigned to it, cannot.
       await tester.pumpWidget(const SizedBox.shrink());
