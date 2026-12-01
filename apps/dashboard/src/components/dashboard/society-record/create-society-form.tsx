@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
+import type { SocietyCreationOptions } from "@sarvodaya-connect/api-contracts";
+
 import type { CreateSocietyResult } from "@/app/(dashboard)/societies/[id]/record-actions";
 import { useI18n } from "@/i18n/provider";
-import { gradeOption } from "@/i18n/society-record";
+import { gradeFull, gradeOption } from "@/i18n/society-record";
 import type { Translator } from "@/i18n/translate";
 import { typedPosition } from "@/lib/map-settings";
 import { submitWithoutReset } from "@/lib/use-form-submit";
@@ -67,19 +69,29 @@ function detailProblems(details: Details, t: Translator) {
 
 /**
  * V5 D05n → D05a: HQ enters the society's basic details, then assigns staff
- * on the new record. The Society Officer HQ assigns enters the 25 Exco
+ * on the new record. The Society Officer assigned enters the 25 Exco
  * members afterwards; until then the record shows the Exco as incomplete.
  * The API checks every rule again.
+ *
+ * Issue #272: a District Manager uses the same form with their district
+ * fixed and no grade choice (the society starts at `startingGrade` until HQ
+ * decides).
  */
 export function CreateSocietyForm({
   action,
-  districts,
+  options,
+  backHref = "/societies",
 }: {
   action: (previous: CreateSocietyResult, form: FormData) => Promise<CreateSocietyResult>;
-  districts: { id: string; nameEn: string }[];
+  options: SocietyCreationOptions;
+  /** Where Cancel and the breadcrumb go: the creator's societies view. */
+  backHref?: string;
 }) {
   const { t } = useI18n();
-  const [details, setDetails] = useState<Details>(EMPTY);
+  const { districts, canSetGrade, startingGrade } = options;
+  // A District Manager has one district: it is fixed, not chosen.
+  const fixedDistrict = !canSetGrade && districts.length === 1 ? districts[0] : undefined;
+  const [details, setDetails] = useState<Details>(() => ({ ...EMPTY, districtId: fixedDistrict?.id ?? "" }));
   const [touched, setTouched] = useState(false);
   const [state, submit, pending] = useActionState(action, {});
   const problems = detailProblems(details, t);
@@ -127,7 +139,7 @@ export function CreateSocietyForm({
       }}
     >
       <nav aria-label={t("sr.breadcrumb")} className="flex gap-1.5 text-[11.5px] text-ink-soft">
-        <Link className="font-medium text-brand-action underline underline-offset-2" href="/societies">{t("nav.societies")}</Link>
+        <Link className="font-medium text-brand-action underline underline-offset-2" href={backHref}>{t("nav.societies")}</Link>
         <span aria-hidden="true">›</span>
         <span aria-current="page">{t("sr.cr.title")}</span>
       </nav>
@@ -137,7 +149,7 @@ export function CreateSocietyForm({
           {steps}
         </div>
         <div className="flex gap-2.5">
-          <Link className={secondaryButtonClass} href="/societies">{t("sr.cancel")}</Link>
+          <Link className={secondaryButtonClass} href={backHref}>{t("sr.cancel")}</Link>
           <button className={primaryButtonClass} disabled={pending} type="submit">
             {pending ? t("sr.saving") : t("sr.cr.submit")}
           </button>
@@ -161,16 +173,25 @@ export function CreateSocietyForm({
             {field("nameEn", t("sr.cr.nameEn"), { required: true })}
             {field("societyCode", t("sr.ov.sNumber"), { required: true })}
             {field("nameLocal", t("sr.cr.nameLocal"))}
-            <label className="block text-[12.5px] font-semibold text-ink">
-              {t("sr.cr.district")} <span className="text-danger-text">*</span>
-              <select aria-invalid={touched && problems.districtId ? true : undefined} className={inputClass} name="districtId" onChange={set("districtId")} value={details.districtId}>
-                <option value="">{t("sr.cr.chooseDistrict")}</option>
-                {districts.map((district) => (
-                  <option key={district.id} value={district.id}>{district.nameEn}</option>
-                ))}
-              </select>
-              {touched && problems.districtId && <span className="mt-1 block text-[11.5px] text-danger-text" role="alert">{problems.districtId}</span>}
-            </label>
+            {fixedDistrict ? (
+              <label className="block text-[12.5px] font-semibold text-ink">
+                {t("sr.cr.district")}
+                <input className={`${inputClass} bg-[#f4f6f2] text-ink-soft`} readOnly value={fixedDistrict.nameEn} />
+                <input name="districtId" type="hidden" value={fixedDistrict.id} />
+                <span className="mt-1 block text-[11px] font-normal text-ink-soft">{t("sr.cr.districtFixedHint")}</span>
+              </label>
+            ) : (
+              <label className="block text-[12.5px] font-semibold text-ink">
+                {t("sr.cr.district")} <span className="text-danger-text">*</span>
+                <select aria-invalid={touched && problems.districtId ? true : undefined} className={inputClass} name="districtId" onChange={set("districtId")} value={details.districtId}>
+                  <option value="">{t("sr.cr.chooseDistrict")}</option>
+                  {districts.map((district) => (
+                    <option key={district.id} value={district.id}>{district.nameEn}</option>
+                  ))}
+                </select>
+                {touched && problems.districtId && <span className="mt-1 block text-[11.5px] text-danger-text" role="alert">{problems.districtId}</span>}
+              </label>
+            )}
             {field("dsDivision", t("sr.ed.ds"), { required: true })}
             {field("gnDivision", t("sr.ed.gn"))}
           </div>
@@ -178,15 +199,24 @@ export function CreateSocietyForm({
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {field("memberCount", t("sr.ov.members"), { required: true, inputMode: "numeric" })}
             {field("landline", t("sr.cr.landline"), { hint: t("sr.cr.landlineHint"), inputMode: "tel" })}
-            <label className="block text-[12.5px] font-semibold text-ink">
-              {t("sr.cr.grade")} <span className="text-danger-text">*</span>
-              <select className={inputClass} name="grade" onChange={set("grade")} value={details.grade}>
-                {(["A", "B", "C"] as const).map((grade) => (
-                  <option key={grade} value={grade}>{gradeOption(t, grade)}</option>
-                ))}
-              </select>
-              <span className="mt-1 block text-[11px] font-normal text-ink-soft">{t("sr.cr.gradeHint")}</span>
-            </label>
+            {canSetGrade ? (
+              <label className="block text-[12.5px] font-semibold text-ink">
+                {t("sr.cr.grade")} <span className="text-danger-text">*</span>
+                <select className={inputClass} name="grade" onChange={set("grade")} value={details.grade}>
+                  {(["A", "B", "C"] as const).map((grade) => (
+                    <option key={grade} value={grade}>{gradeOption(t, grade)}</option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-[11px] font-normal text-ink-soft">{t("sr.cr.gradeHint")}</span>
+              </label>
+            ) : (
+              // Issue #272: no grade field, so nothing for the API to refuse.
+              <div className="block text-[12.5px] font-semibold text-ink">
+                {t("sr.cr.grade")}
+                <p className={`${inputClass} flex items-center bg-[#f4f6f2] text-ink-soft`}>{gradeFull(t, startingGrade)}</p>
+                <span className="mt-1 block text-[11px] font-normal text-ink-soft">{t("sr.cr.gradeStartHint")}</span>
+              </div>
+            )}
           </div>
           <div className="mt-4">
             {field("businessDescription", t("sr.cr.business"), { hint: t("sr.ed.businessHint") })}

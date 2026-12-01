@@ -3,6 +3,7 @@ import '../economy/economy_api.dart';
 import '../home/home_api.dart';
 import '../national/demo_national_api.dart';
 import '../national/national_api.dart';
+import '../society_admin/create_guide_preference.dart';
 import '../society_admin/society_admin_api.dart'
     show DemoSocietyAdminApi, HttpSocietyAdminApi, SocietyAdminApi;
 import '../sarvoai/sarvoai_api.dart';
@@ -100,8 +101,10 @@ class DemoStore extends ChangeNotifier {
     bool? demo,
     IdentityApi? identityApi,
     LanguagePreference? languagePreference,
+    CreateGuidePreference? createGuidePreference,
     List<AppLanguage>? languages,
   }) : _languagePreference = languagePreference ?? MemoryLanguagePreference(),
+       createGuide = createGuidePreference ?? MemoryCreateGuidePreference(),
        languages = languages ?? availableLanguages(),
        isDemo = demo ?? demoMode,
        identityApi = identityApi ?? IdentityApi(),
@@ -135,7 +138,9 @@ class DemoStore extends ChangeNotifier {
     societyAdmin =
         societyAdminApi ??
         (isDemo
-            ? const DemoSocietyAdminApi()
+            ? DemoSocietyAdminApi(
+                isHq: () => _user?.primaryRole == UserRole.hqAdmin,
+              )
             : HttpSocietyAdminApi(this.identityApi));
     sarvoAi =
         sarvoAiApi ??
@@ -303,6 +308,9 @@ class DemoStore extends ChangeNotifier {
   /// What this build offers. Unreviewed drafts stay out of store builds.
   final List<AppLanguage> languages;
   final LanguagePreference _languagePreference;
+
+  /// Issue #272: who has dismissed the create-and-assign guidance here.
+  final CreateGuidePreference createGuide;
 
   /// Restores a saved language this build still offers. With only one language
   /// to offer, there is nothing to ask on first run.
