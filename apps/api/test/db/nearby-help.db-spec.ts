@@ -6,16 +6,14 @@
  * nearby, out-of-area, no-location, closed-incident and no-HQ-request paths.
  * Every record is fictional.
  */
-import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import type { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { AppModule } from '../../src/app.module.js';
-import { ApiExceptionFilter } from '../../src/common/api-exception.filter.js';
-import { passwordHash } from '../../src/identity/identity.service.js';
+import { byCodeUnit } from '../../src/common/compare.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
+import { createDbTestApp, signInAll, testAccount } from './test-app.js';
 
 const url = process.env.DATABASE_URL;
 if (!url || !['localhost', '127.0.0.1', '::1'].includes(new URL(url).hostname))
@@ -38,7 +36,7 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
     unassigned: randomUUID(),
     spc: randomUUID(),
   };
-  const tokens: Record<keyof typeof ids, string> = {} as never;
+  let tokens: Record<keyof typeof ids, string>;
   const incident = {
     nearby: randomUUID(),
     noLocation: randomUUID(),
@@ -61,20 +59,7 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
 
   beforeAll(async () => {
     process.env.NIC_ENCRYPTION_KEY = '44'.repeat(32);
-    const module = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = module.createNestApplication();
-    app.setGlobalPrefix('api/v1');
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
-    app.useGlobalFilters(new ApiExceptionFilter());
-    await app.init();
+    app = await createDbTestApp();
     db = app.get(PrismaService);
 
     await db.district.createMany({
@@ -119,18 +104,8 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
     const account = (
       id: string,
       role: string,
-      opts: { districtId?: string; societyIds?: string[] } = {},
-    ) => ({
-      id,
-      username: `near.${role.toLowerCase()}.${id.slice(0, 6)}`,
-      displayName: `Fictional ${role} ${id.slice(0, 4)}`,
-      phone: '+94000000000',
-      role,
-      status: 'ACTIVE',
-      passwordHash: passwordHash('test-password-123'),
-      districtId: opts.districtId ?? null,
-      societyIds: opts.societyIds ?? [],
-    });
+      opts?: { districtId?: string; societyIds?: string[] },
+    ) => testAccount('near', id, role, opts);
     await db.platformAccount.createMany({
       data: [
         account(ids.hq, 'HQ_ADMIN'),
@@ -196,16 +171,7 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
         createdByName: 'Fictional HQ',
       },
     });
-    for (const key of Object.keys(ids) as (keyof typeof ids)[]) {
-      const { username } = await db.platformAccount.findUniqueOrThrow({
-        where: { id: ids[key] },
-      });
-      const login = await request(app.getHttpServer())
-        .post('/api/v1/identity/login')
-        .send({ username, password: 'test-password-123' })
-        .expect(201);
-      tokens[key] = login.body.token;
-    }
+    tokens = await signInAll(app, ids);
   });
 
   afterAll(async () => {
@@ -248,8 +214,10 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
     const listed = res.body.data.map(
       (row: { incident: { id: string } }) => row.incident.id,
     );
-    expect(listed.sort()).toEqual(
-      [incident.nearby, incident.noLocation, incident.noRequest].sort(),
+    expect(listed.sort(byCodeUnit)).toEqual(
+      [incident.nearby, incident.noLocation, incident.noRequest].sort(
+        byCodeUnit,
+      ),
     );
     const nearby = res.body.data.find(
       (row: { incident: { id: string } }) =>
