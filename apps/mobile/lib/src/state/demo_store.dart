@@ -13,6 +13,7 @@ import '../drafts/draft_store.dart';
 import '../incidents/assessment_queue.dart';
 import '../incidents/incident_cache.dart';
 import '../incidents/incident_api.dart';
+import '../incidents/nearby_help_api.dart';
 import '../society_record/demo_society_record_api.dart';
 import '../society_record/document_picker.dart';
 import '../society_record/society_record_api.dart';
@@ -91,6 +92,7 @@ class DemoStore extends ChangeNotifier {
     HomeApi? homeApi,
     DistrictAccessApi? districtAccessApi,
     IncidentApi? incidentApi,
+    NearbyHelpApi? nearbyHelpApi,
     QueueStorage? assessmentStorage,
     DraftStorage? draftStorage,
     IncidentCacheStorage? incidentCacheStorage,
@@ -168,6 +170,12 @@ class DemoStore extends ChangeNotifier {
         (isDemo
             ? DemoIncidentApi(clock: _clock, isOnline: () => !offline)
             : HttpIncidentApi(this.identityApi));
+    // Issue #276: nearby incidents and offers of help for Society Officers.
+    nearbyHelp =
+        nearbyHelpApi ??
+        (isDemo
+            ? DemoNearbyHelpApi(clock: _clock)
+            : HttpNearbyHelpApi(this.identityApi));
     // Issue #125: each account's saved assessments. Demonstration mode keeps
     // them in memory; a real build encrypts them on the phone.
     assessments = AssessmentQueue(
@@ -257,6 +265,7 @@ class DemoStore extends ChangeNotifier {
 
   /// V5 PR 8 disaster response (M40–M49). Sent online only.
   late final IncidentApi incidents;
+  late final NearbyHelpApi nearbyHelp;
 
   /// Issue #125: rapid assessments saved on this phone until the API has them.
   late final AssessmentQueue assessments;

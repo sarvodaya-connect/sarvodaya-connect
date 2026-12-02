@@ -17,6 +17,7 @@ import {
   ByDistrictTable,
   Card,
   Drawer,
+  HelpOffersList,
   HistoryList,
   IncidentHeader,
   IncidentTabs,
@@ -276,6 +277,7 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
             )}
           </div>
           <ActionsBoard actions={detail.actions} canAssign={permissions.canAssign} incidentId={id} />
+          <HelpOffersList offers={detail.helpOffers ?? []} />
         </>
       )}
 

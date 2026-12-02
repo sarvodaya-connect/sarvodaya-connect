@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type {
   EmergencyActionState,
   EmergencyHelperStatus,
+  EmergencyHelpOffer,
   EmergencyHistoryEntry,
   EmergencyIncidentSummary,
   EmergencyResponseAction,
@@ -413,6 +414,48 @@ export function ActionsBoard({ actions, incidentId, canAssign }: { actions: Emer
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Issue #276 (V6 M44h): help societies offered on their own from the phone.
+ * It counts as soon as it is made, and is listed apart from the helpers HQ
+ * assigned above.
+ */
+export function HelpOffersList({ offers }: { offers: EmergencyHelpOffer[] }) {
+  return (
+    <section aria-labelledby="help-offers-heading" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+      <div>
+        <h2 className="text-[15px] font-bold text-ink" id="help-offers-heading">
+          Offered by Societies <span className="text-[12px] font-semibold text-ink-soft">{offers.length}</span>
+        </h2>
+        <p className="text-[12px] text-ink-soft">Nearby societies offered this on their own, without an HQ assignment. It counts straight away.</p>
+      </div>
+      {offers.length ? (
+        <ul className="flex flex-col divide-y divide-line">
+          {offers.map((offer) => (
+            <li className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0" key={offer.id}>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <strong className="text-[13px] text-ink">{offer.society.name}</strong>
+                <span className="text-[12px] text-ink-soft">
+                  {[
+                    offer.requestTitle ? `Answers: ${offer.requestTitle}` : NEED_LABELS[offer.need],
+                    offer.quantity != null ? quantityLine(offer.quantity, offer.unit) : null,
+                    `${offer.offeredBy.name ?? "Society Officer"} · ${shortDateTime(offer.offeredAt)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+                {offer.note && <span className="text-[12px] text-ink [overflow-wrap:anywhere]">{offer.note}</span>}
+              </div>
+              <span className="w-fit shrink-0 rounded-pill bg-success-bg px-2 py-0.5 text-[10.5px] font-semibold text-success-text">Offered by Society</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[12px] text-ink-soft">No society has offered help on its own yet.</p>
+      )}
+    </section>
   );
 }
 

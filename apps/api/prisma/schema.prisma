@@ -116,6 +116,7 @@ model Society {
   informationRequests    InformationRequestSociety[]
   reportedIncidents      EmergencyIncident[]         @relation("IncidentReportingSociety")
   helpingActions         EmergencyActionHelper[]     @relation("ActionHelperSociety")
+  helpOffers             EmergencyHelpOffer[]        @relation("HelpOfferSociety")
   emergencyEvidence      EmergencyEvidence[]
   // Issue #145: businesses the society itself operates.
   businesses             SocietyBusiness[]
@@ -578,6 +579,7 @@ model EmergencyIncident {
   actions            EmergencyResponseAction[]
   reports            EmergencySituationReport[]
   evidence           EmergencyEvidence[]
+  helpOffers         EmergencyHelpOffer[]
   createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -647,6 +649,7 @@ model EmergencyResponseAction {
   createdById      String                  @map("created_by_id") @db.VarChar(64)
   createdByName    String?                 @map("created_by_name") @db.VarChar(150)
   helpers          EmergencyActionHelper[]
+  helpOffers       EmergencyHelpOffer[]
   createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -685,6 +688,33 @@ model EmergencyActionHelper {
 
 // V5 M41/M46: photo or PDF evidence in private S3, uploaded by pre-signed URL.
 // The key holds only ids (incidents/{incident}/{kind}/{evidence}.{ext}).
+/// Issue #276 (V6 M44h): help a society offered on its own, without an HQ
+/// request. It counts as soon as it is made and is kept apart from the
+/// helpers HQ assigns. `actionId` is the HQ request it answers, if any.
+model EmergencyHelpOffer {
+  id               String                   @id @default(uuid()) @db.Uuid
+  incidentId       String                   @map("incident_id") @db.Uuid
+  incident         EmergencyIncident        @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  helperSocietyId  String                   @map("helper_society_id") @db.Uuid
+  helperSociety    Society                  @relation("HelpOfferSociety", fields: [helperSocietyId], references: [id], onDelete: Restrict)
+  actionId         String?                  @map("action_id") @db.Uuid
+  action           EmergencyResponseAction? @relation(fields: [actionId], references: [id], onDelete: SetNull)
+  need             EmergencyNeed
+  quantity         Int?
+  unit             String                   @default("") @db.VarChar(30)
+  note             String                   @default("") @db.VarChar(1000)
+  clientMutationId String                   @map("client_mutation_id") @db.Uuid
+  offeredById      String                   @map("offered_by_id") @db.VarChar(64)
+  offeredByName    String                   @map("offered_by_name") @db.VarChar(150)
+  offeredByRole    String?                  @map("offered_by_role") @db.VarChar(40)
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([offeredById, clientMutationId])
+  @@index([incidentId, createdAt])
+  @@index([helperSocietyId])
+  @@map("emergency_help_offers")
+}
+
 model EmergencyEvidence {
   id             String                 @id @default(uuid()) @db.Uuid
   incidentId     String                 @map("incident_id") @db.Uuid
