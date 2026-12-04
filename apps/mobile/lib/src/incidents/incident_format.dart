@@ -49,13 +49,6 @@ const helperStatusLabels = {
   HelperStatus.delivered: 'Delivered',
 };
 
-const actionStateLabels = {
-  ActionState.needed: 'Needed',
-  ActionState.assigned: 'Assigned',
-  ActionState.inProgress: 'In progress',
-  ActionState.delivered: 'Delivered',
-};
-
 /// "N. Wijesinghe (Society Officer)"
 String openedByLine(IncidentSummary incident) {
   final role = roleLabels[incident.openedByRole];
