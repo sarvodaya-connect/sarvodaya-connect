@@ -1,4 +1,7 @@
 import '../models/user.dart';
+import 'activity_catalogue.dart';
+
+export 'activity_catalogue.dart';
 
 /// SC-65 V4 society record (Prototype v4, M06–M13). Mirrors
 /// packages/api-contracts/src/society-record.ts. Annual figures are two
@@ -911,15 +914,21 @@ const monthNames = [
 int? _int(Object? value) => value is num ? value.toInt() : null;
 
 /// M09a–M09c: what the Society Officer sends to the SPC.
+///
+/// Issue #275: [catalogueRef] is a catalogue reference ("10.1"), which
+/// supplies the name and classification, or `OTHER`, which sends [name] and
+/// [description]. Without it (an activity from before the catalogue being
+/// changed) the earlier [sector] and [dimension] are sent.
 class ActivityInput {
   const ActivityInput({
     required this.year,
     required this.month,
     required this.name,
     required this.description,
-    required this.sector,
-    required this.dimension,
     required this.allocatedCost,
+    this.catalogueRef,
+    this.sector,
+    this.dimension,
     this.datesLabel,
     this.femaleParticipants,
     this.maleParticipants,
@@ -933,10 +942,11 @@ class ActivityInput {
 
   final int year;
   final int month;
+  final String? catalogueRef;
   final String name;
   final String description;
-  final String sector;
-  final ActivityDimension dimension;
+  final String? sector;
+  final ActivityDimension? dimension;
   final double allocatedCost;
   final String? datesLabel;
   final int? femaleParticipants;
@@ -955,10 +965,19 @@ class ActivityInput {
   Map<String, Object> toJson() => {
     'year': year,
     'month': month,
-    'name': name,
-    'description': description,
-    'sector': sector,
-    'dimension': dimension.api,
+    ...switch (catalogueRef) {
+      null => {
+        'name': name,
+        'description': description,
+        'sector': sector ?? sarvodayaSectors.first,
+        'dimension': (dimension ?? ActivityDimension.social).api,
+      },
+      final ref => {
+        'catalogueRef': ref,
+        if (ref == otherActivityRef) 'name': name.trim(),
+        if (description.trim().isNotEmpty) 'description': description.trim(),
+      },
+    },
     'allocatedCost': allocatedCost,
     if (datesLabel?.trim().isNotEmpty ?? false)
       'datesLabel': datesLabel!.trim(),
@@ -987,6 +1006,10 @@ class WorkPlanActivity {
     this.status = ActivityStatus.approved,
     this.dimension,
     this.sdgs = const [],
+    this.catalogueRef,
+    this.appliedCategories = const [],
+    this.appliedSdgs = const [],
+    this.categories = const [],
     this.femaleParticipants,
     this.maleParticipants,
     this.youthParticipants,
@@ -1016,6 +1039,23 @@ class WorkPlanActivity {
       status: ActivityStatus.fromApi(json['status']),
       dimension: ActivityDimension.fromApi(json['dimension']),
       sdgs: [for (final sdg in json['sdgs'] as List? ?? const []) sdg as int],
+      catalogueRef: json['catalogueRef'] as String?,
+      appliedCategories: [
+        for (final code
+            in (json['applied'] as Map?)?['categories'] as List? ?? const [])
+          code as String,
+      ],
+      appliedSdgs: [
+        for (final sdg
+            in (json['applied'] as Map?)?['sdgs'] as List? ?? const [])
+          sdg as int,
+      ],
+      categories: [
+        for (final code
+            in (json['classification'] as Map?)?['categories'] as List? ??
+                const [])
+          code as String,
+      ],
       femaleParticipants: _int(json['femaleParticipants']),
       maleParticipants: _int(json['maleParticipants']),
       youthParticipants: _int(json['youthParticipants']),
@@ -1047,6 +1087,21 @@ class WorkPlanActivity {
   final ActivityStatus status;
   final ActivityDimension? dimension;
   final List<int> sdgs;
+
+  /// Issue #275: the catalogue reference ("10.1") or `OTHER`; null for an
+  /// activity recorded before the catalogue.
+  final String? catalogueRef;
+
+  /// What the catalogue applied (sector codes and SDGs). Fixed.
+  final List<String> appliedCategories;
+  final List<int> appliedSdgs;
+
+  /// The final sector codes once approved with a classification.
+  final List<String> categories;
+
+  CatalogueActivity? get catalogueEntry => catalogueActivity(catalogueRef);
+  bool get isOther => catalogueRef == otherActivityRef;
+
   final int? femaleParticipants;
   final int? maleParticipants;
   final int? youthParticipants;
@@ -1073,10 +1128,11 @@ class WorkPlanActivity {
   ActivityInput toInput() => ActivityInput(
     year: year,
     month: month,
+    catalogueRef: catalogueRef,
     name: name,
     description: description,
-    sector: sector ?? sarvodayaSectors.first,
-    dimension: dimension ?? ActivityDimension.social,
+    sector: sector,
+    dimension: dimension,
     allocatedCost: allocatedCost,
     datesLabel: datesLabel,
     femaleParticipants: femaleParticipants,
@@ -1144,6 +1200,29 @@ class ActivityDetail {
   final String societyName;
   final bool canEdit;
   final bool canReview;
+}
+
+/// SP07 / M51: what the SPC approves with. Issue #275: for a catalogue
+/// activity [categories] and [sdgs] only add to what was applied; for Other
+/// they and one [dimensions] entry are the SPC's classification; an older
+/// activity sends [sdgs] only.
+class ActivityApproval {
+  const ActivityApproval({
+    this.dimensions = const [],
+    this.categories = const [],
+    this.sdgs = const [],
+  });
+
+  final List<ActivityDimension> dimensions;
+  final List<String> categories;
+  final List<int> sdgs;
+
+  Map<String, Object> toJson() => {
+    if (dimensions.isNotEmpty)
+      'dimensions': [for (final d in dimensions) d.api],
+    if (categories.isNotEmpty) 'categories': categories,
+    if (sdgs.isNotEmpty) 'sdgs': sdgs,
+  };
 }
 
 /// M50: one row of the SPC's queue or recently approved list.

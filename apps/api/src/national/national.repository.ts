@@ -14,6 +14,49 @@ import {
 const int = (value: unknown) => Number(value ?? 0);
 
 /**
+ * Issue #275: sector codes and the labels the Programmes views group by, the
+ * same words Society Officers chose before the catalogue.
+ */
+export const SECTOR_CODES = [
+  'COMMUNITY_EDUCATION',
+  'CHILD_WELLBEING',
+  'CULTURE',
+  'ECONOMY',
+  'GOVERNANCE',
+  'HEALTH_AND_NUTRITION',
+  'HOUSING_AND_INFRASTRUCTURE',
+  'SPIRITUAL_DEVELOPMENT',
+  'AGRICULTURE',
+  'ENVIRONMENT',
+];
+export const SECTOR_LABELS = [
+  'Community education',
+  'Child wellbeing',
+  'Culture',
+  'Economy',
+  'Governance',
+  'Health and nutrition',
+  'Housing and infrastructure',
+  'Spiritual development',
+  'Agriculture',
+  'Environment',
+];
+
+/**
+ * Issue #275: an approved activity's final dimensions. The SPC's list when it
+ * has one (catalogue and Other activities always do), otherwise the dimension
+ * recorded with an older activity.
+ */
+const FINAL_DIMENSIONS = Prisma.sql`CASE WHEN cardinality(a.spc_dimensions) > 0
+  THEN a.spc_dimensions::text[] ELSE ARRAY[a.dimension::text] END`;
+
+/** Final sectors as labels: the SPC's, otherwise an older activity's own sector. */
+const FINAL_SECTORS = Prisma.sql`CASE WHEN cardinality(a.spc_categories) > 0
+  THEN ARRAY(SELECT (${SECTOR_LABELS}::text[])[array_position(${SECTOR_CODES}::text[], c::text)]
+             FROM unnest(a.spc_categories) AS c)
+  ELSE ARRAY[a.sector] END`;
+
+/**
  * Issue #117: the societies a DM, DDM or SPC may count. Whole districts (a
  * DM's own, or a DDM's while a temporary grant is valid) and named societies
  * (assignments). Both empty means nothing at all.
@@ -236,15 +279,23 @@ export class NationalRepository {
       ? Prisma.sql`${approvedInYear(startYear)} AND ${activityInScope(within)}`
       : approvedInYear(startYear);
     const done = completed(now);
-    const [dimensions, sectors, sdgs] = await this.run(() =>
+    // Issue #275: each activity counts once in the totals and once under
+    // each of its final dimensions, sectors and SDGs.
+    const [totals, dimensions, sectors, sdgs] = await this.run(() =>
       Promise.all([
+        this.prisma.$queryRaw<{ planned: number; completed: number }[]>`
+          SELECT COUNT(*)::int AS planned,
+            COUNT(*) FILTER (WHERE ${done})::int AS completed
+          FROM work_plan_activities a WHERE ${scope}`,
         this.prisma.$queryRaw<
           { dimension: string | null; planned: number; completed: number }[]
         >`
-          SELECT a.dimension::text AS dimension, COUNT(*)::int AS planned,
+          SELECT d.dimension, COUNT(*)::int AS planned,
             COUNT(*) FILTER (WHERE ${done})::int AS completed
-          FROM work_plan_activities a WHERE ${scope}
-          GROUP BY a.dimension`,
+          FROM work_plan_activities a
+          CROSS JOIN LATERAL unnest(${FINAL_DIMENSIONS}) AS d(dimension)
+          WHERE ${scope}
+          GROUP BY d.dimension`,
         this.prisma.$queryRaw<
           {
             sector: string | null;
@@ -253,11 +304,13 @@ export class NationalRepository {
             societies: number;
           }[]
         >`
-          SELECT a.sector, COUNT(*)::int AS planned,
+          SELECT s.sector, COUNT(*)::int AS planned,
             COUNT(*) FILTER (WHERE ${done})::int AS completed,
             COUNT(DISTINCT a.society_id)::int AS societies
-          FROM work_plan_activities a WHERE ${scope}
-          GROUP BY a.sector`,
+          FROM work_plan_activities a
+          CROSS JOIN LATERAL unnest(${FINAL_SECTORS}) AS s(sector)
+          WHERE ${scope}
+          GROUP BY s.sector`,
         this.prisma.$queryRaw<{ sdg: number; completed: number }[]>`
           SELECT g.sdg::int AS sdg, COUNT(*)::int AS completed
           FROM work_plan_activity_sdgs g
@@ -266,7 +319,12 @@ export class NationalRepository {
           GROUP BY g.sdg`,
       ]),
     );
-    return { dimensions, sectors, sdgs };
+    return {
+      total: totals[0] ?? { planned: 0, completed: 0 },
+      dimensions,
+      sectors,
+      sdgs,
+    };
   }
 
   /**

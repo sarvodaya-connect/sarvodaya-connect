@@ -65,7 +65,7 @@ describe("V5 SP07 activity review", () => {
     await userEvent.click(screen.getByRole("button", { name: "SDG 16: Peace, Justice and Strong Institutions" }));
     await userEvent.click(screen.getByRole("button", { name: "SDG 4: Quality Education" }));
     await userEvent.click(screen.getByRole("button", { name: /Approve with 2 SDGs/ }));
-    expect(approve).toHaveBeenCalledWith([4, 16]);
+    expect(approve).toHaveBeenCalledWith({ sdgs: [4, 16] });
   });
 
   it("turns both buttons off while saving and shows the API error", async () => {

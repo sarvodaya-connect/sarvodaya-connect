@@ -31,13 +31,19 @@ class SdgGrid extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.enabled = true,
+    this.locked = const [],
   });
 
   final List<int> selected;
   final ValueChanged<List<int>> onChanged;
   final bool enabled;
 
+  /// Issue #275: goals applied from the activity catalogue. Always chosen and
+  /// cannot be removed; [selected] and [onChanged] hold only the others.
+  final List<int> locked;
+
   void _toggle(int sdg) {
+    if (locked.contains(sdg)) return;
     final next = selected.contains(sdg)
         ? (selected.where((value) => value != sdg).toList())
         : ([...selected, sdg]..sort());
@@ -59,8 +65,11 @@ class SdgGrid extends StatelessWidget {
               width: width,
               child: _SdgTile(
                 sdg: sdg,
-                selected: selected.contains(sdg),
-                onTap: enabled ? () => _toggle(sdg) : null,
+                selected: locked.contains(sdg) || selected.contains(sdg),
+                fixed: locked.contains(sdg),
+                onTap: enabled && !locked.contains(sdg)
+                    ? () => _toggle(sdg)
+                    : null,
               ),
             ),
         ],
@@ -70,10 +79,16 @@ class SdgGrid extends StatelessWidget {
 }
 
 class _SdgTile extends StatelessWidget {
-  const _SdgTile({required this.sdg, required this.selected, this.onTap});
+  const _SdgTile({
+    required this.sdg,
+    required this.selected,
+    this.fixed = false,
+    this.onTap,
+  });
 
   final int sdg;
   final bool selected;
+  final bool fixed;
   final VoidCallback? onTap;
 
   @override
@@ -81,7 +96,10 @@ class _SdgTile extends StatelessWidget {
     button: true,
     selected: selected,
     enabled: onTap != null,
-    label: context.l10n.sdgLabel(sdg, selected: selected),
+    label: [
+      context.l10n.sdgLabel(sdg, selected: selected),
+      if (fixed) context.l10n.actFixed,
+    ].join(', '),
     excludeSemantics: true,
     child: InkWell(
       borderRadius: BorderRadius.circular(8),
@@ -137,6 +155,11 @@ class _SdgTile extends StatelessWidget {
               fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
+          if (fixed)
+            Text(
+              context.l10n.actFixed,
+              style: const TextStyle(fontSize: 10, color: AppColors.muted),
+            ),
         ],
       ),
     ),

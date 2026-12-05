@@ -1,4 +1,4 @@
-import type { ActivityClassification, ActivityDimension, ActivityParticipants, ActivityReview, ActivityStatus } from "./activities.js";
+import type { ActivityCatalogueFields, ActivityClassification, ActivityDimension, ActivityParticipants, ActivityReview, ActivityStatus } from "./activities.js";
 import type { IsoDate, IsoDateTime } from "./common.js";
 import type { UserRole } from "./identity.js";
 import type { SocietyDetails } from "./registry.js";
@@ -252,7 +252,7 @@ export interface SocietyHistoryEvent {
 }
 
 /** Planning allocation for one activity. Not a payment or spending record. */
-export interface WorkPlanActivity extends ActivityParticipants {
+export interface WorkPlanActivity extends ActivityParticipants, ActivityCatalogueFields {
   id: string;
   year: number;
   month: number;

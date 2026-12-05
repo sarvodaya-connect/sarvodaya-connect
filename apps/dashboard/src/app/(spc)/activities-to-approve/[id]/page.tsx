@@ -2,18 +2,19 @@ import Link from "next/link";
 
 import type { ActivityDetail } from "@/lib/activities-api";
 
-import { ActivityReview } from "@/components/dashboard/activities/activity-review";
+import { ActivityReview, type ReviewKind } from "@/components/dashboard/activities/activity-review";
 import { ApprovalRuleNotice } from "@/components/dashboard/activities/approval-notice";
 import { NoAccessState, secondaryButtonClass } from "@/components/dashboard/data-states";
 import { Icon } from "@/components/dashboard/icon";
 import { SdgChips } from "@/components/dashboard/sdg/sdg-chip";
 import { Pill } from "@/components/dashboard/ui/pill";
-import { dimensionName, lkr, sectorName, sentAt, whenLabel } from "@/i18n/activities";
+import { activitySectors, dimensionName, lkr, sentAt, whenLabel } from "@/i18n/activities";
 import type { MessageKey } from "@/i18n/messages/en";
 import { getT } from "@/i18n/server";
 import { actorName } from "@/i18n/society-record";
 import { formatNumber, type Translator } from "@/i18n/translate";
 import { getActivity } from "@/lib/activities-api";
+import { OTHER_ACTIVITY_REF } from "@/lib/activity-catalogue";
 
 import { approveActivity, sendBackActivity } from "../actions";
 
@@ -34,6 +35,13 @@ const PEOPLE: { key: keyof ActivityDetail; label: MessageKey; note: MessageKey }
   { key: "womenHeadedHouseholds", label: "act.p.womenHeaded", note: "act.p.ofHouseholds" },
 ];
 
+/** Issue #275: catalogue activity, Other, or one recorded before the catalogue. */
+function reviewKind(activity: ActivityDetail): ReviewKind {
+  if (activity.catalogueRef && activity.applied) return { kind: "catalogue", ref: activity.catalogueRef, applied: activity.applied };
+  if (activity.catalogueRef === OTHER_ACTIVITY_REF) return { kind: "other" };
+  return { kind: "legacy" };
+}
+
 function ActivityDetails({ activity, t }: { activity: ActivityDetail; t: Translator }) {
   const count = (value: number | undefined | null) => (value == null ? "—" : formatNumber(t.locale, value));
   return (
@@ -47,10 +55,16 @@ function ActivityDetails({ activity, t }: { activity: ActivityDetail; t: Transla
           <Icon className="size-3" name="lock" /> {t("sr.viewOnly")}
         </span>
       </div>
-      <p className="mt-3 text-[13px] text-ink">{activity.description}</p>
+      {activity.description && <p className="mt-3 text-[13px] text-ink">{activity.description}</p>}
       <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+        {activity.catalogueRef && (
+          <Field
+            label={t("act.r.reference")}
+            value={activity.catalogueRef === OTHER_ACTIVITY_REF ? t("act.r.notListed") : activity.catalogueRef}
+          />
+        )}
         <Field label={t("act.q.colWhen")} value={whenLabel(t, activity)} />
-        <Field label={t("act.col.sector")} value={activity.sector ? sectorName(t, activity.sector) : undefined} />
+        <Field label={t("act.col.sector")} value={activitySectors(t, activity)} />
         <Field label={t("act.f.dimension")} value={activity.dimension ? dimensionName(t, activity.dimension) : undefined} />
         <Field label={t("act.r.cost")} value={t("act.r.costPlanning", { amount: lkr(t, activity.allocatedCost) })} />
         <Field label={t("act.r.partners")} value={activity.partners} />
@@ -155,6 +169,7 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
           details={<ActivityDetails activity={activity} t={t} />}
           heading={heading}
           officerName={officer?.displayName ?? t("act.r.theOfficer")}
+          review={reviewKind(activity)}
         />
       </div>
     </>

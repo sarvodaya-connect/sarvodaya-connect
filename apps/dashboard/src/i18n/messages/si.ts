@@ -1,3 +1,4 @@
+import { awaitingInEnglish } from "./awaiting-translation";
 import type { MessageKey } from "./en";
 
 /** DRAFT, not yet reviewed by a Sinhala speaker. See docs/localization.md. */
@@ -1167,7 +1168,6 @@ export const si: Record<MessageKey, string> = {
   "act.f.month": "මාසය",
   "act.f.dates": "දින (අත්‍යවශ්‍ය නොවේ)",
   "act.f.datesExample": "සැප්. 12–14",
-  "act.f.sectorHint": "සර්වෝදය අංශ 10න් එකක්.",
   "act.f.dimension": "මානය",
   "act.f.step2": "2 · සහභාගිවන්නන් සහ ප්‍රතිලාභීන්",
   "act.f.step2Hint": "ඔබේ හොඳම ගණන් බැලීම යොදන්න — SPC අනුමත කරන තෙක් එය වෙනස් කළ හැක.",
@@ -1186,7 +1186,6 @@ export const si: Record<MessageKey, string> = {
   "act.f.hours": "ස්වේච්ඡා පැය (අත්‍යවශ්‍ය නොවේ)",
   "act.f.partners": "හවුල්කරුවන් (අත්‍යවශ්‍ය නොවේ)",
   "act.f.resources": "අවශ්‍ය සම්පත් (අත්‍යවශ්‍ය නොවේ)",
-  "act.f.goesTo": "මෙය {spc} වෙත යයි. ඔවුන් එ.ජා. SDG තෝරා එය අනුමත කරයි. එතෙක් වැඩ සැලැස්මේ එය “SPC සඳහා රැඳී ඇත” ලෙස පෙන්වයි.",
   "act.f.theSpc": "සමිතියේ SPC",
   "act.f.send": "SPC වෙත යවන්න",
   "act.f.costInvalid": "වෙන් කළ මුදල LKR වලින් ඉලක්කම් පමණක් භාවිතයෙන් ඇතුළත් කරන්න, උදාහරණයක් ලෙස 55000.",
@@ -1254,7 +1253,6 @@ export const si: Record<MessageKey, string> = {
   "act.r.eyebrowChoose": "2 · ඔබ තෝරයි",
   "act.r.sdgs": "එ.ජා. SDG",
   "act.r.editable": "සංස්කරණය කළ හැක",
-  "act.r.chooseHint": "මෙම ක්‍රියාකාරකම දායක වන සෑම ඉලක්කයක්ම තෝරන්න. සමිති නිලධාරීන් SDG තෝරන්නේ නැත.",
   "act.r.approveFailed": "අනුමැතිය සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.",
   "act.r.sendBackFailed": "ක්‍රියාකාරකම ආපසු යැවිය නොහැකි විය. නැවත උත්සාහ කරන්න.",
   "act.s.chosen": "තෝරා ඇත ({count})",
@@ -1678,4 +1676,6 @@ export const si: Record<MessageKey, string> = {
   "al.action.INCIDENT_REMINDER_SENT": "තක්සේරු මතක් කිරීම",
   "al.action.INCIDENT_REPORT_CREATED": "තත්ත්ව වාර්තාව",
   "al.action.INCIDENT_CLOSED": "සිදුවීම වසා දමන ලදී",
+  // Issue #275: English until the #108 translation pass.
+  ...awaitingInEnglish,
 };

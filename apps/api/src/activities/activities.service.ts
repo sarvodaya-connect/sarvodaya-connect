@@ -19,6 +19,10 @@ import {
 } from './activities.repository.js';
 import { toQueueItem, toWorkPlanActivity } from './activity.mappers.js';
 import {
+  activityEntry,
+  finalClassification,
+} from './activity-classification.js';
+import {
   assertCanAddActivities,
   assertCanReviewActivities,
   canAddActivities,
@@ -130,7 +134,13 @@ export class ActivitiesService {
     const society = await this.visibleSociety(societyId, principal);
     assertCanAddActivities(principal, society);
     this.checkPlan(input);
-    const activity = await this.repository.create(society, input, principal);
+    const entry = activityEntry(input);
+    const activity = await this.repository.create(
+      society,
+      input,
+      entry,
+      principal,
+    );
     await this.notify(
       () => this.repository.spcRecipientIds(society.id),
       principal,
@@ -138,7 +148,7 @@ export class ActivitiesService {
         category: 'APPROVAL',
         topic: 'ACTIVITY',
         title: `Activity to approve: ${activity.name} · ${society.nameEn}`,
-        body: `${principal.displayName} planned it for ${MONTHS[activity.month - 1]} ${activity.year}. Choose its UN SDGs and approve it, or send it back.`,
+        body: `${principal.displayName} planned it for ${MONTHS[activity.month - 1]} ${activity.year}. Review its classification and approve it, or send it back.`,
         linkPath: `/activities-to-approve/${activity.id}`,
         societyId: society.id,
       },
@@ -165,6 +175,7 @@ export class ActivitiesService {
       activityId,
       society,
       input,
+      activityEntry(input),
       principal,
     );
     return this.detail(activity, principal);
@@ -189,7 +200,11 @@ export class ActivitiesService {
     };
   }
 
-  /** SP07 / M51: the SPC chooses the UN SDGs and approves. */
+  /**
+   * SP07 / M51: the SPC approves. Issue #275: a catalogue activity keeps its
+   * applied classification and the SPC may only add to it; Other is
+   * classified by the SPC. See finalClassification.
+   */
   async approve(
     activityId: string,
     input: ApproveActivityDto,
@@ -197,11 +212,13 @@ export class ActivitiesService {
   ) {
     const existing = await this.visibleActivity(activityId, principal);
     assertCanReviewActivities(principal, existing.society);
-    const sdgs = [...input.sdgs].sort((a, b) => a - b);
+    const final = finalClassification(existing, input);
+    const sdgs = final.sdgs;
     const activity = await this.repository.approve(
       activityId,
       { ...existing.society, name: existing.society.nameEn },
-      { ...input, sdgs },
+      final,
+      existing.updatedAt,
       principal,
     );
     await this.notify(
