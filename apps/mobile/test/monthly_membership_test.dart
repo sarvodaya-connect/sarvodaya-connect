@@ -638,8 +638,18 @@ void main() {
     expect(previousMonthOf('2027-01'), '2026-12');
   });
 
+  const officer = AuthenticatedUser(
+    id: 'officer',
+    displayName: 'Fictional Officer',
+    roles: [UserRole.societyOfficer],
+    societyIds: ['soc-1'],
+  );
+
   test('the demo answers like the API: this month once, then 409', () async {
-    final api = DemoMonthlyMembershipApi(clock: () => _now);
+    final api = DemoMonthlyMembershipApi(
+      user: () => officer,
+      clock: () => _now,
+    );
     expect((await api.view('soc-1')).monthsOpen, ['2026-11']);
     await api.submit(
       'soc-1',
@@ -714,4 +724,131 @@ void main() {
       expect(find.text('Submitted'), findsOneWidget);
     },
   );
+
+  test(
+    'the demo lets only the assigned Society Officer submit or correct',
+    () async {
+      const spc = AuthenticatedUser(
+        id: 'spc',
+        displayName: 'Fictional SPC',
+        roles: [UserRole.programmeCoordinator],
+        societyIds: ['soc-1'],
+      );
+      final api = DemoMonthlyMembershipApi(user: () => spc, clock: () => _now);
+      final view = await api.view('soc-1');
+      expect(view.monthsOpen, isEmpty);
+      expect(view.canSubmit, isFalse);
+      expect(view.canRequestCorrection, isFalse);
+      await expectLater(
+        api.submit(
+          'soc-1',
+          month: '2026-11',
+          counts: _counts,
+          clientMutationId: 'x',
+        ),
+        throwsA(
+          isA<MembershipException>().having((e) => e.status, 'status', 403),
+        ),
+      );
+      await expectLater(
+        api.requestCorrection(
+          'demo-soc-1-2026-10',
+          counts: _counts,
+          reason: 'Not my society to correct',
+          clientMutationId: 'y',
+        ),
+        throwsA(
+          isA<MembershipException>().having((e) => e.status, 'status', 403),
+        ),
+      );
+    },
+  );
+
+  testWidgets('changed figures after a failed send are a new request ID', (
+    tester,
+  ) async {
+    final api = _FakeApi(
+      _view(),
+      failures: const [MembershipException('Offline', offline: true)],
+    );
+    await _pump(tester, _month(api));
+    await _enter(tester, ['172', '196', '24', '26']);
+    await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
+    await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
+    expect(api.sentIds, hasLength(1));
+    // The officer fixes a figure before trying again.
+    await _enter(tester, ['172', '196', '24', '27']);
+    await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
+    await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
+    expect(api.sentIds, hasLength(2));
+    expect(api.sentIds[0], isNot(api.sentIds[1]));
+  });
+
+  testWidgets('system Back after sending tells the screen below to refresh', (
+    tester,
+  ) async {
+    final api = _FakeApi(_view());
+    bool? result;
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async {
+            result = await Navigator.of(context)
+                .push<bool>(MaterialPageRoute(builder: (_) => _month(api)));
+          },
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await _tap(tester, find.text('open'));
+    await _enter(tester, ['172', '196', '24', '26']);
+    await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
+    await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
+    expect(find.text('November membership sent'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(result, isTrue);
+  });
+
+  testWidgets('the current month opens its details and correction history', (
+    tester,
+  ) async {
+    final november = _submission(
+      '2026-11',
+      corrections: [
+        MembershipCorrection(
+          id: 'c3',
+          status: MembershipCorrectionStatus.rejected,
+          figures: const MembershipCounts(
+            male18Plus: 170,
+            female18Plus: 196,
+            maleUnder18: 24,
+            femaleUnder18: 26,
+          ),
+          reason: 'Corrected male and female split',
+          requestedBy: 'Fictional Officer',
+          requestedAt: _now,
+          reviewedBy: 'Fictional SPC',
+          reviewedAt: _now,
+          reviewComment: 'Verified against register',
+        ),
+      ],
+    );
+    await _pump(tester, _month(_FakeApi(_view(submissions: [november]))));
+    await _tap(
+      tester,
+      find.byKey(const ValueKey('membershipMonthly.currentDetails')),
+    );
+    expect(find.text('“Corrected male and female split”'), findsOneWidget);
+    expect(find.textContaining('Verified against register'), findsOneWidget);
+    // The correction lists its four counts.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('membershipDetail.correction.c3')),
+        matching: find.text('170'),
+      ),
+      findsOneWidget,
+    );
+  });
 }

@@ -1,4 +1,4 @@
-import { CorrectionQueueView } from "@/components/dashboard/membership/correction-queue";
+import { CorrectionQueueView, verifiedDecision } from "@/components/dashboard/membership/correction-queue";
 import { CorrectionReview } from "@/components/dashboard/membership/correction-review";
 import { getT } from "@/i18n/server";
 import { getMembershipCorrections } from "@/lib/membership-api";
@@ -17,7 +17,7 @@ export default async function MembershipCorrectionsPage({ searchParams }: PagePr
   const rejected = first(params.rejected);
   return (
     <CorrectionQueueView
-      decided={approved ? { id: approved, kind: "approved" } : rejected ? { id: rejected, kind: "rejected" } : undefined}
+      decided={verifiedDecision(queue, approved, rejected)}
       queue={queue}
       review={(item) => (
         <CorrectionReview

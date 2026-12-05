@@ -111,6 +111,28 @@ function WaitingCard({ item, review, t }: { item: MembershipCorrectionQueueItem;
 }
 
 /**
+ * Confirms a decision only when the saved queue agrees with it: the correction
+ * must no longer be waiting and must appear in recent decisions with the
+ * matching status. Query strings alone never claim a decision was saved.
+ */
+export function verifiedDecision(
+  queue: MembershipCorrectionQueue,
+  approved: string | undefined,
+  rejected: string | undefined,
+): { id: string; kind: "approved" | "rejected" } | undefined {
+  const candidate = approved
+    ? { id: approved, kind: "approved" as const, status: "APPROVED" as const }
+    : rejected
+      ? { id: rejected, kind: "rejected" as const, status: "REJECTED" as const }
+      : undefined;
+  if (!candidate) return undefined;
+  if (queue.waiting.some((item) => item.id === candidate.id)) return undefined;
+  const saved = queue.decidedRecently.find((item) => item.id === candidate.id);
+  if (!saved || saved.status !== candidate.status) return undefined;
+  return { id: candidate.id, kind: candidate.kind };
+}
+
+/**
  * Issue #273 (V6 M06mrv): the SPC's waiting corrections, each with the
  * reason, the figures now and as proposed, and the decision buttons; then
  * recent decisions. [review] renders the buttons for one correction.
@@ -126,19 +148,26 @@ export function CorrectionQueueView({
   decided?: { id: string; kind: "approved" | "rejected" };
   t?: Translator;
 }) {
+  const confirmed = decided
+    ? verifiedDecision(
+        queue,
+        decided.kind === "approved" ? decided.id : undefined,
+        decided.kind === "rejected" ? decided.id : undefined,
+      )
+    : undefined;
   return (
     <>
       <div>
         <h1 className="text-[22px] font-bold text-ink">{C.title}</h1>
         <p className="text-[12px] text-ink-soft">{C.subtitle}</p>
       </div>
-      {decided && (
+      {confirmed && (
         <p
-          className={`mt-4 flex items-center gap-2.5 rounded-card border px-4 py-2.5 text-[12px] ${decided.kind === "approved" ? "border-[#bcd9bd] bg-success-bg text-success-text" : "border-[#ead9a7] bg-warn-bg text-warn-text"}`}
+          className={`mt-4 flex items-center gap-2.5 rounded-card border px-4 py-2.5 text-[12px] ${confirmed.kind === "approved" ? "border-[#bcd9bd] bg-success-bg text-success-text" : "border-[#ead9a7] bg-warn-bg text-warn-text"}`}
           role="status"
         >
-          <Icon className="size-4 shrink-0" name={decided.kind === "approved" ? "success" : "undo"} />
-          <span>{decided.kind === "approved" ? C.approved : C.rejected}</span>
+          <Icon className="size-4 shrink-0" name={confirmed.kind === "approved" ? "success" : "undo"} />
+          <span>{confirmed.kind === "approved" ? C.approved : C.rejected}</span>
         </p>
       )}
       <p className="mt-3 text-[11.5px] text-ink-soft">{C.excoNote}</p>
@@ -160,9 +189,9 @@ export function CorrectionQueueView({
       </section>
 
       <section aria-labelledby="corrections-decided" className="mt-4 rounded-card border border-line bg-surface p-4">
-        <p className="text-[10px] font-bold tracking-[0.08em] text-brand-forest">{C.eyebrowDecided}</p>
+        <h2 className="text-[10px] font-bold tracking-[0.08em] text-brand-forest" id="corrections-decided">{C.eyebrowDecided}</h2>
         {queue.decidedRecently.length === 0 ? (
-          <p className="mt-3 rounded-lg bg-[#f4f5f1] px-4 py-6 text-center text-[12px] text-muted" id="corrections-decided">{C.noneDecided}</p>
+          <p className="mt-3 rounded-lg bg-[#f4f5f1] px-4 py-6 text-center text-[12px] text-muted">{C.noneDecided}</p>
         ) : (
           <div className="mt-3 overflow-x-auto rounded-lg border border-line-soft">
             <table aria-labelledby="corrections-decided" className="w-full min-w-[640px]">

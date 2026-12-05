@@ -51,6 +51,7 @@ abstract final class MembershipText {
       'The Society Officer has not sent this month’s count.';
   static const history = 'EARLIER MONTHS';
   static const firstSent = 'AS FIRST SENT';
+  static const viewDetails = 'View details and history';
   static const profileTitle = 'Before monthly reporting';
   static const profileNote =
       'Recorded without an age-by-gender split. No figures are guessed.';
@@ -495,7 +496,10 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
   ];
   late Future<MonthlyMembershipView> _view = widget.api.view(widget.societyId);
   final _fields = [for (var i = 0; i < 4; i++) TextEditingController()];
-  final _clientMutationId = newClientMutationId();
+
+  /// Kept for retries of the same figures; a changed set is a new request.
+  String _clientMutationId = newClientMutationId();
+  String? _sentSignature;
   bool _tried = false;
   bool _sending = false;
 
@@ -568,6 +572,11 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
     MembershipCounts counts,
   ) async {
     if (_sending) return;
+    final signature = counts.toJson().values.join('|');
+    if (_sentSignature != null && _sentSignature != signature) {
+      _clientMutationId = newClientMutationId();
+    }
+    _sentSignature = signature;
     setState(() {
       _sending = true;
       _error = null;
@@ -606,61 +615,67 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
                 if (!sentNow) view.societyName,
                 membershipMonthLabel(context, view.reportingMonth),
               ].join(' · ');
-        return Scaffold(
-          appBar: recordFormAppBar(
-            context,
-            title: sentNow
-                ? MembershipText.membershipSent
-                : MembershipText.title,
-            subtitle: subtitle,
-            onClose: () => Navigator.of(context).pop(_justSent),
-          ),
-          body: snapshot.hasError
-              ? StateMessage(
-                  key: const ValueKey('membershipMonthly.error'),
-                  icon: Icons.cloud_off_outlined,
-                  title: MembershipText.loadFailed,
-                  message: _errorText(snapshot.error),
-                  tone: StateTone.error,
-                  isAlert: true,
-                  primaryLabel: MembershipText.retry,
-                  onPrimary: _reload,
-                )
-              : view == null
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: () async => _reload(),
-                  child: entering
-                      ? _entry(context, view)
-                      : _submitted(context, view),
-                ),
-          bottomNavigationBar: view == null
-              ? null
-              : entering
-              ? BottomActionBar(
-                  secondary: OutlinedButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    child: const Text(MembershipText.cancel),
+        return PopScope(
+          canPop: !_justSent,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) Navigator.of(context).pop(true);
+          },
+          child: Scaffold(
+            appBar: recordFormAppBar(
+              context,
+              title: sentNow
+                  ? MembershipText.membershipSent
+                  : MembershipText.title,
+              subtitle: subtitle,
+              onClose: () => Navigator.of(context).pop(_justSent),
+            ),
+            body: snapshot.hasError
+                ? StateMessage(
+                    key: const ValueKey('membershipMonthly.error'),
+                    icon: Icons.cloud_off_outlined,
+                    title: MembershipText.loadFailed,
+                    message: _errorText(snapshot.error),
+                    tone: StateTone.error,
+                    isAlert: true,
+                    primaryLabel: MembershipText.retry,
+                    onPrimary: _reload,
+                  )
+                : view == null
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: () async => _reload(),
+                    child: entering
+                        ? _entry(context, view)
+                        : _submitted(context, view),
                   ),
-                  primary: FilledButton(
-                    key: const ValueKey('membershipMonthly.submit'),
-                    onPressed: _sending ? null : () => _confirm(view),
-                    child: Text(
-                      MembershipText.submitCount(
-                        membershipMonthName(context, view.reportingMonth),
+            bottomNavigationBar: view == null
+                ? null
+                : entering
+                ? BottomActionBar(
+                    secondary: OutlinedButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: const Text(MembershipText.cancel),
+                    ),
+                    primary: FilledButton(
+                      key: const ValueKey('membershipMonthly.submit'),
+                      onPressed: _sending ? null : () => _confirm(view),
+                      child: Text(
+                        MembershipText.submitCount(
+                          membershipMonthName(context, view.reportingMonth),
+                        ),
                       ),
                     ),
-                  ),
-                )
-              : sentNow
-              ? BottomActionBar(
-                  primary: FilledButton(
-                    key: const ValueKey('membershipMonthly.back'),
-                    onPressed: () => Navigator.of(context).pop(true),
-                    child: const Text(MembershipText.backToSociety),
-                  ),
-                )
-              : null,
+                  )
+                : sentNow
+                ? BottomActionBar(
+                    primary: FilledButton(
+                      key: const ValueKey('membershipMonthly.back'),
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: const Text(MembershipText.backToSociety),
+                    ),
+                  )
+                : null,
+          ),
         );
       },
     );
@@ -916,6 +931,21 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
           _SubmissionCard(
             key: const ValueKey('membershipMonthly.current'),
             submission: current,
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('membershipMonthly.currentDetails'),
+              onPressed: () => _open(
+                MembershipDetailScreen(
+                  api: widget.api,
+                  submission: current,
+                  canRequestCorrection: view.canRequestCorrection,
+                ),
+              ),
+              icon: const Icon(Icons.history, size: 18),
+              label: const Text(MembershipText.viewDetails),
+            ),
           ),
           if (pending != null) ...[
             const SizedBox(height: 12),
@@ -1334,7 +1364,9 @@ class MembershipDetailScreen extends StatelessWidget {
                   '${MembershipText.members(l.number(c.figures.total))} · ${c.requestedBy}, ${l.savedAt(c.requestedAt)}',
                   style: RecordStyle.caption,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
+                ...membershipLegend(context, c.figures, percent: false),
+                const SizedBox(height: 6),
                 Text('“${c.reason}”', style: RecordStyle.body),
                 if (c.reviewedBy != null) ...[
                   const SizedBox(height: 6),
@@ -1404,7 +1436,10 @@ class _CorrectionRequestScreenState extends State<CorrectionRequestScreen> {
   ];
   final _number = TextEditingController();
   final _reason = TextEditingController();
-  final _clientMutationId = newClientMutationId();
+
+  /// Kept for retries of the same request; a changed one gets a new ID.
+  String _clientMutationId = newClientMutationId();
+  String? _sentSignature;
   String? _group;
   bool _tried = false;
   bool _sending = false;
@@ -1448,6 +1483,14 @@ class _CorrectionRequestScreenState extends State<CorrectionRequestScreen> {
     setState(() => _tried = true);
     final corrected = _corrected;
     if (corrected == null || !_reasonOk || _sending) return;
+    final signature = [
+      ...corrected.toJson().values,
+      _reason.text.trim(),
+    ].join('|');
+    if (_sentSignature != null && _sentSignature != signature) {
+      _clientMutationId = newClientMutationId();
+    }
+    _sentSignature = signature;
     setState(() {
       _sending = true;
       _error = null;
@@ -1470,35 +1513,41 @@ class _CorrectionRequestScreenState extends State<CorrectionRequestScreen> {
   @override
   Widget build(BuildContext context) {
     final done = _done;
-    return Scaffold(
-      appBar: recordFormAppBar(
-        context,
-        title: done != null
-            ? MembershipText.correctionSentTitle
-            : MembershipText.correctionTitle,
-        subtitle: membershipMonthLabel(context, widget.submission.month),
-        onClose: () => Navigator.of(context).pop(done != null),
+    return PopScope(
+      canPop: done == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop(true);
+      },
+      child: Scaffold(
+        appBar: recordFormAppBar(
+          context,
+          title: done != null
+              ? MembershipText.correctionSentTitle
+              : MembershipText.correctionTitle,
+          subtitle: membershipMonthLabel(context, widget.submission.month),
+          onClose: () => Navigator.of(context).pop(done != null),
+        ),
+        body: done != null ? _sentView() : _form(context),
+        bottomNavigationBar: done != null
+            ? BottomActionBar(
+                primary: FilledButton(
+                  key: const ValueKey('membershipCorrection.done'),
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text(MembershipText.done),
+                ),
+              )
+            : BottomActionBar(
+                secondary: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text(MembershipText.cancel),
+                ),
+                primary: FilledButton(
+                  key: const ValueKey('membershipCorrection.send'),
+                  onPressed: _sending ? null : _send,
+                  child: const Text(MembershipText.sendToSpc),
+                ),
+              ),
       ),
-      body: done != null ? _sentView() : _form(context),
-      bottomNavigationBar: done != null
-          ? BottomActionBar(
-              primary: FilledButton(
-                key: const ValueKey('membershipCorrection.done'),
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text(MembershipText.done),
-              ),
-            )
-          : BottomActionBar(
-              secondary: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text(MembershipText.cancel),
-              ),
-              primary: FilledButton(
-                key: const ValueKey('membershipCorrection.send'),
-                onPressed: _sending ? null : _send,
-                child: const Text(MembershipText.sendToSpc),
-              ),
-            ),
     );
   }
 

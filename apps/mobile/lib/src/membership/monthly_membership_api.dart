@@ -1,5 +1,6 @@
 import '../auth/api_auth_service.dart';
 import '../auth/auth_service.dart';
+import '../models/user.dart';
 
 /// Issue #273 (V6 M06mm, M06mr): monthly membership by age and gender.
 /// Mirrors packages/api-contracts/src/membership.ts. The API works out the
@@ -432,10 +433,31 @@ String previousMonthOf(String month) {
 
 /// Demonstration data: a fictional society that submitted last month and
 /// still has this month to do. Everything stays in memory for the session.
+///
+/// Only the society's assigned Society Officer can submit or ask for a
+/// correction, matching the server rules.
 class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
-  DemoMonthlyMembershipApi({required this.clock});
+  DemoMonthlyMembershipApi({required this.user, required this.clock});
 
+  final AuthenticatedUser? Function() user;
   final DateTime Function() clock;
+
+  bool _isAssignedOfficer(String societyId) {
+    final current = user();
+    return current != null &&
+        current.roles.contains(UserRole.societyOfficer) &&
+        current.societyIds.contains(societyId);
+  }
+
+  void _assertAssignedOfficer(String societyId) {
+    if (!_isAssignedOfficer(societyId)) {
+      throw const MembershipException(
+        'Only the assigned Society Officer can submit or correct monthly membership',
+        status: 403,
+      );
+    }
+  }
+
   final _bySociety = <String, List<MonthlySubmission>>{};
   final _seen = <String, MonthlySubmission>{};
 
@@ -467,7 +489,10 @@ class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
     final rows = _rows(societyId)..sort((a, b) => b.month.compareTo(a.month));
     final month = reportingMonthAt(clock());
     // V6: only the current month can be submitted.
-    final open = [month].where((m) => !rows.any((r) => r.month == m)).toList();
+    final canManage = _isAssignedOfficer(societyId);
+    final open = canManage
+        ? [month].where((m) => !rows.any((r) => r.month == m)).toList()
+        : const <String>[];
     return MonthlyMembershipView(
       societyId: societyId,
       societyName: 'Sample Village Society',
@@ -482,8 +507,8 @@ class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
         under18: 45,
       ),
       excoSeats: 9,
-      canSubmit: open.isNotEmpty,
-      canRequestCorrection: true,
+      canSubmit: canManage && open.isNotEmpty,
+      canRequestCorrection: canManage,
     );
   }
 
@@ -494,6 +519,7 @@ class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
     required MembershipCounts counts,
     required String clientMutationId,
   }) async {
+    _assertAssignedOfficer(societyId);
     final seen = _seen[clientMutationId];
     if (seen != null) return seen;
     final rows = _rows(societyId);
@@ -524,11 +550,13 @@ class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
     required String reason,
     required String clientMutationId,
   }) async {
-    final seen = _seen[clientMutationId];
-    if (seen != null) return seen;
-    for (final rows in _bySociety.values) {
+    for (final entry in _bySociety.entries) {
+      final rows = entry.value;
       final index = rows.indexWhere((r) => r.id == submissionId);
       if (index < 0) continue;
+      _assertAssignedOfficer(entry.key);
+      final seen = _seen[clientMutationId];
+      if (seen != null) return seen;
       final row = rows[index];
       if (row.pendingCorrectionId != null) {
         throw const MembershipException(
