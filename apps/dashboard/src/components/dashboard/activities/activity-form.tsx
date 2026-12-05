@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
-import { dimensionName, monthName, sectorOption } from "@/i18n/activities";
+import { monthName } from "@/i18n/activities";
 import type { MessageKey } from "@/i18n/messages/en";
 import { useI18n } from "@/i18n/provider";
-import { ACTIVITY_DIMENSIONS, SARVODAYA_SECTORS } from "@/lib/v5-constants";
 
 import type { RecordFormResult } from "@/app/(dashboard)/societies/[id]/record-actions";
 import { submitWithoutReset } from "@/lib/use-form-submit";
 
 import { primaryButtonClass, secondaryButtonClass } from "../data-states";
+import { ActivityPicker, AppliedSummary, type PickedActivity } from "./activity-picker";
 
 const field =
   "mt-1 w-full rounded-input border border-line bg-surface px-3 py-2 text-[12px] font-normal text-ink outline-none focus:border-brand-leaf focus:ring-2 focus:ring-brand-mint-ring";
@@ -29,8 +29,10 @@ const PEOPLE: readonly (readonly [string, MessageKey, MessageKey])[] = [
 const MONTH_NUMBERS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 /**
- * V5 M09a–M09c on the desktop: details and sector, participants, then
- * resources and partners. The SPC chooses the UN SDGs when approving.
+ * V5 M09a–M09c on the desktop: details, participants, then resources and
+ * partners. Issue #275: one searchable Activity Name chooses a catalogue
+ * entry, which supplies the title and classification, or Other, which needs
+ * a title and description. The SPC reviews the classification on approval.
  */
 export function ActivityForm({
   action,
@@ -45,16 +47,47 @@ export function ActivityForm({
 }) {
   const [state, submit, pending] = useActionState(action, {});
   const { t } = useI18n();
+  const [picked, setPicked] = useState<PickedActivity>();
+  const [pickError, setPickError] = useState(false);
+  const isOther = picked?.kind === "other";
   const back = `/societies/${societyId}/work-plan`;
+  const send = submitWithoutReset(submit);
   return (
-    <form className="mt-4 space-y-4" onSubmit={submitWithoutReset(submit)}>
+    <form
+      className="mt-4 space-y-4"
+      onSubmit={(event) => {
+        if (!picked) {
+          event.preventDefault();
+          setPickError(true);
+          return;
+        }
+        send(event);
+      }}
+    >
       <section className="rounded-card border border-line bg-surface p-4">
         <h3 className="text-[14px] font-bold text-ink">{t("act.f.step1")}</h3>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <label className={label}>
-            {t("act.f.name")} {required}
-            <input className={field} maxLength={150} name="name" required />
-          </label>
+          <div className={label}>
+            <span id={`${societyId}-activity-label`}>
+              {t("act.f.activity")} {required}
+            </span>
+            <ActivityPicker
+              invalid={pickError}
+              labelId={`${societyId}-activity-label`}
+              onChange={(next) => {
+                setPicked(next);
+                if (next) setPickError(false);
+              }}
+              value={picked}
+            />
+            {pickError && (
+              <span className="mt-1 block text-[11px] font-semibold text-danger-text" role="alert">
+                {t("act.f.chooseActivity")}
+              </span>
+            )}
+            {picked?.kind === "catalogue" && <AppliedSummary entry={picked.entry} />}
+            {isOther && <span className="mt-1 block text-[11px] font-normal text-muted">{t("act.f.otherNote")}</span>}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <label className={label}>
               {t("act.f.year")} {required}
@@ -69,33 +102,27 @@ export function ActivityForm({
               </select>
             </label>
           </div>
+          {isOther && (
+            <label className={`${label} md:col-span-2`}>
+              {t("act.f.otherTitle")} {required}
+              <input className={field} maxLength={150} minLength={3} name="name" required />
+            </label>
+          )}
           <label className={`${label} md:col-span-2`}>
-            {t("act.col.description")} {required}
-            <textarea className={field} maxLength={1000} minLength={10} name="description" required rows={3} />
+            {isOther ? (
+              <>
+                {t("act.col.description")} {required}
+              </>
+            ) : (
+              t("act.f.descriptionOptional")
+            )}
+            <textarea className={field} maxLength={1000} minLength={isOther ? 10 : undefined} name="description" required={isOther} rows={3} />
           </label>
           <label className={label}>
             {t("act.f.dates")}
             <input className={field} maxLength={60} name="datesLabel" placeholder={t("act.f.datesExample")} />
           </label>
-          <label className={label}>
-            {t("act.col.sector")} {required}
-            <select className={field} name="sector" required>
-              {SARVODAYA_SECTORS.map((sector) => <option key={sector} value={sector}>{sectorOption(t, sector)}</option>)}
-            </select>
-            <span className="mt-1 block text-[11px] font-normal text-muted">{t("act.f.sectorHint")}</span>
-          </label>
         </div>
-        <fieldset className="mt-3">
-          <legend className={label}>{t("act.f.dimension")} {required}</legend>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {ACTIVITY_DIMENSIONS.map((dimension, index) => (
-              <label className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 text-[12px] has-[:checked]:border-brand-forest has-[:checked]:bg-brand-mint" key={dimension}>
-                <input defaultChecked={index === 0} name="dimension" type="radio" value={dimension} />
-                {dimensionName(t, dimension)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
       </section>
 
       <section className="rounded-card border border-line bg-surface p-4">
@@ -136,7 +163,7 @@ export function ActivityForm({
       </section>
 
       <p className="rounded-card border border-[#cfe2cf] bg-[#e8f2e6] px-4 py-3 text-[12px] text-ink-soft">
-        {t.rich("act.f.goesTo", { spc: spcName ? <strong className="text-ink">{spcName} (SPC)</strong> : t("act.f.theSpc") })}
+        {t.rich("act.f.goesToReview", { spc: spcName ? <strong className="text-ink">{spcName} (SPC)</strong> : t("act.f.theSpc") })}
       </p>
       {state.error && (
         <p className="rounded-lg border border-[#efc4bd] bg-danger-bg px-3 py-2 text-[12px] font-semibold text-danger-text" role="alert">

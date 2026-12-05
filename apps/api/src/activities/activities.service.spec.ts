@@ -69,6 +69,7 @@ function row(overrides: Record<string, unknown> = {}) {
     createdByName: officer.displayName,
     createdByRole: 'SOCIETY_OFFICER',
     submittedAt: new Date('2026-11-02T03:50:00.000Z'),
+    updatedAt: new Date('2026-11-02T03:50:00.000Z'),
     reviewedByName: null,
     reviewedAt: null,
     reviewComment: null,
@@ -116,7 +117,12 @@ describe('ActivitiesService (V5 PR 4)', () => {
       ['HQ', hq],
     ])('lets the %s add it, waiting for the SPC', async (_label, principal) => {
       const result = await service.create(SUNRISE.id, input, principal);
-      expect(repository.create).toHaveBeenCalledWith(SUNRISE, input, principal);
+      expect(repository.create).toHaveBeenCalledWith(
+        SUNRISE,
+        input,
+        expect.objectContaining({ catalogueRef: null, name: input.name }),
+        principal,
+      );
       expect(result).toMatchObject({
         status: 'WAITING_FOR_SPC',
         sdgs: [],
@@ -199,7 +205,8 @@ describe('ActivitiesService (V5 PR 4)', () => {
       expect(repository.approve).toHaveBeenCalledWith(
         ACTIVITY_ID,
         expect.objectContaining({ id: SUNRISE.id }),
-        { sdgs: [4, 16] },
+        expect.objectContaining({ sdgs: [4, 16] }),
+        row().updatedAt,
         spc,
       );
       expect(result).toMatchObject({
@@ -310,7 +317,6 @@ describe('ActivitiesService (V5 PR 4)', () => {
 
   describe('UN SDG choice', () => {
     it.each([
-      [[], 'Choose at least one UN SDG to approve'],
       [[0], 'Each UN SDG is a number from 1 to 17'],
       [[18], 'Each UN SDG is a number from 1 to 17'],
       [[4, 4], 'Choose each UN SDG only once'],

@@ -130,3 +130,12 @@ test("SPC categories use stable codes in prototype order", () => {
     "AGRICULTURE", "ENVIRONMENT",
   ]);
 });
+
+test("issue #275: the activity catalogue has the 51 activities of methodology v1.1", async () => {
+  const { ACTIVITY_CATALOGUE, PROGRAMME_AREAS, ACTIVITY_CATALOGUE_VERSION, catalogueActivity } = await import("../dist/index.js");
+  assert.equal(ACTIVITY_CATALOGUE_VERSION, "1.1");
+  assert.equal(ACTIVITY_CATALOGUE.length, 51);
+  assert.equal(PROGRAMME_AREAS.length, 14);
+  assert.deepEqual(catalogueActivity("10.1").sdgs, [15, 13]);
+  assert.deepEqual(catalogueActivity("10.1").sectors, ["ENVIRONMENT"]);
+});

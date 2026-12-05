@@ -9,6 +9,7 @@ import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/count_field.dart';
 import '../widgets/state_views.dart';
+import 'activity_picker.dart';
 import 'record_widgets.dart';
 import 'sdg_widgets.dart';
 import 'society_record_api.dart';
@@ -34,8 +35,12 @@ String _nextLabel(AppLocalizations l, int step) => switch (step) {
 };
 
 /// V5 M09a–M09d: the Society Officer plans an activity in four steps and
-/// sends it to the SPC, who chooses the UN SDGs and approves it. Also used
-/// to change an activity that is waiting or was sent back.
+/// sends it to the SPC, who reviews its classification and approves it. Also
+/// used to change an activity that is waiting or was sent back.
+///
+/// Issue #275: one searchable Activity name chooses a catalogue entry, which
+/// supplies the title and classification, or Other, which needs a title and
+/// a description of at least 10 characters.
 class ActivityWizardScreen extends StatefulWidget {
   const ActivityWizardScreen({
     super.key,
@@ -74,9 +79,16 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
     text: _existing?.volunteerHours?.toString(),
   );
   late int _month = _existing?.month ?? 1;
-  late String _sector = _existing?.sector ?? sarvodayaSectors.first;
-  late ActivityDimension _dimension =
-      _existing?.dimension ?? ActivityDimension.social;
+
+  /// An activity from before the catalogue starts with nothing picked.
+  late PickedActivity? _picked = switch (_existing) {
+    final a? when a.catalogueEntry != null => PickedCatalogue(
+      a.catalogueEntry!,
+    ),
+    final a? when a.isOther => const PickedOther(),
+    _ => null,
+  };
+  bool get _isOther => _picked is PickedOther;
   late final _people = <String, int>{
     'female': _existing?.femaleParticipants ?? 0,
     'male': _existing?.maleParticipants ?? 0,
@@ -117,8 +129,10 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
     final l = context.l10n;
     return switch (step) {
       0 => [
-        if (_name.text.trim().length < 3) l.actNameRequired,
-        if (_description.text.trim().length < 10) l.actDescriptionShort,
+        if (_picked == null) l.actChooseActivity,
+        if (_isOther && _name.text.trim().length < 3) l.actOtherTitleShort,
+        if (_isOther && _description.text.trim().length < 10)
+          l.actDescriptionShort,
       ],
       1 => [
         if (_invalidCounts.isNotEmpty) l.countFixBeforeNext,
@@ -144,10 +158,16 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
   ActivityInput get _input => ActivityInput(
     year: _existing?.year ?? widget.year,
     month: _month,
-    name: _name.text.trim(),
+    catalogueRef: switch (_picked) {
+      PickedCatalogue(:final entry) => entry.ref,
+      PickedOther() => otherActivityRef,
+      null => null,
+    },
+    name: switch (_picked) {
+      PickedCatalogue(:final entry) => entry.name,
+      _ => _name.text.trim(),
+    },
     description: _description.text.trim(),
-    sector: _sector,
-    dimension: _dimension,
     allocatedCost: _costValue ?? 0,
     datesLabel: _dates.text,
     femaleParticipants: _people['female'],
@@ -277,18 +297,67 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
     );
   }
 
+  Future<void> _pick() async {
+    final picked = await Navigator.of(context).push<PickedActivity>(
+      MaterialPageRoute(builder: (_) => const ActivityPickerScreen()),
+    );
+    if (picked != null && mounted) setState(() => _picked = picked);
+  }
+
   List<Widget> _details() {
     final l = context.l10n;
+    final picked = _picked;
     return [
-      FieldLabel(l.actFieldName, required: true),
-      TextField(
-        controller: _name,
-        maxLength: 150,
-        style: recordInputStyle,
-        decoration: _dense.copyWith(counterText: ''),
+      FieldLabel(l.actFieldActivity, required: true),
+      Semantics(
+        button: true,
+        label: l.actFieldActivity,
+        value: switch (picked) {
+          PickedCatalogue(:final entry) => '${entry.ref} ${entry.name}',
+          PickedOther() => l.actPickOther,
+          null => l.actPickHint,
+        },
+        excludeSemantics: true,
+        onTap: _saving ? null : _pick,
+        child: InkWell(
+          onTap: _saving ? null : _pick,
+          borderRadius: BorderRadius.circular(8),
+          child: InputDecorator(
+            decoration: _dense.copyWith(
+              suffixIcon: const Icon(Icons.search),
+              hintText: l.actPickHint,
+            ),
+            isEmpty: picked == null,
+            child: picked == null
+                ? null
+                : Text(switch (picked) {
+                    PickedCatalogue(:final entry) =>
+                      '${entry.ref} · ${entry.name}',
+                    PickedOther() => l.actPickOther,
+                  }, style: recordInputStyle),
+          ),
+        ),
       ),
+      if (picked case PickedCatalogue(:final entry)) ...[
+        const SizedBox(height: 8),
+        AppliedSummary(entry: entry),
+      ],
+      if (_isOther) ...[
+        const SizedBox(height: 6),
+        Text(l.actPickOtherNote, style: RecordStyle.caption),
+        const SizedBox(height: 12),
+        FieldLabel(l.actFieldOtherTitle, required: true),
+        TextField(
+          controller: _name,
+          maxLength: 150,
+          style: recordInputStyle,
+          decoration: _dense.copyWith(counterText: ''),
+        ),
+      ],
       const SizedBox(height: 12),
-      FieldLabel(l.actFieldDescription, required: true),
+      _isOther
+          ? FieldLabel(l.actFieldDescription, required: true)
+          : FieldLabel(l.actFieldDescriptionOptional),
       TextField(
         controller: _description,
         maxLength: 1000,
@@ -345,39 +414,6 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
           );
         },
       ),
-      const SizedBox(height: 12),
-      FieldLabel(l.actFieldSector, required: true),
-      DropdownButtonFormField<String>(
-        initialValue: _sector,
-        isExpanded: true,
-        style: recordInputStyle,
-        decoration: _dense.copyWith(
-          helperText: l.actSectorHelp,
-          helperStyle: RecordStyle.caption,
-        ),
-        items: [
-          for (final sector in sarvodayaSectors)
-            DropdownMenuItem(
-              value: sector,
-              child: Text(l.sectorOption(sector)),
-            ),
-        ],
-        onChanged: (value) => setState(() => _sector = value ?? _sector),
-      ),
-      const SizedBox(height: 12),
-      FieldLabel(l.actFieldDimension, required: true),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final dimension in ActivityDimension.values)
-            ChoiceChip(
-              label: Text(l.dimension(dimension)),
-              selected: _dimension == dimension,
-              onSelected: (_) => setState(() => _dimension = dimension),
-            ),
-        ],
-      ),
     ];
   }
 
@@ -427,7 +463,7 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
         ],
       ),
       const SizedBox(height: 8),
-      RecordNote(icon: Icons.info_outline, message: l.actSpcChoosesNote),
+      RecordNote(icon: Icons.info_outline, message: l.actSpcReviewsNote),
     ];
   }
 
@@ -502,8 +538,22 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
             l.monthYear(input.month, input.year),
           ].join(' · '),
         ),
-        KeyValue(l.actFieldSector, l.sectorOption(input.sector)),
-        KeyValue(l.actFieldDimension, l.dimension(input.dimension)),
+        KeyValue(
+          l.actKvReference,
+          input.catalogueRef == otherActivityRef
+              ? l.actNotListed
+              : input.catalogueRef ?? '—',
+        ),
+        if (catalogueActivity(input.catalogueRef) case final entry?) ...[
+          KeyValue(
+            l.actFieldDimension,
+            l.dimension(ActivityDimension.fromApi(entry.dimension)!),
+          ),
+          KeyValue(
+            l.actFieldSector,
+            entry.sectors.map(l.sectorCode).join(', '),
+          ),
+        ],
       ]),
       section(l.actStepPeople, 1, [
         KeyValue(l.actFemale, l.countText(input.femaleParticipants)),
@@ -525,7 +575,7 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
       RecordNote(
         icon: Icons.send_outlined,
         tone: NoteTone.success,
-        message: l.actGoesTo(
+        message: l.actGoesToReview(
           widget.spcName == null ? l.actYourSpc : '${widget.spcName} (SPC)',
         ),
       ),
@@ -649,7 +699,10 @@ class _ActivityLoaderState extends State<_ActivityLoader> {
   }
 
   Future<void> _load() async {
-    setState(() => _error = null);
+    setState(() {
+      _detail = null;
+      _error = null;
+    });
     try {
       final detail = await DemoScope.read(context).societyRecords
           .fetchActivity(widget.activityId);
@@ -728,17 +781,19 @@ class ActivityDetailsCards extends StatelessWidget {
               ].join(' · '),
               style: RecordStyle.caption,
             ),
-            const SizedBox(height: 8),
-            Text(activity.description, style: RecordStyle.body),
+            if (activity.description.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(activity.description, style: RecordStyle.body),
+            ],
             const SizedBox(height: 10),
             KeyValueGrid([
               KeyValue(l.actKvWhen, l.activityWhen(activity)),
-              KeyValue(
-                l.actFieldSector,
-                activity.sector == null
-                    ? '—'
-                    : l.sectorOption(activity.sector!),
-              ),
+              if (activity.catalogueRef != null)
+                KeyValue(
+                  l.actKvReference,
+                  activity.isOther ? l.actNotListed : activity.catalogueRef!,
+                ),
+              KeyValue(l.actFieldSector, l.activitySectors(activity) ?? '—'),
               KeyValue(
                 l.actFieldDimension,
                 activity.dimension == null
@@ -1101,14 +1156,51 @@ class ActivityReviewScreen extends StatefulWidget {
 }
 
 class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
+  /// The SPC's own choices: additions for a catalogue activity, the whole
+  /// classification for Other, the SDGs for an older activity (issue #275).
   var _sdgs = <int>[];
+  var _categories = <String>[];
+  ActivityDimension? _dimension;
   var _saving = false;
   String? _error;
   ActivityDetail? _approved;
+  bool _needsReload = false;
+
+  /// What to send, or the first thing missing.
+  Object _approval(ActivityDetail detail) {
+    final activity = detail.activity;
+    final l = context.l10n;
+    if (activity.catalogueEntry != null) {
+      return ActivityApproval(
+        reviewedVersion: detail.version,
+        categories: _categories,
+        sdgs: _sdgs,
+      );
+    }
+    if (activity.isOther) {
+      if (_dimension == null) return l.actChooseDimension;
+      if (_categories.isEmpty) return l.actChooseSector;
+      if (_sdgs.isEmpty) return l.actChooseOne;
+      return ActivityApproval(
+        reviewedVersion: detail.version,
+        dimensions: [_dimension!],
+        categories: _categories,
+        sdgs: _sdgs,
+      );
+    }
+    return _sdgs.isEmpty
+        ? l.actChooseOne
+        : ActivityApproval(reviewedVersion: detail.version, sdgs: _sdgs);
+  }
 
   Future<void> _approve(ActivityDetail detail) async {
-    if (_sdgs.isEmpty) {
-      setState(() => _error = context.l10n.actChooseOne);
+    final approval = _approval(detail);
+    if (approval is String) {
+      setState(() => _error = approval);
+      // The note sits below the goals, often off screen; say it by the buttons too.
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(approval)));
       return;
     }
     setState(() {
@@ -1117,10 +1209,15 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
     });
     try {
       final approved = await DemoScope.read(context).societyRecords
-          .approveActivity(detail.activity.id, _sdgs);
+          .approveActivity(detail.activity.id, approval as ActivityApproval);
       if (mounted) setState(() => _approved = approved);
     } on SocietyRecordException catch (error) {
-      if (mounted) setState(() => _error = context.l10n.recordError(error));
+      if (mounted) {
+        setState(() {
+          _error = context.l10n.recordError(error);
+          _needsReload = error.status == 409;
+        });
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1155,6 +1252,95 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
     }
   }
 
+  /// Issue #275: a catalogue activity's applied classification, fixed, with
+  /// the SPC's additions; or Other, which the SPC classifies.
+  Widget _classification(WorkPlanActivity activity) {
+    final l = context.l10n;
+    final entry = activity.catalogueEntry;
+    final lockedSdgs = activity.appliedSdgs;
+    final lockedSectors = activity.appliedCategories;
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      child: Text(text, style: RecordStyle.value),
+    );
+    return RecordCard(
+      title: l.actReviewClassification,
+      children: [
+        Text(
+          entry != null
+              ? l.actReviewAppliedHint(entry.ref)
+              : l.actReviewOtherHint,
+          style: RecordStyle.caption,
+        ),
+        label(l.actFieldDimension),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (entry != null)
+              ChoiceChip(
+                label: Text(
+                  '${l.dimension(ActivityDimension.fromApi(entry.dimension)!)} · ${l.actFixed}',
+                ),
+                selected: true,
+                onSelected: null,
+              )
+            else
+              for (final dimension in ActivityDimension.values)
+                ChoiceChip(
+                  label: Text(l.dimension(dimension)),
+                  selected: _dimension == dimension,
+                  onSelected: _saving || _needsReload
+                      ? null
+                      : (_) => setState(() {
+                          _dimension = dimension;
+                          _error = null;
+                        }),
+                ),
+          ],
+        ),
+        label(l.actReviewSectors),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final code in sectorCodes)
+              FilterChip(
+                label: Text(
+                  lockedSectors.contains(code)
+                      ? '${l.sectorCode(code)} · ${l.actFixed}'
+                      : entry != null && _categories.contains(code)
+                      ? '${l.sectorCode(code)} · ${l.actAddedByYou}'
+                      : l.sectorCode(code),
+                ),
+                selected:
+                    lockedSectors.contains(code) || _categories.contains(code),
+                onSelected:
+                    _saving || _needsReload || lockedSectors.contains(code)
+                    ? null
+                    : (on) => setState(() {
+                        _categories = on
+                            ? [..._categories, code]
+                            : (_categories.where((c) => c != code).toList());
+                        _error = null;
+                      }),
+              ),
+          ],
+        ),
+        label(l.actSdgs),
+        SdgGrid(
+          selected: _sdgs,
+          locked: lockedSdgs,
+          enabled: !_saving && !_needsReload,
+          onChanged: (sdgs) => setState(() {
+            _sdgs = sdgs;
+            _error = null;
+          }),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final approved = _approved;
@@ -1167,7 +1353,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
     final l = context.l10n;
     return _ActivityLoader(
       activityId: widget.activityId,
-      builder: (context, detail, _) => Scaffold(
+      builder: (context, detail, reload) => Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
           title: Column(
@@ -1190,6 +1376,9 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
                     ? l.actOnlyThisSpc
                     : l.actNoLongerWaiting,
               )
+            else if (detail.activity.catalogueEntry != null ||
+                detail.activity.isOther)
+              _classification(detail.activity)
             else
               RecordCard(
                 children: [
@@ -1221,7 +1410,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
                   const SizedBox(height: 12),
                   SdgGrid(
                     selected: _sdgs,
-                    enabled: !_saving,
+                    enabled: !_saving && !_needsReload,
                     onChanged: (sdgs) => setState(() {
                       _sdgs = sdgs;
                       _error = null;
@@ -1239,7 +1428,23 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
             ],
           ],
         ),
-        bottomNavigationBar: detail.canReview
+        bottomNavigationBar: _needsReload
+            ? BottomActionBar(
+                primary: FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      _needsReload = false;
+                      _error = null;
+                      _sdgs = [];
+                      _categories = [];
+                      _dimension = null;
+                    });
+                    reload();
+                  },
+                  child: Text(l.commonTryAgain),
+                ),
+              )
+            : detail.canReview
             ? BottomActionBar(
                 secondary: OutlinedButton(
                   onPressed: _saving ? null : () => _sendBack(detail),
