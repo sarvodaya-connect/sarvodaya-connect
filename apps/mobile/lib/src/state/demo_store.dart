@@ -175,7 +175,7 @@ class DemoStore extends ChangeNotifier {
         nearbyHelpApi ??
         (isDemo
             ? DemoNearbyHelpApi(clock: _clock)
-            : HttpNearbyHelpApi(this.identityApi));
+            : HttpNearbyHelpApi(this.identityApi, () => _user?.id));
     // Issue #125: each account's saved assessments. Demonstration mode keeps
     // them in memory; a real build encrypts them on the phone.
     assessments = AssessmentQueue(

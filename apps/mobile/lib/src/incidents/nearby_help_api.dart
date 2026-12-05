@@ -237,16 +237,28 @@ abstract interface class NearbyHelpApi {
 }
 
 class HttpNearbyHelpApi implements NearbyHelpApi {
-  HttpNearbyHelpApi(this._api);
+  HttpNearbyHelpApi(this._api, this._accountId);
   final IdentityApi _api;
+  final String? Function() _accountId;
 
   Future<dynamic> _call(
     String path, {
     String method = 'GET',
     Map<String, dynamic>? body,
   }) async {
+    final account = _accountId();
+    bool stillSignedIn() => account != null && _accountId() == account;
     try {
-      return await _api.request(path, method: method, body: body);
+      final result = await _api.request(
+        path,
+        method: method,
+        body: body,
+        stillSignedIn: stillSignedIn,
+      );
+      if (!stillSignedIn()) {
+        throw const IdentityError(401, 'Sign in to continue.');
+      }
+      return result;
     } on IdentityError catch (error) {
       throw IncidentException(error.message, status: error.status);
     } on AuthNetworkException {

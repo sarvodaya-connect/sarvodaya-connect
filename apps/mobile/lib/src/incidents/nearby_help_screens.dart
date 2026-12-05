@@ -41,6 +41,7 @@ class NearbyIncidentsScreen extends StatefulWidget {
 class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
   NearbyList? _list;
   IncidentException? _error;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -49,12 +50,21 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
+    final generation = ++_loadGeneration;
     setState(() => _error = null);
     try {
       final list = await DemoScope.read(context).nearbyHelp.nearby();
-      if (mounted) setState(() => _list = list);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _list = list);
+      }
     } on IncidentException catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && generation == _loadGeneration) {
+        setState(() {
+          _list = null;
+          _error = error;
+        });
+      }
     }
   }
 
@@ -259,6 +269,7 @@ class HowCanIHelpScreen extends StatefulWidget {
 class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
   HelpView? _view;
   IncidentException? _error;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -267,13 +278,22 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
+    final generation = ++_loadGeneration;
     setState(() => _error = null);
     try {
       final view = await DemoScope.read(context).nearbyHelp
           .help(widget.incidentId);
-      if (mounted) setState(() => _view = view);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _view = view);
+      }
     } on IncidentException catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && generation == _loadGeneration) {
+        setState(() {
+          _view = null;
+          _error = error;
+        });
+      }
     }
   }
 
@@ -583,7 +603,7 @@ class OfferHelpScreen extends StatefulWidget {
 }
 
 class _OfferHelpScreenState extends State<OfferHelpScreen> {
-  final _clientMutationId = newClientMutationId();
+  HelpOfferInput? _pending;
   final _quantity = TextEditingController();
   final _unit = TextEditingController();
   final _note = TextEditingController();
@@ -607,23 +627,25 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
       return;
     }
     final quantity = int.tryParse(_quantity.text.trim());
-    setState(() {
-      _sending = true;
-      _error = null;
-      _needError = null;
-    });
-    try {
-      final offer = await DemoScope.read(context).nearbyHelp.offer(
-        widget.incidentId,
+    final input =
+        _pending ??
         HelpOfferInput(
-          clientMutationId: _clientMutationId,
+          clientMutationId: newClientMutationId(),
           requestId: request?.id,
           need: request == null ? _need : null,
           quantity: quantity != null && quantity > 0 ? quantity : null,
           unit: request == null ? _unit.text : null,
           note: _note.text,
-        ),
-      );
+        );
+    setState(() {
+      _pending = input;
+      _sending = true;
+      _error = null;
+      _needError = null;
+    });
+    try {
+      final offer = await DemoScope.read(context).nearbyHelp
+          .offer(widget.incidentId, input);
       if (!mounted) return;
       await Navigator.of(context).push<void>(
         MaterialPageRoute(builder: (_) => OfferSentScreen(offer: offer)),
@@ -633,8 +655,16 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
       if (mounted) {
         setState(() {
           _sending = false;
+          final status = error.status;
+          if (!error.offline &&
+              status != null &&
+              status >= 400 &&
+              status < 500 &&
+              status != 408) {
+            _pending = null;
+          }
           _error = error.offline
-              ? 'You’re offline. Your offer was not sent. Try again when you’re connected.'
+              ? 'You’re offline or the server did not answer. Retry to confirm this offer.'
               : error.message;
         });
       }
@@ -644,6 +674,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
   @override
   Widget build(BuildContext context) {
     final request = widget.request;
+    final canEdit = _pending == null;
     return Scaffold(
       appBar: _TitledBar(
         title: 'Offer Help',
@@ -677,10 +708,12 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
                   ChoiceChip(
                     label: Text(needLabels[need]!),
                     selected: _need == need,
-                    onSelected: (_) => setState(() {
-                      _need = need;
-                      _needError = null;
-                    }),
+                    onSelected: !canEdit
+                        ? null
+                        : (_) => setState(() {
+                            _need = need;
+                            _needError = null;
+                          }),
                   ),
               ],
             ),
@@ -700,6 +733,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
               Expanded(
                 child: TextField(
                   controller: _quantity,
+                  enabled: canEdit,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(
@@ -713,6 +747,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
                 Expanded(
                   child: TextField(
                     controller: _unit,
+                    enabled: canEdit,
                     maxLength: 30,
                     decoration: const InputDecoration(
                       labelText: 'Unit (optional)',
@@ -727,6 +762,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _note,
+            enabled: canEdit,
             maxLength: 1000,
             minLines: 2,
             maxLines: 5,
@@ -745,14 +781,20 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
               child: NoticeBanner(
                 icon: Icons.error_outline,
                 tone: NoticeTone.error,
-                title: 'Offer Not Sent',
+                title: canEdit ? 'Offer Not Sent' : 'Offer Not Confirmed',
                 message: _error,
               ),
             ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _sending ? null : _send,
-            child: Text(_sending ? 'Sending…' : 'Send Offer'),
+            child: Text(
+              _sending
+                  ? 'Sending…'
+                  : canEdit
+                  ? 'Send Offer'
+                  : 'Retry Offer',
+            ),
           ),
         ],
       ),

@@ -289,30 +289,10 @@ export class EmergenciesService {
    * from HQ's assigned helpers so the two stay distinguishable.
    */
   async offerHelp(id: string, input: HelpOfferDto, principal: Principal) {
-    const replay = await executeDatabaseOperation(() =>
-      this.prisma.emergencyHelpOffer.findUnique({
-        where: {
-          offeredById_clientMutationId: {
-            offeredById: principal.id,
-            clientMutationId: input.clientMutationId,
-          },
-        },
-      }),
-    );
-    if (replay) {
-      if (replay.incidentId !== id) {
-        throw new ConflictException('This offer ID was already used');
-      }
-      const [offer] = await this.helpOffers(id, { id: replay.id });
-      return { ...offer!, replayed: true };
-    }
+    const replay = await this.helpOfferReplay(id, input, principal);
+    if (replay) return replay;
     const society = await this.officerSociety(principal);
     const incident = await this.nearbyIncident(id, society);
-    if (incident.status === 'CLOSED') {
-      throw new ConflictException(
-        'This incident is closed. It no longer takes offers of help.',
-      );
-    }
     const request = input.requestId
       ? await executeDatabaseOperation(() =>
           this.prisma.emergencyResponseAction.findFirst({
@@ -328,35 +308,56 @@ export class EmergenciesService {
       throw new BadRequestException('Choose what kind of help you offer');
     }
     const unit = input.unit ?? (input.quantity ? (request?.unit ?? '') : '');
-    const created = await executeDatabaseOperation(() =>
-      this.prisma.$transaction(async (tx) => {
-        const offer = await tx.emergencyHelpOffer.create({
-          data: {
-            incidentId: incident.id,
-            helperSocietyId: society.id,
-            actionId: request?.id ?? null,
-            need,
-            quantity: input.quantity ?? null,
-            unit,
-            note: input.note ?? '',
-            clientMutationId: input.clientMutationId,
-            offeredById: principal.id,
-            offeredByName: principal.displayName,
-            offeredByRole: principal.roles[0] ?? null,
-          },
-        });
-        await tx.platformAuditEvent.create({
-          data: {
-            ...actorFields(principal),
-            action: 'INCIDENT_HELP_OFFERED',
-            targetId: incident.id,
-            districtId: incident.districtId,
-            detail: `${society.nameEn}: ${need}`,
-          },
-        });
-        return offer;
-      }),
-    );
+    let created;
+    try {
+      created = await executeDatabaseOperation(() =>
+        this.prisma.$transaction(async (tx) => {
+          const [current] = await tx.$queryRaw<{ status: string }[]>`
+            SELECT status FROM emergency_incidents WHERE id = ${incident.id}::uuid FOR UPDATE
+          `;
+          if (!current) {
+            throw new NotFoundException('Incident not found');
+          }
+          if (current.status === 'CLOSED') {
+            throw new ConflictException(
+              'This incident is closed. It no longer takes offers of help.',
+            );
+          }
+          const offer = await tx.emergencyHelpOffer.create({
+            data: {
+              incidentId: incident.id,
+              helperSocietyId: society.id,
+              actionId: request?.id ?? null,
+              need,
+              quantity: input.quantity ?? null,
+              unit,
+              note: input.note ?? '',
+              clientMutationId: input.clientMutationId,
+              offeredById: principal.id,
+              offeredByName: principal.displayName,
+              offeredByRole: principal.roles[0] ?? null,
+            },
+          });
+          await tx.platformAuditEvent.create({
+            data: {
+              ...actorFields(principal),
+              action: 'INCIDENT_HELP_OFFERED',
+              targetId: incident.id,
+              districtId: incident.districtId,
+              detail: `${society.nameEn}: ${need}`,
+            },
+          });
+          return offer;
+        }),
+      );
+    } catch (error) {
+      const cause = (error as { cause?: unknown }).cause ?? error;
+      if (isUniqueViolation(cause) || error instanceof ConflictException) {
+        const raced = await this.helpOfferReplay(id, input, principal);
+        if (raced) return raced;
+      }
+      throw error;
+    }
     await this.notify(
       () =>
         this.audience({
@@ -374,6 +375,36 @@ export class EmergenciesService {
     );
     const [offer] = await this.helpOffers(incident.id, { id: created.id });
     return { ...offer!, replayed: false };
+  }
+
+  private async helpOfferReplay(
+    id: string,
+    input: HelpOfferDto,
+    principal: Principal,
+  ) {
+    const replay = await executeDatabaseOperation(() =>
+      this.prisma.emergencyHelpOffer.findUnique({
+        where: {
+          offeredById_clientMutationId: {
+            offeredById: principal.id,
+            clientMutationId: input.clientMutationId,
+          },
+        },
+      }),
+    );
+    if (!replay) return null;
+    if (
+      !sameId(replay.incidentId, id) ||
+      !sameId(replay.actionId, input.requestId) ||
+      (!input.requestId && replay.need !== input.need) ||
+      replay.quantity !== (input.quantity ?? null) ||
+      (input.unit != null && replay.unit !== input.unit) ||
+      replay.note !== (input.note ?? '')
+    ) {
+      throw new ConflictException('This offer ID was already used');
+    }
+    const [offer] = await this.helpOffers(replay.incidentId, { id: replay.id });
+    return { ...offer!, replayed: true };
   }
 
   /** V5 D30, IR02, M48: the societies the user may report for, and every district. */
@@ -1652,8 +1683,12 @@ export class EmergenciesService {
     if (!affected) return null;
     const contact = await executeDatabaseOperation(() =>
       this.prisma.societyContact.findFirst({
-        where: { societyId: affected.id, phone: { not: null } },
-        orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
+        where: {
+          societyId: affected.id,
+          isPrimary: true,
+          phone: { not: null },
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         select: { fullName: true, position: true, phone: true },
       }),
     );

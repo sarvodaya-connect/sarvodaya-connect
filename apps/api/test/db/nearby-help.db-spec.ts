@@ -283,6 +283,26 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
     expect(JSON.stringify(res.body)).not.toContain('never-shared');
   });
 
+  it('shares no contact when only non-primary contacts have a phone', async () => {
+    await db.societyContact.updateMany({
+      where: { societyId: affected, isPrimary: true },
+      data: { phone: null },
+    });
+    try {
+      const response = await api(
+        'get',
+        `/incidents/${incident.nearby}/help`,
+        tokens.officer,
+      ).expect(200);
+      expect(response.body.contact).toBeNull();
+    } finally {
+      await db.societyContact.updateMany({
+        where: { societyId: affected, isPrimary: true },
+        data: { phone: '+94 77 000 0002' },
+      });
+    }
+  });
+
   it('out of area: another district’s incident is not found for help or offers', async () => {
     await api(
       'get',
@@ -311,12 +331,25 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
       quantity: 80,
       note: 'Fictional: two water tanks by tractor.',
     };
-    const first = await api(
-      'post',
-      `/incidents/${incident.nearby}/offers`,
-      tokens.officer,
-      body,
-    ).expect(201);
+    const responses = await Promise.all([
+      api(
+        'post',
+        `/incidents/${incident.nearby}/offers`,
+        tokens.officer,
+        body,
+      ).expect(201),
+      api(
+        'post',
+        `/incidents/${incident.nearby.toUpperCase()}/offers`,
+        tokens.officer,
+        {
+          ...body,
+          requestId: request1.toUpperCase(),
+        },
+      ).expect(201),
+    ]);
+    const first = responses.find((res) => res.body.replayed === false)!;
+    const again = responses.find((res) => res.body.replayed === true)!;
     expect(first.body).toMatchObject({
       need: 'DRINKING_WATER',
       quantity: 80,
@@ -326,18 +359,17 @@ describe('Issue #276: nearby incidents and offers of help (PostgreSQL)', () => {
       society: expect.objectContaining({ id: helper }),
       replayed: false,
     });
-    const again = await api(
-      'post',
-      `/incidents/${incident.nearby}/offers`,
-      tokens.officer,
-      body,
-    ).expect(201);
     expect(again.body).toMatchObject({ id: first.body.id, replayed: true });
     expect(
       await db.emergencyHelpOffer.count({
         where: { incidentId: incident.nearby },
       }),
     ).toBe(1);
+
+    await api('post', `/incidents/${incident.nearby}/offers`, tokens.officer, {
+      ...body,
+      quantity: 120,
+    }).expect(409);
 
     // HQ sees it apart from the helpers it assigned.
     const detail = await api(

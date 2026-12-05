@@ -71,6 +71,7 @@ class _FakeNearby implements NearbyHelpApi {
   final AffectedContact? contact;
   final IncidentException? nearbyError;
   bool offline = false;
+  IncidentException? helpError;
   final sentIds = <String>[];
   final sent = <HelpOfferInput>[];
   final _offers = <HelpOffer>[];
@@ -82,15 +83,18 @@ class _FakeNearby implements NearbyHelpApi {
   }
 
   @override
-  Future<HelpView> help(String incidentId) async => HelpView(
-    incident: _incident(incidentId, closed: closed),
-    location: 'Fictional canal road',
-    hasCoordinates: true,
-    canOffer: !closed,
-    requested: requested,
-    contact: contact,
-    yourOffers: List.of(_offers),
-  );
+  Future<HelpView> help(String incidentId) async {
+    if (helpError case final error?) throw error;
+    return HelpView(
+      incident: _incident(incidentId, closed: closed),
+      location: 'Fictional canal road',
+      hasCoordinates: true,
+      canOffer: !closed,
+      requested: requested,
+      contact: contact,
+      yourOffers: List.of(_offers),
+    );
+  }
 
   @override
   Future<HelpOffer> offer(String incidentId, HelpOfferInput input) async {
@@ -310,21 +314,49 @@ void main() {
     expect(find.text('Drinking water for 40 families'), findsOneWidget);
   });
 
-  testWidgets('offline: the offer is not sent, and the retry reuses its id', (
+  testWidgets('an unconfirmed offer keeps its fields and retry ID', (
     tester,
   ) async {
     final api = _FakeNearby()..offline = true;
     await _pump(tester, const HowCanIHelpScreen(incidentId: '01'), api);
     await _tap(tester, find.text('Offer This'));
     await _tap(tester, find.text('Send Offer'));
-    expect(find.text('Offer Not Sent'), findsOneWidget);
+    expect(find.text('Offer Not Confirmed'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).enabled,
+      isFalse,
+    );
     expect(find.textContaining('You’re offline'), findsOneWidget);
 
     api.offline = false;
-    await _tap(tester, find.text('Send Offer'));
+    await _tap(tester, find.text('Retry Offer'));
     expect(find.text('Offer Sent'), findsOneWidget);
     expect(api.sentIds, hasLength(2));
     expect(api.sentIds.toSet(), hasLength(1));
+  });
+
+  testWidgets('refresh clears contact details after access is lost', (
+    tester,
+  ) async {
+    final api = _FakeNearby();
+    await _pump(tester, const HowCanIHelpScreen(incidentId: '01'), api);
+    expect(
+      find.textContaining('Fictional President · President'),
+      findsOneWidget,
+    );
+
+    api.helpError = const IncidentException('Not found', status: 404);
+    await tester
+        .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+        .onRefresh();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Incident Not Available'), findsOneWidget);
+    expect(
+      find.textContaining('Fictional President · President'),
+      findsNothing,
+    );
+    expect(find.text('Offer This'), findsNothing);
   });
 
   testWidgets('the home link opens nearby incidents', (tester) async {
