@@ -229,6 +229,13 @@ void main() {
     expect(detail.activity.sdgs, [6]);
   });
 
+  test('sends the reviewed version even when there are no additions', () {
+    const version = '2026-12-05T13:10:00.000Z';
+    expect(const ActivityApproval(reviewedVersion: version).toJson(), {
+      'reviewedVersion': version,
+    });
+  });
+
   test('sends a catalogue reference, Other, or the earlier fields', () {
     expect(
       const ActivityInput(

@@ -136,8 +136,9 @@ describe("issue #275: choosing the activity", () => {
 describe("issue #275: the SPC's review", () => {
   const renderReview = (
     review: Parameters<typeof ActivityReview>[0]["review"],
+    result: { error?: string; reload?: boolean } = {},
   ) => {
-    const approve = vi.fn().mockResolvedValue({});
+    const approve = vi.fn().mockResolvedValue(result);
     render(
       <ActivityReview
         actions={{ approve, sendBack: vi.fn().mockResolvedValue({}) }}
@@ -203,6 +204,24 @@ describe("issue #275: the SPC's review", () => {
       screen.getByRole("button", { name: /Approve with 1 SDG/ }),
     );
     expect(approve).toHaveBeenCalledWith({ categories: [], sdgs: [] });
+  });
+
+  it("requires reloading the activity after an approval conflict", async () => {
+    const approve = renderReview({
+      kind: "catalogue",
+      ref: "2.1",
+      applied: {
+        dimension: "SOCIAL",
+        categories: ["HEALTH_AND_NUTRITION"],
+        sdgs: [3],
+      },
+    }, { error: "Reload the activity before approving.", reload: true });
+    const submit = screen.getByRole("button", { name: /Approve with 1 SDG/ });
+    await userEvent.click(submit);
+    expect(approve).toHaveBeenCalledOnce();
+    expect(screen.getByRole("alert")).toHaveTextContent("Reload the activity");
+    expect(screen.getByRole("button", { name: "Try Again" })).toBeEnabled();
+    expect(submit).toBeDisabled();
   });
 
   it("Other: the SPC chooses one dimension and at least one sector and SDG", async () => {

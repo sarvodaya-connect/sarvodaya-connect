@@ -6,6 +6,7 @@ import {
   ValidateIf,
   IsIn,
   IsInt,
+  IsISO8601,
   IsNumber,
   IsOptional,
   IsString,
@@ -144,6 +145,10 @@ export class ActivityInputDto {
  * older activities need at least one SDG.
  */
 export class ApproveActivityDto {
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  reviewedVersion?: string;
+
   @IsOptional()
   @IsArray()
   @ArrayUnique()

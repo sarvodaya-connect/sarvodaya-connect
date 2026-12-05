@@ -699,7 +699,10 @@ class _ActivityLoaderState extends State<_ActivityLoader> {
   }
 
   Future<void> _load() async {
-    setState(() => _error = null);
+    setState(() {
+      _detail = null;
+      _error = null;
+    });
     try {
       final detail = await DemoScope.read(context).societyRecords
           .fetchActivity(widget.activityId);
@@ -1161,28 +1164,37 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
   var _saving = false;
   String? _error;
   ActivityDetail? _approved;
+  bool _needsReload = false;
 
   /// What to send, or the first thing missing.
-  Object _approval(WorkPlanActivity activity) {
+  Object _approval(ActivityDetail detail) {
+    final activity = detail.activity;
     final l = context.l10n;
     if (activity.catalogueEntry != null) {
-      return ActivityApproval(categories: _categories, sdgs: _sdgs);
+      return ActivityApproval(
+        reviewedVersion: detail.version,
+        categories: _categories,
+        sdgs: _sdgs,
+      );
     }
     if (activity.isOther) {
       if (_dimension == null) return l.actChooseDimension;
       if (_categories.isEmpty) return l.actChooseSector;
       if (_sdgs.isEmpty) return l.actChooseOne;
       return ActivityApproval(
+        reviewedVersion: detail.version,
         dimensions: [_dimension!],
         categories: _categories,
         sdgs: _sdgs,
       );
     }
-    return _sdgs.isEmpty ? l.actChooseOne : ActivityApproval(sdgs: _sdgs);
+    return _sdgs.isEmpty
+        ? l.actChooseOne
+        : ActivityApproval(reviewedVersion: detail.version, sdgs: _sdgs);
   }
 
   Future<void> _approve(ActivityDetail detail) async {
-    final approval = _approval(detail.activity);
+    final approval = _approval(detail);
     if (approval is String) {
       setState(() => _error = approval);
       // The note sits below the goals, often off screen; say it by the buttons too.
@@ -1200,7 +1212,12 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
           .approveActivity(detail.activity.id, approval as ActivityApproval);
       if (mounted) setState(() => _approved = approved);
     } on SocietyRecordException catch (error) {
-      if (mounted) setState(() => _error = context.l10n.recordError(error));
+      if (mounted) {
+        setState(() {
+          _error = context.l10n.recordError(error);
+          _needsReload = error.status == 409;
+        });
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1273,7 +1290,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
                 ChoiceChip(
                   label: Text(l.dimension(dimension)),
                   selected: _dimension == dimension,
-                  onSelected: _saving
+                  onSelected: _saving || _needsReload
                       ? null
                       : (_) => setState(() {
                           _dimension = dimension;
@@ -1298,7 +1315,8 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
                 ),
                 selected:
                     lockedSectors.contains(code) || _categories.contains(code),
-                onSelected: _saving || lockedSectors.contains(code)
+                onSelected:
+                    _saving || _needsReload || lockedSectors.contains(code)
                     ? null
                     : (on) => setState(() {
                         _categories = on
@@ -1313,7 +1331,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
         SdgGrid(
           selected: _sdgs,
           locked: lockedSdgs,
-          enabled: !_saving,
+          enabled: !_saving && !_needsReload,
           onChanged: (sdgs) => setState(() {
             _sdgs = sdgs;
             _error = null;
@@ -1335,7 +1353,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
     final l = context.l10n;
     return _ActivityLoader(
       activityId: widget.activityId,
-      builder: (context, detail, _) => Scaffold(
+      builder: (context, detail, reload) => Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
           title: Column(
@@ -1392,7 +1410,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
                   const SizedBox(height: 12),
                   SdgGrid(
                     selected: _sdgs,
-                    enabled: !_saving,
+                    enabled: !_saving && !_needsReload,
                     onChanged: (sdgs) => setState(() {
                       _sdgs = sdgs;
                       _error = null;
@@ -1410,7 +1428,23 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
             ],
           ],
         ),
-        bottomNavigationBar: detail.canReview
+        bottomNavigationBar: _needsReload
+            ? BottomActionBar(
+                primary: FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      _needsReload = false;
+                      _error = null;
+                      _sdgs = [];
+                      _categories = [];
+                      _dimension = null;
+                    });
+                    reload();
+                  },
+                  child: Text(l.commonTryAgain),
+                ),
+              )
+            : detail.canReview
             ? BottomActionBar(
                 secondary: OutlinedButton(
                   onPressed: _saving ? null : () => _sendBack(detail),

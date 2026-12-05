@@ -165,7 +165,8 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
       </div>
       <div className="mt-4">
         <ActivityReview
-          actions={{ approve: approveActivity.bind(null, activity.id), sendBack: sendBackActivity.bind(null, activity.id) }}
+          key={activity.version}
+          actions={{ approve: approveActivity.bind(null, activity.id, activity.version), sendBack: sendBackActivity.bind(null, activity.id) }}
           details={<ActivityDetails activity={activity} t={t} />}
           heading={heading}
           officerName={officer?.displayName ?? t("act.r.theOfficer")}

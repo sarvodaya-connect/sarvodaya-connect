@@ -113,6 +113,13 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
   let catalogueId: string;
   let otherId: string;
   let legacyId: string;
+  async function getVersion(id: string) {
+    const result = await api('get', `/activities/${id}`, tokens.spc).expect(
+      200,
+    );
+    expect(result.body.version).toEqual(expect.any(String));
+    return result.body.version as string;
+  }
 
   it('saves a catalogue activity with its title and applied classification, without a description', async () => {
     const res = await send({ catalogueRef: '10.1' }).expect(201);
@@ -184,14 +191,16 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
   });
 
   it('keeps the applied classification fixed: a different dimension is refused, additions are kept', async () => {
+    const reviewedVersion = await getVersion(catalogueId);
     await api('post', `/activities/${catalogueId}/approve`, tokens.spc, {
+      reviewedVersion,
       dimensions: ['ECONOMIC'],
     }).expect(400);
     const res = await api(
       'post',
       `/activities/${catalogueId}/approve`,
       tokens.spc,
-      { categories: ['COMMUNITY_EDUCATION'], sdgs: [4, 15] },
+      { reviewedVersion, categories: ['COMMUNITY_EDUCATION'], sdgs: [4, 15] },
     ).expect(200);
     expect(res.body).toMatchObject({
       status: 'APPROVED',
@@ -206,7 +215,9 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
   });
 
   it('Other needs the SPC to choose one dimension and at least one sector and SDG', async () => {
+    const reviewedVersion = await getVersion(otherId);
     await api('post', `/activities/${otherId}/approve`, tokens.spc, {
+      reviewedVersion,
       sdgs: [6],
     }).expect(400);
     const res = await api(
@@ -214,6 +225,7 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
       `/activities/${otherId}/approve`,
       tokens.spc,
       {
+        reviewedVersion,
         dimensions: ['SOCIAL'],
         categories: ['ENVIRONMENT', 'HEALTH_AND_NUTRITION'],
         sdgs: [6],
@@ -237,9 +249,7 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
 
   it('refuses an approval worked out from a version the officer has since changed', async () => {
     const res = await send({ catalogueRef: '2.1' }).expect(201);
-    const read = await db.workPlanActivity.findUniqueOrThrow({
-      where: { id: res.body.id },
-    });
+    const reviewedVersion = await getVersion(res.body.id);
     // The officer changes it to another activity while the SPC reviews.
     await api(
       'put',
@@ -250,6 +260,22 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
         catalogueRef: '2.2',
       },
     ).expect(200);
+    // The version presented by the API must make the same assertion end to end.
+    await api('post', `/activities/${res.body.id}/approve`, tokens.spc, {
+      reviewedVersion,
+    }).expect(409);
+    await api('post', `/activities/${res.body.id}/approve`, tokens.spc, {
+      reviewedVersion: null,
+    }).expect(409);
+    const current = await api(
+      'get',
+      `/activities/${res.body.id}`,
+      tokens.spc,
+    ).expect(200);
+    expect(current.body).toMatchObject({
+      status: 'WAITING_FOR_SPC',
+      catalogueRef: '2.2',
+    });
     const repository = app.get(ActivitiesRepository);
     await expect(
       repository.approve(
@@ -261,7 +287,7 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
           categories: ['HEALTH_AND_NUTRITION'],
           sdgs: [3],
         },
-        read.updatedAt,
+        new Date(reviewedVersion),
         {
           id: ids.spc,
           displayName: 'Fictional SPC',
@@ -274,7 +300,7 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
       'post',
       `/activities/${res.body.id}/approve`,
       tokens.spc,
-      {},
+      { reviewedVersion: current.body.version },
     ).expect(200);
     expect(approved.body).toMatchObject({ catalogueRef: '2.2', sdgs: [3] });
     expect(approved.body.classification.categories).toEqual([

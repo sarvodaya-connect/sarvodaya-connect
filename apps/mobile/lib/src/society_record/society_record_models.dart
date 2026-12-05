@@ -1181,6 +1181,7 @@ class ActivityDetail {
     required this.societyName,
     required this.canEdit,
     required this.canReview,
+    this.version,
   });
 
   factory ActivityDetail.fromJson(Map<String, dynamic> json) {
@@ -1192,6 +1193,7 @@ class ActivityDetail {
       societyName: society['name'] as String,
       canEdit: permissions['canEdit'] as bool? ?? false,
       canReview: permissions['canReview'] as bool? ?? false,
+      version: json['version'] as String?,
     );
   }
 
@@ -1200,6 +1202,7 @@ class ActivityDetail {
   final String societyName;
   final bool canEdit;
   final bool canReview;
+  final String? version;
 }
 
 /// SP07 / M51: what the SPC approves with. Issue #275: for a catalogue
@@ -1208,16 +1211,19 @@ class ActivityDetail {
 /// activity sends [sdgs] only.
 class ActivityApproval {
   const ActivityApproval({
+    this.reviewedVersion,
     this.dimensions = const [],
     this.categories = const [],
     this.sdgs = const [],
   });
 
+  final String? reviewedVersion;
   final List<ActivityDimension> dimensions;
   final List<String> categories;
   final List<int> sdgs;
 
   Map<String, Object> toJson() => {
+    'reviewedVersion': ?reviewedVersion,
     if (dimensions.isNotEmpty)
       'dimensions': [for (final d in dimensions) d.api],
     if (categories.isNotEmpty) 'categories': categories,

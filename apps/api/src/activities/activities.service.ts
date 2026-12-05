@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -109,6 +110,7 @@ export class ActivitiesService {
   private detail(activity: ActivityRow, principal: Principal) {
     return {
       ...toWorkPlanActivity(activity),
+      version: activity.updatedAt.toISOString(),
       society: {
         id: activity.society.id,
         name: activity.society.nameEn,
@@ -212,13 +214,25 @@ export class ActivitiesService {
   ) {
     const existing = await this.visibleActivity(activityId, principal);
     assertCanReviewActivities(principal, existing.society);
+    const reviewedAt =
+      input.reviewedVersion == null
+        ? existing.updatedAt
+        : new Date(input.reviewedVersion);
+    if (
+      (input.reviewedVersion == null && existing.catalogueRef != null) ||
+      reviewedAt.getTime() !== existing.updatedAt.getTime()
+    ) {
+      throw new ConflictException(
+        'Reload the activity before approving. It may have changed since you opened it.',
+      );
+    }
     const final = finalClassification(existing, input);
     const sdgs = final.sdgs;
     const activity = await this.repository.approve(
       activityId,
       { ...existing.society, name: existing.society.nameEn },
       final,
-      existing.updatedAt,
+      reviewedAt,
       principal,
     );
     await this.notify(

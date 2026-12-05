@@ -79,6 +79,8 @@ export interface ActivityClassification {
  * activities keep the earlier rule (at least one SDG).
  */
 export interface ActivityApprovalInput {
+  /** Version from the activity detail. Required for catalogue and Other activities. */
+  reviewedVersion?: IsoDateTime;
   dimensions?: ActivityDimension[];
   categories?: ActivityCategory[];
   sdgs?: number[];

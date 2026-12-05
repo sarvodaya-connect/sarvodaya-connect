@@ -12,8 +12,8 @@ import { ACTIVITY_DIMENSIONS } from "@/lib/v5-constants";
 import { SdgSelector } from "../sdg/sdg-selector";
 
 type Decide = {
-  approve: (input: ActivityApprovalInput) => Promise<{ error?: string }>;
-  sendBack: (comment: string) => Promise<{ error?: string }>;
+  approve: (input: ActivityApprovalInput) => Promise<{ error?: string; reload?: boolean }>;
+  sendBack: (comment: string) => Promise<{ error?: string; reload?: boolean }>;
 };
 
 /**
@@ -49,6 +49,7 @@ export function ActivityReview({
   review?: ReviewKind;
 }) {
   const { t } = useI18n();
+  const [reload, setReload] = useState(false);
   const [sdgs, setSdgs] = useState<number[]>(initialSdgs);
   const [categories, setCategories] = useState<ActivityCategory[]>([]);
   const [dimension, setDimension] = useState<ActivityDimension>();
@@ -85,10 +86,11 @@ export function ActivityReview({
       const result = input ? await actions.approve(input) : await actions.sendBack(comment);
       setPending(undefined);
       if (result?.error) setError(result.error);
+      if (result?.reload) setReload(true);
     });
   }
 
-  const busy = pending !== undefined;
+  const busy = pending !== undefined || reload;
   const approveLabel =
     pending === "approve" ? t("act.r.approving") : totalSdgs ? t.plural("act.r.approveWith", totalSdgs) : t("act.r.approve");
 
@@ -123,6 +125,11 @@ export function ActivityReview({
       {error && (
         <p className="mt-3 rounded-lg border border-[#efc4bd] bg-danger-bg px-3 py-2 text-[12px] font-semibold text-danger-text" role="alert">
           {error}
+          {reload && (
+            <button className="ml-2 underline" onClick={() => globalThis.location.reload()} type="button">
+              {t("n.tryAgain")}
+            </button>
+          )}
         </p>
       )}
 
