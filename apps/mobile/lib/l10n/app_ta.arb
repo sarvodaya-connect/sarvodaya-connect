@@ -1349,5 +1349,9 @@
   "incidentTypeFire": "தீ விபத்து",
   "incidentTypeHealth": "பொதுச் சுகாதாரம்",
   "incidentTypeOther": "வேறு",
-  "incidentJoinHelpers": "{first} மற்றும் {next}"
+  "incidentJoinHelpers": "{first} மற்றும் {next}",
+  "incidentOpenerHq": "தலைமையகம்",
+  "incidentOpenerDm": "மாவட்ட முகாமையாளர்",
+  "incidentOpenerDdm": "பிரதி மாவட்ட முகாமையாளர்",
+  "incidentOpenerSpc": "சங்க நிகழ்ச்சித் திட்ட ஒருங்கிணைப்பாளர்"
 }

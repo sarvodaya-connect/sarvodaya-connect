@@ -4511,5 +4511,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "incidentOpenerHq": "HQ",
+  "incidentOpenerDm": "DM",
+  "incidentOpenerDdm": "DDM",
+  "incidentOpenerSpc": "SPC"
 }

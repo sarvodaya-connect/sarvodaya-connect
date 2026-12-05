@@ -1349,5 +1349,9 @@
   "incidentTypeFire": "ගින්න",
   "incidentTypeHealth": "මහජන සෞඛ්‍යය",
   "incidentTypeOther": "වෙනත්",
-  "incidentJoinHelpers": "{first} සහ {next}"
+  "incidentJoinHelpers": "{first} සහ {next}",
+  "incidentOpenerHq": "මූලස්ථානය",
+  "incidentOpenerDm": "දිස්ත්‍රික් කළමනාකරු",
+  "incidentOpenerDdm": "නියෝජ්‍ය දිස්ත්‍රික් කළමනාකරු",
+  "incidentOpenerSpc": "සමිති වැඩසටහන් සම්බන්ධීකාරක"
 }
