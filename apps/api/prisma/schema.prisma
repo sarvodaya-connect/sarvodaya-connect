@@ -367,6 +367,13 @@ model WorkPlanActivity {
   spcDimensions         ActivityDimension[]   @default([]) @map("spc_dimensions")
   spcCategories         ActivityCategory[]    @default([]) @map("spc_categories")
   dimension             ActivityDimension?
+  // Issue #275: the catalogue reference ("10.1") or "OTHER". Null for
+  // activities recorded before the catalogue, which keep their classification.
+  catalogueRef          String?               @map("catalogue_ref") @db.VarChar(10)
+  // What the catalogue applied when it was sent. Fixed: the SPC only adds.
+  // The final lists are spcCategories and the SDG rows.
+  appliedCategories     ActivityCategory[]    @default([]) @map("applied_categories")
+  appliedSdgs           Int[]                 @default([]) @map("applied_sdgs")
   // Activities from before V5 PR 4 were planned without review, so they stay approved.
   status                ActivityStatus        @default(APPROVED)
   femaleParticipants    Int?                  @map("female_participants")
@@ -395,6 +402,7 @@ model WorkPlanActivity {
   // SP06 / M50: the SPC's waiting queue and recently approved list.
   @@index([status, submittedAt])
   @@index([status, reviewedAt])
+  @@index([catalogueRef])
   @@map("work_plan_activities")
 }
 

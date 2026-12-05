@@ -171,7 +171,7 @@ void main() {
         );
         await _tap(tester, find.widgetWithText(FilledButton, l.wpAdd));
         expect(find.text(l.actStepOf('1')), findsOneWidget);
-        expect(find.textContaining(l.actFieldName), findsOneWidget);
+        expect(find.textContaining(l.actFieldActivity), findsOneWidget);
         // Month names come from the language once its date data is loaded.
         expect(
           find.textContaining(
@@ -181,7 +181,7 @@ void main() {
         );
         _noEnglish(tester, [
           'STEP 1',
-          'Activity name',
+          // "Activity name" changed for #275 and awaits the #108 pass.
           'Details and sector',
           'One of the 10',
           'January',
@@ -191,7 +191,11 @@ void main() {
 
         // The app's own validation is translated.
         await _tap(tester, find.text(l.actNextPeople));
-        expect(find.text(l.actNameRequired), findsOneWidget);
+        expect(find.text(l.actChooseActivity), findsOneWidget);
+        await _tap(tester, find.byIcon(Icons.search));
+        await tester.enterText(find.byType(TextField), 'coir rope');
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text(l.actPickOther));
 
         final fields = find.byType(TextField);
         await tester.enterText(fields.at(0), 'Coir rope training');
@@ -217,7 +221,8 @@ void main() {
         await _tap(tester, find.text(l.actNextCheck));
         expect(find.text(l.actStepCheck), findsWidgets);
         expect(find.text(l.actCostPlanning(l.lkr(18000))), findsOneWidget);
-        _noEnglish(tester, ['(planning)', 'This goes to', 'Change']);
+        // "This goes to …" changed for #275 and awaits the #108 pass.
+        _noEnglish(tester, ['(planning)', 'Change']);
 
         await _tap(tester, find.text(l.actSendToSpc));
         expect(find.text(l.actSentTitle), findsOneWidget);
@@ -250,7 +255,8 @@ void main() {
         expect(find.bySemanticsLabel(l.sdgLabel(1)), findsOneWidget);
 
         await _tap(tester, find.widgetWithText(FilledButton, l.actApprove));
-        expect(find.text(l.actChooseOne), findsOneWidget);
+        // In the note and, since #275, by the buttons as well.
+        expect(find.text(l.actChooseOne), findsWidgets);
 
         await _tap(tester, find.bySemanticsLabel(l.sdgLabel(4)));
         expect(
@@ -306,6 +312,10 @@ void main() {
           role: UserRole.societyOfficer,
           records: (user) => _ServerFailure(user: user, clock: () => demoNow),
         );
+        await _tap(tester, find.byIcon(Icons.search));
+        await tester.enterText(find.byType(TextField), 'coir rope');
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text(l.actPickOther));
         final fields = find.byType(TextField);
         await tester.enterText(fields.at(0), 'Coir rope training');
         await tester.enterText(

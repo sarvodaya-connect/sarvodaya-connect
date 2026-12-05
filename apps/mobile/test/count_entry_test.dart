@@ -84,6 +84,11 @@ Future<DemoStore> _toParticipants(
     size: size,
   );
   await _tap(tester, find.widgetWithText(FilledButton, 'Add'));
+  // Issue #275: an activity outside the list needs a title and description.
+  await _tap(tester, find.byIcon(Icons.search));
+  await tester.enterText(find.byType(TextField), 'fictional library day');
+  await tester.pumpAndSettle();
+  await _tap(tester, find.text('Other: not in the list'));
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'Village library day');
   await tester.enterText(
@@ -232,6 +237,8 @@ void main() {
     'the count fields fit a small screen with large text in Sinhala and Tamil',
     (tester) async {
       for (final code in ['si', 'ta']) {
+        // A fresh wizard for each language, not the last one's state.
+        await tester.pumpWidget(const SizedBox());
         // The wizard on its own, so only the count fields are measured.
         await _pump(
           tester,
@@ -244,12 +251,9 @@ void main() {
           textScale: 1.3,
           size: const Size(360, 2600),
         );
-        final fields = find.byType(TextField);
-        await tester.enterText(fields.at(0), 'Village library day');
-        await tester.enterText(
-          fields.at(1),
-          'A fictional day of reading for children.',
-        );
+        // Issue #275: a catalogue activity needs no title or description.
+        await _tap(tester, find.byIcon(Icons.search));
+        await _tap(tester, find.text('1.1'));
         await _tap(tester, find.byType(FilledButton).last);
         expect(find.byType(CountField), findsNWidgets(5));
         await tester.enterText(_count(0), 'x');

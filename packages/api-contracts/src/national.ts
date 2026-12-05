@@ -216,6 +216,8 @@ export interface NationalProgrammes {
     createdBy: string | null;
     classification?: ActivityClassification | null;
     sdgs: number[];
+    /** Issue #275: the catalogue reference ("10.1" or "OTHER"), when the activity has one. */
+    catalogueRef?: string;
   }[];
 }
 
