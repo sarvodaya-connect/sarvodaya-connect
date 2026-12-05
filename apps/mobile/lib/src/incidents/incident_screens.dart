@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
 import '../l10n/l10n_format.dart';
@@ -16,6 +18,9 @@ import 'assessment_queue_card.dart';
 import 'incident_api.dart';
 import 'incident_cache.dart';
 import 'incident_format.dart';
+import 'nearby_help_api.dart';
+
+part 'nearby_help_screens.dart';
 
 /// Tells the person the figures are fictional sample data (demo mode only).
 class _SampleLabel extends StatelessWidget {
