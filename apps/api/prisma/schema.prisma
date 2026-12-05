@@ -120,6 +120,8 @@ model Society {
   // Issue #145: businesses the society itself operates.
   businesses             SocietyBusiness[]
   memberBusinesses       MemberBusiness[]
+  // Issue #273: the monthly membership submissions (M06mm).
+  monthlyMemberships     MonthlyMembershipSubmission[]
   createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1096,4 +1098,74 @@ model ProductionRecordRevision {
 
   @@unique([recordId, version])
   @@map("production_record_revisions")
+}
+
+// Issue #273: a correction the Society Officer asks for after a monthly
+// membership submission; the assigned SPC approves or rejects it.
+enum MembershipCorrectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("membership_correction_status")
+}
+
+// Issue #273 (V6 M06mm): one regular submission per society per month, with
+// members counted by age and gender. The row is never changed after it is
+// saved; an approved correction supersedes its figures and keeps it for the
+// history. Executive Committee seats are counted separately and never here.
+model MonthlyMembershipSubmission {
+  id               String                        @id @default(uuid()) @db.Uuid
+  societyId        String                        @map("society_id") @db.Uuid
+  society          Society                       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  // The first day of the reporting month.
+  month            DateTime                      @db.Date
+  male18Plus       Int                           @map("male_18_plus")
+  female18Plus     Int                           @map("female_18_plus")
+  maleUnder18      Int                           @map("male_under_18")
+  femaleUnder18    Int                           @map("female_under_18")
+  // Always the sum of the four counts (a database check enforces it).
+  total            Int
+  clientMutationId String                        @map("client_mutation_id") @db.Uuid
+  submittedById    String                        @map("submitted_by_id") @db.VarChar(64)
+  submittedByName  String                        @map("submitted_by_name") @db.VarChar(150)
+  submittedByRole  String?                       @map("submitted_by_role") @db.VarChar(40)
+  submittedAt      DateTime                      @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  corrections      MonthlyMembershipCorrection[]
+
+  @@unique([societyId, month])
+  @@unique([submittedById, clientMutationId])
+  @@index([month])
+  @@map("monthly_membership_submissions")
+}
+
+// Issue #273 (V6 M06mr / M06mrv): the corrected counts, why, and the SPC's
+// decision. At most one correction per submission waits at a time (a
+// partial unique index in the migration).
+model MonthlyMembershipCorrection {
+  id               String                      @id @default(uuid()) @db.Uuid
+  submissionId     String                      @map("submission_id") @db.Uuid
+  submission       MonthlyMembershipSubmission @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+  male18Plus       Int                         @map("male_18_plus")
+  female18Plus     Int                         @map("female_18_plus")
+  maleUnder18      Int                         @map("male_under_18")
+  femaleUnder18    Int                         @map("female_under_18")
+  total            Int
+  reason           String                      @db.VarChar(500)
+  status           MembershipCorrectionStatus  @default(PENDING)
+  clientMutationId String                      @map("client_mutation_id") @db.Uuid
+  requestedById    String                      @map("requested_by_id") @db.VarChar(64)
+  requestedByName  String                      @map("requested_by_name") @db.VarChar(150)
+  requestedByRole  String?                     @map("requested_by_role") @db.VarChar(40)
+  requestedAt      DateTime                    @default(now()) @map("requested_at") @db.Timestamptz(3)
+  reviewedById     String?                     @map("reviewed_by_id") @db.VarChar(64)
+  reviewedByName   String?                     @map("reviewed_by_name") @db.VarChar(150)
+  reviewedByRole   String?                     @map("reviewed_by_role") @db.VarChar(40)
+  reviewedAt       DateTime?                   @map("reviewed_at") @db.Timestamptz(3)
+  reviewComment    String?                     @map("review_comment") @db.VarChar(500)
+
+  @@unique([requestedById, clientMutationId])
+  @@index([submissionId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("monthly_membership_corrections")
 }
