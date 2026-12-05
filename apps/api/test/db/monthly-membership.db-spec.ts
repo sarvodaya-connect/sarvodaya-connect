@@ -160,7 +160,7 @@ describe('Issue #273: monthly membership and SPC corrections (PostgreSQL)', () =
     const body = await view();
     expect(body.reportingMonth).toBe(month);
     expect(body.current).toBeNull();
-    expect(body.monthsOpen).toEqual([month, lastMonth]);
+    expect(body.monthsOpen).toEqual([month]);
     expect(body.executiveCommittee).toEqual({ activeSeats: 3 });
     expect(body.permissions).toEqual({
       canSubmit: true,
@@ -186,6 +186,8 @@ describe('Issue #273: monthly membership and SPC corrections (PostgreSQL)', () =
     await submit(counts(1.5, 0, 0, 0)).expect(400);
     await submit({ ...counts(1, 1, 1, 1), total: 99 }).expect(400);
     await submit({ ...counts(1, 1, 1, 1), month: '2020-01' }).expect(400);
+    // V6: only the current month; the month before is closed too.
+    await submit({ ...counts(1, 1, 1, 1), month: lastMonth }).expect(400);
     await submit({ ...counts(1, 1, 1, 1), month: '2026-13' }).expect(400);
     expect(
       await db.monthlyMembershipSubmission.count({ where: { societyId: a01 } }),
@@ -219,7 +221,7 @@ describe('Issue #273: monthly membership and SPC corrections (PostgreSQL)', () =
     // The submitted state, and the profile follows the newest month.
     const state = await view();
     expect(state.current).toMatchObject({ id: submissionId });
-    expect(state.monthsOpen).toEqual([lastMonth]);
+    expect(state.monthsOpen).toEqual([]);
     expect(state.profile).toMatchObject({
       total: 130,
       female: 72,
@@ -238,7 +240,7 @@ describe('Issue #273: monthly membership and SPC corrections (PostgreSQL)', () =
   it('two different submissions arriving together: exactly one is saved', async () => {
     const results = await Promise.all(
       [counts(10, 10, 0, 0), counts(11, 11, 0, 0), counts(12, 12, 0, 0)].map(
-        (c) => submit({ ...c, month: lastMonth }),
+        (c) => submit(c, 'so', legacy),
       ),
     );
     expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
@@ -246,11 +248,9 @@ describe('Issue #273: monthly membership and SPC corrections (PostgreSQL)', () =
     ]);
     expect(
       await db.monthlyMembershipSubmission.count({
-        where: { societyId: a01, month: new Date(`${lastMonth}-01`) },
+        where: { societyId: legacy, month: new Date(`${month}-01`) },
       }),
     ).toBe(1);
-    // The older month never overwrites the newer month's figures.
-    expect((await view()).profile.total).toBe(130);
   });
 
   it('the same submission retried while the first is in flight is saved once', async () => {
@@ -434,11 +434,43 @@ describe('Issue #273: monthly membership and SPC corrections (PostgreSQL)', () =
     await api('post', `/membership/monthly/${submissionId}/corrections`, 'soB')
       .send({
         ...counts(1, 1, 1, 1),
-        reason: 'Not mine',
+        reason: 'Not my society at all',
         clientMutationId: randomUUID(),
       })
       .expect(404);
     expect((await view(a01, 'spc')).permissions.canReview).toBe(true);
+  });
+
+  it('a reason needs at least 10 characters (V6 M06mr)', async () => {
+    await correct(submissionId, {
+      ...counts(1, 2, 3, 4),
+      reason: 'Too short',
+    }).expect(400);
+  });
+
+  it('correcting an older month never overwrites the newer month’s profile figures', async () => {
+    const before = (await view()).profile.total;
+    // An older month, as one saved before the current-month rule.
+    const older = await db.monthlyMembershipSubmission.create({
+      data: {
+        societyId: a01,
+        month: new Date(`${lastMonth}-01T00:00:00Z`),
+        ...counts(5, 5, 5, 5),
+        total: 20,
+        clientMutationId: randomUUID(),
+        submittedById: ids.so,
+        submittedByName: 'Fictional',
+      },
+    });
+    const asked = await correct(older.id, counts(6, 5, 5, 5)).expect(201);
+    await api(
+      'post',
+      `/membership/corrections/${asked.body.pendingCorrectionId}/approve`,
+      'spc',
+    )
+      .send({})
+      .expect(200);
+    expect((await view()).profile.total).toBe(before);
   });
 
   it('the database refuses a total that is not the sum, or a second waiting correction', async () => {

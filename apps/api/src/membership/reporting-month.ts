@@ -20,10 +20,10 @@ export const monthDate = (month: string) => new Date(`${month}-01T00:00:00Z`);
 export const monthKey = (date: Date) => date.toISOString().slice(0, 7);
 
 /**
- * A society submits for the current month, or catches up on the month just
- * before it. Earlier or future months are refused.
+ * V6 handoff (28 Nov 2026): the reporting month is the current month only.
+ * Earlier or future months are refused; a submitted month changes only
+ * through a correction the SPC reviews.
  */
 export function submittableMonths(now = new Date()) {
-  const current = reportingMonth(now);
-  return [current, previousMonth(current)];
+  return [reportingMonth(now)];
 }

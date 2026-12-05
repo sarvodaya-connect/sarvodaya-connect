@@ -14,11 +14,10 @@ describe('reporting month (issue #273)', () => {
     expect(reportingMonth(new Date('2026-11-30T18:30:00Z'))).toBe('2026-12');
   });
 
-  it('opens this month and the month before, across a year', () => {
+  it('opens only the current month, and knows the month before', () => {
     expect(previousMonth('2027-01')).toBe('2026-12');
     expect(submittableMonths(new Date('2027-01-10T04:00:00Z'))).toEqual([
       '2027-01',
-      '2026-12',
     ]);
   });
 
