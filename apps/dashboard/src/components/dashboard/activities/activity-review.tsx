@@ -214,7 +214,7 @@ export function ActivityReview({
                   className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 text-[12px] has-[:checked]:border-brand-forest has-[:checked]:bg-brand-mint"
                   key={value}
                 >
-                  <input checked={dimension === value} disabled={busy} name="dimension" onChange={() => setDimension(value)} type="radio" value={value} />
+                  <input checked={dimension === value} disabled={busy} name="dimension" onChange={() => setDimension(value)} required type="radio" value={value} />
                   {dimensionName(t, value)}
                 </label>
               ))}

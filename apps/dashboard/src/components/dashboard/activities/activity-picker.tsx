@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import {
   ACTIVITY_CATALOGUE,
@@ -82,9 +82,28 @@ export function ActivityPicker({
     { kind: "other" },
   ];
   const optionId = (index: number) => `${id}-option-${index}`;
+  // Never past the options shown now: the list shrinks as the query changes.
+  const current = Math.min(active, options.length - 1);
+
+  // The highlighted option stays in view as the arrow keys move it (the
+  // browser does not scroll to an aria-activedescendant target itself).
+  useEffect(() => {
+    if (!open) return;
+    document
+      .getElementById(optionId(current))
+      ?.scrollIntoView?.({ block: "nearest" });
+    // optionId only depends on the stable id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, current]);
+
+  function openList() {
+    setActive(0);
+    setOpen(true);
+  }
 
   function choose(option: PickedActivity) {
     onChange(option);
+    setActive(0);
     setQuery(
       option.kind === "catalogue"
         ? `${option.entry.ref} ${option.entry.name}`
@@ -96,14 +115,12 @@ export function ActivityPicker({
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (!open) setOpen(true);
+      if (!open) openList();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive(
-        (current) => (current + step + options.length) % options.length,
-      );
+      setActive((open ? current + step + options.length : 0) % options.length);
     } else if (event.key === "Enter" && open) {
       event.preventDefault();
-      const option = options[active];
+      const option = options[current];
       if (option) choose(option);
     } else if (event.key === "Escape") {
       setOpen(false);
@@ -113,7 +130,7 @@ export function ActivityPicker({
   return (
     <div className="relative">
       <input
-        aria-activedescendant={open ? optionId(active) : undefined}
+        aria-activedescendant={open ? optionId(current) : undefined}
         aria-autocomplete="list"
         aria-controls={listId}
         aria-describedby={`${id}-hint`}
@@ -131,7 +148,7 @@ export function ActivityPicker({
           setOpen(true);
           if (value) onChange(undefined);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={openList}
         onKeyDown={onKeyDown}
         placeholder={t("act.f.searchPlaceholder")}
         role="combobox"
@@ -178,7 +195,7 @@ export function ActivityPicker({
             return (
               <li
                 aria-selected={selected}
-                className={`cursor-pointer px-3 py-2 text-[12px] ${index === active ? "bg-brand-mint" : ""} ${option.kind === "other" ? "border-t border-line-soft font-semibold" : ""}`}
+                className={`cursor-pointer px-3 py-2 text-[12px] ${index === current ? "bg-brand-mint" : ""} ${option.kind === "other" ? "border-t border-line-soft font-semibold" : ""}`}
                 id={optionId(index)}
                 key={option.kind === "other" ? "other" : option.entry.ref}
                 // Choose on mouse down, before the input's blur closes the list.

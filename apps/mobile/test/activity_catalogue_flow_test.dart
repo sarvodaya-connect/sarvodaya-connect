@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sarvodaya_connect_mobile/src/l10n/activity_l10n.dart';
+import 'package:sarvodaya_connect_mobile/src/l10n/l10n.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/activity_screens.dart';
+import 'package:sarvodaya_connect_mobile/src/society_record/society_record_api.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_models.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 import 'package:sarvodaya_connect_mobile/src/theme/app_theme.dart';
@@ -234,6 +237,77 @@ void main() {
     expect(const ActivityApproval(reviewedVersion: version).toJson(), {
       'reviewedVersion': version,
     });
+  });
+
+  test(
+    'the demo refuses an approval of a version the officer changed',
+    () async {
+      const input = ActivityInput(
+        year: 2027,
+        month: 4,
+        catalogueRef: '2.1',
+        name: '',
+        description: '',
+        allocatedCost: 0,
+      );
+      final (store, id) = await sent(input);
+      final read = await store.societyRecords.fetchActivity(id);
+      // The officer switches it to another activity while the SPC reviews.
+      store.switchDemoRole(UserRole.societyOfficer);
+      await store.societyRecords.updateActivity(
+        _pahala,
+        id,
+        const ActivityInput(
+          year: 2027,
+          month: 4,
+          catalogueRef: '2.2',
+          name: '',
+          description: '',
+          allocatedCost: 0,
+        ),
+      );
+      store.switchDemoRole(UserRole.programmeCoordinator);
+      await expectLater(
+        store.societyRecords.approveActivity(
+          id,
+          ActivityApproval(reviewedVersion: read.version),
+        ),
+        throwsA(
+          isA<SocietyRecordException>().having((e) => e.status, 'status', 409),
+        ),
+      );
+      final current = await store.societyRecords.fetchActivity(id);
+      expect(current.version, isNot(read.version));
+      final approved = await store.societyRecords.approveActivity(
+        id,
+        ActivityApproval(reviewedVersion: current.version),
+      );
+      expect(approved.activity.catalogueRef, '2.2');
+    },
+  );
+
+  testWidgets('an unknown older sector is shown as recorded', (tester) async {
+    late String? shown;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            shown = context.l10n.activitySectors(
+              const WorkPlanActivity(
+                month: 4,
+                name: 'Fictional fish market day',
+                allocatedCost: 0,
+                sector: 'Fisheries',
+              ),
+            );
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(shown, 'Fisheries');
   });
 
   test('sends a catalogue reference, Other, or the earlier fields', () {

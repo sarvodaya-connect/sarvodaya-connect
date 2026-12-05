@@ -214,14 +214,15 @@ export class ActivitiesService {
   ) {
     const existing = await this.visibleActivity(activityId, principal);
     assertCanReviewActivities(principal, existing.society);
+    // Current clients send the version the SPC reviewed, so an edit made
+    // while they were reviewing is refused. Installed clients from before the
+    // version field send none: they are checked against the version read
+    // here, and their SDGs only add to a catalogue activity's applied ones.
     const reviewedAt =
       input.reviewedVersion == null
         ? existing.updatedAt
         : new Date(input.reviewedVersion);
-    if (
-      (input.reviewedVersion == null && existing.catalogueRef != null) ||
-      reviewedAt.getTime() !== existing.updatedAt.getTime()
-    ) {
+    if (reviewedAt.getTime() !== existing.updatedAt.getTime()) {
       throw new ConflictException(
         'Reload the activity before approving. It may have changed since you opened it.',
       );

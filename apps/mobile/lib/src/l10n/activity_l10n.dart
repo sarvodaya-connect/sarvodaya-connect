@@ -81,7 +81,8 @@ extension ActivityL10n on AppLocalizations {
         ? activity.categories
         : activity.appliedCategories;
     if (codes.isNotEmpty) return codes.map(sectorCode).join(', ');
-    return activity.sector == null ? null : sectorOption(activity.sector!);
+    // An unknown older sector stays exactly as recorded.
+    return activity.sector == null ? null : sector(activity.sector!);
   }
 
   /// "4 · Economy", for sector choices and summaries.

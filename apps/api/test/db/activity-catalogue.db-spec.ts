@@ -247,6 +247,25 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
     }).expect(200);
   });
 
+  it('accepts an installed client’s SDG-only approval of a catalogue activity, as additions', async () => {
+    const res = await send({ catalogueRef: '10.3' }).expect(201);
+    const approved = await api(
+      'post',
+      `/activities/${res.body.id}/approve`,
+      tokens.spc,
+      { sdgs: [11, 3] },
+    ).expect(200);
+    // 10.3 applies SDG 12 and 11; SDG 3 is added.
+    expect(approved.body).toMatchObject({
+      status: 'APPROVED',
+      sdgs: [3, 11, 12],
+    });
+    expect(approved.body.classification.categories).toEqual([
+      'HEALTH_AND_NUTRITION',
+      'ENVIRONMENT',
+    ]);
+  });
+
   it('refuses an approval worked out from a version the officer has since changed', async () => {
     const res = await send({ catalogueRef: '2.1' }).expect(201);
     const reviewedVersion = await getVersion(res.body.id);
@@ -263,9 +282,6 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
     // The version presented by the API must make the same assertion end to end.
     await api('post', `/activities/${res.body.id}/approve`, tokens.spc, {
       reviewedVersion,
-    }).expect(409);
-    await api('post', `/activities/${res.body.id}/approve`, tokens.spc, {
-      reviewedVersion: null,
     }).expect(409);
     const current = await api(
       'get',
@@ -313,23 +329,25 @@ describe('Issue #275: activity catalogue (PostgreSQL)', () => {
     const res = await api('get', '/programmes?year=2026', tokens.spc).expect(
       200,
     );
-    // 10.1 (+ additions), Other, the older activity and 2.2.
-    expect(res.body.planned).toBe(4);
-    expect(res.body.completed).toBe(4);
+    // 10.1 (+ additions), Other, the older activity, 10.3 and 2.2.
+    expect(res.body.planned).toBe(5);
+    expect(res.body.completed).toBe(5);
     const sector = (name: string) =>
       res.body.sectors.find((s: { sector: string }) => s.sector === name)
         ?.planned ?? 0;
-    expect(sector('Environment')).toBe(2);
+    expect(sector('Environment')).toBe(3);
     expect(sector('Community education')).toBe(2);
-    expect(sector('Health and nutrition')).toBe(2);
+    expect(sector('Health and nutrition')).toBe(3);
     expect(sector('Child wellbeing')).toBe(1);
     const sdg = (n: number) =>
       res.body.sdgs.find((s: { sdg: number }) => s.sdg === n)?.completed ?? 0;
-    expect([sdg(4), sdg(13), sdg(15), sdg(6), sdg(3)]).toEqual([2, 1, 1, 1, 1]);
+    expect([sdg(4), sdg(13), sdg(15), sdg(6), sdg(3), sdg(12)]).toEqual([
+      2, 1, 1, 1, 2, 1,
+    ]);
     const social = res.body.byDimension.find(
       (d: { dimension: string }) => d.dimension === 'SOCIAL',
     );
-    expect(social.planned).toBe(4);
+    expect(social.planned).toBe(5);
     const recent = res.body.recent.find(
       (a: { id: string }) => a.id === catalogueId,
     );

@@ -89,6 +89,31 @@ describe("issue #275: choosing the activity", () => {
     );
   });
 
+  it("starts the highlight again when reopened, so Enter always chooses a shown option", async () => {
+    renderForm();
+    const picker = screen.getByRole("combobox", { name: /Activity Name/ });
+    await userEvent.type(picker, "women");
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
+    expect(picker).toHaveValue("7.4 Conducting Skills Development And Awareness Programmes For Women");
+    // Reopened, the list shows the chosen entry and Other.
+    await userEvent.tab({ shift: true });
+    await userEvent.click(picker);
+    expect(picker.getAttribute("aria-activedescendant")).toBe(screen.getAllByRole("option")[0]!.id);
+    await userEvent.keyboard("{Enter}");
+    expect(picker).toHaveValue("7.4 Conducting Skills Development And Awareness Programmes For Women");
+  });
+
+  it("keeps the highlighted option in view while the arrow keys move it", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    renderForm();
+    await userEvent.click(screen.getByRole("combobox", { name: /Activity Name/ }));
+    scroll.mockClear();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    expect(scroll).toHaveBeenLastCalledWith({ block: "nearest" });
+    expect(scroll.mock.contexts.at(-1)).toHaveTextContent("2.1");
+  });
+
   it("Other needs a title and a description of at least 10 characters", async () => {
     const { action, sent } = renderForm();
     await userEvent.type(
@@ -229,6 +254,7 @@ describe("issue #275: the SPC's review", () => {
     expect(
       screen.getByText(/isn’t in the activity list, so nothing was applied/),
     ).toBeInTheDocument();
+    for (const radio of screen.getAllByRole("radio")) expect(radio).toBeRequired();
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Choose one dimension.",

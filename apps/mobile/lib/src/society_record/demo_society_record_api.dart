@@ -904,11 +904,19 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
     throw const SocietyRecordException('Activity not found', status: 404);
   }
 
+  /// Issue #275: each activity's version, moved on by every change, as the
+  /// API's `version` (its updatedAt) is.
+  final _versions = <String, int>{};
+  String _version(String activityId) => 'v${_versions[activityId] ?? 0}';
+  void _changed(String activityId) =>
+      _versions[activityId] = (_versions[activityId] ?? 0) + 1;
+
   ActivityDetail _detail(_DemoSociety society, WorkPlanActivity activity) =>
       ActivityDetail(
         activity: activity,
         societyId: society.id,
         societyName: society.name,
+        version: _version(activity.id),
         canEdit:
             activity.status != ActivityStatus.approved &&
             _canAddActivities(society),
@@ -1052,6 +1060,7 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       createdBy: existing.createdBy,
     );
     society.workPlan = [...society.workPlan]..[index] = activity;
+    _changed(activity.id);
     return _detail(society, activity);
   }
 
@@ -1181,6 +1190,15 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       );
     }
     final found = _reviewable(activityId);
+    // As the API does: an approval of a version the officer has since changed
+    // is refused. Clients that send no version are checked against the latest.
+    final reviewed = approval.reviewedVersion;
+    if (reviewed != null && reviewed != _version(activityId)) {
+      throw const SocietyRecordException(
+        'Reload the activity before approving. It may have changed since you opened it.',
+        status: 409,
+      );
+    }
     final current = found.society.workPlan[found.index];
     // Issue #275, as the API does it (activity-classification.ts).
     final entry = current.catalogueEntry;
