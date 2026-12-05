@@ -249,6 +249,53 @@ void main() {
     expect(api.sentIds.toSet(), hasLength(1));
   });
 
+  testWidgets(
+    'editing figures after a failed send uses a new request ID on retry',
+    (tester) async {
+      final api = _FakeApi(
+        _view(),
+        failures: const [
+          MembershipException('Connection lost. Try again.', offline: true),
+        ],
+      );
+      await _pump(tester, api);
+      await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
+      await _enter(tester, ['40', '52', '18', '20']);
+      await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
+      await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
+      expect(api.sentIds, hasLength(1));
+
+      await _tap(tester, find.byKey(const ValueKey('membershipForm.back')));
+      await tester.enterText(
+        find.byKey(const ValueKey('membershipForm.male18Plus')),
+        '41',
+      );
+      await tester.pump();
+      await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
+      await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
+      expect(find.text('Membership submitted'), findsOneWidget);
+      expect(api.sentIds, hasLength(2));
+      expect(api.sentIds[0], isNot(api.sentIds[1]));
+    },
+  );
+
+  testWidgets('system Back after a successful submission refreshes overview', (
+    tester,
+  ) async {
+    final api = _FakeApi(_view());
+    await _pump(tester, api);
+    await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
+    await _enter(tester, ['40', '52', '18', '20']);
+    await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
+    await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
+    expect(find.text('Membership submitted'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Submitted'), findsOneWidget);
+    expect(find.text('Not submitted yet'), findsNothing);
+  });
+
   testWidgets('an already submitted month says to ask for a correction', (
     tester,
   ) async {
@@ -358,14 +405,81 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Approved'), findsOneWidget);
+      final approvedCard = find.byKey(
+        const ValueKey('membershipDetail.correction.c2'),
+      );
+      expect(
+        find.descendant(of: approvedCard, matching: find.text('39')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: approvedCard, matching: find.text('50')),
+        findsOneWidget,
+      );
       await tester.scrollUntilVisible(find.text('Not approved'), 200);
       expect(find.text('Not approved'), findsOneWidget);
+      final rejectedCard = find.byKey(
+        const ValueKey('membershipDetail.correction.c1'),
+      );
+      expect(
+        find.descendant(of: rejectedCard, matching: find.text('40')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: rejectedCard, matching: find.text('52')),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('These do not match the register'),
         findsOneWidget,
       );
     },
   );
+
+  testWidgets('reporting month exposes its correction history detail screen', (
+    tester,
+  ) async {
+    const fixed = MembershipCounts(
+      male18Plus: 39,
+      female18Plus: 53,
+      maleUnder18: 18,
+      femaleUnder18: 20,
+    );
+    final december = _submission(
+      '2026-12',
+      current: fixed,
+      corrections: [
+        MembershipCorrection(
+          id: 'c-dec-1',
+          status: MembershipCorrectionStatus.approved,
+          figures: fixed,
+          reason: 'Corrected male/female split',
+          requestedBy: 'Fictional Officer',
+          requestedAt: _now.subtract(const Duration(hours: 6)),
+          reviewedBy: 'Fictional SPC',
+          reviewedAt: _now,
+          reviewComment: 'Verified against register',
+        ),
+      ],
+    );
+    await _pump(
+      tester,
+      _FakeApi(_view(submissions: [december], open: const ['2026-11'])),
+    );
+    // Earlier months still excludes the reporting month.
+    expect(find.text('No months submitted yet.'), findsOneWidget);
+    await _tap(
+      tester,
+      find.byKey(const ValueKey('membershipMonthly.currentDetails')),
+    );
+    expect(
+      find.byKey(const ValueKey('membershipDetail.original')),
+      findsOneWidget,
+    );
+    expect(find.text('Corrected male/female split'), findsNothing);
+    expect(find.text('“Corrected male/female split”'), findsOneWidget);
+    expect(find.textContaining('Verified against register'), findsOneWidget);
+  });
 
   testWidgets('older records show their figures with no invented split', (
     tester,
@@ -438,9 +552,17 @@ void main() {
   testWidgets('the demo answers like the API: once per month, then 409', (
     tester,
   ) async {
-    final api = DemoMonthlyMembershipApi(clock: () => _now);
+    const officer = AuthenticatedUser(
+      id: 'officer-1',
+      displayName: 'Fictional Officer',
+      roles: [UserRole.societyOfficer],
+      societyIds: ['soc-1'],
+    );
+    final api = DemoMonthlyMembershipApi(user: () => officer, clock: () => _now);
     final before = await api.view('soc-1');
     expect(before.monthsOpen, ['2026-12']);
+    expect(before.canSubmit, isTrue);
+    expect(before.canRequestCorrection, isTrue);
     await api.submit(
       'soc-1',
       month: '2026-12',
@@ -463,6 +585,42 @@ void main() {
       ),
       throwsA(
         isA<MembershipException>().having((e) => e.status, 'status', 409),
+      ),
+    );
+  });
+
+  test('the demo restricts submit and correction actions to the assigned officer', () async {
+    const spc = AuthenticatedUser(
+      id: 'spc-1',
+      displayName: 'Fictional SPC',
+      roles: [UserRole.programmeCoordinator],
+      societyIds: ['soc-1'],
+    );
+    final api = DemoMonthlyMembershipApi(user: () => spc, clock: () => _now);
+    final view = await api.view('soc-1');
+    expect(view.monthsOpen, isEmpty);
+    expect(view.canSubmit, isFalse);
+    expect(view.canRequestCorrection, isFalse);
+    await expectLater(
+      api.submit(
+        'soc-1',
+        month: '2026-12',
+        counts: _counts,
+        clientMutationId: 'x',
+      ),
+      throwsA(
+        isA<MembershipException>().having((e) => e.status, 'status', 403),
+      ),
+    );
+    await expectLater(
+      api.requestCorrection(
+        view.submissions.first.id,
+        counts: _counts,
+        reason: 'Wrong count',
+        clientMutationId: 'y',
+      ),
+      throwsA(
+        isA<MembershipException>().having((e) => e.status, 'status', 403),
       ),
     );
   });

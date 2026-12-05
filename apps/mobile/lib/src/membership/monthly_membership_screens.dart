@@ -52,6 +52,7 @@ abstract final class MembershipText {
   static const original = 'As submitted';
   static const current = 'Counted now';
   static const corrections = 'Corrections';
+  static const viewDetails = 'View details and history';
   static const loadFailed = "Couldn't load monthly membership";
   static const retry = 'Try again';
 
@@ -197,6 +198,22 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
               ],
               const SizedBox(height: 12),
               _correctionAction(view, current),
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const ValueKey('membershipMonthly.currentDetails'),
+                  onPressed: () => _open(
+                    MembershipDetailScreen(
+                      api: widget.api,
+                      submission: current,
+                      canRequestCorrection: view.canRequestCorrection,
+                    ),
+                  ),
+                  icon: const Icon(Icons.history, size: 18),
+                  label: const Text(MembershipText.viewDetails),
+                ),
+              ),
             ] else if (view.canSubmit &&
                 view.monthsOpen.contains(view.reportingMonth))
               FilledButton(
@@ -553,7 +570,26 @@ class MembershipDetailScreen extends StatelessWidget {
                     '${l.number(c.figures.total)} members · ${c.requestedBy}, ${l.savedAt(c.requestedAt)}',
                     style: RecordStyle.caption,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
+                  KeyValueGrid([
+                    KeyValue(
+                      MembershipText.male18,
+                      l.number(c.figures.male18Plus),
+                    ),
+                    KeyValue(
+                      MembershipText.female18,
+                      l.number(c.figures.female18Plus),
+                    ),
+                    KeyValue(
+                      MembershipText.maleUnder18,
+                      l.number(c.figures.maleUnder18),
+                    ),
+                    KeyValue(
+                      MembershipText.femaleUnder18,
+                      l.number(c.figures.femaleUnder18),
+                    ),
+                  ]),
+                  const SizedBox(height: 6),
                   Text('“${c.reason}”', style: RecordStyle.value),
                   if (c.reviewedBy != null) ...[
                     const SizedBox(height: 6),
@@ -637,7 +673,8 @@ class _MembershipFormScreenState extends State<MembershipFormScreen> {
     TextEditingController(text: _start?.femaleUnder18.toString() ?? ''),
   ];
   final _reason = TextEditingController();
-  final _clientMutationId = newClientMutationId();
+  String _clientMutationId = newClientMutationId();
+  String? _sentPayloadSignature;
   bool _checking = false;
   bool _tried = false;
   bool _sending = false;
@@ -686,9 +723,22 @@ class _MembershipFormScreenState extends State<MembershipFormScreen> {
   String get _monthLabel =>
       membershipMonthLabel(context, widget.month ?? widget.submission!.month);
 
+  String _payloadSignature(MembershipCounts counts) => [
+    counts.male18Plus,
+    counts.female18Plus,
+    counts.maleUnder18,
+    counts.femaleUnder18,
+    if (widget.isCorrection) _reason.text.trim(),
+  ].join('|');
+
   Future<void> _send() async {
     if (_sending) return;
     final counts = _counts!;
+    final signature = _payloadSignature(counts);
+    if (_sentPayloadSignature != null && _sentPayloadSignature != signature) {
+      _clientMutationId = newClientMutationId();
+    }
+    _sentPayloadSignature = signature;
     setState(() {
       _sending = true;
       _error = null;
@@ -720,19 +770,25 @@ class _MembershipFormScreenState extends State<MembershipFormScreen> {
     final title = widget.isCorrection
         ? MembershipText.correctionTitle
         : MembershipText.submitMonth(_monthLabel);
-    return Scaffold(
-      appBar: recordFormAppBar(
-        context,
-        title: title,
-        subtitle: widget.isCorrection ? _monthLabel : MembershipText.title,
-        onClose: () => Navigator.of(context).pop(_done != null),
+    return PopScope(
+      canPop: _done == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop(_done != null);
+      },
+      child: Scaffold(
+        appBar: recordFormAppBar(
+          context,
+          title: title,
+          subtitle: widget.isCorrection ? _monthLabel : MembershipText.title,
+          onClose: () => Navigator.of(context).pop(_done != null),
+        ),
+        body: _done != null
+            ? _confirmation(context)
+            : _checking
+            ? _check(context)
+            : _form(context),
+        bottomNavigationBar: _done != null ? null : _actions(),
       ),
-      body: _done != null
-          ? _confirmation(context)
-          : _checking
-          ? _check(context)
-          : _form(context),
-      bottomNavigationBar: _done != null ? null : _actions(),
     );
   }
 

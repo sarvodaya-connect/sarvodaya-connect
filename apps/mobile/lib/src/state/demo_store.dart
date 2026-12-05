@@ -211,7 +211,7 @@ class DemoStore extends ChangeNotifier {
     monthlyMembership =
         monthlyMembershipApi ??
         (isDemo
-            ? DemoMonthlyMembershipApi(clock: _clock)
+            ? DemoMonthlyMembershipApi(user: () => _user, clock: _clock)
             : HttpMonthlyMembershipApi(this.identityApi));
     this.documentPicker =
         documentPicker ??
