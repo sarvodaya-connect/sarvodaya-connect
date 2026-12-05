@@ -1,5 +1,6 @@
 import '../economy/demo_economy_api.dart';
 import '../economy/economy_api.dart';
+import '../economy/member_business_api.dart';
 import '../home/home_api.dart';
 import '../national/demo_national_api.dart';
 import '../national/national_api.dart';
@@ -95,6 +96,7 @@ class DemoStore extends ChangeNotifier {
     DraftStorage? draftStorage,
     IncidentCacheStorage? incidentCacheStorage,
     EconomyApi? economyApi,
+    MemberBusinessApi? memberBusinessApi,
     DocumentPicker? documentPicker,
     this.showSplash = true,
     this.languageChosen = false,
@@ -206,6 +208,11 @@ class DemoStore extends ChangeNotifier {
                 isOnline: () => !offline,
               )
             : HttpEconomyApi(this.identityApi));
+    memberBusinesses =
+        memberBusinessApi ??
+        (isDemo
+            ? DemoMemberBusinessApi(user: () => _user, clock: _clock)
+            : HttpMemberBusinessApi(this.identityApi));
     this.documentPicker =
         documentPicker ??
         (isDemo ? const DemoDocumentPicker() : const DeviceDocumentPicker());
@@ -271,6 +278,10 @@ class DemoStore extends ChangeNotifier {
   /// Issue #146 Village Economic Profile (#145 API): only the assigned
   /// Society Officer writes on the server.
   late final EconomyApi economy;
+
+  /// Issue #274 (V6 M06pm): businesses run by society members. Only the
+  /// assigned Society Officer adds and changes them on the server.
+  late final MemberBusinessApi memberBusinesses;
 
   /// Chooses the audit report file to upload (M13a).
   late final DocumentPicker documentPicker;

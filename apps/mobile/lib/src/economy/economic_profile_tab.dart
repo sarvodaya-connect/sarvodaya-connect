@@ -14,6 +14,7 @@ import 'economy_api.dart';
 import 'economy_l10n.dart';
 import 'economy_models.dart';
 import 'economy_widgets.dart';
+import 'member_business_screens.dart';
 
 /// Issue #146 frame 1: the Village Economic Profile tab of a society record.
 /// The businesses the society runs itself, what each produces and the latest
@@ -55,6 +56,9 @@ class _EconomicProfileTabState extends State<EconomicProfileTab>
   late EconomicProfile? _profile = widget.initialProfile;
   SocietyRecordException? _error;
   bool _loading = false;
+
+  /// Issue #274 (V6 M06pm): which tab is open, society or member businesses.
+  bool _members = false;
 
   @override
   bool get wantKeepAlive => true;
@@ -150,6 +154,35 @@ class _EconomicProfileTabState extends State<EconomicProfileTab>
       return LoadingSkeleton(label: l.vepLoading);
     }
     final businesses = profile.businesses;
+    final tabs = Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SegmentedButton<bool>(
+        key: const ValueKey('vep.tabs'),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(
+            value: false,
+            label: Text(MemberBusinessText.societyTab),
+          ),
+          ButtonSegment(value: true, label: Text(MemberBusinessText.memberTab)),
+        ],
+        selected: {_members},
+        onSelectionChanged: (value) => setState(() => _members = value.first),
+      ),
+    );
+    if (_members) {
+      return ListView(
+        key: PageStorageKey('vep.members.${widget.societyId}'),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+        children: [
+          tabs,
+          MemberBusinessesSection(
+            api: DemoScope.of(context).memberBusinesses,
+            societyId: widget.societyId,
+          ),
+        ],
+      );
+    }
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
@@ -157,6 +190,7 @@ class _EconomicProfileTabState extends State<EconomicProfileTab>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
         children: [
+          tabs,
           ...motionBlocks('vep.${widget.societyId}', [
             RecordNote(icon: Icons.storefront_outlined, message: l.vepIntro),
             if (error != null) ...[
