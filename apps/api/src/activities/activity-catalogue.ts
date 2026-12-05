@@ -5,11 +5,12 @@ import type {
 
 /**
  * Issue #275: the standard activity catalogue (Social Impact Tracking
- * Methodology v1.1, December 2026). A copy of
- * packages/api-contracts/src/activity-catalogue.ts, which the API does not
- * import because it is packaged on its own; activity-catalogue.spec.ts checks
- * the two are the same. `sectors` and `sdgs` combine the source's primary and
- * secondary columns, deduplicated.
+ * Methodology v1.1, December 2026). The API keeps its own copy of
+ * packages/api-contracts/src/activity-catalogue.ts because it is built and
+ * packaged on its own; activity-catalogue.spec.ts checks the two match entry
+ * by entry. Kept as one table, one activity per line:
+ * reference | dimension | sectors | SDGs | name (as worded in the source).
+ * Sectors and SDGs combine the source's primary and secondary columns.
  */
 export const ACTIVITY_CATALOGUE_VERSION = '1.1';
 export const OTHER_ACTIVITY_REF = 'OTHER';
@@ -23,78 +24,104 @@ export interface CatalogueActivity {
   sdgs: readonly number[];
 }
 
-// prettier-ignore
-export const PROGRAMME_AREAS: readonly { number: number; name: string }[] = [
-  { number: 1, name: "Shramadana And Community Participation" },
-  { number: 2, name: "Health And Community Welfare" },
-  { number: 3, name: "Community Infrastructure And Public Facilities" },
-  { number: 4, name: "Rural Economic Development And Livelihoods" },
-  { number: 5, name: "Education And Human Resource Development" },
-  { number: 6, name: "Youth And Children's Development" },
-  { number: 7, name: "Women's Empowerment" },
-  { number: 8, name: "Spiritual, Religious And Cultural Development" },
-  { number: 9, name: "Agricultural Development" },
-  { number: 10, name: "Environmental Conservation" },
-  { number: 11, name: "Disaster Management And Relief" },
-  { number: 12, name: "Support For Vulnerable Groups" },
-  { number: 13, name: "Leadership Development And Institutional Strengthening" },
-  { number: 14, name: "Community Development Planning And Coordination" },
-];
+const AREAS = `
+1|Shramadana And Community Participation
+2|Health And Community Welfare
+3|Community Infrastructure And Public Facilities
+4|Rural Economic Development And Livelihoods
+5|Education And Human Resource Development
+6|Youth And Children's Development
+7|Women's Empowerment
+8|Spiritual, Religious And Cultural Development
+9|Agricultural Development
+10|Environmental Conservation
+11|Disaster Management And Relief
+12|Support For Vulnerable Groups
+13|Leadership Development And Institutional Strengthening
+14|Community Development Planning And Coordination
+`;
 
-// prettier-ignore
-export const ACTIVITY_CATALOGUE: readonly CatalogueActivity[] = [
-  { ref: "1.1", area: 1, name: "Cleaning Wells, Drains, Roads And Public Areas Through Shramadana Campaigns", dimension: "SOCIAL", sectors: ["HOUSING_AND_INFRASTRUCTURE", "HEALTH_AND_NUTRITION"], sdgs: [6, 3, 11] },
-  { ref: "1.2", area: 1, name: "Cleaning And Maintaining Temples, Schools, Preschools And Other Community Institutions", dimension: "SOCIAL", sectors: ["HOUSING_AND_INFRASTRUCTURE"], sdgs: [11, 4] },
-  { ref: "2.1", area: 2, name: "Organising Blood Donation Campaigns And Medical Clinics", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION"], sdgs: [3] },
-  { ref: "2.2", area: 2, name: "Conducting Health Awareness Programmes", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION", "COMMUNITY_EDUCATION"], sdgs: [3] },
-  { ref: "2.3", area: 2, name: "Providing Counselling Services And Awareness Sessions On Social Issues", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION", "COMMUNITY_EDUCATION"], sdgs: [3] },
-  { ref: "2.4", area: 2, name: "Promoting Sanitation And Preventive Healthcare", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION"], sdgs: [3, 6] },
-  { ref: "3.1", area: 3, name: "Constructing, Improving And Renovating Community Infrastructure", dimension: "SOCIAL", sectors: ["HOUSING_AND_INFRASTRUCTURE"], sdgs: [9, 11] },
-  { ref: "3.2", area: 3, name: "Developing And Maintaining Playgrounds, Libraries, Schools And Public Spaces", dimension: "SOCIAL", sectors: ["HOUSING_AND_INFRASTRUCTURE", "COMMUNITY_EDUCATION", "CHILD_WELLBEING"], sdgs: [11, 4] },
-  { ref: "4.1", area: 4, name: "Promoting Self-Employment And Income-Generating Activities", dimension: "ECONOMIC", sectors: ["ECONOMY"], sdgs: [8, 1] },
-  { ref: "4.2", area: 4, name: "Providing Vocational And Skills Training", dimension: "ECONOMIC", sectors: ["ECONOMY", "COMMUNITY_EDUCATION"], sdgs: [4, 8] },
-  { ref: "4.3", area: 4, name: "Facilitating Access To Equipment And Resources For Self-Employment", dimension: "ECONOMIC", sectors: ["ECONOMY"], sdgs: [8, 1] },
-  { ref: "4.4", area: 4, name: "Promoting Savings Groups, Small-Scale Financial Assistance And Entrepreneurship", dimension: "ECONOMIC", sectors: ["ECONOMY"], sdgs: [8, 1] },
-  { ref: "5.1", area: 5, name: "Establishing And Maintaining Community Libraries", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "HOUSING_AND_INFRASTRUCTURE"], sdgs: [4] },
-  { ref: "5.2", area: 5, name: "Providing Books, Stationery And Educational Materials To Schoolchildren", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "CHILD_WELLBEING"], sdgs: [4] },
-  { ref: "5.3", area: 5, name: "Supporting Preschools And Early Childhood Development", dimension: "SOCIAL", sectors: ["CHILD_WELLBEING", "COMMUNITY_EDUCATION"], sdgs: [4] },
-  { ref: "5.4", area: 5, name: "Awarding Scholarships And Educational Assistance To Deserving Students", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "CHILD_WELLBEING"], sdgs: [4] },
-  { ref: "5.5", area: 5, name: "Organising Educational Camps And Training Programmes", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION"], sdgs: [4] },
-  { ref: "5.6", area: 5, name: "Conducting Programmes To Develop Knowledge, Skills And Attitudes", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION"], sdgs: [4] },
-  { ref: "6.1", area: 6, name: "Establishing And Strengthening Youth And Children's Groups", dimension: "SOCIAL", sectors: ["CHILD_WELLBEING", "GOVERNANCE"], sdgs: [16] },
-  { ref: "6.2", area: 6, name: "Organising Leadership And Personality Development Programmes And Youth Camps", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "CHILD_WELLBEING"], sdgs: [4] },
-  { ref: "6.3", area: 6, name: "Conducting Sports, Recreational And Talent Development Activities", dimension: "SOCIAL", sectors: ["CHILD_WELLBEING", "CULTURE"], sdgs: [3] },
-  { ref: "6.4", area: 6, name: "Encouraging Children's Participation In Community Development", dimension: "SOCIAL", sectors: ["CHILD_WELLBEING", "GOVERNANCE"], sdgs: [16] },
-  { ref: "7.1", area: 7, name: "Conducting Leadership And Capacity-Building Programmes For Women", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "GOVERNANCE"], sdgs: [5] },
-  { ref: "7.2", area: 7, name: "Promoting Women's Participation In Community Decision-Making", dimension: "GOVERNANCE", sectors: ["GOVERNANCE"], sdgs: [5, 16] },
-  { ref: "7.3", area: 7, name: "Supporting Women's Self-Help Groups And Entrepreneurship", dimension: "ECONOMIC", sectors: ["ECONOMY"], sdgs: [5, 8, 1] },
-  { ref: "7.4", area: 7, name: "Conducting Skills Development And Awareness Programmes For Women", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "ECONOMY"], sdgs: [5, 4] },
-  { ref: "8.1", area: 8, name: "Organising Sil Observance Programmes, Pilgrimages, Dansal And Bodhi Pooja Ceremonies", dimension: "SOCIAL", sectors: ["SPIRITUAL_DEVELOPMENT", "CULTURE"], sdgs: [3, 11] },
-  { ref: "8.2", area: 8, name: "Celebrating The Sinhala And Tamil New Year, Vesak And Other Religious And Cultural Occasions", dimension: "SOCIAL", sectors: ["CULTURE", "SPIRITUAL_DEVELOPMENT"], sdgs: [11, 16] },
-  { ref: "8.3", area: 8, name: "Organising Cultural Events, Including Bakthi Gee Programmes And Traditional Festivals", dimension: "SOCIAL", sectors: ["CULTURE", "SPIRITUAL_DEVELOPMENT"], sdgs: [11] },
-  { ref: "8.4", area: 8, name: "Promoting Religious Harmony And Mutual Understanding Among Communities", dimension: "SOCIAL", sectors: ["SPIRITUAL_DEVELOPMENT", "CULTURE"], sdgs: [16, 10] },
-  { ref: "9.1", area: 9, name: "Providing Paddy Seeds And Fertiliser At Concessionary Rates", dimension: "ECONOMIC", sectors: ["AGRICULTURE", "ECONOMY"], sdgs: [2] },
-  { ref: "9.2", area: 9, name: "Supporting Home Gardening And Organic Farming", dimension: "ECONOMIC", sectors: ["AGRICULTURE", "HEALTH_AND_NUTRITION", "ENVIRONMENT"], sdgs: [2] },
-  { ref: "9.3", area: 9, name: "Conducting Agricultural Awareness And Training Programmes", dimension: "ECONOMIC", sectors: ["AGRICULTURE", "COMMUNITY_EDUCATION"], sdgs: [2] },
-  { ref: "9.4", area: 9, name: "Promoting Sustainable Agriculture And Food Security", dimension: "ECONOMIC", sectors: ["AGRICULTURE", "ENVIRONMENT", "HEALTH_AND_NUTRITION"], sdgs: [2] },
-  { ref: "10.1", area: 10, name: "Organising Tree-Planting And Reforestation Campaigns", dimension: "SOCIAL", sectors: ["ENVIRONMENT"], sdgs: [15, 13] },
-  { ref: "10.2", area: 10, name: "Conducting Environmental Awareness Programmes", dimension: "SOCIAL", sectors: ["ENVIRONMENT", "COMMUNITY_EDUCATION"], sdgs: [12, 13] },
-  { ref: "10.3", area: 10, name: "Promoting Waste Management And Recycling", dimension: "SOCIAL", sectors: ["ENVIRONMENT", "HEALTH_AND_NUTRITION"], sdgs: [12, 11] },
-  { ref: "10.4", area: 10, name: "Cleaning Riverbanks, Coastal Areas And Other Natural Environments", dimension: "SOCIAL", sectors: ["ENVIRONMENT"], sdgs: [15, 6, 14] },
-  { ref: "11.1", area: 11, name: "Conducting Disaster Preparedness And Awareness Programmes", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "ENVIRONMENT"], sdgs: [13, 11] },
-  { ref: "11.2", area: 11, name: "Providing Emergency Assistance To Communities Affected By Floods, Landslides And Other Disasters", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION", "HOUSING_AND_INFRASTRUCTURE"], sdgs: [1, 11] },
-  { ref: "11.3", area: 11, name: "Distributing Essential Supplies To Affected Families", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION"], sdgs: [1, 2] },
-  { ref: "11.4", area: 11, name: "Supporting Post-Disaster Rehabilitation And Recovery", dimension: "SOCIAL", sectors: ["HOUSING_AND_INFRASTRUCTURE", "ECONOMY"], sdgs: [11, 1] },
-  { ref: "12.1", area: 12, name: "Assisting Low-Income Families And Economically Disadvantaged Communities", dimension: "ECONOMIC", sectors: ["ECONOMY"], sdgs: [1, 10] },
-  { ref: "12.2", area: 12, name: "Supporting Older Persons, Persons With Disabilities And Orphaned Children", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION", "CHILD_WELLBEING"], sdgs: [10, 1] },
-  { ref: "12.3", area: 12, name: "Organising Welfare Programmes And Distributing Essential Supplies", dimension: "SOCIAL", sectors: ["HEALTH_AND_NUTRITION", "ECONOMY"], sdgs: [1, 2] },
-  { ref: "13.1", area: 13, name: "Conducting Leadership Training For Executive Committee Members And Office Bearers", dimension: "GOVERNANCE", sectors: ["GOVERNANCE", "COMMUNITY_EDUCATION"], sdgs: [16] },
-  { ref: "13.2", area: 13, name: "Providing Training In Organisational Management, Financial Management And Record-Keeping", dimension: "GOVERNANCE", sectors: ["GOVERNANCE", "COMMUNITY_EDUCATION"], sdgs: [16] },
-  { ref: "13.3", area: 13, name: "Strengthening The Administrative Capacity Of Shramadana Societies", dimension: "GOVERNANCE", sectors: ["GOVERNANCE"], sdgs: [16] },
-  { ref: "13.4", area: 13, name: "Promoting Transparency, Accountability And Active Membership", dimension: "GOVERNANCE", sectors: ["GOVERNANCE"], sdgs: [16] },
-  { ref: "14.1", area: 14, name: "Coordinating With Government Institutions, Local Authorities, NGOs And Development Partners", dimension: "GOVERNANCE", sectors: ["GOVERNANCE"], sdgs: [17, 16] },
-  { ref: "14.2", area: 14, name: "Mobilising Local Resources And Building Partnerships For Development", dimension: "GOVERNANCE", sectors: ["GOVERNANCE", "ECONOMY"], sdgs: [17] },
-];
+const ACTIVITIES = `
+1.1|SOCIAL|HOUSING_AND_INFRASTRUCTURE,HEALTH_AND_NUTRITION|6,3,11|Cleaning Wells, Drains, Roads And Public Areas Through Shramadana Campaigns
+1.2|SOCIAL|HOUSING_AND_INFRASTRUCTURE|11,4|Cleaning And Maintaining Temples, Schools, Preschools And Other Community Institutions
+2.1|SOCIAL|HEALTH_AND_NUTRITION|3|Organising Blood Donation Campaigns And Medical Clinics
+2.2|SOCIAL|HEALTH_AND_NUTRITION,COMMUNITY_EDUCATION|3|Conducting Health Awareness Programmes
+2.3|SOCIAL|HEALTH_AND_NUTRITION,COMMUNITY_EDUCATION|3|Providing Counselling Services And Awareness Sessions On Social Issues
+2.4|SOCIAL|HEALTH_AND_NUTRITION|3,6|Promoting Sanitation And Preventive Healthcare
+3.1|SOCIAL|HOUSING_AND_INFRASTRUCTURE|9,11|Constructing, Improving And Renovating Community Infrastructure
+3.2|SOCIAL|HOUSING_AND_INFRASTRUCTURE,COMMUNITY_EDUCATION,CHILD_WELLBEING|11,4|Developing And Maintaining Playgrounds, Libraries, Schools And Public Spaces
+4.1|ECONOMIC|ECONOMY|8,1|Promoting Self-Employment And Income-Generating Activities
+4.2|ECONOMIC|ECONOMY,COMMUNITY_EDUCATION|4,8|Providing Vocational And Skills Training
+4.3|ECONOMIC|ECONOMY|8,1|Facilitating Access To Equipment And Resources For Self-Employment
+4.4|ECONOMIC|ECONOMY|8,1|Promoting Savings Groups, Small-Scale Financial Assistance And Entrepreneurship
+5.1|SOCIAL|COMMUNITY_EDUCATION,HOUSING_AND_INFRASTRUCTURE|4|Establishing And Maintaining Community Libraries
+5.2|SOCIAL|COMMUNITY_EDUCATION,CHILD_WELLBEING|4|Providing Books, Stationery And Educational Materials To Schoolchildren
+5.3|SOCIAL|CHILD_WELLBEING,COMMUNITY_EDUCATION|4|Supporting Preschools And Early Childhood Development
+5.4|SOCIAL|COMMUNITY_EDUCATION,CHILD_WELLBEING|4|Awarding Scholarships And Educational Assistance To Deserving Students
+5.5|SOCIAL|COMMUNITY_EDUCATION|4|Organising Educational Camps And Training Programmes
+5.6|SOCIAL|COMMUNITY_EDUCATION|4|Conducting Programmes To Develop Knowledge, Skills And Attitudes
+6.1|SOCIAL|CHILD_WELLBEING,GOVERNANCE|16|Establishing And Strengthening Youth And Children's Groups
+6.2|SOCIAL|COMMUNITY_EDUCATION,CHILD_WELLBEING|4|Organising Leadership And Personality Development Programmes And Youth Camps
+6.3|SOCIAL|CHILD_WELLBEING,CULTURE|3|Conducting Sports, Recreational And Talent Development Activities
+6.4|SOCIAL|CHILD_WELLBEING,GOVERNANCE|16|Encouraging Children's Participation In Community Development
+7.1|SOCIAL|COMMUNITY_EDUCATION,GOVERNANCE|5|Conducting Leadership And Capacity-Building Programmes For Women
+7.2|GOVERNANCE|GOVERNANCE|5,16|Promoting Women's Participation In Community Decision-Making
+7.3|ECONOMIC|ECONOMY|5,8,1|Supporting Women's Self-Help Groups And Entrepreneurship
+7.4|SOCIAL|COMMUNITY_EDUCATION,ECONOMY|5,4|Conducting Skills Development And Awareness Programmes For Women
+8.1|SOCIAL|SPIRITUAL_DEVELOPMENT,CULTURE|3,11|Organising Sil Observance Programmes, Pilgrimages, Dansal And Bodhi Pooja Ceremonies
+8.2|SOCIAL|CULTURE,SPIRITUAL_DEVELOPMENT|11,16|Celebrating The Sinhala And Tamil New Year, Vesak And Other Religious And Cultural Occasions
+8.3|SOCIAL|CULTURE,SPIRITUAL_DEVELOPMENT|11|Organising Cultural Events, Including Bakthi Gee Programmes And Traditional Festivals
+8.4|SOCIAL|SPIRITUAL_DEVELOPMENT,CULTURE|16,10|Promoting Religious Harmony And Mutual Understanding Among Communities
+9.1|ECONOMIC|AGRICULTURE,ECONOMY|2|Providing Paddy Seeds And Fertiliser At Concessionary Rates
+9.2|ECONOMIC|AGRICULTURE,HEALTH_AND_NUTRITION,ENVIRONMENT|2|Supporting Home Gardening And Organic Farming
+9.3|ECONOMIC|AGRICULTURE,COMMUNITY_EDUCATION|2|Conducting Agricultural Awareness And Training Programmes
+9.4|ECONOMIC|AGRICULTURE,ENVIRONMENT,HEALTH_AND_NUTRITION|2|Promoting Sustainable Agriculture And Food Security
+10.1|SOCIAL|ENVIRONMENT|15,13|Organising Tree-Planting And Reforestation Campaigns
+10.2|SOCIAL|ENVIRONMENT,COMMUNITY_EDUCATION|12,13|Conducting Environmental Awareness Programmes
+10.3|SOCIAL|ENVIRONMENT,HEALTH_AND_NUTRITION|12,11|Promoting Waste Management And Recycling
+10.4|SOCIAL|ENVIRONMENT|15,6,14|Cleaning Riverbanks, Coastal Areas And Other Natural Environments
+11.1|SOCIAL|COMMUNITY_EDUCATION,ENVIRONMENT|13,11|Conducting Disaster Preparedness And Awareness Programmes
+11.2|SOCIAL|HEALTH_AND_NUTRITION,HOUSING_AND_INFRASTRUCTURE|1,11|Providing Emergency Assistance To Communities Affected By Floods, Landslides And Other Disasters
+11.3|SOCIAL|HEALTH_AND_NUTRITION|1,2|Distributing Essential Supplies To Affected Families
+11.4|SOCIAL|HOUSING_AND_INFRASTRUCTURE,ECONOMY|11,1|Supporting Post-Disaster Rehabilitation And Recovery
+12.1|ECONOMIC|ECONOMY|1,10|Assisting Low-Income Families And Economically Disadvantaged Communities
+12.2|SOCIAL|HEALTH_AND_NUTRITION,CHILD_WELLBEING|10,1|Supporting Older Persons, Persons With Disabilities And Orphaned Children
+12.3|SOCIAL|HEALTH_AND_NUTRITION,ECONOMY|1,2|Organising Welfare Programmes And Distributing Essential Supplies
+13.1|GOVERNANCE|GOVERNANCE,COMMUNITY_EDUCATION|16|Conducting Leadership Training For Executive Committee Members And Office Bearers
+13.2|GOVERNANCE|GOVERNANCE,COMMUNITY_EDUCATION|16|Providing Training In Organisational Management, Financial Management And Record-Keeping
+13.3|GOVERNANCE|GOVERNANCE|16|Strengthening The Administrative Capacity Of Shramadana Societies
+13.4|GOVERNANCE|GOVERNANCE|16|Promoting Transparency, Accountability And Active Membership
+14.1|GOVERNANCE|GOVERNANCE|17,16|Coordinating With Government Institutions, Local Authorities, NGOs And Development Partners
+14.2|GOVERNANCE|GOVERNANCE,ECONOMY|17|Mobilising Local Resources And Building Partnerships For Development
+`;
+
+const lines = (table: string) => table.trim().split('\n');
+
+export const PROGRAMME_AREAS: readonly { number: number; name: string }[] =
+  lines(AREAS).map((line) => {
+    const [number, name] = line.split('|');
+    return { number: Number(number), name: name! };
+  });
+
+export const ACTIVITY_CATALOGUE: readonly CatalogueActivity[] = lines(
+  ACTIVITIES,
+).map((line) => {
+  const [ref, dimension, sectors, sdgs, name] = line.split('|') as [
+    string,
+    ActivityDimension,
+    string,
+    string,
+    string,
+  ];
+  return {
+    ref,
+    area: Number(ref.split('.')[0]),
+    name,
+    dimension,
+    sectors: sectors.split(',') as ActivityCategory[],
+    sdgs: sdgs.split(',').map(Number),
+  };
+});
 
 const BY_REF = new Map(ACTIVITY_CATALOGUE.map((entry) => [entry.ref, entry]));
 

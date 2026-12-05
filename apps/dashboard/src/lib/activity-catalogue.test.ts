@@ -7,14 +7,10 @@ import { matchCatalogue } from "@/components/dashboard/activities/activity-picke
 
 import * as local from "./activity-catalogue";
 
-describe("issue #275: the dashboard's activity catalogue", () => {
-  it("is the same as the shared contract copy", () => {
-    expect(local.ACTIVITY_CATALOGUE).toEqual(shared.ACTIVITY_CATALOGUE);
-    expect(local.PROGRAMME_AREAS).toEqual(shared.PROGRAMME_AREAS);
-    expect(local.OTHER_ACTIVITY_REF).toBe(shared.OTHER_ACTIVITY_REF);
-    expect(local.ACTIVITY_CATALOGUE_VERSION).toBe(
-      shared.ACTIVITY_CATALOGUE_VERSION,
-    );
+describe("issue #275: the activity catalogue on the dashboard", () => {
+  it("uses the shared catalogue, and its sector codes match the contract's", () => {
+    expect(local.ACTIVITY_CATALOGUE).toBe(shared.ACTIVITY_CATALOGUE);
+    expect(local.ACTIVITY_CATALOGUE).toHaveLength(51);
     expect(local.SPC_CATEGORY_CODES).toEqual(ACTIVITY_CATEGORIES);
   });
 
