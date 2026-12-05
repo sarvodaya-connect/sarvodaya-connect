@@ -1,7 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The only permission: the app talks to the Sarvodaya Connect API over HTTPS.
-         Documents are chosen with the system file picker, which needs no storage permission. -->
+    <!-- The app talks to the Sarvodaya Connect API over HTTPS. Documents are chosen
+         with the system file picker, which needs no storage permission. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Issue #271: the society's location, captured once at first sign-in. No background location. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- No Android backup: the only saved setting is the chosen language, and
          sign-in is kept in memory only, so nothing worth restoring would be lost.
          HTTPS only, including Android versions before 9 where plain HTTP was

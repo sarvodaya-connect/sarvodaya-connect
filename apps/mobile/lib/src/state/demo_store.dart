@@ -14,6 +14,8 @@ import '../drafts/draft_store.dart';
 import '../incidents/assessment_queue.dart';
 import '../incidents/incident_cache.dart';
 import '../incidents/incident_api.dart';
+import '../society_setup/location_service.dart';
+import '../society_setup/society_setup_api.dart';
 import '../society_record/demo_society_record_api.dart';
 import '../society_record/document_picker.dart';
 import '../society_record/society_record_api.dart';
@@ -92,6 +94,8 @@ class DemoStore extends ChangeNotifier {
     HomeApi? homeApi,
     DistrictAccessApi? districtAccessApi,
     IncidentApi? incidentApi,
+    SocietySetupApi? societySetupApi,
+    LocationService? locationService,
     QueueStorage? assessmentStorage,
     DraftStorage? draftStorage,
     IncidentCacheStorage? incidentCacheStorage,
@@ -170,6 +174,17 @@ class DemoStore extends ChangeNotifier {
         (isDemo
             ? DemoIncidentApi(clock: _clock, isOnline: () => !offline)
             : HttpIncidentApi(this.identityApi));
+    // Issue #271: first-sign-in setup and the one-off location capture.
+    societySetup =
+        societySetupApi ??
+        (isDemo
+            ? DemoSocietySetupApi(clock: _clock, isOnline: () => !offline)
+            : HttpSocietySetupApi(this.identityApi));
+    location =
+        locationService ??
+        (isDemo
+            ? DemoLocationService(denied: () => locationPermissionDenied)
+            : const GeolocatorLocationService());
     // Issue #125: each account's saved assessments. Demonstration mode keeps
     // them in memory; a real build encrypts them on the phone.
     assessments = AssessmentQueue(
@@ -264,6 +279,8 @@ class DemoStore extends ChangeNotifier {
 
   /// V5 PR 8 disaster response (M40–M49). Sent online only.
   late final IncidentApi incidents;
+  late final SocietySetupApi societySetup;
+  late final LocationService location;
 
   /// Issue #125: rapid assessments saved on this phone until the API has them.
   late final AssessmentQueue assessments;
@@ -300,6 +317,10 @@ class DemoStore extends ChangeNotifier {
   /// Demo: a society with no records yet, so the document library, audit and
   /// notification screens show their empty states.
   bool emptyRecords = false;
+
+  /// Demo: the demo account signs in as a Society Officer who has not done
+  /// first-sign-in setup yet (issue #271).
+  bool firstSignInSetup = false;
 
   /// Demo: the next document upload stops part-way, so the failed-upload and
   /// retry states can be shown. It switches itself off after one failure.
@@ -480,7 +501,9 @@ class DemoStore extends ChangeNotifier {
       );
       if (session == null) return false;
       _startNotificationSession();
-      _user = session.user;
+      _user = isDemo && firstSignInSetup && _isOfficer(session.user)
+          ? session.user.withSocietySetupPending(true)
+          : session.user;
       // Issue #270: only an interactive sign-in shows the founder welcome.
       founderWelcomePending = true;
       notifyListeners();
@@ -496,8 +519,33 @@ class DemoStore extends ChangeNotifier {
   /// session, a token refresh or a failed sign-in leaves it false.
   bool founderWelcomePending = false;
 
+  static bool _isOfficer(AuthenticatedUser user) =>
+      user.roles.contains(UserRole.societyOfficer);
+
+  /// Issue #271: a Society Officer who has not finished first-sign-in setup
+  /// sees it before Home, after the founder welcome. The society is their
+  /// assigned one.
+  bool get societySetupPending {
+    final user = _user;
+    return user != null &&
+        _isOfficer(user) &&
+        user.societySetupPending &&
+        user.societyIds.isNotEmpty;
+  }
+
+  /// Setup is finished: go on to Home, and never show it again.
+  void finishSocietySetup() {
+    final user = _user;
+    if (user == null || !user.societySetupPending) return;
+    _user = user.withSocietySetupPending(false);
+    // The demo remembers it too, as the API does: the next sign-in skips setup.
+    firstSignInSetup = false;
+    _selectedTab = 0;
+    notifyListeners();
+  }
+
   /// The founder welcome has finished or was skipped: continue to the signed-in
-  /// role's destination (and, with issue #271, first-login setup first).
+  /// role's destination (first-sign-in setup first, issue #271).
   void finishFounderWelcome() {
     if (!founderWelcomePending) return;
     founderWelcomePending = false;
@@ -541,8 +589,10 @@ class DemoStore extends ChangeNotifier {
     bool? locationPermissionDenied,
     bool? emptyRecords,
     bool? failNextUpload,
+    bool? firstSignInSetup,
   }) {
     if (!isDemo) return;
+    this.firstSignInSetup = firstSignInSetup ?? this.firstSignInSetup;
     this.offline = offline ?? this.offline;
     this.failLoads = failLoads ?? this.failLoads;
     this.emptyTracker = emptyTracker ?? this.emptyTracker;
