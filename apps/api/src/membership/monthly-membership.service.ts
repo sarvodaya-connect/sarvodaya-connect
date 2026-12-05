@@ -295,7 +295,7 @@ export class MonthlyMembershipService {
     assertCanSubmitMembership(principal, society);
     if (!submittableMonths().includes(input.month)) {
       throw new BadRequestException(
-        'Submit membership for this month or the month before it',
+        'Membership can only be submitted for the current month',
       );
     }
     let created: SubmissionRow;

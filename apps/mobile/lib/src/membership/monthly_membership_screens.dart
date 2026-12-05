@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -10,78 +12,465 @@ import '../widgets/count_field.dart' show parseCount;
 import '../widgets/state_views.dart';
 import 'monthly_membership_api.dart';
 
-/// Issue #273 copy, in English for now. Sinhala and Tamil follow in #108,
-/// which moves these strings into the catalogs; numbers and dates already
-/// follow the chosen language.
+/// Issue #273 copy (V6 M06mm, M06mc, M06ms, M06mr, M06mrs, M06mrv), in
+/// English for now. Sinhala and Tamil follow in #108, which moves these
+/// strings into the catalogs; numbers and dates already follow the language.
 abstract final class MembershipText {
   static const title = 'Monthly membership';
+  static const linkSubtitle = 'Members by age and gender, each month';
   static const reportingMonth = 'Reporting month';
+  static const thisMonth = 'This month';
+  static const male18 = 'Male, 18 and over';
+  static const female18 = 'Female, 18 and over';
+  static const maleUnder18 = 'Male, under 18';
+  static const femaleUnder18 = 'Female, under 18';
+  static const male18Short = 'Male, 18+';
+  static const female18Short = 'Female, 18+';
+  static const totalMembers = 'Total members';
+  static const totalCaps = 'TOTAL MEMBERS';
+  static const total = 'Total';
+  static const countIntro =
+      'Count every member once. The total is worked out for you.';
+  static const countError = 'Enter a whole number from 0 to 100,000';
+  static const excoTitle = 'EXECUTIVE COMMITTEE IS SEPARATE';
+  static const excoBody =
+      'The 25 Executive Committee seats are recorded in Exco members. They are not added to these membership totals.';
+  static const cancel = 'Cancel';
+  static const checkAgain = 'Check again';
+  static const submit = 'Submit';
+  static const lockedAfterSend =
+      'Once sent, the count is locked. Your SPC sees it straight away.';
   static const submitted = 'Submitted';
-  static const notSubmitted = 'Not submitted yet';
   static const corrected = 'Corrected';
-  static const correctionWaiting = 'Correction waiting for the SPC';
-  static const male18 = 'Male 18+';
-  static const female18 = 'Female 18+';
-  static const maleUnder18 = 'Male under 18';
-  static const femaleUnder18 = 'Female under 18';
-  static const total = 'Total members';
-  static const totalHint = 'Worked out from the four counts.';
-  static const exco = 'Executive Committee';
-  static const excoNote =
-      'Exco seats are counted separately and are not part of the members.';
-  static const history = 'Earlier months';
-  static const noHistory = 'No months submitted yet.';
+  static const lockedNote = 'Locked. Ask your SPC to correct it.';
+  static const requestCorrection = 'Request a correction';
+  static const backToSociety = 'Back to my society';
+  static const membershipSent = 'Membership sent';
+  static const notSubmittedTitle = 'Not submitted yet';
+  static const notSubmittedBody =
+      'The Society Officer has not sent this month’s count.';
+  static const history = 'EARLIER MONTHS';
+  static const firstSent = 'AS FIRST SENT';
   static const profileTitle = 'Before monthly reporting';
   static const profileNote =
       'Recorded without an age-by-gender split. No figures are guessed.';
-  static const askCorrection = 'Ask for a correction';
-  static const correctionTitle = 'Correct membership';
-  static const reason = 'Why are the figures changing?';
-  static const reasonHint = 'For example: two members were counted twice';
-  static const reasonRequired = 'Say why, in a few words';
-  static const check = 'Check and submit';
-  static const checkTitle = 'Check the figures';
-  static const back = 'Change';
-  static const send = 'Submit';
-  static const sendCorrection = 'Send to SPC';
-  static const countError = 'Enter a whole number from 0 to 100,000';
-  static const sameFigures =
-      'These are the current figures. Change at least one.';
-  static const doneSubmitted = 'Membership submitted';
-  static const doneCorrection = 'Correction sent to your SPC';
-  static const original = 'As submitted';
-  static const current = 'Counted now';
-  static const corrections = 'Corrections';
   static const loadFailed = "Couldn't load monthly membership";
   static const retry = 'Try again';
+  static const somethingWrong = 'Something went wrong. Try again.';
+  // M06mr / M06mrs
+  static const correctionTitle = 'Request a correction';
+  static const whichCount = 'Which count is wrong?';
+  static const chooseCount = 'Choose the count that is wrong';
+  static const sentLabel = 'Sent';
+  static const correctNumber = 'Correct number';
+  static const sameNumber = 'Enter a different number from the one sent';
+  static const whyChange = 'Why does it need changing?';
+  static const newTotal = 'NEW TOTAL';
+  static const whoApproves = 'Who approves this';
+  static const sendToSpc = 'Send to SPC';
+  static const correctionSentTitle = 'Correction sent';
+  static const correctionSentHeading = 'Correction sent to your SPC';
+  static const correctionSentBody =
+      'Your SPC will approve or decline it. You will get a notification either way.';
+  static const correctionRequest = 'CORRECTION REQUEST';
+  static const waitingForSpc = 'Waiting for SPC';
+  static const done = 'Done';
+  // M06mrv
+  static const correctionsTitle = 'Membership corrections';
+  static const correctionsSubtitle = 'Counts your societies asked to change';
+  static const noCorrections = 'Nothing to review';
+  static const noCorrectionsBody = 'Corrections from your societies show here.';
+  static const reviewTitle = 'Membership correction';
+  static const countCol = 'Count';
+  static const sentCol = 'SENT';
+  static const correctedCol = 'CORRECTED';
+  static const reason = 'REASON';
+  static const onlyYou = 'Only you can approve this';
+  static const decline = 'Decline';
+  static const approve = 'Approve correction';
+  static const declineTitle = 'Decline this correction?';
+  static const declineReason = 'Tell the Society Officer why';
+  static const declineNeedsReason = 'Say why the correction is declined';
+  static const approved = 'Correction approved';
+  static const declined = 'Correction declined';
 
-  static String submitMonth(String month) => 'Submit $month';
-  static String submittedBy(String name, String at) =>
-      'Submitted by $name on $at';
-  static String chartLabel(String group, String count) => '$group: $count';
-  static String excoSeats(String count) => '$count active seats';
+  static String countHeading(String month) =>
+      'How many members at the end of $month?';
+  static String submitCount(String month) => 'Submit $month count';
+  static String submitQuestion(String month) => 'Submit the $month count?';
+  static String lockNote(String month) =>
+      'One update per month. After you submit, $month is locked. To change it, ask your SPC for a correction.';
+  static String sentHeading(String month) => '$month membership sent';
+  static String sentAt(String at) => 'Sent $at. Your SPC can see it now.';
+  static String nextOpens(String next) =>
+      'One update per month. $next opens on 1 $next.';
+  static String previous(String total, String month, String change) =>
+      'Calculated · $total in $month ($change)';
+  static String members(String count) => '$count members';
+  static String newTotalLine(String now, String was) =>
+      '$now members (was $was)';
+  static String approverNote(String month, String total) =>
+      'Your SPC checks the correction. Until then, the $month count stays at $total.';
+  static String charactersUsed(String used) =>
+      'At least 10 characters · $used used';
+  static String correctionLine(String group, String from, String to) =>
+      '$group: $from → $to';
+  static String totalChange(String from, String to, String at) =>
+      'Total $from → $to · sent $at';
+  static String asksToChange(String name, String month) =>
+      '$name asks to change the $month count';
+  static String sentBy(String at) => 'Society Officer · sent $at';
+  static String approveNote(String month, String total) =>
+      'Approving updates the $month count and the society’s member total. Declining keeps $total and tells the Society Officer why.';
   static String status(MembershipCorrectionStatus status) => switch (status) {
-    MembershipCorrectionStatus.pending => 'Waiting for the SPC',
+    MembershipCorrectionStatus.pending => waitingForSpc,
     MembershipCorrectionStatus.approved => 'Approved',
-    MembershipCorrectionStatus.rejected => 'Not approved',
+    MembershipCorrectionStatus.rejected => 'Declined',
   };
 }
 
-/// "December 2026" in the chosen language.
-String membershipMonthLabel(BuildContext context, String month) {
-  final date = DateTime.utc(
-    int.parse(month.substring(0, 4)),
-    int.parse(month.substring(5, 7)),
-  );
+/// The four groups in the order the V6 frames list them, with their colours.
+const membershipGroups = [
+  (key: 'male18Plus', label: MembershipText.male18, color: Color(0xFF2F6B45)),
+  (
+    key: 'female18Plus',
+    label: MembershipText.female18,
+    color: Color(0xFF8FC48A),
+  ),
+  (
+    key: 'maleUnder18',
+    label: MembershipText.maleUnder18,
+    color: Color(0xFFD0582A),
+  ),
+  (
+    key: 'femaleUnder18',
+    label: MembershipText.femaleUnder18,
+    color: Color(0xFFF2B07A),
+  ),
+];
+
+int countOf(MembershipCounts c, String key) => switch (key) {
+  'male18Plus' => c.male18Plus,
+  'female18Plus' => c.female18Plus,
+  'maleUnder18' => c.maleUnder18,
+  _ => c.femaleUnder18,
+};
+
+MembershipCounts _withCount(MembershipCounts c, String key, int value) =>
+    MembershipCounts(
+      male18Plus: key == 'male18Plus' ? value : c.male18Plus,
+      female18Plus: key == 'female18Plus' ? value : c.female18Plus,
+      maleUnder18: key == 'maleUnder18' ? value : c.maleUnder18,
+      femaleUnder18: key == 'femaleUnder18' ? value : c.femaleUnder18,
+    );
+
+/// A whole percentage of the total, 0 when there are no members.
+int percentOf(int value, int total) =>
+    total == 0 ? 0 : (value * 100 / total).round();
+
+DateTime _monthDate(String month) => DateTime.utc(
+  int.parse(month.substring(0, 4)),
+  int.parse(month.substring(5, 7)),
+);
+
+String _format(BuildContext context, String pattern, DateTime date) {
   try {
-    return DateFormat('MMMM y', context.l10n.localeName).format(date);
+    return DateFormat(pattern, context.l10n.localeName).format(date);
   } catch (_) {
-    return DateFormat('MMMM y').format(date);
+    return DateFormat(pattern).format(date);
   }
 }
 
-/// V6 M06mm: the reporting month, whether it is submitted, the figures as a
-/// labelled chart with readable numbers, Exco seats apart, and earlier months.
+/// "November 2026" in the chosen language.
+String membershipMonthLabel(BuildContext context, String month) =>
+    _format(context, 'MMMM y', _monthDate(month));
+
+/// "November", for sentences.
+String membershipMonthName(BuildContext context, String month) =>
+    _format(context, 'MMMM', _monthDate(month));
+
+String _nextMonth(String month) {
+  final d = _monthDate(month);
+  final next = DateTime.utc(d.year, d.month + 1);
+  return '${next.year}-${next.month.toString().padLeft(2, '0')}';
+}
+
+String _signed(AppLocalizations l, int change) =>
+    change == 0 ? '±0' : '${change > 0 ? '+' : '−'}${l.number(change.abs())}';
+
+/// V6 M06mm/M06ms: a donut of the four groups with the total in the middle.
+/// Its accessible name lists every value and its share.
+class MembershipDonut extends StatelessWidget {
+  const MembershipDonut({super.key, required this.counts, this.size = 104});
+
+  final MembershipCounts counts;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final total = counts.total;
+    final label = [
+      for (final g in membershipGroups)
+        '${g.label} ${l.number(countOf(counts, g.key))} (${percentOf(countOf(counts, g.key), total)}%)',
+      '${MembershipText.total} ${l.number(total)}',
+    ].join(', ');
+    return Semantics(
+      label: label,
+      image: true,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: CustomPaint(
+          painter: _DonutPainter([
+            for (final g in membershipGroups)
+              (countOf(counts, g.key).toDouble(), g.color),
+          ]),
+          child: Center(
+            child: Text(
+              l.number(total),
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+                color: AppColors.ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DonutPainter extends CustomPainter {
+  _DonutPainter(this.slices);
+  final List<(double, Color)> slices;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.width * 0.22;
+    final rect = Rect.fromLTWH(
+      stroke / 2,
+      stroke / 2,
+      size.width - stroke,
+      size.height - stroke,
+    );
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    final total = slices.fold<double>(0, (sum, s) => sum + s.$1);
+    if (total == 0) {
+      canvas.drawArc(
+        rect,
+        0,
+        math.pi * 2,
+        false,
+        paint..color = AppColors.line,
+      );
+      return;
+    }
+    var start = -math.pi / 2;
+    for (final (value, color) in slices) {
+      final sweep = value / total * math.pi * 2;
+      canvas.drawArc(rect, start, sweep, false, paint..color = color);
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter old) => old.slices != slices;
+}
+
+/// A dot, the group and its number (and share).
+class _LegendRow extends StatelessWidget {
+  const _LegendRow({
+    required this.label,
+    required this.color,
+    required this.value,
+  });
+  final String label;
+  final Color color;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
+        Text(
+          value,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: AppColors.ink,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Each group with "172 · 41%" (or just the number).
+List<Widget> membershipLegend(
+  BuildContext context,
+  MembershipCounts counts, {
+  bool percent = true,
+}) {
+  final l = context.l10n;
+  return [
+    for (final g in membershipGroups)
+      _LegendRow(
+        label: g.label,
+        color: g.color,
+        value: percent
+            ? '${l.number(countOf(counts, g.key))} · ${percentOf(countOf(counts, g.key), counts.total)}%'
+            : l.number(countOf(counts, g.key)),
+      ),
+  ];
+}
+
+enum _ChipTone { done, waiting, neutral }
+
+class _Chip extends StatelessWidget {
+  const _Chip(this.label, {this.tone = _ChipTone.done, this.icon});
+  final String label;
+  final _ChipTone tone;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg) = switch (tone) {
+      _ChipTone.done => (AppColors.forest, AppColors.navIndicator),
+      _ChipTone.waiting => (AppColors.warning, AppColors.warningSoft),
+      _ChipTone.neutral => (AppColors.inkSoft, AppColors.stateGrey),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: fg),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A blue information box with a bold title, as on the V6 frames.
+class _InfoBox extends StatelessWidget {
+  const _InfoBox({required this.title, required this.body});
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.bannerTemporaryBg,
+      border: Border.all(color: AppColors.bannerTemporaryLine),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: AppColors.bannerTemporaryText,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          body,
+          style: const TextStyle(
+            fontSize: 13,
+            color: AppColors.bannerTemporaryText,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      border: Border.all(color: AppColors.line),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    ),
+  );
+}
+
+const _caps = TextStyle(
+  fontSize: 10.5,
+  fontWeight: FontWeight.w800,
+  letterSpacing: 0.6,
+  color: AppColors.muted,
+);
+
+class _ErrorBox extends StatelessWidget {
+  const _ErrorBox(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      key: const ValueKey('membershipForm.error'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(message, style: const TextStyle(color: AppColors.danger)),
+    ),
+  );
+}
+
+String _errorText(Object? error) => error is MembershipException
+    ? error.message
+    : MembershipText.somethingWrong;
+
+/// V6 M06mm: the month. Not yet sent: the four counts, the worked-out total
+/// with a donut, and the rules. Sent: the locked count (M06ms), any waiting
+/// correction, and earlier months.
 class MonthlyMembershipScreen extends StatefulWidget {
   const MonthlyMembershipScreen({
     super.key,
@@ -98,7 +487,37 @@ class MonthlyMembershipScreen extends StatefulWidget {
 }
 
 class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
+  static const _fieldKeys = [
+    'male18Plus',
+    'female18Plus',
+    'maleUnder18',
+    'femaleUnder18',
+  ];
   late Future<MonthlyMembershipView> _view = widget.api.view(widget.societyId);
+  final _fields = [for (var i = 0; i < 4; i++) TextEditingController()];
+  final _clientMutationId = newClientMutationId();
+  bool _tried = false;
+  bool _sending = false;
+
+  /// True right after this screen sent the count: shows M06ms.
+  bool _justSent = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in _fields) {
+      c.addListener(() => setState(() {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _fields) {
+      c.dispose();
+    }
+    super.dispose();
+  }
 
   void _reload() {
     // A block body: setState must not be given a closure that returns the Future.
@@ -113,157 +532,421 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
     if (changed == true && mounted) _reload();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: recordFormAppBar(context, title: MembershipText.title),
-      body: FutureBuilder<MonthlyMembershipView>(
-        future: _view,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            final error = snapshot.error;
-            return StateMessage(
-              key: const ValueKey('membershipMonthly.error'),
-              icon: Icons.cloud_off_outlined,
-              title: MembershipText.loadFailed,
-              message: error is MembershipException
-                  ? error.message
-                  : 'Something went wrong. Try again.',
-              tone: StateTone.error,
-              isAlert: true,
-              primaryLabel: MembershipText.retry,
-              onPrimary: _reload,
-            );
-          }
-          final view = snapshot.data;
-          if (view == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return RefreshIndicator(
-            onRefresh: () async => _reload(),
-            child: _body(context, view),
-          );
-        },
-      ),
+  MembershipCounts? get _counts {
+    final values = [for (final c in _fields) parseCount(c.text, max: 100000)];
+    if (values.contains(null)) return null;
+    return MembershipCounts(
+      male18Plus: values[0]!,
+      female18Plus: values[1]!,
+      maleUnder18: values[2]!,
+      femaleUnder18: values[3]!,
     );
   }
 
-  Widget _body(BuildContext context, MonthlyMembershipView view) {
+  /// M06mc: the figures in a sheet before anything is sent.
+  Future<void> _confirm(MonthlyMembershipView view) async {
+    setState(() => _tried = true);
+    final counts = _counts;
+    if (counts == null) return;
+    final month = membershipMonthName(context, view.reportingMonth);
+    final send = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => _ConfirmSheet(
+        title: MembershipText.submitQuestion(month),
+        subtitle:
+            '${view.societyName} · ${MembershipText.members(context.l10n.number(counts.total))}',
+        counts: counts,
+      ),
+    );
+    if (send == true && mounted) await _send(view, counts);
+  }
+
+  Future<void> _send(
+    MonthlyMembershipView view,
+    MembershipCounts counts,
+  ) async {
+    if (_sending) return;
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await widget.api.submit(
+        widget.societyId,
+        month: view.reportingMonth,
+        counts: counts,
+        clientMutationId: _clientMutationId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _justSent = true;
+        _view = widget.api.view(widget.societyId);
+      });
+    } on MembershipException catch (error) {
+      // The figures stay in the boxes; a retry sends the same ID.
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<MonthlyMembershipView>(
+      future: _view,
+      builder: (context, snapshot) {
+        final view = snapshot.data;
+        final entering = view != null && view.current == null && view.canSubmit;
+        final sentNow = view?.current != null && _justSent;
+        final subtitle = view == null
+            ? null
+            : [
+                if (!sentNow) view.societyName,
+                membershipMonthLabel(context, view.reportingMonth),
+              ].join(' · ');
+        return Scaffold(
+          appBar: recordFormAppBar(
+            context,
+            title: sentNow
+                ? MembershipText.membershipSent
+                : MembershipText.title,
+            subtitle: subtitle,
+            onClose: () => Navigator.of(context).pop(_justSent),
+          ),
+          body: snapshot.hasError
+              ? StateMessage(
+                  key: const ValueKey('membershipMonthly.error'),
+                  icon: Icons.cloud_off_outlined,
+                  title: MembershipText.loadFailed,
+                  message: _errorText(snapshot.error),
+                  tone: StateTone.error,
+                  isAlert: true,
+                  primaryLabel: MembershipText.retry,
+                  onPrimary: _reload,
+                )
+              : view == null
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: () async => _reload(),
+                  child: entering
+                      ? _entry(context, view)
+                      : _submitted(context, view),
+                ),
+          bottomNavigationBar: view == null
+              ? null
+              : entering
+              ? BottomActionBar(
+                  secondary: OutlinedButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    child: const Text(MembershipText.cancel),
+                  ),
+                  primary: FilledButton(
+                    key: const ValueKey('membershipMonthly.submit'),
+                    onPressed: _sending ? null : () => _confirm(view),
+                    child: Text(
+                      MembershipText.submitCount(
+                        membershipMonthName(context, view.reportingMonth),
+                      ),
+                    ),
+                  ),
+                )
+              : sentNow
+              ? BottomActionBar(
+                  primary: FilledButton(
+                    key: const ValueKey('membershipMonthly.back'),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text(MembershipText.backToSociety),
+                  ),
+                )
+              : null,
+        );
+      },
+    );
+  }
+
+  /// M06mm.
+  Widget _entry(BuildContext context, MonthlyMembershipView view) {
+    final l = context.l10n;
+    final monthName = membershipMonthName(context, view.reportingMonth);
+    final counts = _counts;
+    final previous = view.submissions
+        .where((s) => s.month == previousMonthOf(view.reportingMonth))
+        .firstOrNull;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      children: [
+        _Panel(
+          key: const ValueKey('membershipMonthly.current'),
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.calendar_today_outlined, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        MembershipText.reportingMonth,
+                        style: RecordStyle.caption,
+                      ),
+                      Text(
+                        membershipMonthLabel(context, view.reportingMonth),
+                        key: const ValueKey('membershipMonthly.month'),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const _Chip(
+                  MembershipText.thisMonth,
+                  tone: _ChipTone.neutral,
+                  icon: Icons.lock_outline,
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(
+          MembershipText.countHeading(monthName),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(MembershipText.countIntro, style: RecordStyle.body),
+        const SizedBox(height: 14),
+        for (var row = 0; row < 2; row++) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _countField(row * 2)),
+              const SizedBox(width: 12),
+              Expanded(child: _countField(row * 2 + 1)),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        _Panel(
+          key: const ValueKey('membershipMonthly.totalCard'),
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(MembershipText.totalCaps, style: _caps),
+                      const SizedBox(height: 4),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          counts == null ? '—' : l.number(counts.total),
+                          key: const ValueKey('membershipForm.total'),
+                          style: const TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                      if (previous != null && counts != null)
+                        Text(
+                          MembershipText.previous(
+                            l.number(previous.current.total),
+                            membershipMonthName(context, previous.month),
+                            _signed(l, counts.total - previous.current.total),
+                          ),
+                          key: const ValueKey('membershipForm.previous'),
+                          style: RecordStyle.caption,
+                        ),
+                    ],
+                  ),
+                ),
+                if (counts != null) MembershipDonut(counts: counts),
+              ],
+            ),
+            if (counts != null) ...[
+              const SizedBox(height: 10),
+              ...membershipLegend(context, counts),
+            ],
+          ],
+        ),
+        if (_error != null) ...[const SizedBox(height: 12), _ErrorBox(_error!)],
+        const SizedBox(height: 12),
+        _InfoBox(
+          title: MembershipText.reportingMonth,
+          body: MembershipText.lockNote(monthName),
+        ),
+        const SizedBox(height: 10),
+        const _InfoBox(
+          title: MembershipText.excoTitle,
+          body: MembershipText.excoBody,
+        ),
+      ],
+    );
+  }
+
+  Widget _countField(int i) {
+    final g = membershipGroups[i];
+    final invalid = _tried && parseCount(_fields[i].text, max: 100000) == null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(color: g.color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                g.label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const Text('*', style: TextStyle(color: AppColors.danger)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          key: ValueKey('membershipForm.${_fieldKeys[i]}'),
+          controller: _fields[i],
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: '0',
+            errorText: invalid ? MembershipText.countError : null,
+            errorMaxLines: 2,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// M06ms (and later visits): the locked count, any waiting correction,
+  /// and earlier months.
+  Widget _submitted(BuildContext context, MonthlyMembershipView view) {
     final l = context.l10n;
     final current = view.current;
-    final month = membershipMonthLabel(context, view.reportingMonth);
+    final monthName = membershipMonthName(context, view.reportingMonth);
     final earlier = view.submissions
         .where((s) => s.month != view.reportingMonth)
         .toList();
-    final late = view.monthsOpen
-        .where((m) => m != view.reportingMonth)
-        .toList();
+    final pending = current?.pendingCorrection;
+    final next = membershipMonthName(context, _nextMonth(view.reportingMonth));
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 32),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        RecordCard(
-          key: const ValueKey('membershipMonthly.current'),
-          title: MembershipText.reportingMonth,
-          trailing: _Badge(
-            current == null
-                ? MembershipText.notSubmitted
-                : MembershipText.submitted,
-            done: current != null,
-          ),
-          children: [
+        if (current == null)
+          _Panel(
+            key: const ValueKey('membershipMonthly.current'),
+            children: [
+              Text(
+                membershipMonthLabel(context, view.reportingMonth),
+                key: const ValueKey('membershipMonthly.month'),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const _Chip(
+                MembershipText.notSubmittedTitle,
+                tone: _ChipTone.neutral,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                MembershipText.notSubmittedBody,
+                style: RecordStyle.body,
+              ),
+            ],
+          )
+        else ...[
+          if (_justSent) ...[
+            Center(
+              child: Container(
+                width: 76,
+                height: 76,
+                decoration: const BoxDecoration(
+                  color: AppColors.navIndicator,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check,
+                  size: 36,
+                  color: AppColors.forest,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
             Text(
-              month,
-              key: const ValueKey('membershipMonthly.month'),
+              MembershipText.sentHeading(monthName),
+              key: const ValueKey('membershipMonthly.sentHeading'),
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.ink,
               ),
             ),
-            const SizedBox(height: 10),
-            if (current != null) ...[
-              Text(
-                MembershipText.submittedBy(
-                  current.submittedBy,
-                  l.savedAt(current.submittedAt),
-                ),
-                style: RecordStyle.caption,
-              ),
-              const SizedBox(height: 12),
-              MembershipFiguresView(counts: current.current),
-              if (current.corrected) ...[
-                const SizedBox(height: 8),
-                const _Badge(MembershipText.corrected, done: true),
-              ],
-              const SizedBox(height: 12),
-              _correctionAction(view, current),
-            ] else if (view.canSubmit &&
-                view.monthsOpen.contains(view.reportingMonth))
-              FilledButton(
-                key: const ValueKey('membershipMonthly.submit'),
-                onPressed: () => _open(
-                  MembershipFormScreen.submit(
-                    api: widget.api,
-                    societyId: view.societyId,
-                    month: view.reportingMonth,
-                  ),
-                ),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                child: Text(MembershipText.submitMonth(month)),
-              )
-            else
-              const Text(
-                MembershipText.notSubmitted,
-                style: RecordStyle.caption,
-              ),
+            const SizedBox(height: 4),
+            Text(
+              MembershipText.sentAt(l.savedAt(current.submittedAt)),
+              textAlign: TextAlign.center,
+              style: RecordStyle.body,
+            ),
+            const SizedBox(height: 16),
           ],
-        ),
-        for (final m in late) ...[
-          const SizedBox(height: 10),
-          OutlinedButton(
-            key: ValueKey('membershipMonthly.submit.$m'),
-            onPressed: () => _open(
-              MembershipFormScreen.submit(
-                api: widget.api,
-                societyId: view.societyId,
-                month: m,
+          _SubmissionCard(
+            key: const ValueKey('membershipMonthly.current'),
+            submission: current,
+          ),
+          if (pending != null) ...[
+            const SizedBox(height: 12),
+            _CorrectionCard(submission: current, correction: pending),
+          ],
+          const SizedBox(height: 14),
+          if (view.canRequestCorrection && pending == null)
+            OutlinedButton(
+              key: const ValueKey('membershipMonthly.correct'),
+              onPressed: () => _open(
+                CorrectionRequestScreen(api: widget.api, submission: current),
               ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: const Text(MembershipText.requestCorrection),
             ),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-            ),
-            child: Text(
-              MembershipText.submitMonth(membershipMonthLabel(context, m)),
-            ),
+          const SizedBox(height: 8),
+          Text(
+            MembershipText.nextOpens(next),
+            textAlign: TextAlign.center,
+            style: RecordStyle.caption,
           ),
         ],
-        const SizedBox(height: 14),
-        RecordCard(
-          key: const ValueKey('membershipMonthly.exco'),
-          title: MembershipText.exco,
-          children: [
-            Text(
-              MembershipText.excoSeats(l.number(view.excoSeats)),
-              style: RecordStyle.value,
-            ),
-            const SizedBox(height: 4),
-            const Text(MembershipText.excoNote, style: RecordStyle.caption),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Semantics(
-          header: true,
-          child: const Text(
-            MembershipText.history,
-            style: RecordStyle.sectionLabel,
+        if (earlier.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Semantics(
+            header: true,
+            child: const Text(MembershipText.history, style: _caps),
           ),
-        ),
-        const SizedBox(height: 8),
-        if (earlier.isEmpty)
-          const Text(MembershipText.noHistory, style: RecordStyle.caption)
-        else
+          const SizedBox(height: 8),
           for (final s in earlier)
             _HistoryRow(
               submission: s,
@@ -275,104 +958,167 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
                 ),
               ),
             ),
+        ],
         if (view.submissions.isEmpty && view.profile.total != null) ...[
           const SizedBox(height: 14),
           _ProfileCard(profile: view.profile),
         ],
+        const SizedBox(height: 14),
+        const _InfoBox(
+          title: MembershipText.excoTitle,
+          body: MembershipText.excoBody,
+        ),
       ],
-    );
-  }
-
-  Widget _correctionAction(
-    MonthlyMembershipView view,
-    MonthlySubmission current,
-  ) {
-    if (current.pendingCorrectionId != null) {
-      return const NoticeLine(MembershipText.correctionWaiting);
-    }
-    if (!view.canRequestCorrection) return const SizedBox.shrink();
-    return OutlinedButton(
-      key: const ValueKey('membershipMonthly.correct'),
-      onPressed: () => _open(
-        MembershipFormScreen.correction(api: widget.api, submission: current),
-      ),
-      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-      child: const Text(MembershipText.askCorrection),
     );
   }
 }
 
-/// The four counts as a labelled bar chart, each bar with its number, then
-/// the total. Screen readers hear each group and its count.
-class MembershipFiguresView extends StatelessWidget {
-  const MembershipFiguresView({super.key, required this.counts});
-
+/// M06mc: "Submit the November count?" with each figure and the total.
+class _ConfirmSheet extends StatelessWidget {
+  const _ConfirmSheet({
+    required this.title,
+    required this.subtitle,
+    required this.counts,
+  });
+  final String title;
+  final String subtitle;
   final MembershipCounts counts;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final rows = [
-      (MembershipText.male18, counts.male18Plus, AppColors.pine),
-      (MembershipText.female18, counts.female18Plus, AppColors.leaf),
-      (MembershipText.maleUnder18, counts.maleUnder18, AppColors.forest),
-      (MembershipText.femaleUnder18, counts.femaleUnder18, AppColors.action),
-    ];
-    final largest = rows.fold<int>(1, (m, r) => r.$2 > m ? r.$2 : m);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (label, value, color) in rows)
-          Semantics(
-            label: MembershipText.chartLabel(label, l.number(value)),
-            excludeSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(label, style: RecordStyle.label)),
-                      Text(
-                        l.number(value),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: Container(
-                      height: 10,
-                      color: AppColors.mint,
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: value / largest,
-                        child: Container(color: color),
-                      ),
-                    ),
-                  ),
-                ],
+    Widget row(String label, int value, {bool bold = false}) => Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.line)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
               ),
             ),
           ),
-        const Divider(height: 18),
+          Text(
+            l.number(value),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          key: const ValueKey('membershipForm.confirm'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            Text(subtitle, style: RecordStyle.body),
+            const SizedBox(height: 10),
+            for (final g in membershipGroups)
+              row(g.label, countOf(counts, g.key)),
+            row(MembershipText.total, counts.total, bold: true),
+            const SizedBox(height: 12),
+            const Text(MembershipText.lockedAfterSend, style: RecordStyle.body),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(MembershipText.checkAgain),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton(
+                    key: const ValueKey('membershipForm.send'),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text(MembershipText.submit),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The month's count with a donut, Submitted or Corrected, and the lock.
+class _SubmissionCard extends StatelessWidget {
+  const _SubmissionCard({super.key, required this.submission});
+  final MonthlySubmission submission;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final counts = submission.current;
+    return _Panel(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                membershipMonthLabel(context, submission.month).toUpperCase(),
+                style: _caps,
+              ),
+            ),
+            _Chip(
+              submission.corrected
+                  ? MembershipText.corrected
+                  : MembershipText.submitted,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            MembershipDonut(counts: counts, size: 96),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                children: membershipLegend(context, counts, percent: false),
+              ),
+            ),
+          ],
+        ),
+        const Divider(height: 26),
         Row(
           children: [
             const Expanded(
-              child: Text(MembershipText.total, style: RecordStyle.label),
+              child: Text(
+                MembershipText.totalMembers,
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
             Text(
               l.number(counts.total),
               key: const ValueKey('membership.monthlyTotal'),
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.ink,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        const Row(
+          children: [
+            Icon(Icons.lock_outline, size: 14, color: AppColors.muted),
+            SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                MembershipText.lockedNote,
+                style: RecordStyle.caption,
               ),
             ),
           ],
@@ -382,46 +1128,70 @@ class MembershipFiguresView extends StatelessWidget {
   }
 }
 
-class NoticeLine extends StatelessWidget {
-  const NoticeLine(this.text, {super.key});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: AppColors.warningSoft,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(
-      text,
-      style: const TextStyle(color: AppColors.warning, fontSize: 13),
-    ),
-  );
+/// The groups whose number differs, as "Female, under 18: 26 → 28".
+List<String> _changedLines(
+  BuildContext context,
+  MembershipCounts from,
+  MembershipCounts to,
+) {
+  final l = context.l10n;
+  return [
+    for (final g in membershipGroups)
+      if (countOf(from, g.key) != countOf(to, g.key))
+        MembershipText.correctionLine(
+          g.label,
+          l.number(countOf(from, g.key)),
+          l.number(countOf(to, g.key)),
+        ),
+  ];
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge(this.label, {required this.done});
-  final String label;
-  final bool done;
+/// M06mrs: the correction as it waits for the SPC.
+class _CorrectionCard extends StatelessWidget {
+  const _CorrectionCard({required this.submission, required this.correction});
+  final MonthlySubmission submission;
+  final MembershipCorrection correction;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: done ? AppColors.navIndicator : AppColors.stateGrey,
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontSize: 11.5,
-        fontWeight: FontWeight.w700,
-        color: done ? AppColors.forest : AppColors.inkSoft,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _Panel(
+      key: const ValueKey('membershipMonthly.pending'),
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(MembershipText.correctionRequest, style: _caps),
+            ),
+            _Chip(
+              MembershipText.status(correction.status),
+              tone: correction.status == MembershipCorrectionStatus.pending
+                  ? _ChipTone.waiting
+                  : _ChipTone.done,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        for (final line in _changedLines(
+          context,
+          submission.current,
+          correction.figures,
+        ))
+          Text(line, style: const TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 2),
+        Text(
+          MembershipText.totalChange(
+            l.number(submission.current.total),
+            l.number(correction.figures.total),
+            l.savedAt(correction.requestedAt),
+          ),
+          style: RecordStyle.caption,
+        ),
+        const SizedBox(height: 4),
+        Text('“${correction.reason}”', style: RecordStyle.body),
+      ],
+    );
+  }
 }
 
 class _HistoryRow extends StatelessWidget {
@@ -446,10 +1216,10 @@ class _HistoryRow extends StatelessWidget {
         title: Text(membershipMonthLabel(context, submission.month)),
         subtitle: Text(
           [
-            '${l.number(submission.current.total)} members',
+            MembershipText.members(l.number(submission.current.total)),
             if (submission.corrected) MembershipText.corrected,
             if (submission.pendingCorrectionId != null)
-              MembershipText.correctionWaiting,
+              MembershipText.waitingForSpc,
           ].join(' · '),
         ),
         trailing: const Icon(Icons.chevron_right),
@@ -490,8 +1260,8 @@ class _ProfileCard extends StatelessWidget {
   }
 }
 
-/// One month: the figures counted now, the original if it was corrected,
-/// and every correction with its decision (M06mr history).
+/// An earlier month: the count now, the original if it was corrected, and
+/// every correction with its decision.
 class MembershipDetailScreen extends StatelessWidget {
   const MembershipDetailScreen({
     super.key,
@@ -515,59 +1285,70 @@ class MembershipDetailScreen extends StatelessWidget {
         subtitle: MembershipText.title,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          RecordCard(
-            title: MembershipText.current,
-            children: [MembershipFiguresView(counts: s.current)],
-          ),
+          _SubmissionCard(submission: s),
           if (s.corrected) ...[
             const SizedBox(height: 12),
-            RecordCard(
+            _Panel(
               key: const ValueKey('membershipDetail.original'),
-              title: MembershipText.original,
-              children: [MembershipFiguresView(counts: s.original)],
+              children: [
+                const Text(MembershipText.firstSent, style: _caps),
+                const SizedBox(height: 8),
+                ...membershipLegend(context, s.original, percent: false),
+                const Divider(height: 18),
+                _LegendRow(
+                  label: MembershipText.totalMembers,
+                  color: Colors.transparent,
+                  value: l.number(s.original.total),
+                ),
+              ],
             ),
           ],
-          const SizedBox(height: 8),
-          Text(
-            MembershipText.submittedBy(s.submittedBy, l.savedAt(s.submittedAt)),
-            style: RecordStyle.caption,
-          ),
-          if (s.corrections.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            Semantics(
-              header: true,
-              child: const Text(
-                MembershipText.corrections,
-                style: RecordStyle.sectionLabel,
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (final c in s.corrections)
-              RecordCard(
-                key: ValueKey('membershipDetail.correction.${c.id}'),
-                title: MembershipText.status(c.status),
-                children: [
-                  Text(
-                    '${l.number(c.figures.total)} members · ${c.requestedBy}, ${l.savedAt(c.requestedAt)}',
-                    style: RecordStyle.caption,
-                  ),
-                  const SizedBox(height: 4),
-                  Text('“${c.reason}”', style: RecordStyle.value),
-                  if (c.reviewedBy != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      [
-                        '${c.reviewedBy}, ${l.savedAt(c.reviewedAt!)}',
-                        if (c.reviewComment?.isNotEmpty == true)
-                          '“${c.reviewComment}”',
-                      ].join(': '),
-                      style: RecordStyle.caption,
+          for (final c in s.corrections) ...[
+            const SizedBox(height: 12),
+            _Panel(
+              key: ValueKey('membershipDetail.correction.${c.id}'),
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        MembershipText.correctionRequest,
+                        style: _caps,
+                      ),
+                    ),
+                    _Chip(
+                      MembershipText.status(c.status),
+                      tone: switch (c.status) {
+                        MembershipCorrectionStatus.pending => _ChipTone.waiting,
+                        MembershipCorrectionStatus.approved => _ChipTone.done,
+                        MembershipCorrectionStatus.rejected =>
+                          _ChipTone.neutral,
+                      },
                     ),
                   ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${MembershipText.members(l.number(c.figures.total))} · ${c.requestedBy}, ${l.savedAt(c.requestedAt)}',
+                  style: RecordStyle.caption,
+                ),
+                const SizedBox(height: 4),
+                Text('“${c.reason}”', style: RecordStyle.body),
+                if (c.reviewedBy != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      '${c.reviewedBy}, ${l.savedAt(c.reviewedAt!)}',
+                      if (c.reviewComment?.isNotEmpty == true)
+                        '“${c.reviewComment}”',
+                    ].join(': '),
+                    style: RecordStyle.caption,
+                  ),
                 ],
-              ),
+              ],
+            ),
           ],
           if (canRequestCorrection && s.pendingCorrectionId == null) ...[
             const SizedBox(height: 16),
@@ -576,10 +1357,8 @@ class MembershipDetailScreen extends StatelessWidget {
               onPressed: () async {
                 final done = await Navigator.of(context).push<bool>(
                   MaterialPageRoute(
-                    builder: (_) => MembershipFormScreen.correction(
-                      api: api,
-                      submission: s,
-                    ),
+                    builder: (_) =>
+                        CorrectionRequestScreen(api: api, submission: s),
                   ),
                 );
                 if (done == true && context.mounted) {
@@ -589,7 +1368,7 @@ class MembershipDetailScreen extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: const Text(MembershipText.askCorrection),
+              child: const Text(MembershipText.requestCorrection),
             ),
           ],
         ],
@@ -598,47 +1377,35 @@ class MembershipDetailScreen extends StatelessWidget {
   }
 }
 
-/// M06mm (submit a month) and M06mr (ask for a correction): the four counts,
-/// the worked-out total, then a check step before anything is sent. The
-/// request keeps one ID across retries, so a retry never saves twice.
-class MembershipFormScreen extends StatefulWidget {
-  const MembershipFormScreen.submit({
+/// V6 M06mr: choose the one count that is wrong, type the correct number and
+/// why (at least 10 characters), see the new total, then send it to the SPC.
+/// M06mrs confirms it. One request ID is kept across retries.
+class CorrectionRequestScreen extends StatefulWidget {
+  const CorrectionRequestScreen({
     super.key,
     required this.api,
-    required String this.societyId,
-    required String this.month,
-  }) : submission = null;
-
-  const MembershipFormScreen.correction({
-    super.key,
-    required this.api,
-    required MonthlySubmission this.submission,
-  }) : societyId = null,
-       month = null;
+    required this.submission,
+  });
 
   final MonthlyMembershipApi api;
-  final String? societyId;
-  final String? month;
-  final MonthlySubmission? submission;
-
-  bool get isCorrection => submission != null;
+  final MonthlySubmission submission;
 
   @override
-  State<MembershipFormScreen> createState() => _MembershipFormScreenState();
+  State<CorrectionRequestScreen> createState() =>
+      _CorrectionRequestScreenState();
 }
 
-class _MembershipFormScreenState extends State<MembershipFormScreen> {
-  static const _max = 100000;
-  late final _start = widget.submission?.current;
-  late final _fields = [
-    TextEditingController(text: _start?.male18Plus.toString() ?? ''),
-    TextEditingController(text: _start?.female18Plus.toString() ?? ''),
-    TextEditingController(text: _start?.maleUnder18.toString() ?? ''),
-    TextEditingController(text: _start?.femaleUnder18.toString() ?? ''),
+class _CorrectionRequestScreenState extends State<CorrectionRequestScreen> {
+  static const _shortLabels = [
+    MembershipText.male18Short,
+    MembershipText.female18Short,
+    MembershipText.maleUnder18,
+    MembershipText.femaleUnder18,
   ];
+  final _number = TextEditingController();
   final _reason = TextEditingController();
   final _clientMutationId = newClientMutationId();
-  bool _checking = false;
+  String? _group;
   bool _tried = false;
   bool _sending = false;
   String? _error;
@@ -647,66 +1414,51 @@ class _MembershipFormScreenState extends State<MembershipFormScreen> {
   @override
   void initState() {
     super.initState();
-    for (final c in [..._fields, _reason]) {
+    for (final c in [_number, _reason]) {
       c.addListener(() => setState(() {}));
     }
   }
 
   @override
   void dispose() {
-    for (final c in [..._fields, _reason]) {
-      c.dispose();
-    }
+    _number.dispose();
+    _reason.dispose();
     super.dispose();
   }
 
-  MembershipCounts? get _counts {
-    final values = [for (final c in _fields) parseCount(c.text, max: _max)];
-    if (values.contains(null)) return null;
-    return MembershipCounts(
-      male18Plus: values[0]!,
-      female18Plus: values[1]!,
-      maleUnder18: values[2]!,
-      femaleUnder18: values[3]!,
-    );
-  }
+  MembershipCounts get _sent => widget.submission.current;
 
-  String? get _formError {
-    final counts = _counts;
-    if (counts == null) return MembershipText.countError;
-    if (widget.isCorrection) {
-      if (counts.sameAs(widget.submission!.current)) {
-        return MembershipText.sameFigures;
-      }
-      if (_reason.text.trim().length < 3) return MembershipText.reasonRequired;
-    }
+  int? get _value => parseCount(_number.text, max: 100000);
+
+  String? get _numberError {
+    if (_group == null) return null;
+    final value = _value;
+    if (value == null) return MembershipText.countError;
+    if (value == countOf(_sent, _group!)) return MembershipText.sameNumber;
     return null;
   }
 
-  String get _monthLabel =>
-      membershipMonthLabel(context, widget.month ?? widget.submission!.month);
+  MembershipCounts? get _corrected => _group == null || _numberError != null
+      ? null
+      : _withCount(_sent, _group!, _value!);
+
+  bool get _reasonOk => _reason.text.trim().length >= 10;
 
   Future<void> _send() async {
-    if (_sending) return;
-    final counts = _counts!;
+    setState(() => _tried = true);
+    final corrected = _corrected;
+    if (corrected == null || !_reasonOk || _sending) return;
     setState(() {
       _sending = true;
       _error = null;
     });
     try {
-      final result = widget.isCorrection
-          ? await widget.api.requestCorrection(
-              widget.submission!.id,
-              counts: counts,
-              reason: _reason.text,
-              clientMutationId: _clientMutationId,
-            )
-          : await widget.api.submit(
-              widget.societyId!,
-              month: widget.month!,
-              counts: counts,
-              clientMutationId: _clientMutationId,
-            );
+      final result = await widget.api.requestCorrection(
+        widget.submission.id,
+        counts: corrected,
+        reason: _reason.text,
+        clientMutationId: _clientMutationId,
+      );
       if (mounted) setState(() => _done = result);
     } on MembershipException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -717,188 +1469,214 @@ class _MembershipFormScreenState extends State<MembershipFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.isCorrection
-        ? MembershipText.correctionTitle
-        : MembershipText.submitMonth(_monthLabel);
+    final done = _done;
     return Scaffold(
       appBar: recordFormAppBar(
         context,
-        title: title,
-        subtitle: widget.isCorrection ? _monthLabel : MembershipText.title,
-        onClose: () => Navigator.of(context).pop(_done != null),
+        title: done != null
+            ? MembershipText.correctionSentTitle
+            : MembershipText.correctionTitle,
+        subtitle: membershipMonthLabel(context, widget.submission.month),
+        onClose: () => Navigator.of(context).pop(done != null),
       ),
-      body: _done != null
-          ? _confirmation(context)
-          : _checking
-          ? _check(context)
-          : _form(context),
-      bottomNavigationBar: _done != null ? null : _actions(),
-    );
-  }
-
-  Widget _actions() {
-    if (_checking) {
-      return BottomActionBar(
-        secondary: OutlinedButton(
-          key: const ValueKey('membershipForm.back'),
-          onPressed: _sending ? null : () => setState(() => _checking = false),
-          child: const Text(MembershipText.back),
-        ),
-        primary: FilledButton(
-          key: const ValueKey('membershipForm.send'),
-          onPressed: _sending ? null : _send,
-          child: Text(
-            widget.isCorrection
-                ? MembershipText.sendCorrection
-                : MembershipText.send,
-          ),
-        ),
-      );
-    }
-    return BottomActionBar(
-      primary: FilledButton(
-        key: const ValueKey('membershipForm.check'),
-        onPressed: () => setState(() {
-          _tried = true;
-          if (_formError == null) _checking = true;
-        }),
-        child: const Text(MembershipText.check),
-      ),
+      body: done != null ? _sentView() : _form(context),
+      bottomNavigationBar: done != null
+          ? BottomActionBar(
+              primary: FilledButton(
+                key: const ValueKey('membershipCorrection.done'),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text(MembershipText.done),
+              ),
+            )
+          : BottomActionBar(
+              secondary: OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text(MembershipText.cancel),
+              ),
+              primary: FilledButton(
+                key: const ValueKey('membershipCorrection.send'),
+                onPressed: _sending ? null : _send,
+                child: const Text(MembershipText.sendToSpc),
+              ),
+            ),
     );
   }
 
   Widget _form(BuildContext context) {
     final l = context.l10n;
-    final counts = _counts;
-    final labels = [
-      MembershipText.male18,
-      MembershipText.female18,
-      MembershipText.maleUnder18,
-      MembershipText.femaleUnder18,
-    ];
-    const keys = ['male18Plus', 'female18Plus', 'maleUnder18', 'femaleUnder18'];
+    final month = membershipMonthName(context, widget.submission.month);
+    final corrected = _corrected;
+    final group = _group;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        for (var i = 0; i < 4; i++) ...[
-          TextField(
-            key: ValueKey('membershipForm.${keys[i]}'),
-            controller: _fields[i],
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: labels[i],
-              errorText:
-                  _tried && parseCount(_fields[i].text, max: _max) == null
-                  ? MembershipText.countError
-                  : null,
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
-        Semantics(
-          liveRegion: true,
-          child: Row(
-            children: [
-              const Expanded(
-                child: Text(MembershipText.total, style: RecordStyle.label),
+        const Text(
+          MembershipText.whichCount,
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var i = 0; i < 4; i++)
+              ChoiceChip(
+                key: ValueKey(
+                  'membershipCorrection.group.${membershipGroups[i].key}',
+                ),
+                label: Text(_shortLabels[i]),
+                selected: group == membershipGroups[i].key,
+                onSelected: (_) =>
+                    setState(() => _group = membershipGroups[i].key),
               ),
-              Text(
-                counts == null ? '—' : l.number(counts.total),
-                key: const ValueKey('membershipForm.total'),
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.ink,
+          ],
+        ),
+        if (_tried && group == null) ...[
+          const SizedBox(height: 6),
+          const Text(
+            MembershipText.chooseCount,
+            style: TextStyle(color: AppColors.danger, fontSize: 12.5),
+          ),
+        ],
+        if (group != null) ...[
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: InputDecorator(
+                  key: const ValueKey('membershipCorrection.sent'),
+                  decoration: const InputDecoration(
+                    labelText: MembershipText.sentLabel,
+                    enabled: false,
+                  ),
+                  child: Text(l.number(countOf(_sent, group))),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('membershipCorrection.number'),
+                  controller: _number,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: '${MembershipText.correctNumber} *',
+                    errorText:
+                        (_tried || _number.text.isNotEmpty) &&
+                            _numberError != null
+                        ? _numberError
+                        : null,
+                    errorMaxLines: 2,
+                  ),
                 ),
               ),
             ],
           ),
-        ),
-        const Text(MembershipText.totalHint, style: RecordStyle.caption),
-        const SizedBox(height: 6),
-        const Text(MembershipText.excoNote, style: RecordStyle.caption),
-        if (widget.isCorrection) ...[
-          const SizedBox(height: 16),
-          TextField(
-            key: const ValueKey('membershipForm.reason'),
-            controller: _reason,
-            maxLength: 500,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: MembershipText.reason,
-              hintText: MembershipText.reasonHint,
-              errorText: _tried && _reason.text.trim().length < 3
-                  ? MembershipText.reasonRequired
-                  : null,
+        ],
+        const SizedBox(height: 16),
+        TextField(
+          key: const ValueKey('membershipCorrection.reason'),
+          controller: _reason,
+          maxLength: 500,
+          maxLines: 3,
+          decoration: InputDecoration(
+            labelText: '${MembershipText.whyChange} *',
+            helperText: MembershipText.charactersUsed(
+              l.number(_reason.text.trim().length),
             ),
+            // The count stays visible in the error, as the frame shows it.
+            errorText: _tried && !_reasonOk
+                ? MembershipText.charactersUsed(
+                    l.number(_reason.text.trim().length),
+                  )
+                : null,
+            counterText: '',
+          ),
+        ),
+        if (corrected != null) ...[
+          const SizedBox(height: 12),
+          _Panel(
+            key: const ValueKey('membershipCorrection.newTotal'),
+            children: [
+              const Text(MembershipText.newTotal, style: _caps),
+              const SizedBox(height: 4),
+              Text(
+                MembershipText.newTotalLine(
+                  l.number(corrected.total),
+                  l.number(_sent.total),
+                ),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                ),
+              ),
+            ],
           ),
         ],
-        if (_tried && _formError == MembershipText.sameFigures) ...[
-          const SizedBox(height: 8),
-          const NoticeLine(MembershipText.sameFigures),
-        ],
+        if (_error != null) ...[const SizedBox(height: 12), _ErrorBox(_error!)],
+        const SizedBox(height: 12),
+        _InfoBox(
+          title: MembershipText.whoApproves,
+          body: MembershipText.approverNote(month, l.number(_sent.total)),
+        ),
       ],
     );
   }
 
-  Widget _check(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-    children: [
-      Text(
-        MembershipText.checkTitle,
-        style: RecordStyle.screenTitle.copyWith(fontSize: 18),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        '${MembershipText.reportingMonth}: $_monthLabel',
-        key: const ValueKey('membershipForm.checkMonth'),
-        style: RecordStyle.caption,
-      ),
-      const SizedBox(height: 12),
-      RecordCard(children: [MembershipFiguresView(counts: _counts!)]),
-      if (widget.isCorrection) ...[
-        const SizedBox(height: 10),
-        Text('“${_reason.text.trim()}”', style: RecordStyle.value),
-      ],
-      if (_error != null) ...[
-        const SizedBox(height: 12),
-        Semantics(
-          liveRegion: true,
+  /// M06mrs.
+  Widget _sentView() {
+    final pending = _done!.pendingCorrection;
+    return ListView(
+      key: const ValueKey('membershipCorrection.sentView'),
+      padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+      children: [
+        Center(
           child: Container(
-            key: const ValueKey('membershipForm.error'),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.dangerSoft,
-              borderRadius: BorderRadius.circular(8),
+            width: 76,
+            height: 76,
+            decoration: const BoxDecoration(
+              color: AppColors.bannerTemporaryBg,
+              shape: BoxShape.circle,
             ),
-            child: Text(
-              _error!,
-              style: const TextStyle(color: AppColors.danger),
+            child: const Icon(
+              Icons.send_outlined,
+              size: 32,
+              color: AppColors.bannerTemporaryText,
             ),
           ),
         ),
+        const SizedBox(height: 14),
+        const Text(
+          MembershipText.correctionSentHeading,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          MembershipText.correctionSentBody,
+          textAlign: TextAlign.center,
+          style: RecordStyle.body,
+        ),
+        const SizedBox(height: 16),
+        if (pending != null)
+          _CorrectionCard(submission: widget.submission, correction: pending),
       ],
-    ],
-  );
-
-  Widget _confirmation(BuildContext context) => StateMessage(
-    key: const ValueKey('membershipForm.done'),
-    icon: Icons.check_circle_outline,
-    tone: StateTone.success,
-    title: widget.isCorrection
-        ? MembershipText.doneCorrection
-        : MembershipText.doneSubmitted,
-    // A correction counts only once the SPC approves it, so the figures
-    // shown are the ones sent.
-    message: '$_monthLabel · ${context.l10n.number(_counts!.total)} members',
-    primaryLabel: context.l10n.commonClose,
-    onPrimary: () => Navigator.of(context).pop(true),
-  );
+    );
+  }
 }
 
-/// The way in from Members & Exco, under the society's members.
-class MonthlyMembershipLink extends StatelessWidget {
-  const MonthlyMembershipLink({super.key, required this.onTap});
+class _LinkCard extends StatelessWidget {
+  const _LinkCard({
+    required this.tileKey,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final Key tileKey;
+  final IconData icon;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
@@ -910,13 +1688,375 @@ class MonthlyMembershipLink extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
     ),
     child: ListTile(
-      key: const ValueKey('membership.monthly'),
+      key: tileKey,
       minTileHeight: 56,
-      leading: const Icon(Icons.calendar_month_outlined),
-      title: const Text(MembershipText.title),
-      subtitle: const Text('Members by age and gender, each month'),
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
     ),
+  );
+}
+
+/// The way in from Members & Exco, under the society's members.
+class MonthlyMembershipLink extends StatelessWidget {
+  const MonthlyMembershipLink({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _LinkCard(
+    tileKey: const ValueKey('membership.monthly'),
+    icon: Icons.calendar_month_outlined,
+    title: MembershipText.title,
+    subtitle: MembershipText.linkSubtitle,
+    onTap: onTap,
+  );
+}
+
+/// The SPC's way in from their home: corrections waiting for review.
+class MembershipCorrectionsLink extends StatelessWidget {
+  const MembershipCorrectionsLink({super.key, required this.api});
+  final MonthlyMembershipApi api;
+
+  @override
+  Widget build(BuildContext context) => _LinkCard(
+    tileKey: const ValueKey('membership.corrections'),
+    icon: Icons.fact_check_outlined,
+    title: MembershipText.correctionsTitle,
+    subtitle: MembershipText.correctionsSubtitle,
+    onTap: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MembershipCorrectionsScreen(api: api),
+      ),
+    ),
+  );
+}
+
+/// The SPC's waiting corrections; each opens M06mrv.
+class MembershipCorrectionsScreen extends StatefulWidget {
+  const MembershipCorrectionsScreen({super.key, required this.api});
+  final MonthlyMembershipApi api;
+
+  @override
+  State<MembershipCorrectionsScreen> createState() =>
+      _MembershipCorrectionsScreenState();
+}
+
+class _MembershipCorrectionsScreenState
+    extends State<MembershipCorrectionsScreen> {
+  late Future<CorrectionQueue> _queue = widget.api.corrections();
+
+  void _reload() {
+    setState(() {
+      _queue = widget.api.corrections();
+    });
+  }
+
+  Future<void> _review(CorrectionQueueItem item) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CorrectionReviewScreen(api: widget.api, item: item),
+      ),
+    );
+    if (changed == true && mounted) _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      appBar: recordFormAppBar(context, title: MembershipText.correctionsTitle),
+      body: FutureBuilder<CorrectionQueue>(
+        future: _queue,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return StateMessage(
+              icon: Icons.cloud_off_outlined,
+              title: MembershipText.loadFailed,
+              message: _errorText(snapshot.error),
+              tone: StateTone.error,
+              primaryLabel: MembershipText.retry,
+              onPrimary: _reload,
+            );
+          }
+          final queue = snapshot.data;
+          if (queue == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (queue.waiting.isEmpty) {
+            return const StateMessage(
+              icon: Icons.task_alt,
+              tone: StateTone.success,
+              title: MembershipText.noCorrections,
+              message: MembershipText.noCorrectionsBody,
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: [
+              for (final item in queue.waiting)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    side: const BorderSide(color: AppColors.line),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    key: ValueKey('membershipQueue.${item.correction.id}'),
+                    minTileHeight: 64,
+                    title: Text(item.societyName),
+                    subtitle: Text(
+                      [
+                        membershipMonthLabel(context, item.submission.month),
+                        '${l.number(item.submission.current.total)} → ${l.number(item.correction.figures.total)}',
+                        item.correction.requestedBy,
+                      ].join(' · '),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _review(item),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// V6 M06mrv: the SPC sees what was sent and the correction side by side,
+/// with the changed rows highlighted, then approves or declines with a reason.
+class CorrectionReviewScreen extends StatefulWidget {
+  const CorrectionReviewScreen({
+    super.key,
+    required this.api,
+    required this.item,
+  });
+
+  final MonthlyMembershipApi api;
+  final CorrectionQueueItem item;
+
+  @override
+  State<CorrectionReviewScreen> createState() => _CorrectionReviewScreenState();
+}
+
+class _CorrectionReviewScreenState extends State<CorrectionReviewScreen> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _decide({String? decline}) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final id = widget.item.correction.id;
+      if (decline == null) {
+        await widget.api.approveCorrection(id);
+      } else {
+        await widget.api.rejectCorrection(id, comment: decline);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            decline == null ? MembershipText.approved : MembershipText.declined,
+          ),
+        ),
+      );
+      Navigator.of(context).pop(true);
+    } on MembershipException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _askDecline() async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _DeclineDialog(),
+    );
+    if (reason != null && mounted) await _decide(decline: reason);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final item = widget.item;
+    final sent = item.submission.current;
+    final corrected = item.correction.figures;
+    final month = membershipMonthName(context, item.submission.month);
+    TableRow row(String label, int a, int b, {bool total = false}) {
+      final changed = a != b;
+      Widget cell(String text, {bool bold = false}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: bold || total ? FontWeight.w800 : FontWeight.w400,
+          ),
+        ),
+      );
+      return TableRow(
+        key: changed && !total
+            ? ValueKey('membershipReview.changed.$label')
+            : null,
+        decoration: changed || total
+            ? const BoxDecoration(color: AppColors.warningSoft)
+            : null,
+        children: [
+          cell(label),
+          cell(l.number(a)),
+          cell(l.number(b), bold: changed),
+        ],
+      );
+    }
+
+    return Scaffold(
+      appBar: recordFormAppBar(
+        context,
+        title: MembershipText.reviewTitle,
+        subtitle: '${item.societyName} · ${item.correction.requestedBy}',
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        children: [
+          Text(
+            MembershipText.asksToChange(item.correction.requestedBy, month),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            MembershipText.sentBy(l.savedAt(item.correction.requestedAt)),
+            style: RecordStyle.caption,
+          ),
+          const SizedBox(height: 14),
+          _Panel(
+            key: const ValueKey('membershipReview.table'),
+            children: [
+              Table(
+                columnWidths: const {
+                  0: FlexColumnWidth(3),
+                  1: FlexColumnWidth(1.3),
+                  2: FlexColumnWidth(1.7),
+                },
+                children: [
+                  const TableRow(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(MembershipText.countCol, style: _caps),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(MembershipText.sentCol, style: _caps),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(MembershipText.correctedCol, style: _caps),
+                      ),
+                    ],
+                  ),
+                  for (final g in membershipGroups)
+                    row(
+                      g.label,
+                      countOf(sent, g.key),
+                      countOf(corrected, g.key),
+                    ),
+                  row(
+                    MembershipText.total,
+                    sent.total,
+                    corrected.total,
+                    total: true,
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Text(MembershipText.reason, style: _caps),
+          const SizedBox(height: 4),
+          Text(item.correction.reason, style: const TextStyle(fontSize: 14)),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            _ErrorBox(_error!),
+          ],
+          const SizedBox(height: 14),
+          _InfoBox(
+            title: MembershipText.onlyYou,
+            body: MembershipText.approveNote(month, l.number(sent.total)),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        secondary: OutlinedButton(
+          key: const ValueKey('membershipReview.decline'),
+          onPressed: _busy ? null : _askDecline,
+          child: const Text(MembershipText.decline),
+        ),
+        primary: FilledButton(
+          key: const ValueKey('membershipReview.approve'),
+          onPressed: _busy ? null : _decide,
+          child: const Text(MembershipText.approve),
+        ),
+      ),
+    );
+  }
+}
+
+class _DeclineDialog extends StatefulWidget {
+  const _DeclineDialog();
+
+  @override
+  State<_DeclineDialog> createState() => _DeclineDialogState();
+}
+
+class _DeclineDialogState extends State<_DeclineDialog> {
+  final _reason = TextEditingController();
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text(MembershipText.declineTitle),
+    content: TextField(
+      key: const ValueKey('membershipReview.declineReason'),
+      controller: _reason,
+      maxLength: 500,
+      maxLines: 3,
+      decoration: InputDecoration(
+        labelText: MembershipText.declineReason,
+        errorText: _tried && _reason.text.trim().isEmpty
+            ? MembershipText.declineNeedsReason
+            : null,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text(MembershipText.cancel),
+      ),
+      FilledButton(
+        key: const ValueKey('membershipReview.declineSend'),
+        onPressed: () {
+          if (_reason.text.trim().isEmpty) {
+            setState(() => _tried = true);
+            return;
+          }
+          Navigator.of(context).pop(_reason.text.trim());
+        },
+        child: const Text(MembershipText.decline),
+      ),
+    ],
   );
 }

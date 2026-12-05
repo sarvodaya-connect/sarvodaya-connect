@@ -231,6 +231,52 @@ class MonthlyMembershipView {
   final bool canRequestCorrection;
 }
 
+/// A correction waiting for (or decided by) the society's SPC (V6 M06mrv).
+class CorrectionQueueItem {
+  const CorrectionQueueItem({
+    required this.correction,
+    required this.societyId,
+    required this.societyName,
+    required this.submission,
+  });
+
+  factory CorrectionQueueItem.fromJson(Map<String, dynamic> json) {
+    final society = json['society'] as Map<String, dynamic>;
+    return CorrectionQueueItem(
+      correction: MembershipCorrection.fromJson(json),
+      societyId: society['id'] as String,
+      societyName: society['name'] as String? ?? '',
+      submission: MonthlySubmission.fromJson(
+        json['submission'] as Map<String, dynamic>,
+      ),
+    );
+  }
+
+  final MembershipCorrection correction;
+  final String societyId;
+  final String societyName;
+  final MonthlySubmission submission;
+}
+
+class CorrectionQueue {
+  const CorrectionQueue({required this.waiting, required this.decided});
+
+  factory CorrectionQueue.fromJson(Map<String, dynamic> json) =>
+      CorrectionQueue(
+        waiting: [
+          for (final row in json['waiting'] as List? ?? const [])
+            CorrectionQueueItem.fromJson(row as Map<String, dynamic>),
+        ],
+        decided: [
+          for (final row in json['decidedRecently'] as List? ?? const [])
+            CorrectionQueueItem.fromJson(row as Map<String, dynamic>),
+        ],
+      );
+
+  final List<CorrectionQueueItem> waiting;
+  final List<CorrectionQueueItem> decided;
+}
+
 class MembershipException implements Exception {
   const MembershipException(this.message, {this.status, this.offline = false});
 
@@ -258,6 +304,14 @@ abstract interface class MonthlyMembershipApi {
     required MembershipCounts counts,
     required String reason,
     required String clientMutationId,
+  });
+
+  /// The SPC's corrections (the API refuses other roles).
+  Future<CorrectionQueue> corrections();
+  Future<MonthlySubmission> approveCorrection(String id, {String? comment});
+  Future<MonthlySubmission> rejectCorrection(
+    String id, {
+    required String comment,
   });
 }
 
@@ -329,6 +383,37 @@ class HttpMonthlyMembershipApi implements MonthlyMembershipApi {
       },
     ),
   );
+
+  @override
+  Future<CorrectionQueue> corrections() async =>
+      CorrectionQueue.fromJson(await _call('/membership/corrections'));
+
+  @override
+  Future<MonthlySubmission> approveCorrection(
+    String id, {
+    String? comment,
+  }) async => MonthlySubmission.fromJson(
+    await _call(
+      '/membership/corrections/$id/approve',
+      method: 'POST',
+      body: {
+        if (comment != null && comment.trim().isNotEmpty)
+          'comment': comment.trim(),
+      },
+    ),
+  );
+
+  @override
+  Future<MonthlySubmission> rejectCorrection(
+    String id, {
+    required String comment,
+  }) async => MonthlySubmission.fromJson(
+    await _call(
+      '/membership/corrections/$id/reject',
+      method: 'POST',
+      body: {'comment': comment.trim()},
+    ),
+  );
 }
 
 /// "2026-12" for the month the clock is in, in Sri Lanka.
@@ -381,10 +466,8 @@ class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
   Future<MonthlyMembershipView> view(String societyId) async {
     final rows = _rows(societyId)..sort((a, b) => b.month.compareTo(a.month));
     final month = reportingMonthAt(clock());
-    final open = [
-      month,
-      previousMonthOf(month),
-    ].where((m) => !rows.any((r) => r.month == m)).toList();
+    // V6: only the current month can be submitted.
+    final open = [month].where((m) => !rows.any((r) => r.month == m)).toList();
     return MonthlyMembershipView(
       societyId: societyId,
       societyName: 'Sample Village Society',
@@ -477,4 +560,107 @@ class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
     }
     throw const MembershipException('Submission not found', status: 404);
   }
+
+  static const _sent = MembershipCounts(
+    male18Plus: 172,
+    female18Plus: 196,
+    maleUnder18: 24,
+    femaleUnder18: 26,
+  );
+  late final _queue = <CorrectionQueueItem>[
+    CorrectionQueueItem(
+      societyId: 'society-demo',
+      societyName: 'Sample Village Society',
+      correction: MembershipCorrection(
+        id: 'demo-correction',
+        status: MembershipCorrectionStatus.pending,
+        figures: const MembershipCounts(
+          male18Plus: 172,
+          female18Plus: 196,
+          maleUnder18: 24,
+          femaleUnder18: 28,
+        ),
+        reason: 'Two girls who joined at the end of the month were left out.',
+        requestedBy: 'N. Sample',
+        requestedAt: clock().subtract(const Duration(hours: 3)),
+      ),
+      submission: MonthlySubmission(
+        id: 'demo-submission',
+        month: reportingMonthAt(clock()),
+        original: _sent,
+        current: _sent,
+        corrected: false,
+        submittedBy: 'N. Sample',
+        submittedAt: clock().subtract(const Duration(days: 1)),
+        corrections: const [],
+        pendingCorrectionId: 'demo-correction',
+      ),
+    ),
+  ];
+  final _decided = <CorrectionQueueItem>[];
+
+  @override
+  Future<CorrectionQueue> corrections() async => CorrectionQueue(
+    waiting: List.unmodifiable(_queue),
+    decided: List.unmodifiable(_decided),
+  );
+
+  Future<MonthlySubmission> _decide(
+    String id,
+    MembershipCorrectionStatus status,
+    String? comment,
+  ) async {
+    final index = _queue.indexWhere((q) => q.correction.id == id);
+    if (index < 0) {
+      throw const MembershipException(
+        'This correction was already reviewed',
+        status: 409,
+      );
+    }
+    final item = _queue.removeAt(index);
+    final c = item.correction;
+    final decided = MembershipCorrection(
+      id: c.id,
+      status: status,
+      figures: c.figures,
+      reason: c.reason,
+      requestedBy: c.requestedBy,
+      requestedAt: c.requestedAt,
+      reviewedBy: 'You',
+      reviewedAt: clock(),
+      reviewComment: comment,
+    );
+    final s = item.submission;
+    final approved = status == MembershipCorrectionStatus.approved;
+    final submission = MonthlySubmission(
+      id: s.id,
+      month: s.month,
+      original: s.original,
+      current: approved ? c.figures : s.current,
+      corrected: approved || s.corrected,
+      submittedBy: s.submittedBy,
+      submittedAt: s.submittedAt,
+      corrections: [decided, ...s.corrections],
+    );
+    _decided.insert(
+      0,
+      CorrectionQueueItem(
+        correction: decided,
+        societyId: item.societyId,
+        societyName: item.societyName,
+        submission: submission,
+      ),
+    );
+    return submission;
+  }
+
+  @override
+  Future<MonthlySubmission> approveCorrection(String id, {String? comment}) =>
+      _decide(id, MembershipCorrectionStatus.approved, comment);
+
+  @override
+  Future<MonthlySubmission> rejectCorrection(
+    String id, {
+    required String comment,
+  }) => _decide(id, MembershipCorrectionStatus.rejected, comment);
 }

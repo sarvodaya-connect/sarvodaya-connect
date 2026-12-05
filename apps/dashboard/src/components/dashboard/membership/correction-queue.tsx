@@ -20,41 +20,42 @@ export function monthLabel(t: Translator, month: string) {
   return formatDate(t.locale, new Date(Date.UTC(year, number - 1, 1)), { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** "November", for sentences. */
+export function monthName(t: Translator, month: string) {
+  const [year, number] = month.split("-").map(Number) as [number, number];
+  return formatDate(t.locale, new Date(Date.UTC(year, number - 1, 1)), { month: "long", timeZone: "UTC" });
+}
+
 const when = (t: Translator, value: string) =>
   formatDate(t.locale, new Date(value), { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Colombo" });
-
-function change(t: Translator, from: number, to: number) {
-  const diff = to - from;
-  if (diff === 0) return "—";
-  return `${diff > 0 ? "+" : "−"}${formatNumber(t.locale, Math.abs(diff))}`;
-}
 
 const th = "px-3 py-2 text-left text-[11px] font-medium text-muted";
 const td = "px-3 py-2 text-[12.5px] text-ink tabular-nums";
 
-/** The four groups now and as proposed, with the totals: readable numbers, not only a chart. */
+/** V6 M06mrv: each group as sent and corrected, the changed rows highlighted, and the totals. */
 export function CorrectionComparison({ now, proposed, t = ENGLISH }: { now: MembershipFigures; proposed: MembershipFigures; t?: Translator }) {
-  const rows = [...GROUPS.map((g) => ({ label: g.label, from: now[g.key], to: proposed[g.key] })), { label: C.total, from: now.total, to: proposed.total }];
+  const rows = [...GROUPS.map((g) => ({ label: g.label, from: now[g.key], to: proposed[g.key], total: false })), { label: C.total, from: now.total, to: proposed.total, total: true }];
   return (
     <div className="overflow-x-auto rounded-lg border border-line-soft">
-      <table className="w-full min-w-[420px]">
+      <table className="w-full min-w-[360px]">
         <thead className="bg-[#f2f4f0]">
           <tr>
             <th className={th} scope="col">{C.colGroup}</th>
             <th className={th} scope="col">{C.colNow}</th>
             <th className={th} scope="col">{C.colProposed}</th>
-            <th className={th} scope="col">{C.colChange}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line-soft">
-          {rows.map((row, index) => (
-            <tr className={index === rows.length - 1 ? "font-bold" : undefined} key={row.label}>
-              <th className={`${td} text-left font-medium`} scope="row">{row.label}</th>
-              <td className={td}>{formatNumber(t.locale, row.from)}</td>
-              <td className={td}>{formatNumber(t.locale, row.to)}</td>
-              <td className={td}>{change(t, row.from, row.to)}</td>
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const changed = row.from !== row.to;
+            return (
+              <tr className={`${changed || row.total ? "bg-warn-bg" : ""} ${row.total ? "font-bold" : ""}`} data-changed={changed ? "true" : undefined} key={row.label}>
+                <th className={`${td} text-left font-medium`} scope="row">{row.label}</th>
+                <td className={td}>{formatNumber(t.locale, row.from)}</td>
+                <td className={`${td} ${changed ? "font-bold" : ""}`}>{formatNumber(t.locale, row.to)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -88,6 +89,7 @@ function WaitingCard({ item, review, t }: { item: MembershipCorrectionQueueItem;
           <h3 className="text-[14px] font-bold text-ink" id={`correction-${item.id}`}>
             {item.society.name} · {month}
           </h3>
+          <p className="text-[12.5px] font-semibold text-ink">{C.asks(item.requestedBy.name, monthName(t, item.submission.month))}</p>
           <p className="text-[11.5px] text-ink-soft">{C.requestedBy(item.requestedBy.name, when(t, item.requestedAt))}</p>
         </div>
         {review}
@@ -97,6 +99,10 @@ function WaitingCard({ item, review, t }: { item: MembershipCorrectionQueueItem;
         <CorrectionComparison now={item.submission.current} proposed={item.figures} t={t} />
         <MembershipChart figures={item.figures} t={t} />
       </div>
+      <p className="mt-3 rounded-lg border border-[#c3d5ea] bg-[#e6eef8] px-3 py-2 text-[12px] text-[#24476b]">
+        <strong className="block">{C.onlyYou}</strong>
+        {C.approveNote(monthName(t, item.submission.month), formatNumber(t.locale, item.submission.current.total))}
+      </p>
       {item.submission.corrected && (
         <p className="mt-2 text-[11.5px] text-ink-soft">{C.originalNote(formatNumber(t.locale, item.submission.original.total))}</p>
       )}

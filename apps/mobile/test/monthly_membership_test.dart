@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sarvodaya_connect_mobile/src/l10n/generated/app_localizations.dart';
 import 'package:sarvodaya_connect_mobile/src/membership/monthly_membership_api.dart';
 import 'package:sarvodaya_connect_mobile/src/membership/monthly_membership_screens.dart';
-import 'package:sarvodaya_connect_mobile/src/l10n/generated/app_localizations.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 import 'package:sarvodaya_connect_mobile/src/theme/app_theme.dart';
 
-/// Issue #273 (V6 M06mm, M06mr): monthly membership on the phone. Every
-/// society, person and number here is fictional.
+/// Issue #273 (V6 M06mm, M06mc, M06ms, M06mr, M06mrs, M06mrv) on the phone.
+/// Every society, person and number here is fictional.
 
-/// 5 December 2026, 9:30 a.m. in Sri Lanka.
-final _now = DateTime.utc(2026, 12, 5, 4);
+/// 30 November 2026, 9:30 a.m. in Sri Lanka.
+final _now = DateTime.utc(2026, 11, 30, 4);
 
 const _counts = MembershipCounts(
-  male18Plus: 40,
-  female18Plus: 52,
-  maleUnder18: 18,
-  femaleUnder18: 20,
+  male18Plus: 172,
+  female18Plus: 196,
+  maleUnder18: 24,
+  femaleUnder18: 26,
+);
+
+const _october = MembershipCounts(
+  male18Plus: 170,
+  female18Plus: 193,
+  maleUnder18: 24,
+  femaleUnder18: 25,
 );
 
 MonthlySubmission _submission(
@@ -41,35 +48,37 @@ MonthlySubmission _submission(
 
 MonthlyMembershipView _view({
   List<MonthlySubmission> submissions = const [],
-  List<String> open = const ['2026-12', '2026-11'],
   bool canSubmit = true,
   bool canCorrect = true,
   ProfileMembership profile = const ProfileMembership(),
-}) => MonthlyMembershipView(
-  societyId: 'soc-1',
-  societyName: 'Fictional Village Society',
-  reportingMonth: '2026-12',
-  current: submissions.where((s) => s.month == '2026-12').firstOrNull,
-  monthsOpen: open,
-  submissions: submissions,
-  profile: profile,
-  excoSeats: 9,
-  canSubmit: canSubmit,
-  canRequestCorrection: canCorrect,
-);
+}) {
+  final current = submissions.where((s) => s.month == '2026-11').firstOrNull;
+  return MonthlyMembershipView(
+    societyId: 'soc-1',
+    societyName: 'Fictional Village Society',
+    reportingMonth: '2026-11',
+    current: current,
+    monthsOpen: canSubmit && current == null ? const ['2026-11'] : const [],
+    submissions: submissions,
+    profile: profile,
+    excoSeats: 9,
+    canSubmit: canSubmit && current == null,
+    canRequestCorrection: canCorrect,
+  );
+}
 
 /// Answers from fixed data and records what was sent.
 class _FakeApi implements MonthlyMembershipApi {
-  _FakeApi(this.current, {this.failures = const []});
+  _FakeApi(this.current, {this.failures = const [], this.queue});
 
   MonthlyMembershipView current;
-
-  /// Thrown, in order, by the next sends.
+  CorrectionQueue? queue;
   final List<MembershipException> failures;
   int _failed = 0;
   final sentIds = <String>[];
   MembershipCounts? sentCounts;
   String? sentReason;
+  final decisions = <String>[];
 
   MembershipException? _nextFailure() =>
       _failed < failures.length ? failures[_failed++] : null;
@@ -89,10 +98,7 @@ class _FakeApi implements MonthlyMembershipApi {
     if (failure != null) throw failure;
     sentCounts = counts;
     final row = _submission(month, counts: counts);
-    current = _view(
-      submissions: [row, ...current.submissions],
-      open: current.monthsOpen.where((m) => m != month).toList(),
-    );
+    current = _view(submissions: [row, ...current.submissions]);
     return row;
   }
 
@@ -109,7 +115,7 @@ class _FakeApi implements MonthlyMembershipApi {
     sentCounts = counts;
     sentReason = reason;
     final row = _submission(
-      '2026-12',
+      '2026-11',
       pending: 'c1',
       corrections: [
         MembershipCorrection(
@@ -122,23 +128,47 @@ class _FakeApi implements MonthlyMembershipApi {
         ),
       ],
     );
-    current = _view(submissions: [row], open: const ['2026-11']);
+    current = _view(submissions: [row]);
     return row;
+  }
+
+  @override
+  Future<CorrectionQueue> corrections() async =>
+      queue ?? const CorrectionQueue(waiting: [], decided: []);
+
+  @override
+  Future<MonthlySubmission> approveCorrection(
+    String id, {
+    String? comment,
+  }) async {
+    final failure = _nextFailure();
+    if (failure != null) throw failure;
+    decisions.add('approve:$id');
+    queue = const CorrectionQueue(waiting: [], decided: []);
+    return _submission('2026-11');
+  }
+
+  @override
+  Future<MonthlySubmission> rejectCorrection(
+    String id, {
+    required String comment,
+  }) async {
+    decisions.add('reject:$id:$comment');
+    queue = const CorrectionQueue(waiting: [], decided: []);
+    return _submission('2026-11');
   }
 }
 
-Future<void> _pump(WidgetTester tester, MonthlyMembershipApi api) async {
-  tester.view.physicalSize = const Size(390, 844) * 3;
+Future<void> _pump(WidgetTester tester, Widget home) async {
+  tester.view.physicalSize = const Size(390, 1100) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      home: MonthlyMembershipScreen(api: api, societyId: 'soc-1'),
-    ),
-  );
+  await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: home));
   await tester.pumpAndSettle();
 }
+
+Widget _month(MonthlyMembershipApi api) =>
+    MonthlyMembershipScreen(api: api, societyId: 'soc-1');
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -158,71 +188,130 @@ Future<void> _enter(WidgetTester tester, List<String> values) async {
   await tester.pump();
 }
 
+String _text(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(ValueKey(key))).data!;
+
+final _waitingItem = CorrectionQueueItem(
+  societyId: 'soc-1',
+  societyName: 'Fictional Village Society',
+  correction: MembershipCorrection(
+    id: 'c9',
+    status: MembershipCorrectionStatus.pending,
+    figures: const MembershipCounts(
+      male18Plus: 172,
+      female18Plus: 196,
+      maleUnder18: 24,
+      femaleUnder18: 28,
+    ),
+    reason: 'Two girls who joined on 28 November were left out of the count.',
+    requestedBy: 'N. Fictional',
+    requestedAt: _now,
+  ),
+  submission: _submission('2026-11', pending: 'c9'),
+);
+
 void main() {
   testWidgets(
-    'M06mm: shows the reporting month, Exco apart, and submits after a check',
+    'M06mm: the month, four counts, the total with a donut and the rules',
     (tester) async {
-      final api = _FakeApi(_view());
-      await _pump(tester, api);
-      expect(find.text('December 2026'), findsOneWidget);
-      expect(find.text('Not submitted yet'), findsOneWidget);
-      expect(find.text('9 active seats'), findsOneWidget);
+      final api = _FakeApi(
+        _view(submissions: [_submission('2026-10', counts: _october)]),
+      );
+      await _pump(tester, _month(api));
+      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
       expect(
-        find.text(
-          'Exco seats are counted separately and are not part of the members.',
+        find.text('How many members at the end of November?'),
+        findsOneWidget,
+      );
+      expect(find.text('TOTAL MEMBERS'), findsOneWidget);
+      expect(_text(tester, 'membershipForm.total'), '—');
+
+      await _enter(tester, ['172', '196', '24', '26']);
+      expect(_text(tester, 'membershipForm.total'), '418');
+      // The month before, for comparison: 412 in October, 6 more now.
+      expect(
+        _text(tester, 'membershipForm.previous'),
+        'Calculated · 412 in October (+6)',
+      );
+      expect(find.text('172 · 41%'), findsOneWidget);
+      expect(find.text('196 · 47%'), findsOneWidget);
+      expect(find.text('24 · 6%'), findsOneWidget);
+      // The donut's accessible name lists every value and its share.
+      final semantics = tester.ensureSemantics();
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'Male, 18 and over 172 \(41%\).*Total 418'),
         ),
         findsOneWidget,
       );
-      // The month before can still be caught up on.
-      expect(find.text('Submit November 2026'), findsOneWidget);
+      semantics.dispose();
+      expect(
+        find.textContaining('After you submit, November is locked'),
+        findsOneWidget,
+      );
+      expect(find.text('EXECUTIVE COMMITTEE IS SEPARATE'), findsOneWidget);
+      expect(find.text('Submit November count'), findsOneWidget);
+    },
+  );
 
+  testWidgets(
+    'M06mc → M06ms: confirms in a sheet, sends once, then shows it locked',
+    (tester) async {
+      final api = _FakeApi(_view());
+      await _pump(tester, _month(api));
+      // Not whole numbers: refused before the sheet opens.
+      await _enter(tester, ['40', '-1', '2.5', '']);
       await _tap(
         tester,
         find.byKey(const ValueKey('membershipMonthly.submit')),
       );
-      // Not whole numbers: refused before anything is sent.
-      await _enter(tester, ['40', '-1', '2.5', '']);
-      await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
       expect(
         find.text('Enter a whole number from 0 to 100,000'),
         findsNWidgets(3),
       );
       expect(
-        find.byKey(const ValueKey('membershipForm.total')),
-        findsOneWidget,
-      );
-      expect(api.sentIds, isEmpty);
-
-      // The total is worked out as the officer types.
-      await _enter(tester, ['40', '52', '18', '20']);
-      expect(
-        tester
-            .widget<Text>(find.byKey(const ValueKey('membershipForm.total')))
-            .data,
-        '130',
-      );
-      await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
-      expect(find.text('Check the figures'), findsOneWidget);
-      expect(find.text('Reporting month: December 2026'), findsOneWidget);
-      final semantics = tester.ensureSemantics();
-      expect(find.bySemanticsLabel(RegExp(r'Female 18\+: 52')), findsOneWidget);
-      semantics.dispose();
-      expect(api.sentIds, isEmpty);
-
-      await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-      expect(find.text('Membership submitted'), findsOneWidget);
-      expect(find.text('December 2026 · 130 members'), findsOneWidget);
-      expect(api.sentCounts!.sameAs(_counts), isTrue);
-
-      // Back on M06mm: the submitted state, with the figures and the total.
-      await _tap(tester, find.text('Close').last);
-      expect(find.text('Submitted'), findsOneWidget);
-      expect(find.text('Not submitted yet'), findsNothing);
-      expect(
-        find.byKey(const ValueKey('membershipMonthly.submit')),
+        find.byKey(const ValueKey('membershipForm.confirm')),
         findsNothing,
       );
-      expect(find.text('Ask for a correction'), findsOneWidget);
+
+      await _enter(tester, ['172', '196', '24', '26']);
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipMonthly.submit')),
+      );
+      expect(find.text('Submit the November count?'), findsOneWidget);
+      expect(
+        find.text('Fictional Village Society · 418 members'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Once sent, the count is locked. Your SPC sees it straight away.',
+        ),
+        findsOneWidget,
+      );
+      // Check again closes the sheet without sending.
+      await _tap(tester, find.text('Check again'));
+      expect(api.sentIds, isEmpty);
+
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipMonthly.submit')),
+      );
+      await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
+      expect(api.sentCounts!.sameAs(_counts), isTrue);
+      expect(find.text('Membership sent'), findsOneWidget);
+      expect(find.text('November membership sent'), findsOneWidget);
+      expect(find.text('Submitted'), findsOneWidget);
+      expect(_text(tester, 'membership.monthlyTotal'), '418');
+      expect(find.text('Locked. Ask your SPC to correct it.'), findsOneWidget);
+      expect(find.text('Request a correction'), findsOneWidget);
+      expect(
+        find.text('One update per month. December opens on 1 December.'),
+        findsOneWidget,
+      );
+      expect(find.text('Back to my society'), findsOneWidget);
     },
   );
 
@@ -235,78 +324,103 @@ void main() {
         MembershipException('You are offline. Try again.', offline: true),
       ],
     );
-    await _pump(tester, api);
+    await _pump(tester, _month(api));
+    await _enter(tester, ['172', '196', '24', '26']);
     await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
-    await _enter(tester, ['40', '52', '18', '20']);
-    await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
     await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
     expect(find.text('You are offline. Try again.'), findsOneWidget);
-    expect(find.text('Membership submitted'), findsNothing);
+    expect(_text(tester, 'membershipForm.total'), '418');
 
+    await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
     await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-    expect(find.text('Membership submitted'), findsOneWidget);
+    expect(find.text('November membership sent'), findsOneWidget);
     expect(api.sentIds, hasLength(2));
     expect(api.sentIds.toSet(), hasLength(1));
   });
 
-  testWidgets('an already submitted month says to ask for a correction', (
-    tester,
-  ) async {
-    final api = _FakeApi(
-      _view(),
-      failures: const [
-        MembershipException(
-          'Membership for December 2026 was already submitted. Ask for a correction instead.',
-          status: 409,
-        ),
-      ],
-    );
-    await _pump(tester, api);
-    await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
-    await _enter(tester, ['1', '1', '1', '1']);
-    await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
-    await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-    expect(
-      find.textContaining('Ask for a correction instead.'),
-      findsOneWidget,
-    );
-  });
-
   testWidgets(
-    'M06mr: a correction needs changed figures and a reason, then waits',
+    'M06mr → M06mrs: one count, a different number, a 10-character reason',
     (tester) async {
-      final api = _FakeApi(
-        _view(submissions: [_submission('2026-12')], open: const ['2026-11']),
+      final api = _FakeApi(_view(submissions: [_submission('2026-11')]));
+      await _pump(tester, _month(api));
+      await _tap(tester, find.text('Request a correction'));
+      expect(find.text('Which count is wrong?'), findsOneWidget);
+
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipCorrection.send')),
       );
-      await _pump(tester, api);
-      await _tap(tester, find.text('Ask for a correction'));
-      // Starts from the current figures; unchanged is refused.
-      await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
+      expect(find.text('Choose the count that is wrong'), findsOneWidget);
+      expect(find.text('At least 10 characters · 0 used'), findsOneWidget);
+      expect(api.sentIds, isEmpty);
+
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipCorrection.group.femaleUnder18')),
+      );
+      // The number sent is shown read only; the same number is refused.
       expect(
-        find.text('These are the current figures. Change at least one.'),
+        find.descendant(
+          of: find.byKey(const ValueKey('membershipCorrection.sent')),
+          matching: find.text('26'),
+        ),
         findsOneWidget,
       );
-      expect(find.text('Say why, in a few words'), findsOneWidget);
-
       await tester.enterText(
-        find.byKey(const ValueKey('membershipForm.male18Plus')),
-        '39',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('membershipForm.reason')),
-        'Two members were counted twice',
+        find.byKey(const ValueKey('membershipCorrection.number')),
+        '26',
       );
       await tester.pump();
-      await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
-      expect(find.text('“Two members were counted twice”'), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-      expect(find.text('Correction sent to your SPC'), findsOneWidget);
-      expect(find.text('December 2026 · 129 members'), findsOneWidget);
-      expect(api.sentReason, 'Two members were counted twice');
+      expect(
+        find.text('Enter a different number from the one sent'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('membershipCorrection.number')),
+        '28',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('membershipCorrection.reason')),
+        'Too short',
+      );
+      await tester.pump();
+      expect(find.text('420 members (was 418)'), findsOneWidget);
+      expect(find.text('At least 10 characters · 9 used'), findsOneWidget);
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipCorrection.send')),
+      );
+      expect(api.sentIds, isEmpty);
 
-      await _tap(tester, find.text('Close').last);
-      expect(find.text('Correction waiting for the SPC'), findsOneWidget);
-      expect(find.text('Ask for a correction'), findsNothing);
+      await tester.enterText(
+        find.byKey(const ValueKey('membershipCorrection.reason')),
+        'Two girls who joined on 28 November were left out of the count.',
+      );
+      await tester.pump();
+      expect(
+        find.textContaining('Until then, the November count stays at 418.'),
+        findsOneWidget,
+      );
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipCorrection.send')),
+      );
+      // Only the chosen count changed.
+      expect(api.sentCounts!.femaleUnder18, 28);
+      expect(api.sentCounts!.male18Plus, 172);
+      expect(find.text('Correction sent to your SPC'), findsOneWidget);
+      expect(find.text('Waiting for SPC'), findsOneWidget);
+      expect(find.text('Female, under 18: 26 → 28'), findsOneWidget);
+
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipCorrection.done')),
+      );
+      expect(
+        find.byKey(const ValueKey('membershipMonthly.pending')),
+        findsOneWidget,
+      );
+      expect(find.text('Request a correction'), findsNothing);
     },
   );
 
@@ -314,52 +428,56 @@ void main() {
     'history keeps the original and every correction with its decision',
     (tester) async {
       const fixed = MembershipCounts(
-        male18Plus: 39,
-        female18Plus: 50,
-        maleUnder18: 18,
-        femaleUnder18: 20,
+        male18Plus: 170,
+        female18Plus: 193,
+        maleUnder18: 24,
+        femaleUnder18: 27,
       );
-      final november = _submission(
-        '2026-11',
+      final october = _submission(
+        '2026-10',
+        counts: _october,
         current: fixed,
         corrections: [
           MembershipCorrection(
             id: 'c2',
             status: MembershipCorrectionStatus.approved,
             figures: fixed,
-            reason: 'Recounted with the register',
+            reason: 'Recounted with the register book',
             requestedBy: 'Fictional Officer',
-            requestedAt: _now.subtract(const Duration(days: 1)),
+            requestedAt: _now.subtract(const Duration(days: 20)),
             reviewedBy: 'Fictional SPC',
-            reviewedAt: _now,
+            reviewedAt: _now.subtract(const Duration(days: 19)),
           ),
           MembershipCorrection(
             id: 'c1',
             status: MembershipCorrectionStatus.rejected,
-            figures: _counts,
-            reason: 'Typed wrongly',
+            figures: _october,
+            reason: 'Typed it wrongly last time',
             requestedBy: 'Fictional Officer',
-            requestedAt: _now.subtract(const Duration(days: 3)),
+            requestedAt: _now.subtract(const Duration(days: 25)),
             reviewedBy: 'Fictional SPC',
-            reviewedAt: _now.subtract(const Duration(days: 2)),
+            reviewedAt: _now.subtract(const Duration(days: 24)),
             reviewComment: 'These do not match the register',
           ),
         ],
       );
-      await _pump(tester, _FakeApi(_view(submissions: [november])));
-      expect(find.text('127 members · Corrected'), findsOneWidget);
+      await _pump(
+        tester,
+        _month(_FakeApi(_view(submissions: [october], canSubmit: false))),
+      );
+      expect(find.text('414 members · Corrected'), findsOneWidget);
       await _tap(
         tester,
-        find.byKey(const ValueKey('membershipMonthly.history.2026-11')),
+        find.byKey(const ValueKey('membershipMonthly.history.2026-10')),
       );
-      expect(find.text('Counted now'), findsOneWidget);
+      expect(find.text('Corrected'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('membershipDetail.original')),
         findsOneWidget,
       );
+      await tester.scrollUntilVisible(find.text('Declined'), 200);
       expect(find.text('Approved'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Not approved'), 200);
-      expect(find.text('Not approved'), findsOneWidget);
+      expect(find.text('Declined'), findsOneWidget);
       expect(
         find.textContaining('These do not match the register'),
         findsOneWidget,
@@ -372,48 +490,132 @@ void main() {
   ) async {
     await _pump(
       tester,
-      _FakeApi(
-        _view(
-          profile: const ProfileMembership(total: 120, female: 70, male: 50),
+      _month(
+        _FakeApi(
+          _view(
+            canSubmit: false,
+            profile: const ProfileMembership(total: 120, female: 70, male: 50),
+          ),
         ),
       ),
     );
     expect(find.text('Before monthly reporting'), findsOneWidget);
-    expect(find.text('120'), findsOneWidget);
     expect(
       find.text(
         'Recorded without an age-by-gender split. No figures are guessed.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Male 18+'), findsNothing);
+    expect(find.text('Not submitted yet'), findsOneWidget);
+    expect(find.text('Male, 18 and over'), findsNothing);
   });
 
-  testWidgets('someone who only views sees figures but no actions', (
+  testWidgets('someone who only views sees the count but no actions', (
     tester,
   ) async {
     await _pump(
       tester,
-      _FakeApi(
-        _view(
-          submissions: [_submission('2026-12')],
-          open: const [],
-          canSubmit: false,
-          canCorrect: false,
+      _month(
+        _FakeApi(
+          _view(
+            submissions: [_submission('2026-11')],
+            canSubmit: false,
+            canCorrect: false,
+          ),
         ),
       ),
     );
     expect(find.text('Submitted'), findsOneWidget);
-    expect(find.text('Ask for a correction'), findsNothing);
-    expect(find.textContaining('Submit '), findsNothing);
+    expect(find.text('Request a correction'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('membershipMonthly.submit')),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'M06mrv: the SPC sees sent and corrected, the change highlighted, and approves',
+    (tester) async {
+      final api = _FakeApi(
+        _view(),
+        queue: CorrectionQueue(waiting: [_waitingItem], decided: const []),
+      );
+      await _pump(tester, MembershipCorrectionsScreen(api: api));
+      await _tap(tester, find.byKey(const ValueKey('membershipQueue.c9')));
+      expect(
+        find.text('N. Fictional asks to change the November count'),
+        findsOneWidget,
+      );
+      expect(find.text('SENT'), findsOneWidget);
+      expect(find.text('CORRECTED'), findsOneWidget);
+      expect(find.text('28'), findsOneWidget);
+      expect(find.text('420'), findsOneWidget);
+      expect(
+        find.text(
+          'Two girls who joined on 28 November were left out of the count.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Declining keeps 418'), findsOneWidget);
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('membershipReview.approve')),
+      );
+      expect(api.decisions, ['approve:c9']);
+      // Back on the list, which is now empty.
+      expect(find.text('Nothing to review'), findsOneWidget);
+    },
+  );
+
+  testWidgets('M06mrv: declining needs a reason for the Society Officer', (
+    tester,
+  ) async {
+    final api = _FakeApi(
+      _view(),
+      queue: CorrectionQueue(waiting: [_waitingItem], decided: const []),
+    );
+    await _pump(tester, CorrectionReviewScreen(api: api, item: _waitingItem));
+    await _tap(tester, find.byKey(const ValueKey('membershipReview.decline')));
+    await _tap(
+      tester,
+      find.byKey(const ValueKey('membershipReview.declineSend')),
+    );
+    expect(find.text('Say why the correction is declined'), findsOneWidget);
+    expect(api.decisions, isEmpty);
+    await tester.enterText(
+      find.byKey(const ValueKey('membershipReview.declineReason')),
+      'The register shows 26',
+    );
+    await _tap(
+      tester,
+      find.byKey(const ValueKey('membershipReview.declineSend')),
+    );
+    expect(api.decisions, ['reject:c9:The register shows 26']);
+  });
+
+  testWidgets('M06mrv: an already decided correction shows the API message', (
+    tester,
+  ) async {
+    final api = _FakeApi(
+      _view(),
+      failures: const [
+        MembershipException(
+          'This correction was already reviewed',
+          status: 409,
+        ),
+      ],
+    );
+    await _pump(tester, CorrectionReviewScreen(api: api, item: _waitingItem));
+    await _tap(tester, find.byKey(const ValueKey('membershipReview.approve')));
+    expect(find.text('This correction was already reviewed'), findsOneWidget);
   });
 
   test('reads the API answer, and a total is never sent', () {
     final view = MonthlyMembershipView.fromJson({
       'society': {'id': 'soc-1', 'name': 'Fictional Village Society'},
-      'reportingMonth': '2026-12',
+      'reportingMonth': '2026-11',
       'current': null,
-      'monthsOpen': ['2026-12'],
+      'monthsOpen': ['2026-11'],
       'submissions': [],
       'profile': {'total': 120, 'female': null, 'male': null, 'under18': null},
       'executiveCommittee': {'activeSeats': 9},
@@ -425,8 +627,9 @@ void main() {
     });
     expect(view.profile.total, 120);
     expect(view.profile.female, isNull);
-    expect(view.excoSeats, 9);
     expect(_counts.toJson().containsKey('total'), isFalse);
+    expect(percentOf(172, 418), 41);
+    expect(percentOf(0, 0), 0);
   });
 
   test('the reporting month follows Sri Lanka time', () {
@@ -435,29 +638,26 @@ void main() {
     expect(previousMonthOf('2027-01'), '2026-12');
   });
 
-  testWidgets('the demo answers like the API: once per month, then 409', (
-    tester,
-  ) async {
+  test('the demo answers like the API: this month once, then 409', () async {
     final api = DemoMonthlyMembershipApi(clock: () => _now);
-    final before = await api.view('soc-1');
-    expect(before.monthsOpen, ['2026-12']);
+    expect((await api.view('soc-1')).monthsOpen, ['2026-11']);
     await api.submit(
       'soc-1',
-      month: '2026-12',
+      month: '2026-11',
       counts: _counts,
       clientMutationId: 'a',
     );
     final again = await api.submit(
       'soc-1',
-      month: '2026-12',
+      month: '2026-11',
       counts: _counts,
       clientMutationId: 'a',
     );
-    expect(again.month, '2026-12');
+    expect(again.month, '2026-11');
     await expectLater(
       api.submit(
         'soc-1',
-        month: '2026-12',
+        month: '2026-11',
         counts: _counts,
         clientMutationId: 'b',
       ),
@@ -465,6 +665,9 @@ void main() {
         isA<MembershipException>().having((e) => e.status, 'status', 409),
       ),
     );
+    expect((await api.corrections()).waiting, hasLength(1));
+    await api.approveCorrection('demo-correction');
+    expect((await api.corrections()).waiting, isEmpty);
   });
 
   testWidgets(
@@ -492,21 +695,22 @@ void main() {
       await tester.tap(find.widgetWithText(Tab, 'Members & Exco'));
       await tester.pumpAndSettle();
       await _tap(tester, find.byKey(const ValueKey('membership.monthly')));
-      expect(find.text('December 2026'), findsOneWidget);
-      // The demo society already submitted November.
       expect(
-        find.byKey(const ValueKey('membershipMonthly.history.2026-11')),
+        find.text('How many members at the end of November?'),
+        findsOneWidget,
+      );
+      // The demo society sent October, so the total is compared with it.
+      await _enter(tester, ['10', '12', '3', '4']);
+      expect(
+        find.byKey(const ValueKey('membershipForm.previous')),
         findsOneWidget,
       );
       await _tap(
         tester,
         find.byKey(const ValueKey('membershipMonthly.submit')),
       );
-      await _enter(tester, ['10', '12', '3', '4']);
-      await _tap(tester, find.byKey(const ValueKey('membershipForm.check')));
       await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-      expect(find.text('December 2026 · 29 members'), findsOneWidget);
-      await _tap(tester, find.text('Close').last);
+      expect(find.text('November membership sent'), findsOneWidget);
       expect(find.text('Submitted'), findsOneWidget);
     },
   );
