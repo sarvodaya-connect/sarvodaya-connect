@@ -4402,5 +4402,118 @@
         "type": "String"
       }
     }
-  }
+  },
+  "incidentSample": "Sample data · fictional incident for demonstration",
+  "incidentActive": "Active Incident · {reference}",
+  "@incidentActive": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentOpenedBy": "Opened by {person} · {date}",
+  "@incidentOpenedBy": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentUnknownOpener": "Someone",
+  "incidentDue": "Send a rapid assessment by {deadline} · {remaining}.",
+  "@incidentDue": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentStartAssessment": "Start rapid assessment",
+  "incidentYourActions": "Response Actions for Your Society",
+  "incidentNoHelper": "No helper yet",
+  "incidentHelping": "{names} helping · {delivered} of {total}",
+  "@incidentHelping": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "delivered": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentDeliveredBy": "{names} · delivered",
+  "@incidentDeliveredBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentNeeded": "Needed",
+  "incidentAssigned": "Assigned",
+  "incidentInProgress": "In progress",
+  "incidentDone": "Done",
+  "incidentListTitle": "Disaster Response",
+  "incidentListSubtitle": "Live incidents for your societies",
+  "incidentListError": "Couldn't load incidents",
+  "incidentListLoading": "Loading incidents",
+  "incidentListEmpty": "No live incidents cover your societies. If something has happened, report it so the people covering the area are told straight away.",
+  "incidentReportAction": "Report an incident",
+  "incidentNotifications": "Incident Notifications",
+  "incidentNotificationAudience": "Incident notifications go to everyone whose societies are in the incident area, and to HQ.",
+  "incidentReportTitle": "Report an Incident",
+  "incidentReportSubtitle": "Opens a disaster incident",
+  "incidentReportLoading": "Loading your societies",
+  "incidentReportInfo": "Any signed-in user can open an incident for a society they look after. Everyone whose societies are in the area is notified straight away.",
+  "incidentReportRequired": "Fill in what happened, the society, the area and a short description.",
+  "incidentReportType": "What happened *",
+  "incidentReportNoSocieties": "You have no assigned societies to report for. Ask HQ to check your account.",
+  "incidentReportSociety": "Society reporting *",
+  "incidentReportArea": "Area Affected *",
+  "incidentReportDistricts": "Choose all districts you know are affected.",
+  "incidentReportDescription": "Short description *",
+  "incidentReportStarted": "Started {date}",
+  "@incidentReportStarted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentReportAudit": "Your name and the time are recorded as the person who opened it.",
+  "incidentReportOpening": "Opening…",
+  "incidentReportOpen": "Open incident",
+  "incidentTypeFlood": "Flood",
+  "incidentTypeLandslide": "Landslide",
+  "incidentTypeCyclone": "Cyclone",
+  "incidentTypeDrought": "Drought",
+  "incidentTypeFire": "Fire",
+  "incidentTypeHealth": "Public health",
+  "incidentTypeOther": "Other",
+  "incidentJoinHelpers": "{first} and {next}",
+  "@incidentJoinHelpers": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentOpenerHq": "HQ",
+  "incidentOpenerDm": "DM",
+  "incidentOpenerDdm": "DDM",
+  "incidentOpenerSpc": "SPC"
 }
