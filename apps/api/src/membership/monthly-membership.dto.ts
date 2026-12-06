@@ -50,7 +50,8 @@ export class MonthlySubmissionDto extends MembershipCountsDto {
 export class MembershipCorrectionDto extends MembershipCountsDto {
   @Transform(trim)
   @IsString()
-  @MinLength(3)
+  // V6 M06mr: at least 10 characters.
+  @MinLength(10)
   @MaxLength(500)
   reason!: string;
 }
