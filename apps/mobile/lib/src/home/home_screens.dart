@@ -5,6 +5,7 @@ import '../motion/app_motion.dart';
 import '../district_access/district_access_screens.dart';
 import '../incidents/incident_screens.dart';
 import '../l10n/l10n.dart';
+import '../membership/monthly_membership_screens.dart';
 import '../l10n/l10n_format.dart';
 import '../models/user.dart';
 import '../national/national_screens.dart'
@@ -963,6 +964,11 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
           const _MembershipLink(),
           const SizedBox(height: 8),
           const _AuditsLink(),
+          const SizedBox(height: 8),
+          // Issue #273 (V6 M06mrv): membership corrections to review.
+          MembershipCorrectionsLink(
+            api: DemoScope.of(context).monthlyMembership,
+          ),
           const SizedBox(height: 12),
           if (home.activitiesWaiting > 0) ...[
             Material(

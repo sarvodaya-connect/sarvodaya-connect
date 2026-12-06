@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getEconomicProfile, getRecordHistory, getSocietyProductionRecords, notFound } = vi.hoisted(() => ({
+const { getEconomicProfile, getMemberBusinesses, getRecordHistory, getSocietyProductionRecords, notFound } = vi.hoisted(() => ({
   getEconomicProfile: vi.fn(),
+  getMemberBusinesses: vi.fn(),
   getRecordHistory: vi.fn(),
   getSocietyProductionRecords: vi.fn(),
   notFound: vi.fn(() => {
@@ -10,7 +11,7 @@ const { getEconomicProfile, getRecordHistory, getSocietyProductionRecords, notFo
 }));
 
 vi.mock("next/navigation", () => ({ notFound }));
-vi.mock("@/lib/economy-api", () => ({ getEconomicProfile, getRecordHistory, getSocietyProductionRecords }));
+vi.mock("@/lib/economy-api", () => ({ getEconomicProfile, getMemberBusinesses, getRecordHistory, getSocietyProductionRecords }));
 vi.mock("@/i18n/server", async () => {
   const { en } = await import("@/i18n/messages/en");
   const { createTranslator } = await import("@/i18n/translate");
@@ -30,8 +31,9 @@ const profile = {
 /** Issue #147: the society tab and record history pages. */
 describe("Society economic profile pages", () => {
   beforeEach(() => {
-    for (const mock of [getEconomicProfile, getRecordHistory, getSocietyProductionRecords]) mock.mockReset();
+    for (const mock of [getEconomicProfile, getMemberBusinesses, getRecordHistory, getSocietyProductionRecords]) mock.mockReset();
     getEconomicProfile.mockResolvedValue(profile);
+    getMemberBusinesses.mockResolvedValue({ businesses: [], permissions: { canManage: false } });
     getSocietyProductionRecords.mockResolvedValue({ items: [], page: 1, pageSize: 25, total: 0 });
   });
 
@@ -41,6 +43,8 @@ describe("Society economic profile pages", () => {
       searchParams: Promise.resolve({ page: "3", from: "https://example.com" }),
     } as never);
     expect(getSocietyProductionRecords).toHaveBeenCalledWith(SOCIETY, 3);
+    expect(getMemberBusinesses).toHaveBeenCalledWith(SOCIETY);
+    expect(page.props.memberBusinesses).toEqual([]);
     expect(page.props.returnTo).toBeUndefined();
   });
 

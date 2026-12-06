@@ -329,8 +329,7 @@ class _AccessStrip extends StatelessWidget {
             record.permissions.canEdit
                 ? context.l10n.officerAccess(record.nameEn)
                 : context.l10n.officerAccessViewOnly(record.nameEn),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            // Issue #271: the full society name, never cut short.
             style: const TextStyle(
               color: AppColors.pine,
               fontSize: 11,

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import type { WorkPlanActivity, WorkPlanOverview as WorkPlan } from "@sarvodaya-connect/api-contracts";
 
-import { lkr, monthName, sectorName } from "@/i18n/activities";
+import { activitySectors, lkr, monthName } from "@/i18n/activities";
 import { ENGLISH } from "@/i18n/english";
 import { actorName, recordDate } from "@/i18n/society-record";
 import { formatNumber, type Translator } from "@/i18n/translate";
@@ -99,7 +99,7 @@ export function WorkPlanOverview({ plan, societyId, t = ENGLISH }: { plan: WorkP
                     {activity.datesLabel && <span className="block text-[10px] font-normal text-muted">{activity.datesLabel}</span>}
                   </td>
                   <td className="px-4 py-2.5 text-ink-soft">{activity.description}</td>
-                  <td className="px-4 py-2.5 text-ink-soft">{activity.sector ? sectorName(t, activity.sector) : "—"}</td>
+                  <td className="px-4 py-2.5 text-ink-soft">{activitySectors(t, activity) ?? "—"}</td>
                   <td className="px-4 py-2.5"><ActivityStatusPill activity={activity} t={t} /></td>
                   <td className="px-4 py-2.5"><SdgChips sdgs={activity.sdgs ?? []} t={t} /></td>
                   <td className="px-4 py-2.5 font-bold text-ink">{count(activity.allocatedCost)}</td>

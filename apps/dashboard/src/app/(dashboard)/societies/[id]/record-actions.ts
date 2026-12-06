@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { OTHER_ACTIVITY_REF } from "@/lib/activity-catalogue";
+
 import { getT } from "@/i18n/server";
 import { canCreateSocieties } from "@/lib/access";
 import { getDesktopViewer } from "@/lib/current-viewer";
@@ -298,7 +300,9 @@ const ACTIVITY_COUNTS = [
 
 /**
  * V5 D05w "Add activity": the activity is saved as waiting for the society's
- * SPC, who chooses the UN SDGs. The API checks who may add it and the numbers.
+ * SPC, who reviews its classification. Issue #275: a catalogue reference
+ * supplies the title and classification; Other sends a title and a
+ * description of at least 10 characters. The API checks all of this again.
  */
 export async function createActivity(
   societyId: string,
@@ -307,14 +311,19 @@ export async function createActivity(
 ): Promise<RecordFormResult> {
   const [, t] = await Promise.all([getDesktopViewer(), getT()]);
   const text = (name: string) => String(form.get(name) ?? "").trim();
+  const catalogueRef = text("catalogueRef");
+  if (!catalogueRef) return { error: t("act.f.chooseActivity") };
   const body: Record<string, string | number> = {
     year: Number(form.get("year")),
     month: Number(form.get("month")),
-    name: text("name"),
-    description: text("description"),
-    sector: text("sector"),
-    dimension: text("dimension"),
+    catalogueRef,
   };
+  if (catalogueRef === OTHER_ACTIVITY_REF) {
+    if (text("name").length < 3) return { error: t("act.f.otherTitleShort") };
+    if (text("description").length < 10) return { error: t("act.f.otherDescriptionShort") };
+    body.name = text("name");
+  }
+  if (text("description")) body.description = text("description");
   const cost = text("allocatedCost").replaceAll(",", "");
   if (!/^\d+(\.\d{1,2})?$/.test(cost)) return { error: t("act.f.costInvalid") };
   body.allocatedCost = Number(cost);

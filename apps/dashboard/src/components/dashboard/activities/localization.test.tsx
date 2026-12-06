@@ -157,21 +157,20 @@ describe.each(["si", "ta"] as const)("activities and work plans in %s", (locale)
 
   it("labels every field of the new activity form", () => {
     const { container } = inLocale(locale, <ActivityForm action={vi.fn(async () => ({}))} societyId={plan.societyId} spcName="S. Karunaratne" years={[2027]} />);
-    for (const label of ["act.f.name", "act.f.year", "act.f.month", "act.col.sector", "act.f.cost", "act.f.hours", "act.f.partners"] as const) {
+    for (const label of ["act.f.year", "act.f.month", "act.f.cost", "act.f.hours", "act.f.partners"] as const) {
       expect(screen.getByLabelText(new RegExp(t(label).replace(/[()]/g, "\\$&")))).toBeInTheDocument();
     }
-    expect(screen.getByRole("group", { name: new RegExp(t("act.f.dimension")) })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: t("dimension.SOCIAL") })).toBeChecked();
-    // Month and sector choices are translated, but submit the stored values.
+    // Issue #275: one searchable Activity Name replaces the name, sector and dimension fields.
+    expect(screen.getByRole("combobox", { name: new RegExp(t("act.f.activity")) })).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    // Month choices are translated, but submit the stored values.
     const month = screen.getByLabelText(new RegExp(t("act.f.month"))) as HTMLSelectElement;
     expect(within(month).getAllByRole("option")).toHaveLength(12);
     expect(month.options[0]!.value).toBe("1");
-    const sector = screen.getByLabelText(new RegExp(t("act.col.sector"))) as HTMLSelectElement;
-    expect(sector.options[0]!.value).toBe("Community education");
-    expect(sector.options[0]!.textContent).toBe(`1 · ${t("sector.1")}`);
     expect(screen.getByText("S. Karunaratne (SPC)")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: t("act.f.send") })).toBeInTheDocument();
-    expectNoEnglish(container, ["Details and Sector", "Female Participants", "Members and volunteers", "This goes to", "Cancel", "January"]);
+    // "This goes to …" changed for #275 and awaits the #108 translation pass.
+    expectNoEnglish(container, ["Details and Sector", "Female Participants", "Members and volunteers", "Cancel", "January"]);
   });
 
   it("explains the approval rule and lets the SPC choose goals", async () => {

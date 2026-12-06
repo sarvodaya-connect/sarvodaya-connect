@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/activity_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_api.dart';
+import 'package:sarvodaya_connect_mobile/src/society_record/society_record_models.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 import 'package:sarvodaya_connect_mobile/src/theme/app_theme.dart';
@@ -98,7 +99,15 @@ void main() {
 
         // Required details are checked before moving on.
         await _tap(tester, find.text('Next: Participants'));
-        expect(find.text('Enter the activity name.'), findsOneWidget);
+        expect(
+          find.text('Choose an activity from the list, or choose Other.'),
+          findsOneWidget,
+        );
+        // Issue #275: Other needs a title and a description.
+        await _tap(tester, find.byIcon(Icons.search));
+        await tester.enterText(find.byType(TextField), 'coir rope');
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text('Other: not in the list'));
 
         final fields = find.byType(TextField);
         await tester.enterText(fields.at(0), 'Coir rope training');
@@ -182,7 +191,7 @@ void main() {
         await _tap(tester, find.widgetWithText(FilledButton, 'Approve'));
         expect(
           find.text('Choose at least one UN SDG to approve.'),
-          findsOneWidget,
+          findsWidgets,
         );
 
         await _tap(tester, find.bySemanticsLabel('SDG 4: Quality Education'));
@@ -216,7 +225,10 @@ void main() {
         );
         expect(camp.sdgs, [4, 16]);
         expect(
-          () => store.societyRecords.approveActivity(camp.id, [4]),
+          () => store.societyRecords.approveActivity(
+            camp.id,
+            const ActivityApproval(sdgs: [4]),
+          ),
           throwsA(isA<SocietyRecordException>()),
         );
       },

@@ -1,3 +1,4 @@
+import { awaitingInEnglish } from "./awaiting-translation";
 import type { MessageKey } from "./en";
 
 /** DRAFT, not yet reviewed by a Tamil speaker. See docs/localization.md. */
@@ -1167,7 +1168,6 @@ export const ta: Record<MessageKey, string> = {
   "act.f.month": "மாதம்",
   "act.f.dates": "தேதிகள் (விருப்பத்தேர்வு)",
   "act.f.datesExample": "செப். 12–14",
-  "act.f.sectorHint": "சர்வோதயத்தின் 10 துறைகளில் ஒன்று.",
   "act.f.dimension": "பரிமாணம்",
   "act.f.step2": "2 · பங்கேற்பாளர்களும் பயனாளிகளும்",
   "act.f.step2Hint": "உங்களால் இயன்ற சரியான எண்ணிக்கையைப் பயன்படுத்துங்கள் — SPC அங்கீகரிக்கும் வரை அதை மாற்றலாம்.",
@@ -1186,7 +1186,6 @@ export const ta: Record<MessageKey, string> = {
   "act.f.hours": "தன்னார்வ மணிநேரம் (விருப்பத்தேர்வு)",
   "act.f.partners": "கூட்டாளர்கள் (விருப்பத்தேர்வு)",
   "act.f.resources": "தேவையான வளங்கள் (விருப்பத்தேர்வு)",
-  "act.f.goesTo": "இது {spc} க்குச் செல்லும். அவர் ஐ.நா. SDG களைத் தேர்ந்தெடுத்து அதை அங்கீகரிப்பார். அதுவரை வேலைத் திட்டத்தில் “SPC க்காகக் காத்திருக்கிறது” எனக் காட்டப்படும்.",
   "act.f.theSpc": "சங்கத்தின் SPC",
   "act.f.send": "SPC க்கு அனுப்பு",
   "act.f.costInvalid": "ஒதுக்கப்பட்ட செலவை LKR இல் எண்களை மட்டும் பயன்படுத்தி உள்ளிடுங்கள், எடுத்துக்காட்டாக 55000.",
@@ -1254,7 +1253,6 @@ export const ta: Record<MessageKey, string> = {
   "act.r.eyebrowChoose": "2 · நீங்கள் தேர்ந்தெடுப்பவை",
   "act.r.sdgs": "ஐ.நா. SDG கள்",
   "act.r.editable": "திருத்தக்கூடியது",
-  "act.r.chooseHint": "இந்தச் செயல்பாடு நோக்கிச் செயல்படும் ஒவ்வொரு இலக்கையும் தேர்ந்தெடுங்கள். சங்க அலுவலர்கள் SDG களைத் தேர்ந்தெடுப்பதில்லை.",
   "act.r.approveFailed": "அங்கீகாரத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
   "act.r.sendBackFailed": "செயல்பாட்டைத் திருப்பி அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள்.",
   "act.s.chosen": "தேர்ந்தெடுக்கப்பட்டவை ({count})",
@@ -1678,4 +1676,6 @@ export const ta: Record<MessageKey, string> = {
   "al.action.INCIDENT_REMINDER_SENT": "மதிப்பீட்டு நினைவூட்டல்",
   "al.action.INCIDENT_REPORT_CREATED": "நிலைமை அறிக்கை",
   "al.action.INCIDENT_CLOSED": "சம்பவம் மூடப்பட்டது",
+  // Issue #275: English until the #108 translation pass.
+  ...awaitingInEnglish,
 };

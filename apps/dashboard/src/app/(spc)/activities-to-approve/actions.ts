@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { ActivityApprovalInput } from "@sarvodaya-connect/api-contracts";
 import { redirect } from "next/navigation";
 
 import { getT } from "@/i18n/server";
 import { asSpc } from "@/lib/activities-api";
 import { getSpcViewer } from "@/lib/current-viewer";
-import { platformApi } from "@/lib/platform-api";
+import { PlatformApiError, platformApi } from "@/lib/platform-api";
 
 function withSpc(init: RequestInit): RequestInit {
   const demo = asSpc();
@@ -14,17 +15,26 @@ function withSpc(init: RequestInit): RequestInit {
 }
 
 /**
- * V5 SP07: the SPC approves with the UN SDGs they chose. The API checks that
- * the SPC is assigned to the society, needs at least one goal and refuses a
- * second decision.
+ * V5 SP07: the SPC approves. Issue #275: for a catalogue activity the lists
+ * only add to what was applied; for Other they are the SPC's classification.
+ * The API checks the SPC is assigned, enforces those rules and refuses a
+ * second decision or an activity changed since it was read.
  */
-export async function approveActivity(id: string, sdgs: number[]): Promise<{ error?: string }> {
+export async function approveActivity(id: string, version: string | undefined, input: ActivityApprovalInput): Promise<{ error?: string; reload?: boolean }> {
   const [, t] = await Promise.all([getSpcViewer(), getT()]);
-  if (sdgs.length === 0) return { error: t("act.r.chooseOne") };
+  const body: ActivityApprovalInput = {
+    ...(version ? { reviewedVersion: version } : {}),
+    ...(input.dimensions?.length ? { dimensions: input.dimensions } : {}),
+    ...(input.categories?.length ? { categories: input.categories } : {}),
+    ...(input.sdgs?.length ? { sdgs: input.sdgs } : {}),
+  };
   try {
-    await platformApi(`/activities/${id}/approve`, withSpc({ method: "POST", body: JSON.stringify({ sdgs }) }));
+    await platformApi(`/activities/${id}/approve`, withSpc({ method: "POST", body: JSON.stringify(body) }));
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("act.r.approveFailed") };
+    return {
+      error: error instanceof Error ? error.message : t("act.r.approveFailed"),
+      reload: error instanceof PlatformApiError && error.status === 409,
+    };
   }
   revalidatePath("/activities-to-approve", "layout");
   redirect(`/activities-to-approve?approved=${id}`);

@@ -1,5 +1,6 @@
-import type { ActivityDimension, ActivityQueueItem, WorkPlanActivity } from "@sarvodaya-connect/api-contracts";
+import type { ActivityCategory, ActivityDimension, ActivityQueueItem, WorkPlanActivity } from "@sarvodaya-connect/api-contracts";
 
+import { SPC_CATEGORY_CODES } from "@/lib/activity-catalogue";
 import { MONTH_NAMES } from "@/lib/activity-format";
 import { SARVODAYA_SECTORS } from "@/lib/v5-constants";
 
@@ -36,6 +37,26 @@ export function sectorOption(t: Translator, sector: string) {
 }
 
 export const dimensionName = (t: Translator, dimension: ActivityDimension) => t(`dimension.${dimension}` as MessageKey);
+
+/** A sector code ("ENVIRONMENT") in the reader's language. */
+export function categoryName(t: Translator, code: ActivityCategory | string) {
+  const index = (SPC_CATEGORY_CODES as readonly string[]).indexOf(code);
+  return index < 0 ? code : t(`sector.${index + 1}` as MessageKey);
+}
+
+/**
+ * Issue #275: an activity's sectors for reading. The SPC's final list once
+ * approved, otherwise what the catalogue applied, otherwise the sector an
+ * older activity was recorded with.
+ */
+export function activitySectors(
+  t: Translator,
+  activity: Pick<WorkPlanActivity, "sector" | "classification" | "applied">,
+): string | undefined {
+  const codes = activity.classification?.categories.length ? activity.classification.categories : activity.applied?.categories;
+  if (codes?.length) return codes.map((code) => categoryName(t, code)).join(", ");
+  return activity.sector ? sectorName(t, activity.sector) : undefined;
+}
 
 /** A UN SDG's title in the reader's language. */
 export const sdgTitle = (t: Translator, sdg: number) => (sdg >= 1 && sdg <= 17 ? t(`sdg.${sdg}` as MessageKey) : t("prog.sdgNumber", { number: sdg }));
