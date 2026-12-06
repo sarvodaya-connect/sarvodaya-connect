@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/economy/member_business_api.dart';
@@ -47,6 +49,13 @@ class _FakeApi implements MemberBusinessApi {
   final List<MemberBusiness> rows;
   final bool canManage;
   SocietyRecordException? failUpdate;
+
+  /// The next detail request fails with this, once.
+  SocietyRecordException? failDetail;
+
+  /// While set, reveals and updates wait for these.
+  Completer<String>? revealGate;
+  Completer<void>? updateGate;
   MemberBusinessInput? created;
   Map<String, dynamic>? changes;
   int reveals = 0;
@@ -56,8 +65,14 @@ class _FakeApi implements MemberBusinessApi {
       MemberBusinessList(businesses: List.of(rows), canManage: canManage);
 
   @override
-  Future<MemberBusiness> detail(String businessId) async =>
-      rows.firstWhere((r) => r.id == businessId);
+  Future<MemberBusiness> detail(String businessId) async {
+    final failure = failDetail;
+    if (failure != null) {
+      failDetail = null;
+      throw failure;
+    }
+    return rows.firstWhere((r) => r.id == businessId);
+  }
 
   @override
   Future<MemberBusiness> create(
@@ -82,6 +97,7 @@ class _FakeApi implements MemberBusinessApi {
     Map<String, dynamic> changes,
   ) async {
     this.changes = changes;
+    await updateGate?.future;
     final failure = failUpdate;
     if (failure != null) {
       failUpdate = null;
@@ -101,7 +117,8 @@ class _FakeApi implements MemberBusinessApi {
   @override
   Future<String> revealNic(String businessId) async {
     reveals++;
-    return '851234567V';
+    final gate = revealGate;
+    return gate == null ? '851234567V' : gate.future;
   }
 }
 
@@ -450,6 +467,181 @@ void main() {
     // The retry carries the latest version and keeps the typed name.
     expect(api.changes!['version'], 4);
     expect(api.changes!['name'], 'A new name');
+  });
+
+  testWidgets('a stale edit takes the latest values for untouched fields', (
+    tester,
+  ) async {
+    // Someone else closed the business while the officer renamed it.
+    final api = _FakeApi(
+      businesses: [_business(version: 4, status: 'CLOSED')],
+      failUpdate: const SocietyRecordException('Stale', status: 409),
+    );
+    await _pump(
+      tester,
+      MemberBusinessFormScreen(
+        api: api,
+        societyId: 'soc-1',
+        business: _business(version: 3),
+      ),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('memberBusinessForm.name')),
+      'A new name',
+    );
+    await _tap(tester, find.byKey(const ValueKey('memberBusinessForm.save')));
+    await _tap(tester, find.byKey(const ValueKey('memberBusinessForm.reload')));
+    await _tap(tester, find.byKey(const ValueKey('memberBusinessForm.save')));
+    // Only the name and the latest version: the status stays CLOSED.
+    expect(api.changes, {'name': 'A new name', 'version': 4});
+  });
+
+  testWidgets('a Reload that fails says so and can be tried again', (
+    tester,
+  ) async {
+    final api = _FakeApi(
+      businesses: [_business(version: 4)],
+      failUpdate: const SocietyRecordException('Stale', status: 409),
+    );
+    await _pump(
+      tester,
+      MemberBusinessFormScreen(
+        api: api,
+        societyId: 'soc-1',
+        business: _business(version: 3),
+      ),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('memberBusinessForm.name')),
+      'A new name',
+    );
+    await _tap(tester, find.byKey(const ValueKey('memberBusinessForm.save')));
+    api.failDetail = const SocietyRecordException(
+      'Fictional server trouble',
+      status: 500,
+    );
+    await _tap(tester, find.byKey(const ValueKey('memberBusinessForm.reload')));
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('Someone else changed this'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('memberBusinessForm.reload')),
+      findsOneWidget,
+    );
+    expect(find.text('A new name'), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('memberBusinessForm.reload')));
+    expect(
+      find.byKey(const ValueKey('memberBusinessForm.reload')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the form cannot be changed while a save is on its way', (
+    tester,
+  ) async {
+    final api = _FakeApi(businesses: [_business()])..updateGate = Completer();
+    await _pump(
+      tester,
+      MemberBusinessFormScreen(
+        api: api,
+        societyId: 'soc-1',
+        business: _business(),
+      ),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('memberBusinessForm.name')),
+      'A new name',
+    );
+    await tester.tap(find.byKey(const ValueKey('memberBusinessForm.save')));
+    await tester.pump();
+    final name = tester.widget<TextField>(
+      find.byKey(const ValueKey('memberBusinessForm.name')),
+    );
+    expect(name.enabled, isFalse);
+    final chip = tester.widget<ChoiceChip>(
+      find.byKey(const ValueKey('memberBusinessForm.status.CLOSED')),
+    );
+    expect(chip.onSelected, isNull);
+    api.updateGate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a NIC still on its way when the app is left is not shown on '
+      'return', (tester) async {
+    final api = _FakeApi(businesses: [_business()])..revealGate = Completer();
+    await _pump(
+      tester,
+      MemberBusinessDetailScreen(api: api, businessId: 'mb-1', canManage: true),
+    );
+    await _tap(tester, find.byKey(const ValueKey('memberBusiness.nic')));
+    // Away and back while the reveal is still on its way...
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    // ...then it arrives: it was asked for before leaving, so it is dropped.
+    api.revealGate!.complete('851234567V');
+    await tester.pumpAndSettle();
+    expect(find.text('851234567V'), findsNothing);
+    expect(find.text('••••567V · Show'), findsOneWidget);
+  });
+
+  for (final (label, change) in [
+    ('a description', 'description'),
+    ('a status other than Operating', 'status'),
+  ]) {
+    testWidgets('a new form with only $label asks before leaving', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MemberBusinessFormScreen(
+                  api: _FakeApi(),
+                  societyId: 'soc-1',
+                ),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await _tap(tester, find.text('open'));
+      if (change == 'description') {
+        await tester.enterText(
+          find.byKey(const ValueKey('memberBusinessForm.description')),
+          'Fictional note',
+        );
+      } else {
+        await _tap(
+          tester,
+          find.byKey(const ValueKey('memberBusinessForm.status.SEASONAL')),
+        );
+      }
+      await tester.pump();
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+  }
+
+  test('each society\'s demo businesses have their own ids', () async {
+    const officer = AuthenticatedUser(
+      id: 'so',
+      displayName: 'Fictional Officer',
+      roles: [UserRole.societyOfficer],
+      societyIds: ['soc-a', 'soc-b'],
+    );
+    final api = DemoMemberBusinessApi(user: () => officer, clock: () => _now);
+    final a = await api.list('soc-a');
+    final b = await api.list('soc-b');
+    final aIds = a.businesses.map((x) => x.id).toSet();
+    expect(b.businesses.map((x) => x.id).toSet().intersection(aIds), isEmpty);
+    final opened = await api.detail(b.businesses.first.id);
+    expect(opened.societyId, 'soc-b');
   });
 
   testWidgets('leaving with unsaved changes asks first', (tester) async {

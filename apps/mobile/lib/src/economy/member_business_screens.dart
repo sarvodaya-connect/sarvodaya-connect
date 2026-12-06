@@ -578,6 +578,10 @@ class _NicRevealState extends State<_NicReveal> with WidgetsBindingObserver {
   Timer? _timer;
   bool _busy = false;
 
+  /// Moved on whenever the NIC is hidden by leaving the app, so a reveal
+  /// that was still on its way then is dropped, never shown on return.
+  var _generation = 0;
+
   @override
   void initState() {
     super.initState();
@@ -594,6 +598,8 @@ class _NicRevealState extends State<_NicReveal> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed && mounted) {
+      _generation++;
+      _timer?.cancel();
       setState(() => _nic = null);
     }
   }
@@ -605,9 +611,11 @@ class _NicRevealState extends State<_NicReveal> with WidgetsBindingObserver {
       return;
     }
     setState(() => _busy = true);
+    final generation = _generation;
     try {
       final nic = await widget.reveal();
-      if (!mounted) return;
+      // Hidden by going to the background meanwhile: a new tap is needed.
+      if (!mounted || generation != _generation) return;
       setState(() => _nic = nic);
       _timer = Timer(const Duration(seconds: 30), () {
         if (mounted) setState(() => _nic = null);
@@ -1075,7 +1083,9 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
       return _name.text.isNotEmpty ||
           _member.text.isNotEmpty ||
           _nic.text.isNotEmpty ||
-          _industry != null;
+          _industry != null ||
+          _description.text.isNotEmpty ||
+          _status != 'OPERATING';
     }
     if (_industry == null) return true;
     final changes = _input.changesFrom(b)..remove('version');
@@ -1113,11 +1123,46 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
     }
   }
 
-  /// After a 409: the latest saved version; the officer's typing stays.
+  /// After a 409: the latest saved version. Fields the officer changed keep
+  /// their typing; the others take the latest values, so a retry never
+  /// sends back an older value and undoes someone else's edit.
   Future<void> _reloadLatest() async {
-    final latest = await widget.api.detail(widget.business!.id);
+    final before = _before;
+    if (before == null || _saving) return;
+    final changed = _input.changesFrom(before).keys.toSet()
+      ..remove('version')
+      ..remove('memberNic');
+    final MemberBusiness latest;
+    try {
+      latest = await widget.api.detail(before.id);
+    } on SocietyRecordException catch (error) {
+      // The conflict and Reload stay, with what went wrong this time.
+      if (mounted) setState(() => _error = context.l10n.recordError(error));
+      return;
+    }
     if (!mounted) return;
+    void rebase(TextEditingController field, String key, String? value) {
+      if (!changed.contains(key)) field.text = value ?? '';
+    }
+
     setState(() {
+      rebase(_name, 'name', latest.name);
+      rebase(_member, 'memberName', latest.memberName);
+      rebase(_otherIndustry, 'otherIndustry', latest.otherIndustry);
+      rebase(_description, 'description', latest.description);
+      if (!changed.contains('status')) _status = latest.status;
+      if (!changed.contains('industry')) {
+        // Products belong to an industry: the officer's product choice stays
+        // only while the industry is still the one they chose them for.
+        final sameIndustry = latest.industry == _industry;
+        _industry = latest.industry;
+        if (!sameIndustry ||
+            !(changed.contains('products') ||
+                changed.contains('otherProduct'))) {
+          _products = [...latest.products];
+          _otherProduct = latest.otherProduct;
+        }
+      }
       _before = latest;
       _stale = false;
       _error = null;
@@ -1131,6 +1176,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
   }
 
   Future<void> _chooseIndustry() async {
+    if (_saving) return;
     final code = await showIndustryPicker(context, selected: _industry);
     if (code == null || !mounted) return;
     setState(() {
@@ -1145,7 +1191,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
 
   Future<void> _chooseProducts() async {
     final industry = _industry;
-    if (industry == null) return;
+    if (industry == null || _saving) return;
     final choice = await Navigator.of(context).push<ProductChoice>(
       MaterialPageRoute(
         builder: (_) => ProductPickerScreen(
@@ -1261,7 +1307,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                   alignment: Alignment.centerLeft,
                   child: TextButton(
                     key: const ValueKey('memberBusinessForm.reload'),
-                    onPressed: _reloadLatest,
+                    onPressed: _saving ? null : _reloadLatest,
                     child: const Text(MemberBusinessText.reload),
                   ),
                 ),
@@ -1270,6 +1316,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
             _label(MemberBusinessText.businessName, required: true),
             TextField(
               key: const ValueKey('memberBusinessForm.name'),
+              enabled: !_saving,
               controller: _name,
               maxLength: maxBusinessName,
               decoration: InputDecoration(
@@ -1281,6 +1328,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
             _label(MemberBusinessText.memberWho, required: true),
             TextField(
               key: const ValueKey('memberBusinessForm.member'),
+              enabled: !_saving,
               controller: _member,
               maxLength: 150,
               decoration: InputDecoration(
@@ -1293,6 +1341,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
             const SizedBox(height: 10),
             TextField(
               key: const ValueKey('memberBusinessForm.nic'),
+              enabled: !_saving,
               controller: _nic,
               maxLength: 12,
               textCapitalization: TextCapitalization.characters,
@@ -1321,7 +1370,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
               text: _industry == null
                   ? MemberBusinessText.chooseIndustry
                   : l.industryName(_industry!),
-              onTap: _chooseIndustry,
+              onTap: _saving ? null : _chooseIndustry,
               error: _tried ? _industryError : null,
             ),
             if (_industry == 'OTHER') ...[
@@ -1329,6 +1378,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
               _label(MemberBusinessText.describeIndustry, required: true),
               TextField(
                 key: const ValueKey('memberBusinessForm.otherIndustry'),
+                enabled: !_saving,
                 controller: _otherIndustry,
                 maxLength: maxOtherText,
                 maxLines: 2,
@@ -1365,7 +1415,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                   : productNames.isEmpty
                   ? MemberBusinessText.addProducts
                   : productNames.join(', '),
-              onTap: _industry == null ? null : _chooseProducts,
+              onTap: _industry == null || _saving ? null : _chooseProducts,
             ),
             const SizedBox(height: 4),
             const Text(
@@ -1376,6 +1426,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
             _label(MemberBusinessText.shortDescription, optional: true),
             TextField(
               key: const ValueKey('memberBusinessForm.description'),
+              enabled: !_saving,
               controller: _description,
               maxLength: maxBusinessDescription,
               maxLines: 3,
@@ -1391,7 +1442,10 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                     key: ValueKey('memberBusinessForm.status.$status'),
                     label: Text(l.statusName(status)),
                     selected: _status == status,
-                    onSelected: (_) => setState(() => _status = status),
+                    // Nothing changes while a save is on its way.
+                    onSelected: _saving
+                        ? null
+                        : (_) => setState(() => _status = status),
                   ),
               ],
             ),

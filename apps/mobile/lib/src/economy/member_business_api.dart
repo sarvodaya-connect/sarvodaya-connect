@@ -269,11 +269,13 @@ class DemoMemberBusinessApi implements MemberBusinessApi {
   List<MemberBusiness> _rows(String societyId) =>
       _bySociety.putIfAbsent(societyId, () {
         final now = clock();
-        _nics['demo-mb-1'] = '198012345678';
-        _nics['demo-mb-2'] = '851234567V';
+        // Each society's sample businesses have their own ids, so opening
+        // one never finds another society's row.
+        _nics['demo-mb-1-$societyId'] = '198012345678';
+        _nics['demo-mb-2-$societyId'] = '851234567V';
         return [
           MemberBusiness(
-            id: 'demo-mb-1',
+            id: 'demo-mb-1-$societyId',
             societyId: societyId,
             name: 'Kamala’s coir mats',
             memberName: 'K. Sample',
@@ -287,7 +289,7 @@ class DemoMemberBusinessApi implements MemberBusinessApi {
             updatedBy: 'N. Sample',
           ),
           MemberBusiness(
-            id: 'demo-mb-2',
+            id: 'demo-mb-2-$societyId',
             societyId: societyId,
             name: 'Sunil’s paddy seedlings',
             memberName: 'S. Sample',
