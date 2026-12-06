@@ -22,6 +22,10 @@ class CapturedLocation {
   final double longitude;
   final double accuracyMeters;
 
+  /// The accuracy the API accepts (issue #271, #279): 0.1 m to 5,000 m.
+  bool get withinAcceptedAccuracy =>
+      accuracyMeters >= 0.1 && accuracyMeters <= 5000;
+
   Map<String, Object> toJson() => {
     'latitude': latitude,
     'longitude': longitude,

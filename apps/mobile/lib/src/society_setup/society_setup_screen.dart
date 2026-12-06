@@ -203,6 +203,12 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
     try {
       final location = await _store.location.capture();
       if (!mounted) return;
+      // The API accepts 0.1–5,000 m. A reading outside that is not sent:
+      // it counts as a capture that failed, so the officer can try again.
+      if (!location.withinAcceptedAccuracy) {
+        setState(() => _place = _Place.failed);
+        return;
+      }
       setState(() {
         _location = location;
         _place = _Place.captured;
@@ -243,6 +249,20 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
       store.finishSocietySetup();
     } on SetupException catch (error) {
       if (!mounted) return;
+      // A 400 is either the S number (the assignment changed) or the location
+      // the server would not accept. Check the S number again to tell which.
+      if (error.mismatch && withLocation && await _stillMatches(store, code)) {
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _location = null;
+          _place = _Place.explain;
+          _error = context.l10n.setupLocationRejected;
+        });
+        _save();
+        return;
+      }
+      if (!mounted) return;
       setState(() {
         _busy = false;
         _error = _problem(error);
@@ -253,6 +273,16 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
           _mismatch = true;
         }
       });
+    }
+  }
+
+  /// Whether the verified S number still matches the assigned society.
+  Future<bool> _stillMatches(DemoStore store, String code) async {
+    try {
+      await store.societySetup.verify(widget.societyId, code);
+      return true;
+    } on SetupException {
+      return false;
     }
   }
 

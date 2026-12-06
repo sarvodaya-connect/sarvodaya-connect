@@ -73,4 +73,5 @@ const awaitingTranslation = <String>{
   'setupServiceOffBody',
   'setupFailedTitle',
   'setupFailedBody',
+  'setupLocationRejected',
 };

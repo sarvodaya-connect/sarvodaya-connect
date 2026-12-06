@@ -4533,5 +4533,6 @@
   "setupServiceOffTitle": "Location Is Turned Off on This Phone",
   "setupServiceOffBody": "Turn on location in your phone’s settings and try again, or continue without it.",
   "setupFailedTitle": "Couldn’t Find Your Location",
-  "setupFailedBody": "Move to an open place, away from tall buildings, and try again. Or continue without it."
+  "setupFailedBody": "Move to an open place, away from tall buildings, and try again. Or continue without it.",
+  "setupLocationRejected": "This location couldn’t be saved because it isn’t accurate enough. Find it again in an open place, or continue without it."
 }

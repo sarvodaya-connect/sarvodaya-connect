@@ -20,7 +20,11 @@ class _ScriptedLocation implements LocationService {
   _ScriptedLocation({
     this.access = const [LocationAccess.granted],
     this.captures = const [true],
+    this.accuracy = 11.6,
   });
+
+  /// The reading's accuracy in metres.
+  final double accuracy;
 
   /// Answers to check/request, one per call; the last repeats.
   final List<LocationAccess> access;
@@ -47,10 +51,10 @@ class _ScriptedLocation implements LocationService {
   Future<CapturedLocation> capture() async {
     final ok = captures[(_captures++).clamp(0, captures.length - 1)];
     if (!ok) throw const LocationCaptureException(timedOut: true);
-    return const CapturedLocation(
+    return CapturedLocation(
       latitude: 7.48631,
       longitude: 80.36472,
-      accuracyMeters: 11.6,
+      accuracyMeters: accuracy,
     );
   }
 
@@ -61,12 +65,53 @@ class _ScriptedLocation implements LocationService {
   }
 }
 
-DemoStore _store({LocationService? location, MemoryDraftStorage? drafts}) {
+/// The demo API, except that finishing is refused as the server would:
+/// [rejectLocation] refuses the location (400, validation); [mismatch] says the
+/// S number no longer matches on finishing (400) and on checking again.
+class _RefusingSetupApi extends DemoSocietySetupApi {
+  _RefusingSetupApi({this.rejectLocation = false, this.mismatch = false})
+    : super(clock: () => demoNow);
+
+  final bool rejectLocation;
+  bool mismatch;
+  var completions = 0;
+
+  @override
+  Future<void> verify(String societyId, String societyCode) async {
+    if (mismatch && completions > 0) {
+      throw const SetupException('S number does not match', status: 400);
+    }
+    return super.verify(societyId, societyCode);
+  }
+
+  @override
+  Future<DateTime> complete(
+    String societyId,
+    String societyCode, {
+    CapturedLocation? location,
+  }) async {
+    completions++;
+    if (mismatch) {
+      throw const SetupException('S number does not match', status: 400);
+    }
+    if (rejectLocation && location != null) {
+      throw const SetupException('Request validation failed', status: 400);
+    }
+    return super.complete(societyId, societyCode, location: location);
+  }
+}
+
+DemoStore _store({
+  LocationService? location,
+  MemoryDraftStorage? drafts,
+  SocietySetupApi? api,
+}) {
   return DemoStore(
     loadDelay: Duration.zero,
     clock: () => demoNow,
     showSplash: false,
     languageChosen: true,
+    societySetupApi: api,
     locationService: location,
     draftStorage: drafts,
   )..setDemoOptions(firstSignInSetup: true);
@@ -305,6 +350,58 @@ void main() {
       await store.drafts.read(DraftKind.societySetup, 'society-pahala-kosgama'),
       isNull,
     );
+  });
+
+  testWidgets('a location the server refuses keeps the officer on the '
+      'location step', (tester) async {
+    final api = _RefusingSetupApi(rejectLocation: true);
+    final store = await pumpApp(
+      tester,
+      store: _store(location: _ScriptedLocation(), api: api),
+    );
+    await _signIn(tester);
+    await _confirmAndVerify(tester);
+    await _tap(tester, find.text('Allow Location'));
+    await _tap(tester, find.text('Use This Location'));
+
+    expect(find.text('STEP 3 OF 3'), findsOneWidget);
+    expect(find.textContaining('isn’t accurate enough'), findsOneWidget);
+    expect(find.textContaining('does not match'), findsNothing);
+    expect(find.text('Record Where Your Society Is'), findsOneWidget);
+    await _tap(tester, find.text('Continue Without Location'));
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(store.societySetupPending, isFalse);
+  });
+
+  testWidgets('an S number that no longer matches goes back to step 2', (
+    tester,
+  ) async {
+    final api = _RefusingSetupApi(mismatch: true);
+    await pumpApp(
+      tester,
+      store: _store(location: _ScriptedLocation(), api: api),
+    );
+    await _signIn(tester);
+    await _confirmAndVerify(tester);
+    await _tap(tester, find.text('Allow Location'));
+    await _tap(tester, find.text('Use This Location'));
+    expect(find.text('STEP 2 OF 3'), findsOneWidget);
+    expect(find.textContaining('does not match'), findsOneWidget);
+  });
+
+  testWidgets('a reading outside the accepted accuracy is not sent', (
+    tester,
+  ) async {
+    final store = await pumpApp(
+      tester,
+      store: _store(location: _ScriptedLocation(accuracy: 25000)),
+    );
+    await _signIn(tester);
+    await _confirmAndVerify(tester);
+    await _tap(tester, find.text('Allow Location'));
+    expect(find.text('Couldn’t Find Your Location'), findsOneWidget);
+    await _tap(tester, find.text('Continue Without Location'));
+    expect(_api(store).savedLocation, isNull);
   });
 
   testWidgets('another role goes straight to Home', (tester) async {
