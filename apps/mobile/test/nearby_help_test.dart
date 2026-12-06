@@ -71,6 +71,7 @@ class _FakeNearby implements NearbyHelpApi {
   final AffectedContact? contact;
   final IncidentException? nearbyError;
   bool offline = false;
+  bool loseOfferResponse = false;
   IncidentException? helpError;
   final sentIds = <String>[];
   final sent = <HelpOfferInput>[];
@@ -115,6 +116,9 @@ class _FakeNearby implements NearbyHelpApi {
       offeredAt: demoNow,
     );
     _offers.insert(0, offer);
+    if (loseOfferResponse) {
+      throw const IncidentException('The server did not answer', offline: true);
+    }
     return offer;
   }
 }
@@ -333,6 +337,69 @@ void main() {
     expect(find.text('Offer Sent'), findsOneWidget);
     expect(api.sentIds, hasLength(2));
     expect(api.sentIds.toSet(), hasLength(1));
+  });
+
+  testWidgets('closing an unconfirmed offer refreshes the recorded offers', (
+    tester,
+  ) async {
+    final api = _FakeNearby()..loseOfferResponse = true;
+    await _pump(tester, const HowCanIHelpScreen(incidentId: '01'), api);
+    expect(find.text('YOUR OFFERS'), findsNothing);
+
+    await _tap(tester, find.text('Offer This'));
+    await _tap(tester, find.text('Send Offer'));
+    expect(find.text('Offer Not Confirmed'), findsOneWidget);
+    await _tap(tester, find.byTooltip('Close'));
+
+    expect(api.sentIds, hasLength(1));
+    expect(find.text('YOUR OFFERS'), findsOneWidget);
+    expect(find.textContaining('Answers HQ’s request'), findsOneWidget);
+  });
+
+  testWidgets('invalid quantities stay in the form and blank is optional', (
+    tester,
+  ) async {
+    final api = _FakeNearby();
+    await _pump(tester, const HowCanIHelpScreen(incidentId: '01'), api);
+    await _tap(tester, find.text('Offer This'));
+    final field = find.widgetWithText(TextField, 'How many? (optional)');
+
+    for (final value in ['0', '1.5', '-2', '1000001']) {
+      await tester.enterText(field, value);
+      await _tap(tester, find.text('Send Offer'));
+      expect(
+        find.text('Enter a whole number from 1 to 1,000,000.'),
+        findsOneWidget,
+      );
+      expect(tester.widget<TextField>(field).controller!.text, value);
+      expect(api.sentIds, isEmpty);
+    }
+
+    await tester.enterText(field, '');
+    await _tap(tester, find.text('Send Offer'));
+    expect(find.text('Offer Sent'), findsOneWidget);
+    expect(api.sent.single.quantity, isNull);
+  });
+
+  test('demo offline blocks nearby reads and offer creation', () async {
+    final store = DemoStore(clock: () => demoNow, demo: true);
+    addTearDown(store.dispose);
+    final api = store.nearbyHelp;
+    final incidentId = (await api.nearby()).incidents.first.incident.id;
+    final offlineError = throwsA(
+      isA<IncidentException>().having((e) => e.offline, 'offline', true),
+    );
+    const offer = HelpOfferInput(clientMutationId: 'm1', need: 'CLOTHING');
+
+    store.setDemoOptions(offline: true);
+    await expectLater(api.nearby(), offlineError);
+    await expectLater(api.help(incidentId), offlineError);
+    await expectLater(api.offer(incidentId, offer), offlineError);
+
+    store.setDemoOptions(offline: false);
+    expect((await api.help(incidentId)).yourOffers, isEmpty);
+    await api.offer(incidentId, offer);
+    expect((await api.help(incidentId)).yourOffers, hasLength(1));
   });
 
   testWidgets('refresh clears contact details after access is lost', (

@@ -298,13 +298,13 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
   }
 
   Future<void> _offer({RequestedItem? request}) async {
-    final sent = await Navigator.of(context).push<HelpOffer>(
-      MaterialPageRoute(
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
         builder: (_) =>
             OfferHelpScreen(incidentId: widget.incidentId, request: request),
       ),
     );
-    if (sent != null && mounted) unawaited(_load());
+    if (mounted) await _load();
   }
 
   @override
@@ -611,6 +611,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
   bool _sending = false;
   String? _error;
   String? _needError;
+  String? _quantityError;
 
   @override
   void dispose() {
@@ -626,14 +627,25 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
       setState(() => _needError = 'Choose what kind of help you offer.');
       return;
     }
-    final quantity = int.tryParse(_quantity.text.trim());
+    final quantityText = _quantity.text.trim();
+    final quantity = int.tryParse(quantityText, radix: 10);
+    if (quantityText.isNotEmpty &&
+        (!RegExp(r'^[0-9]+$').hasMatch(quantityText) ||
+            quantity == null ||
+            quantity < 1 ||
+            quantity > _maxIncidentCount)) {
+      setState(
+        () => _quantityError = 'Enter a whole number from 1 to 1,000,000.',
+      );
+      return;
+    }
     final input =
         _pending ??
         HelpOfferInput(
           clientMutationId: newClientMutationId(),
           requestId: request?.id,
           need: request == null ? _need : null,
-          quantity: quantity != null && quantity > 0 ? quantity : null,
+          quantity: quantity,
           unit: request == null ? _unit.text : null,
           note: _note.text,
         );
@@ -642,6 +654,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
       _sending = true;
       _error = null;
       _needError = null;
+      _quantityError = null;
     });
     try {
       final offer = await DemoScope.read(context).nearbyHelp
@@ -650,7 +663,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(builder: (_) => OfferSentScreen(offer: offer)),
       );
-      if (mounted) Navigator.of(context).pop(offer);
+      if (mounted) Navigator.of(context).pop();
     } on IncidentException catch (error) {
       if (mounted) {
         setState(() {
@@ -735,9 +748,15 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
                   controller: _quantity,
                   enabled: canEdit,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  onChanged: (_) {
+                    if (_quantityError != null) {
+                      setState(() => _quantityError = null);
+                    }
+                  },
                   decoration: InputDecoration(
                     labelText: 'How many? (optional)',
+                    errorText: _quantityError,
+                    errorMaxLines: 2,
                     suffixText: request?.unit,
                   ),
                 ),

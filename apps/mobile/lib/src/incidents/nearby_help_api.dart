@@ -299,9 +299,10 @@ class HttpNearbyHelpApi implements NearbyHelpApi {
 /// Demonstration data: fictional incidents in the sample district. Offers
 /// are kept in memory for the session, so the confirmation can be shown.
 class DemoNearbyHelpApi implements NearbyHelpApi {
-  DemoNearbyHelpApi({required this.clock});
+  DemoNearbyHelpApi({required this.clock, required this.isOnline});
 
   final DateTime Function() clock;
+  final bool Function() isOnline;
   final _offers = <String, List<HelpOffer>>{};
   final _seen = <String, HelpOffer>{};
 
@@ -375,24 +376,37 @@ class DemoNearbyHelpApi implements NearbyHelpApi {
         ]
       : const [];
 
+  void _requireOnline() {
+    if (!isOnline()) {
+      throw const IncidentException(
+        'You’re offline. Try again when connected.',
+        offline: true,
+      );
+    }
+  }
+
   @override
-  Future<NearbyList> nearby() async => NearbyList(
-    society: _society,
-    incidents: [
-      for (final row in _rows.values)
-        NearbyIncident(
-          incident: row.incident,
-          location: row.pinned ? 'Canal Road, Sample North' : 'Sample Hills',
-          hasCoordinates: row.pinned,
-          concernsYourSociety: false,
-          requestedItems: _requested(row.incident.id).length,
-          yourOffers: _offers[row.incident.id]?.length ?? 0,
-        ),
-    ],
-  );
+  Future<NearbyList> nearby() async {
+    _requireOnline();
+    return NearbyList(
+      society: _society,
+      incidents: [
+        for (final row in _rows.values)
+          NearbyIncident(
+            incident: row.incident,
+            location: row.pinned ? 'Canal Road, Sample North' : 'Sample Hills',
+            hasCoordinates: row.pinned,
+            concernsYourSociety: false,
+            requestedItems: _requested(row.incident.id).length,
+            yourOffers: _offers[row.incident.id]?.length ?? 0,
+          ),
+      ],
+    );
+  }
 
   @override
   Future<HelpView> help(String incidentId) async {
+    _requireOnline();
     final row = _rows[incidentId];
     if (row == null) throw const IncidentException('Incident not found');
     return HelpView(
@@ -413,6 +427,7 @@ class DemoNearbyHelpApi implements NearbyHelpApi {
 
   @override
   Future<HelpOffer> offer(String incidentId, HelpOfferInput input) async {
+    _requireOnline();
     final seen = _seen[input.clientMutationId];
     if (seen != null) return seen;
     final request = _requested(incidentId)

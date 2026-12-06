@@ -182,7 +182,7 @@ class DemoStore extends ChangeNotifier {
     nearbyHelp =
         nearbyHelpApi ??
         (isDemo
-            ? DemoNearbyHelpApi(clock: _clock)
+            ? DemoNearbyHelpApi(clock: _clock, isOnline: () => !offline)
             : HttpNearbyHelpApi(this.identityApi, () => _user?.id));
     // Issue #271: first-sign-in setup and the one-off location capture.
     societySetup =
