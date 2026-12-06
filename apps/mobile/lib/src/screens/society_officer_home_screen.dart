@@ -258,6 +258,12 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
               onTap: () => store.selectTab(OfficerTabs.society),
             ),
           ),
+          // Issue #276 (V6 M44n): incidents in the district, to offer help.
+          const MotionEntrance(
+            id: 'officer.nearby',
+            order: 5,
+            child: NearbyIncidentsLink(),
+          ),
         ],
       ),
     );
