@@ -21,6 +21,7 @@ import 'edit_society_screen.dart';
 import 'grade_change_request_screen.dart';
 import 'grade_requests_screen.dart';
 import 'exco_screens.dart';
+import '../membership/monthly_membership_screens.dart';
 import 'membership_widgets.dart';
 import 'record_widgets.dart';
 import 'society_record_api.dart';
@@ -968,6 +969,16 @@ class _ExcoTabState extends State<_ExcoTab> {
         onEdit: canEdit
             ? () => widget.open(EditMembershipScreen(record: record))
             : null,
+      ),
+      const SizedBox(height: 10),
+      // Issue #273 (V6 M06mm): the monthly submission and its history.
+      MonthlyMembershipLink(
+        onTap: () => widget.open(
+          MonthlyMembershipScreen(
+            api: DemoScope.of(context).monthlyMembership,
+            societyId: record.id,
+          ),
+        ),
       ),
       const SizedBox(height: 18),
       Semantics(
