@@ -27,6 +27,9 @@ import '../models/user.dart';
 enum DraftKind {
   /// M06e edit society information.
   societyProfile,
+
+  /// Issue #271: the steps of first-sign-in setup done so far.
+  societySetup,
 }
 
 class Draft {

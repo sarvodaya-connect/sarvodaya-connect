@@ -9,6 +9,7 @@ import request from 'supertest';
 
 import { AppModule } from '../../src/app.module.js';
 import { ApiExceptionFilter } from '../../src/common/api-exception.filter.js';
+import { passwordHash } from '../../src/identity/identity.service.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 
 export async function createDbTestApp(): Promise<INestApplication> {
@@ -51,4 +52,27 @@ export async function signInAll<K extends string>(
     tokens[key] = login.body.token;
   }
   return tokens;
+}
+
+/**
+ * A fictional, active platform account that signs in with the shared test
+ * password. [prefix] keeps each spec's usernames apart.
+ */
+export function testAccount(
+  prefix: string,
+  id: string,
+  role: string,
+  opts: { districtId?: string; societyIds?: string[] } = {},
+) {
+  return {
+    id,
+    username: `${prefix}.${role.toLowerCase()}.${id.slice(0, 6)}`,
+    displayName: `Fictional ${role} ${id.slice(0, 4)}`,
+    phone: '+94000000000',
+    role,
+    status: 'ACTIVE',
+    passwordHash: passwordHash('test-password-123'),
+    districtId: opts.districtId ?? null,
+    societyIds: opts.societyIds ?? [],
+  };
 }
