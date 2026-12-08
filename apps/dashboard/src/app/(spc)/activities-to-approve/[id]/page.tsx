@@ -3,10 +3,10 @@ import Link from "next/link";
 import type { ActivityDetail } from "@/lib/activities-api";
 
 import { ActivityReview, type ReviewKind } from "@/components/dashboard/activities/activity-review";
+import { GoalsSummary } from "@/components/dashboard/activities/development-goals";
 import { ApprovalRuleNotice } from "@/components/dashboard/activities/approval-notice";
 import { NoAccessState, secondaryButtonClass } from "@/components/dashboard/data-states";
 import { Icon } from "@/components/dashboard/icon";
-import { SdgChips } from "@/components/dashboard/sdg/sdg-chip";
 import { Pill } from "@/components/dashboard/ui/pill";
 import { activitySectors, dimensionName, lkr, sentAt, whenLabel } from "@/i18n/activities";
 import type { MessageKey } from "@/i18n/messages/en";
@@ -89,19 +89,16 @@ function ActivityDetails({ activity, t }: { activity: ActivityDetail; t: Transla
   );
 }
 
-/** V5 SP07: review one activity, choose its UN SDGs and approve or send it back. */
+/** V6 SP07 / SP09: review one activity, choose its Development Goals and approve or send it back. */
 export default async function ReviewActivityPage({ params }: PageProps<"/activities-to-approve/[id]">) {
   const { id } = await params;
   const [activity, t] = await Promise.all([getActivity(id), getT()]);
   const officer = activity.createdBy;
+  const subtitle = `${activity.society.name}${officer ? ` · ${t("act.r.sentBy", { name: actorName(t, officer) })}` : ""}${sentAt(t, activity.submittedAt)}`;
   const heading = (
     <div>
       <h1 className="text-[22px] font-bold text-ink">{activity.name}</h1>
-      <p className="text-[12px] text-ink-soft">
-        {activity.society.name}
-        {officer ? ` · ${t("act.r.sentBy", { name: actorName(t, officer) })}` : ""}
-        {sentAt(t, activity.submittedAt)}
-      </p>
+      <p className="text-[12px] text-ink-soft">{subtitle}</p>
     </div>
   );
 
@@ -136,8 +133,10 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
             </Pill>
             <p className="mt-2 text-[12px] text-ink-soft">{decided}</p>
             {activity.status === "APPROVED" && (
-              <div className="mt-3">
-                <SdgChips sdgs={activity.sdgs} t={t} />
+              <div className="mt-3 border-t border-line-soft pt-3">
+                <h2 className="mb-2 text-[13px] font-bold text-ink">{t("goals.title")}</h2>
+                <GoalsSummary classification={activity.classification} sdgs={activity.sdgs} t={t} />
+                {activity.review && <p className="mt-3 text-[11px] text-muted">{t("goals.chosenAt", { name: activity.review.by.displayName })}</p>}
               </div>
             )}
             {activity.review?.comment && <p className="mt-2 text-[12px] text-ink">“{activity.review.comment}”</p>}
@@ -167,10 +166,12 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
         <ActivityReview
           key={activity.version}
           actions={{ approve: approveActivity.bind(null, activity.id, activity.version), sendBack: sendBackActivity.bind(null, activity.id) }}
+          activityName={activity.name}
           details={<ActivityDetails activity={activity} t={t} />}
           heading={heading}
           officerName={officer?.displayName ?? t("act.r.theOfficer")}
           review={reviewKind(activity)}
+          subtitle={subtitle}
         />
       </div>
     </>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ActivityQueueItem } from "@sarvodaya-connect/api-contracts";
 
 import { ApprovalRuleNotice } from "@/components/dashboard/activities/approval-notice";
+import { GoalsSummary } from "@/components/dashboard/activities/development-goals";
 import { EmptyState } from "@/components/dashboard/data-states";
 import { Icon } from "@/components/dashboard/icon";
 import { SdgChips } from "@/components/dashboard/sdg/sdg-chip";
@@ -31,13 +32,23 @@ function DecisionBanner({
   const approved = approvedId && queue.approvedRecently.find((item) => item.id === approvedId);
   if (approved) {
     return (
-      <p className="flex items-center gap-2.5 rounded-card border border-[#bcd9bd] bg-success-bg px-4 py-2.5 text-[12px] text-success-text" role="status">
-        <Icon className="size-4 shrink-0" name="success" />
-        <span>
-          <strong>{t("act.q.approved", { activity: approved.name, society: approved.society.name })}</strong>{" "}
-          {sdgList(t, approved.sdgs)}.{approved.sentBy ? ` ${t("act.q.notified", { name: approved.sentBy.displayName })}` : ""}
-        </span>
-      </p>
+      <div className="rounded-card border border-[#bcd9bd] bg-success-bg px-4 py-3 text-[12px] text-success-text" role="status">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="flex items-center gap-2.5">
+            <Icon className="size-4 shrink-0" name="success" />
+            <span>
+              <strong>{t("act.q.approved", { activity: approved.name, society: approved.society.name })}</strong>{" "}
+              {sdgList(t, approved.sdgs)}.{approved.sentBy ? ` ${t("act.q.notified", { name: approved.sentBy.displayName })}` : ""}
+            </span>
+          </p>
+          <Link className="font-semibold text-brand-forest underline underline-offset-2" href={`/activities-to-approve/${approved.id}`}>
+            {t("goals.viewDetails")}
+          </Link>
+        </div>
+        <div className="mt-3 rounded-lg bg-surface/70 p-3 text-ink">
+          <GoalsSummary classification={approved.classification} sdgs={approved.sdgs} t={t} />
+        </div>
+      </div>
     );
   }
   if (sentBackId) {

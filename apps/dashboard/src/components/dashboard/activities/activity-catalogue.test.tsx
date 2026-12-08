@@ -3,13 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { ActivityForm } from "./activity-form";
-import { ActivityReview } from "./activity-review";
+import { ActivityReview, type ApproveResult } from "./activity-review";
 
 /**
  * Issue #275: the activity list on the desktop. Every society and person
  * here is fictional.
  */
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("next/link", () => ({
   default: ({
     children,
@@ -161,12 +162,13 @@ describe("issue #275: choosing the activity", () => {
 describe("issue #275: the SPC's review", () => {
   const renderReview = (
     review: Parameters<typeof ActivityReview>[0]["review"],
-    result: { error?: string; reload?: boolean } = {},
+    result: ApproveResult = {},
   ) => {
     const approve = vi.fn().mockResolvedValue(result);
     render(
       <ActivityReview
         actions={{ approve, sendBack: vi.fn().mockResolvedValue({}) }}
+        activityName="Fictional activity"
         details={<p>Details</p>}
         heading={<h1>Fictional activity</h1>}
         officerName="Fictional Officer"
@@ -174,6 +176,12 @@ describe("issue #275: the SPC's review", () => {
       />,
     );
     return approve;
+  };
+
+  /** Opens the check-and-approve dialog (SP07r). */
+  const review = async () => {
+    await userEvent.click(screen.getByRole("button", { name: "Review and Approve" }));
+    return screen.getByRole("dialog", { name: "Approve Fictional activity?" });
   };
 
   it("keeps the applied classification fixed and adds the SPC's sectors and SDGs", async () => {
@@ -189,10 +197,12 @@ describe("issue #275: the SPC's review", () => {
     expect(
       screen.getByText(/Applied automatically from activity 10.1/),
     ).toBeInTheDocument();
+    // The dimension is shown, not offered as a choice.
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    const environment = screen.getByRole("button", { name: /^Environment/ });
+    expect(screen.queryByRole("group", { name: /Sarvodaya Dimensions/ })).not.toBeInTheDocument();
+    const environment = screen.getByRole("checkbox", { name: /^Environment/ });
     expect(environment).toBeDisabled();
-    expect(environment).toHaveAttribute("aria-pressed", "true");
+    expect(environment).toBeChecked();
     expect(
       screen.getByRole("button", { name: "SDG 15: Life on Land, selected" }),
     ).toBeDisabled();
@@ -200,15 +210,24 @@ describe("issue #275: the SPC's review", () => {
       screen.getByRole("button", { name: "SDG 13: Climate Action, selected" }),
     ).toBeDisabled();
     await userEvent.click(
-      screen.getByRole("button", { name: "Community Education" }),
+      screen.getByRole("checkbox", { name: "Community Education" }),
     );
     await userEvent.click(
       screen.getByRole("button", { name: "SDG 4: Quality Education" }),
     );
     expect(screen.getAllByText(/Added by you/)).toHaveLength(2);
-    await userEvent.click(
-      screen.getByRole("button", { name: /Approve with 3 SDGs/ }),
-    );
+    // The dialog shows what the approval saves: the applied part and the additions.
+    const dialog = await review();
+    expect(within(dialog).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Social",
+      "Community Education",
+      "Environment",
+    ]);
+    for (const goal of ["SDG 4: Quality Education", "SDG 13: Climate Action", "SDG 15: Life on Land"]) {
+      expect(dialog).toHaveTextContent(goal);
+    }
+    await userEvent.click(within(dialog).getByRole("button", { name: "Approve Activity" }));
+    // Only the additions are sent; the API keeps the applied part.
     expect(approve).toHaveBeenCalledWith({
       categories: ["COMMUNITY_EDUCATION"],
       sdgs: [4],
@@ -225,9 +244,8 @@ describe("issue #275: the SPC's review", () => {
         sdgs: [3],
       },
     });
-    await userEvent.click(
-      screen.getByRole("button", { name: /Approve with 1 SDG/ }),
-    );
+    const dialog = await review();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Approve Activity" }));
     expect(approve).toHaveBeenCalledWith({ categories: [], sdgs: [] });
   });
 
@@ -240,13 +258,14 @@ describe("issue #275: the SPC's review", () => {
         categories: ["HEALTH_AND_NUTRITION"],
         sdgs: [3],
       },
-    }, { error: "Reload the activity before approving.", reload: true });
-    const submit = screen.getByRole("button", { name: /Approve with 1 SDG/ });
-    await userEvent.click(submit);
+    }, { kind: "stale", error: "Reload the activity before approving." });
+    const dialog = await review();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Approve Activity" }));
     expect(approve).toHaveBeenCalledOnce();
-    expect(screen.getByRole("alert")).toHaveTextContent("Reload the activity");
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeEnabled();
-    expect(submit).toBeDisabled();
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("nothing was approved");
+    expect(within(dialog).getByRole("button", { name: "Reload Activity" })).toBeEnabled();
+    expect(within(dialog).queryByRole("button", { name: /Approve Activity|Try Again/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review and Approve" })).toBeDisabled();
   });
 
   it("Other: the SPC chooses one dimension and at least one sector and SDG", async () => {
@@ -254,29 +273,26 @@ describe("issue #275: the SPC's review", () => {
     expect(
       screen.getByText(/isn’t in the activity list, so nothing was applied/),
     ).toBeInTheDocument();
-    for (const radio of screen.getAllByRole("radio")) expect(radio).toBeRequired();
-    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Choose one dimension.",
-    );
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(3);
+    for (const radio of radios) expect(radio).toBeRequired();
+    await userEvent.click(screen.getByRole("button", { name: "Review and Approve" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(await screen.findByText("Choose one dimension.", { selector: "#dimensions-error" })).toBeInTheDocument();
+    expect(screen.getByText("Choose at least one Sarvodaya category.")).toBeInTheDocument();
+    expect(screen.getByText("Choose at least one UN SDG to approve.")).toBeInTheDocument();
+    // Only one dimension can be chosen: the second choice replaces the first.
+    await userEvent.click(screen.getByRole("radio", { name: "Social" }));
     await userEvent.click(screen.getByRole("radio", { name: "Economic" }));
-    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Choose at least one sector.",
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Economy" }));
-    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Choose at least one UN SDG to approve.",
-    );
+    expect(screen.getByRole("radio", { name: "Social" })).not.toBeChecked();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Economy" }));
     await userEvent.click(
       screen.getByRole("button", {
         name: "SDG 8: Decent Work and Economic Growth",
       }),
     );
-    await userEvent.click(
-      screen.getByRole("button", { name: /Approve with 1 SDG/ }),
-    );
+    const dialog = await review();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Approve Activity" }));
     expect(approve).toHaveBeenCalledWith({
       dimensions: ["ECONOMIC"],
       categories: ["ECONOMY"],

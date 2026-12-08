@@ -24,6 +24,7 @@ import { ApprovalRuleNotice } from "./approval-notice";
  * here is fictional, and the translations are unreviewed drafts.
  */
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...props }: { children: ReactNode; href: string }) => (
     <a href={href} {...props}>
@@ -180,24 +181,30 @@ describe.each(["si", "ta"] as const)("activities and work plans in %s", (locale)
         <ApprovalRuleNotice t={t} />
         <ActivityReview
           actions={{ approve: vi.fn(async () => ({})), sendBack: vi.fn(async () => ({})) }}
+          activityName="Youth leadership camp"
           details={<p>Details</p>}
           heading={<h1>Youth leadership camp</h1>}
           officerName="N. Wijesinghe"
         />
       </>,
     );
-    expect(screen.getByText(t("act.ruleStrong"))).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: t("act.r.approve") }));
-    expect(screen.getByRole("alert")).toHaveTextContent(t("act.r.chooseOne"));
+    expect(screen.getByText(t("goals.noticeStrong"))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: t("goals.reviewApprove") }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(t("goals.errorSummary"));
+    expect(screen.getByText(t("goals.chooseSdg"))).toBeInTheDocument();
 
     const tiles = within(screen.getByRole("list", { name: t("act.col.sdgs") })).getAllByRole("button");
     expect(tiles).toHaveLength(17);
     expect(tiles[3]).toHaveAccessibleName(t("act.sdgTile", { number: 4, title: t("sdg.4") }));
     await userEvent.click(tiles[3]!);
     expect(screen.getByRole("button", { name: t("act.sdgTileSelected", { number: 4, title: t("sdg.4") }) })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: t.plural("act.r.approveWith", 1) })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: t("dimension.SOCIAL") }));
+    await userEvent.click(screen.getByRole("checkbox", { name: t("sector.1") }));
+    await userEvent.click(screen.getByRole("button", { name: t("goals.reviewApprove") }));
+    const confirm = screen.getByRole("dialog", { name: t("goals.confirmTitle", { name: "Youth leadership camp" }) });
+    await userEvent.click(within(confirm).getByRole("button", { name: t("goals.backToEdit") }));
 
-    await userEvent.click(screen.getByRole("button", { name: t("act.r.sendBack") }));
+    await userEvent.click(screen.getByRole("button", { name: t("goals.sendBack") }));
     expect(screen.getByRole("dialog", { name: t("act.r.sendBackTitle", { name: "N. Wijesinghe" }) })).toBeInTheDocument();
     expect(screen.getByLabelText(t("act.r.whatChange"))).toBeInTheDocument();
     expectNoEnglish(container, ["Society Officers create activities", "Choose at least one", "You Choose", "Editable", "Chosen (", "Quality Education", "What should change"]);
