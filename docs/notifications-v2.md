@@ -15,7 +15,7 @@
 | **Delivery timing** | **Immediate on event** inside the originating workflow (best-effort: a notification write failure never rolls back the saved business action). No scheduled digests or cron reminders in V2. |
 | **Event catalogue** | **11 existing events only** across Activities (3), Documents (1), Disaster Response (4), HQ Information Requests (1), and Grade-Change Requests (2). No new workflow triggers in V2. |
 | **Actor exclusion** | The user who triggered the event never receives a notification for it. This holds for all 11 events with no exception: an HQ user who decides a grade request they sent themselves is not notified. |
-| **Account eligibility** | Only active accounts receive notifications (one exception today, event 9: see section 2.1). Temporary DDM district access (`DistrictAccessGrant`) is honoured only while `revokedAt IS NULL` and `startsAt <= now < expiresAt`. |
+| **Account eligibility** | V2 retains the existing account eligibility rules in section 2.1 pending sign-off on an active-only policy. Temporary DDM district access (`DistrictAccessGrant`) is honoured only while `revokedAt IS NULL` and `startsAt <= now < expiresAt`. |
 
 ### Explicitly out of scope for V2
 - Push notifications (FCM/APNs), email, SMS, or notification preference toggles.
@@ -27,7 +27,7 @@
 
 Role abbreviations: **SO** (Society Officer), **SPC** (Society Programme Coordinator), **DDM** (Deputy District Manager), **DM** (District Manager), **HQ** (Headquarters Admin).
 
-| # | Event | Trigger (API Service) | Topic / Category | Recipients (Active, Actor Excluded) | Channel & Timing | Dashboard Destination (`linkPath`) | Mobile Destination (V2 Deep-Link) |
+| # | Event | Trigger (API Service) | Topic / Category | Recipients (Actor Excluded, Eligibility in Section 2.1) | Channel & Timing | Dashboard Destination (`linkPath`) | Mobile Destination (V2 Deep-Link) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Activity submitted for approval** | `ActivitiesService.create` | `ACTIVITY` / `APPROVAL` | **SPC** assigned to the society | In-app, immediate | `/activities-to-approve/:activityId` | `ActivityReviewScreen(activityId)` (SPC review) |
 | 2 | **Activity approved** | `ActivitiesService.approve` | `ACTIVITY` / `APPROVAL` | Activity creator (`createdById`, typically **SO**) | In-app, immediate | `/societies/:societyId/work-plan` | `SocietyRecordScreen(societyId, initialTab: workPlan)` |
@@ -37,7 +37,7 @@ Role abbreviations: **SO** (Society Officer), **SPC** (Society Programme Coordin
 | 6 | **Emergency incident closed** | `EmergenciesService.close` | `INCIDENT` / `EMERGENCY` | Same audience as Event #5 (affected districts + **HQ**) | In-app, immediate | `/emergencies/:incidentId` | `IncidentScreen(incidentId)` |
 | 7 | **Rapid assessment due reminder** | `EmergenciesService.remind` (manual HQ trigger) | `INCIDENT` / `EMERGENCY` | **SO / SPC / DDM** covering societies that have not yet submitted an assessment, **DM** of those districts, and **DDM** with active temporary access for those districts | In-app, immediate | `/emergencies/:incidentId` | `IncidentScreen(incidentId)` |
 | 8 | **Response helpers assigned** | `EmergenciesService.assignHelpers` | `INCIDENT` / `EMERGENCY` | **SO / SPC / DDM** covering helping societies and the society in need, **DM** of their districts, and **DDM** with active temporary access for those districts | In-app, immediate | `/emergencies/:incidentId?tab=actions` | `IncidentScreen(incidentId)` (the phone's incident screen has no tabs; its response actions are on that screen) |
-| 9 | **HQ information request sent** | `RequestsService.create` | `INFORMATION_REQUEST` / `REQUEST` | **SO** of each targeted society (falls back to **SPC** where a society has no active SO) | In-app, immediate | `/societies/:societyId` | `SocietyRecordScreen(societyId)` |
+| 9 | **HQ information request sent** | `RequestsService.create` | `INFORMATION_REQUEST` / `REQUEST` | Assigned **SOs** with non-disabled accounts. Fall back to assigned **SPCs** with non-disabled accounts only if the society has no eligible SO (including `PENDING` SOs). | In-app, immediate | `/societies/:societyId` | `SocietyRecordScreen(societyId)` |
 | 10 | **Grade change requested** | `SocietyRecordService.requestGradeChange` | `GRADE_REQUEST` / `REQUEST` | **HQ** | In-app, immediate | `/societies/:societyId` | `SocietyRecordScreen(societyId)` (or `GradeRequestsScreen` for HQ queue) |
 | 11 | **Grade change approved / rejected** | `SocietyRecordService.decideGradeRequest` | `GRADE_REQUEST` / `APPROVAL` or `RETURNED` | Request author (`requestedById`: the assigned **SO**, **SPC** or **DDM**) | In-app, immediate | `/societies/:societyId` | `SocietyRecordScreen(societyId)` |
 
@@ -53,7 +53,8 @@ Each row above was compared with the code that sends it. The 11 events, their re
 
 - **Event 5** is sent by `EmergenciesService.open` (the earlier draft said `create`).
 - **Events 10 and 11** do not exclude the actor today. V2 adds the exclusion, so all 11 events follow the rule in section 1.
-- **Event 9** reaches every account that is not `DISABLED`, so an account not yet activated (`PENDING`) finds the HQ request waiting at its first sign-in. The other events require `ACTIVE`. V2 leaves this as it is until Sarvodaya decides (section 6).
+- **Event 9:** `notifySocieties` considers assigned SOs and SPCs whose accounts are not `DISABLED`. A `PENDING` SO receives the HQ request and prevents the SPC fallback for that society, even if there is no `ACTIVE` SO. When there is no eligible SO, an assigned `PENDING` SPC can receive the fallback.
+- **Events 2, 3 and 11** use the stored activity creator or grade request author without checking account status. **Events 5–8** check status when selecting platform accounts, but add recipients from valid temporary district grants without a separate account-status check. Preserve these eligibility rules pending the decision in section 6.
 - **Events 10 and 11:** a grade change is requested by the assigned Society Officer, SPC or DDM. A District Manager cannot request one, so the decision goes to one of those three, not to the DM as the earlier draft said.
 - **Event 8 on the phone** opens the incident screen. It has no separate actions tab.
 - **Event 1 is not sent again** when a Society Officer changes an activity that was sent back and resubmits it. That is a new trigger and stays out of V2.
@@ -106,6 +107,7 @@ Until Sarvodaya decides (section 6), these three keep working exactly as they do
 
 ### 3.3 Deep-Linking & Access / Availability Verification
 - **Server remains the authority:** Opening a notification never grants access on its own. The destination screen loads the underlying record from the API under the viewer's **current** role, society assignments, and active temporary grants.
+- **List responses use current access too.** Before returning a V2 notification linked to a record, the API checks the recipient’s current access using the destination’s access rules. If the target is missing, access is denied, or access cannot be verified, return a generic unavailable title and omit the stored body, link and target identifiers. Keep the notification ID and read state so the recipient can clear the item individually or with Mark all read. Clients show the generic entry without a link. Opening an available link still checks access again.
 - **Safe path validation:** Both clients accept only recognised internal paths/routes (rejecting external URLs, protocol-relative `//` paths, or unknown routes, falling back safely to the Notifications list).
 - **Unavailable record or lost access (e.g., expired/revoked DDM grant, society reassignment, deleted/archived record, or role mismatch):**
   - **Mark read still succeeds** so the user is not stuck with an un-clearable unread badge.
@@ -120,9 +122,9 @@ When V2 implementation PRs are built after sign-off, verify every applicable rol
 
 | Role | Clients | Events to Verify End-to-End | Access-Loss / Edge Cases |
 | --- | --- | --- | --- |
-| **SO** | Mobile | #2, #3 (Activity approved / sent back), #5–#8 (Incidents), #9 (HQ info request), #11 (own grade request decided) | Reassigned away from society → opening prior notification shows no-access state without leaking society name |
-| **SPC** | Mobile & Dashboard | #1 (Activity to approve), #5–#8 (Incidents), #9 (HQ info request fallback when society has no SO) | Activity already decided by another SPC or society removed from SPC scope → clear status / no-access response |
-| **DDM** | Mobile & Dashboard | #5–#8 (Incidents for assigned societies or via temporary district grant) | Temporary district grant expires or is revoked → opening prior incident notification shows no-access message |
+| **SO** | Mobile | #2, #3 (Activity approved / sent back), #5–#8 (Incidents), #9 (HQ info request), #11 (own grade request decided) | After society reassignment, the list hides prior society details and a previously loaded link shows no-access without exposing the society name |
+| **SPC** | Mobile & Dashboard | #1 (Activity to approve), #5–#8 (Incidents), #9 (HQ info request fallback when society has no eligible SO), #11 (own grade request decided) | Activity already decided by another SPC or society removed from SPC scope → clear status / no-access response |
+| **DDM** | Mobile & Dashboard | #5–#8 (Incidents for assigned societies or via temporary district grant), #11 (own grade request decided) | After a temporary grant expires or is revoked, the list hides prior incident details and the recipient can still clear the unread item |
 | **DM** | Mobile & Dashboard | #4 (Document uploaded), #5–#8 (Incidents in district) | Navigating to `/documents?society=:id` and `/societies/:id` opens scoped view; restricted member lists remain DM/HQ-only |
 | **HQ** | Mobile & Dashboard | #4 (Document uploaded), #5–#6 (Incident opened / closed), #10 (Grade change requested) | Duplicate retry produces single notification row; mark-read and mark-all-read stay in sync across pages |
 
@@ -131,8 +133,8 @@ When V2 implementation PRs are built after sign-off, verify every applicable rol
 ## 5. Planned Implementation Sequence (After Sign-Off)
 
 1. **PR 1 (this document):** Confirm and merge the Notifications V2 specification & matrix (`docs/notifications-v2.md`) with Sarvodaya.
-2. **PR 2 (API & Shared Contracts):** Add `packages/api-contracts/src/notifications.ts`, additive Prisma migration for `dedupe_key` + unique index `(recipient_user_id, dedupe_key)` and the optional `client_mutation_id` columns, deduplicated `notifyUsers` / `notifyReviewers`, the reminder spacing, and unit + DB integration tests for all 11 events and duplicate suppression.
-3. **PR 3 (Mobile & Dashboard V2):** Implement real API deep-link resolution on mobile (`AppNotification.fromApi` parsing `linkPath`/`societyId`/`documentId`, routing to `ActivityReviewScreen`, `SocietyRecordScreen`, and `IncidentScreen`), show notification body & topic filters on mobile, verify unavailable/lost-access responses on both clients, and add role-based widget/component tests.
+2. **PR 2 (API & Shared Contracts):** Implement the list-response access checks and redaction in section 3.3 before releasing V2 clients. Verify that redacted items can still be marked read. Add `packages/api-contracts/src/notifications.ts`, additive Prisma migration for `dedupe_key` + unique index `(recipient_user_id, dedupe_key)` and the optional `client_mutation_id` columns, deduplicated `notifyUsers` / `notifyReviewers`, the reminder spacing, and unit + DB integration tests for all 11 events and duplicate suppression.
+3. **PR 3 (Mobile & Dashboard V2):** Implement real API deep-link resolution on mobile (`AppNotification.fromApi` parsing `linkPath`/`societyId`/`documentId`, routing to `ActivityReviewScreen`, `SocietyRecordScreen`, and `IncidentScreen`), show notification body & topic filters on mobile, verify unavailable/lost-access responses on both clients, and add role-based widget/component tests. On the dashboard, read `society` from `/documents`, pass it to the API’s existing society filter and preserve it in both Previous and Next pagination links. In the activity and HQ request forms that use the V2 API, generate one `clientMutationId` for each new submission and reuse it when retrying that submission after a lost response. Keep the field optional in the API for installed clients.
 
 ---
 
@@ -144,7 +146,7 @@ When V2 implementation PRs are built after sign-off, verify every applicable rol
 - [ ] **Recipients and actor exclusion.** Confirm the recipients in each row, and that the person who triggers an event is never notified of it (including an HQ user deciding their own grade request).
 - [ ] **Channel and timing.** Confirm in-app only and immediate, with no push, email, SMS or digests.
 - [ ] **Destinations and access loss.** Confirm where each notification opens on the dashboard and the phone, and that a record that is gone or no longer accessible shows a plain message with a way back to notifications.
-- [ ] **Accounts not yet activated (event 9).** An HQ request also reaches Society Officers and SPCs whose account is still `PENDING`; no other event does. Confirm this should stay, or make all events active-only.
+- [ ] **Account eligibility.** Confirm whether to keep the current rules in section 2.1 or move to active-only delivery. Confirm whether a `PENDING` SO should continue to suppress the SPC fallback for event 9 and whether stored creators, request authors and valid temporary-grant recipients should require an additional account-status check.
 - [ ] **Reminder spacing (event 7).** Confirm that a second "send reminder" within 60 seconds is ignored, or give another interval.
 - [ ] **The three notifications outside the matrix (section 2.1).** For each, choose: approve it into the matrix with its recipients and destination, or switch it off.
   - Help offered on an incident (HQ and the district's DM).
