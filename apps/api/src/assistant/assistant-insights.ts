@@ -4,12 +4,22 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 import { financialYear } from '../societies/financial-year.js';
 import { sriLankaToday } from '../national/requests.service.js';
 import type { ToolOutcome } from './assistant-tools.js';
+import type { AssistantReplyLanguage } from './assistant.types.js';
 
 const ROW_LIMIT = 20;
 const DAY_MS = 86_400_000;
 const documentLabels = {
   AUDIT_REPORT: 'Audit report', AGM_MINUTES: 'AGM minutes',
   OFFICE_BEARER_LIST: 'Office-bearer list', MEMBERS_LIST: 'Members list',
+};
+const documentLabelsSi = {
+  AUDIT_REPORT: 'විගණන වාර්තාව', AGM_MINUTES: 'වාර්ෂික මහා සභා වාර්තාව',
+  OFFICE_BEARER_LIST: 'නිලධාරී මණ්ඩල ලැයිස්තුව', MEMBERS_LIST: 'සාමාජික ලැයිස්තුව',
+};
+const statusLabelsSi: Record<string, string> = {
+  ACTIVE: 'සක්‍රිය',
+  INACTIVE: 'අක්‍රිය',
+  DORMANT: 'අක්‍රිය',
 };
 const societyFields = {
   id: true, societyCode: true, nameEn: true, updatedAt: true,
@@ -27,7 +37,7 @@ export class AssistantInsights {
     };
   }
 
-  async overview(societyCode: string, year: number, now: Date): Promise<ToolOutcome> {
+  async overview(societyCode: string, year: number, now: Date, language: AssistantReplyLanguage = 'en'): Promise<ToolOutcome> {
     return this.prisma.$transaction(async (db) => {
       const society = await db.society.findFirst({
         where: { AND: [this.scope(), { societyCode }] },
@@ -58,7 +68,8 @@ export class AssistantInsights {
         db.societyCouncilMember.count({ where: { societyId: society.id, isActive: true, endedOn: null, seatNumber: { gte: 1, lte: 25 }, fullName: { not: '' } } }),
       ]);
       const uploaded = new Set(documents.map((item) => item.documentType));
-      const missing = REGISTRAR_DOCUMENT_TYPES.filter((type) => !uploaded.has(type)).map((type) => documentLabels[type]);
+      const missingTypes = REGISTRAR_DOCUMENT_TYPES.filter((type) => !uploaded.has(type));
+      const missing = missingTypes.map((type) => documentLabels[type]);
       const data = {
         society: { name: society.nameEn, societyCode, district: society.district.nameEn, status: society.status, grade: society.grade },
         profileUpdatedAt: society.updatedAt.toISOString(), dataAsOf: now.toISOString(),
@@ -80,10 +91,22 @@ export class AssistantInsights {
       const expenses = data.totalExpensesLkr === null
         ? 'unavailable'
         : `LKR ${data.totalExpensesLkr.toLocaleString('en-US')}`;
+      const summary = language === 'si'
+        ? (() => {
+            const statusSi = statusLabelsSi[society.status] ?? society.status;
+            const profitSi = data.totalProfitLkr === null ? 'ලබා ගත නොහැක' : `LKR ${data.totalProfitLkr.toLocaleString('en-US')}`;
+            const expensesSi = data.totalExpensesLkr === null ? 'ලබා ගත නොහැක' : `LKR ${data.totalExpensesLkr.toLocaleString('en-US')}`;
+            const missingSi = missingTypes.map((type) => documentLabelsSi[type]);
+            const uploadsSi = missingSi.length === 0
+              ? 'අවශ්‍ය සියලුම රෙජිස්ට්‍රාර් ලේඛන උඩුගත කර ඇත.'
+              : `රෙජිස්ට්‍රාර් ලේඛන ${missingSi.length}ක් අඩුයි (${missingSi.join(', ')}).`;
+            return `${societyCode} (${society.nameEn}) ${statusSi} තත්ත්වයේ පවතී${society.grade ? ` (ශ්‍රේණිය: ${society.grade})` : ''}. ${data.financialYear} සඳහා මුළු ලාභය ${profitSi} වන අතර මුළු වියදම් ${expensesSi} වේ. ${uploadsSi}`;
+          })()
+        : `${societyCode} (${society.nameEn}) is ${society.status.toLowerCase()}${society.grade ? ` and has grade ${society.grade}` : ''}. For ${data.financialYear}, total profit is ${profit} and total expenses are ${expenses}. ${uploads}`;
       return {
         content: JSON.stringify(data),
         answer: {
-          summary: `${societyCode} (${society.nameEn}) is ${society.status.toLowerCase()}${society.grade ? ` and has grade ${society.grade}` : ''}. For ${data.financialYear}, total profit is ${profit} and total expenses are ${expenses}. ${uploads}`,
+          summary,
           scope: { financialYears: [data.financialYear], district: society.district.nameEn, societiesIncluded: 1 },
           table: { columns: ['Check', 'Recorded result'], rows: [
             ['Status', society.status], ['Grade', society.grade], ['Current Exco seats', excoSeats],

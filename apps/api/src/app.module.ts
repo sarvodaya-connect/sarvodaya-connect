@@ -13,10 +13,14 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { DistrictsController } from './districts/districts.controller.js';
 import { SocietiesController } from './societies/societies.controller.js';
 import { SocietiesService } from './societies/societies.service.js';
+import { SocietySetupService } from './societies/society-setup.service.js';
 import { SocietiesRepository } from './societies/societies.repository.js';
 import { GradeQueueController } from './societies/grade-queue.controller.js';
 import { GradeQueueService } from './societies/grade-queue.service.js';
-import { SocietyAdminController } from './societies/society-admin.controller.js';
+import {
+  SocietyAdminController,
+  SocietyCreationController,
+} from './societies/society-admin.controller.js';
 import { SocietyAdminService } from './societies/society-admin.service.js';
 import { SocietyRecordController } from './societies/society-record.controller.js';
 import { SocietyRecordRepository } from './societies/society-record.repository.js';
@@ -25,6 +29,7 @@ import { DistrictsService } from './districts/districts.service.js';
 import { EmergenciesModule } from './emergencies/emergencies.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
 import { ActivitiesModule } from './activities/activities.module.js';
+import { MonthlyMembershipModule } from './membership/monthly-membership.module.js';
 import { NationalModule } from './national/national.module.js';
 import { HomeModule } from './home/home.module.js';
 import { EconomyModule } from './economy/economy.module.js';
@@ -48,6 +53,7 @@ const repositoryEnvironmentFile = resolve(
     EmergenciesModule,
     AssistantModule,
     ActivitiesModule,
+    MonthlyMembershipModule,
     NationalModule,
     HomeModule,
     EconomyModule,
@@ -58,11 +64,13 @@ const repositoryEnvironmentFile = resolve(
     SocietiesController,
     SocietyRecordController,
     SocietyAdminController,
+    SocietyCreationController,
     GradeQueueController,
   ],
   providers: [
     AppService,
     SocietiesService,
+    SocietySetupService,
     SocietiesRepository,
     SocietyRecordService,
     SocietyRecordRepository,

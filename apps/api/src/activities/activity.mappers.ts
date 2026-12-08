@@ -2,6 +2,7 @@ import {
   actorReference,
   toAmount,
 } from '../societies/society-record.mappers.js';
+import { catalogueActivity } from './activity-catalogue.js';
 
 type DecimalValue = Parameters<typeof toAmount>[0];
 
@@ -35,21 +36,53 @@ export interface ActivityRecord {
   spcDimensions: string[];
   spcCategories: string[];
   sdgs: { sdg: number }[];
+  catalogueRef?: string | null;
+  appliedCategories?: string[];
+  appliedSdgs?: number[];
 }
 
 const optional = <K extends string, V>(key: K, value: V | null | undefined) =>
   (value == null ? {} : { [key]: value }) as Partial<Record<K, V>>;
 
-export function spcClassification(row: Pick<ActivityRecord, 'spcDimensions' | 'spcCategories'>) {
+export function spcClassification(
+  row: Pick<ActivityRecord, 'spcDimensions' | 'spcCategories'>,
+) {
   return row.spcDimensions.length && row.spcCategories.length
     ? { dimensions: row.spcDimensions, categories: row.spcCategories }
     : null;
+}
+
+/**
+ * Issue #275: the catalogue reference, its programme area and what it
+ * applied (`ActivityCatalogueFields`). Nothing for activities recorded before
+ * the catalogue.
+ */
+export function catalogueFields(
+  row: Pick<
+    ActivityRecord,
+    'catalogueRef' | 'dimension' | 'appliedCategories' | 'appliedSdgs'
+  >,
+) {
+  if (!row.catalogueRef) return {};
+  const entry = catalogueActivity(row.catalogueRef);
+  return {
+    catalogueRef: row.catalogueRef,
+    ...(entry ? { programmeArea: entry.area } : {}),
+    applied: entry
+      ? {
+          dimension: entry.dimension,
+          categories: row.appliedCategories ?? [],
+          sdgs: row.appliedSdgs ?? [],
+        }
+      : null,
+  };
 }
 
 /** The WorkPlanActivity contract in packages/api-contracts. */
 export function toWorkPlanActivity(row: ActivityRecord) {
   return {
     id: row.id,
+    ...catalogueFields(row),
     year: row.year,
     month: row.month,
     name: row.name,
@@ -101,6 +134,7 @@ export function toQueueItem(
 ) {
   return {
     id: row.id,
+    ...catalogueFields(row),
     name: row.name,
     status: row.status,
     year: row.year,

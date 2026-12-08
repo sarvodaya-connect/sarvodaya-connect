@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { OTHER_ACTIVITY_REF } from "@/lib/activity-catalogue";
+
 import { getT } from "@/i18n/server";
+import { canCreateSocieties } from "@/lib/access";
 import { getDesktopViewer } from "@/lib/current-viewer";
 import { parseCount } from "@/lib/count";
 import { platformApi } from "@/lib/platform-api";
@@ -207,7 +210,8 @@ export type CreateSocietyResult = RecordFormResult & { field?: "societyCode" };
  */
 export async function createSociety(_previous: CreateSocietyResult, form: FormData): Promise<CreateSocietyResult> {
   const [viewer, t] = await Promise.all([getDesktopViewer(), getT()]);
-  if (viewer.role !== "HQ_ADMIN") return { error: t("sr.err.onlyHqCreate") };
+  // Issue #272: HQ, or a District Manager in their own district (the API checks).
+  if (!canCreateSocieties(viewer)) return { error: t("sr.err.onlyHqDmCreate") };
   const text = (name: string) => String(form.get(name) ?? "").trim();
   const number = (name: string) => (text(name) === "" ? undefined : Number(text(name)));
   const body = {
@@ -220,7 +224,8 @@ export async function createSociety(_previous: CreateSocietyResult, form: FormDa
     addressLine: text("addressLine"),
     memberCount: number("memberCount"),
     landline: text("landline") || undefined,
-    grade: text("grade"),
+    // HQ chooses it; a District Manager's form has no grade (issue #272).
+    grade: text("grade") || undefined,
     businessDescription: text("businessDescription") || undefined,
     latitude: number("latitude"),
     longitude: number("longitude"),
@@ -295,30 +300,37 @@ const ACTIVITY_COUNTS = [
 
 /**
  * V5 D05w "Add activity": the activity is saved as waiting for the society's
- * SPC, who chooses the UN SDGs. The API checks who may add it and the numbers.
+ * SPC, who reviews its classification. Issue #275: a catalogue reference
+ * supplies the title and classification; Other sends a title and a
+ * description of at least 10 characters. The API checks all of this again.
  */
 export async function createActivity(
   societyId: string,
   _previous: RecordFormResult,
   form: FormData,
 ): Promise<RecordFormResult> {
-  await getDesktopViewer();
+  const [, t] = await Promise.all([getDesktopViewer(), getT()]);
   const text = (name: string) => String(form.get(name) ?? "").trim();
+  const catalogueRef = text("catalogueRef");
+  if (!catalogueRef) return { error: t("act.f.chooseActivity") };
   const body: Record<string, string | number> = {
     year: Number(form.get("year")),
     month: Number(form.get("month")),
-    name: text("name"),
-    description: text("description"),
-    sector: text("sector"),
-    dimension: text("dimension"),
+    catalogueRef,
   };
+  if (catalogueRef === OTHER_ACTIVITY_REF) {
+    if (text("name").length < 3) return { error: t("act.f.otherTitleShort") };
+    if (text("description").length < 10) return { error: t("act.f.otherDescriptionShort") };
+    body.name = text("name");
+  }
+  if (text("description")) body.description = text("description");
   const cost = text("allocatedCost").replaceAll(",", "");
-  if (!/^\d+(\.\d{1,2})?$/.test(cost)) return { error: "Enter the allocated cost in LKR using numbers only, for example 55000." };
+  if (!/^\d+(\.\d{1,2})?$/.test(cost)) return { error: t("act.f.costInvalid") };
   body.allocatedCost = Number(cost);
   for (const field of ACTIVITY_COUNTS) {
     const value = text(field);
     if (!value) continue;
-    if (!/^\d+$/.test(value)) return { error: "Enter the participant counts and volunteer hours as whole numbers." };
+    if (!/^\d+$/.test(value)) return { error: t("act.f.countsInvalid") };
     body[field] = Number(value);
   }
   for (const field of ["datesLabel", "partners", "resourcesNeeded"] as const) {
@@ -327,7 +339,7 @@ export async function createActivity(
   try {
     await platformApi(`/societies/${societyId}/activities`, { method: "POST", body: JSON.stringify(body) });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "The activity could not be saved. Try again." };
+    return { error: error instanceof Error ? error.message : t("act.f.saveFailed") };
   }
   revalidatePath(`/societies/${societyId}`, "layout");
   redirect(`/societies/${societyId}/work-plan?year=${body.year}&added=1`);

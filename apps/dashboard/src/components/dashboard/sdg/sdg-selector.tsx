@@ -2,7 +2,10 @@
 
 /* eslint-disable @next/next/no-img-element -- static official icons from /public/sdg */
 
-import { sdgIconPath, sdgName, sdgTileLabel, UN_SDGS } from "@/lib/sdg";
+import { sdgTileLabel, sdgTitle } from "@/i18n/activities";
+import { useI18n } from "@/i18n/provider";
+import { formatNumber } from "@/i18n/translate";
+import { sdgIconPath, UN_SDGS } from "@/lib/sdg";
 
 /**
  * V5 SP07: the 17 official UN SDG icons in order, 9 per row on desktop. A
@@ -11,31 +14,40 @@ import { sdgIconPath, sdgName, sdgTileLabel, UN_SDGS } from "@/lib/sdg";
  */
 export function SdgSelector({
   disabled = false,
+  locked = [],
   name = "sdgs",
   onChange,
   selected,
 }: {
   disabled?: boolean;
+  /** Issue #275: goals applied from the activity catalogue. Always chosen and cannot be removed. */
+  locked?: readonly number[];
   name?: string;
+  /** The goals the person chose, without the locked ones. */
   onChange: (next: number[]) => void;
   selected: number[];
 }) {
-  const toggle = (sdg: number) =>
+  const { t } = useI18n();
+  const toggle = (sdg: number) => {
+    if (locked.includes(sdg)) return;
     onChange(
       selected.includes(sdg) ? selected.filter((value) => value !== sdg) : [...selected, sdg].sort((a, b) => a - b),
     );
+  };
+  const shown = [...new Set([...locked, ...selected])].sort((a, b) => a - b);
   return (
     <div>
-      <ul aria-label="UN SDGs" className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-9">
+      <ul aria-label={t("act.col.sdgs")} className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-9">
         {UN_SDGS.map(({ number }) => {
-          const isSelected = selected.includes(number);
+          const isLocked = locked.includes(number);
+          const isSelected = isLocked || selected.includes(number);
           return (
             <li key={number}>
               <button
-                aria-label={sdgTileLabel(number, isSelected)}
+                aria-label={sdgTileLabel(t, number, isSelected)}
                 aria-pressed={isSelected}
                 className="group flex w-full flex-col items-center gap-1.5 text-center disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={disabled}
+                disabled={disabled || isLocked}
                 onClick={() => toggle(number)}
                 type="button"
               >
@@ -57,24 +69,26 @@ export function SdgSelector({
                   )}
                 </span>
                 <span className={`text-[11px] leading-tight ${isSelected ? "font-bold text-ink" : "text-ink-soft"}`}>
-                  {number} · {sdgName(number)}
+                  {t("act.s.tile", { number, title: sdgTitle(t, number) })}
                 </span>
+                {isLocked && <span className="text-[10px] font-semibold text-muted">{t("act.r.fixed")}</span>}
               </button>
             </li>
           );
         })}
       </ul>
-      {selected.map((sdg) => (
+      {shown.map((sdg) => (
         <input key={sdg} name={name} type="hidden" value={sdg} />
       ))}
       <div aria-live="polite" className="mt-4 rounded-lg bg-[#f4f5f1] px-3 py-2.5 text-[11px]">
-        <p className="text-muted">Chosen ({selected.length})</p>
-        {selected.length === 0 ? (
-          <p className="text-ink-soft">None yet. Choose at least one goal to approve.</p>
+        <p className="text-muted">{t("act.s.chosen", { count: formatNumber(t.locale, shown.length) })}</p>
+        {shown.length === 0 ? (
+          <p className="text-ink-soft">{t("act.s.none")}</p>
         ) : (
-          selected.map((sdg) => (
+          shown.map((sdg) => (
             <p className="text-ink" key={sdg}>
-              <strong>SDG {sdg}</strong> · {sdgName(sdg)}
+              <strong>{t("prog.sdgNumber", { number: sdg })}</strong> · {sdgTitle(t, sdg)}
+              {!locked.includes(sdg) && locked.length > 0 && <span className="text-muted"> · {t("act.r.addedByYou")}</span>}
             </p>
           ))
         )}

@@ -34,14 +34,39 @@ const accountFields = {
   societyIds: true,
 } as const;
 
-function assertHq(principal: Principal) {
-  if (!hasRole(principal, 'HQ_ADMIN'))
-    throw new ForbiddenException('Only HQ can do this');
+/**
+ * Issue #272: the grade a District Manager's new society starts with. Only HQ
+ * decides grades, so HQ changes it afterwards if needed.
+ */
+export const DM_STARTING_GRADE = 'C' as const;
+
+/**
+ * Issue #272: HQ administers every district; a District Manager only their
+ * own. A DDM's temporary district access is view only and never counts, nor
+ * does any other role.
+ */
+export function canAdministerDistrict(
+  principal: Principal,
+  districtId: string,
+) {
+  if (hasRole(principal, 'HQ_ADMIN')) return true;
+  return (
+    hasRole(principal, 'DISTRICT_MANAGER') &&
+    principal.districtIds.includes(districtId)
+  );
+}
+
+function assertCanAdminister(principal: Principal, districtId: string) {
+  if (!canAdministerDistrict(principal, districtId))
+    throw new ForbiddenException(
+      'Only HQ or the District Manager for this district can do this',
+    );
 }
 
 /**
  * V5 D05a "Assign responsible staff" and D05n "Create a society record".
- * Both are HQ only. The society record itself lists the staff.
+ * HQ does both anywhere; since issue #272 a District Manager does both in
+ * their own district. The society record itself lists the staff.
  */
 @Injectable()
 export class SocietyAdminService {
@@ -63,8 +88,8 @@ export class SocietyAdminService {
 
   /** D05a choices: active accounts of each role in the society's district. */
   async staffOptions(id: string, principal: Principal) {
-    assertHq(principal);
     const society = await this.visibleSociety(id, principal);
+    assertCanAdminister(principal, society.districtId);
     const rows = await this.prisma.platformAccount.findMany({
       where: {
         districtId: society.districtId,
@@ -101,8 +126,8 @@ export class SocietyAdminService {
    * next request uses the new scope.
    */
   async assign(id: string, input: AssignStaffDto, principal: Principal) {
-    assertHq(principal);
     const society = await this.visibleSociety(id, principal);
+    assertCanAdminister(principal, society.districtId);
     const wanted: [StaffRole, string | null][] = [
       ['DEPUTY_DISTRICT_MANAGER', input.deputyId],
       ['PROGRAMME_COORDINATOR', input.coordinatorId],
@@ -184,12 +209,75 @@ export class SocietyAdminService {
   }
 
   /**
+   * Issue #272: the districts the user may create a society in, with how many
+   * active SPCs each has, so a form can fix the district and say when no SPC
+   * can be assigned before anything is typed.
+   */
+  async creationOptions(principal: Principal) {
+    const hq = hasRole(principal, 'HQ_ADMIN');
+    if (!hq && !hasRole(principal, 'DISTRICT_MANAGER'))
+      throw new ForbiddenException(
+        'Only HQ or a District Manager can create societies',
+      );
+    const districts = await this.prisma.district.findMany({
+      where: hq ? {} : { id: { in: principal.districtIds } },
+      select: { id: true, nameEn: true, code: true },
+      orderBy: { nameEn: 'asc' },
+    });
+    const counts = await this.prisma.platformAccount.groupBy({
+      by: ['districtId'],
+      where: {
+        role: 'PROGRAMME_COORDINATOR',
+        status: 'ACTIVE',
+        districtId: { in: districts.map((district) => district.id) },
+      },
+      _count: { _all: true },
+    });
+    return {
+      districts: districts.map((district) => ({
+        ...district,
+        coordinators:
+          counts.find((row) => row.districtId === district.id)?._count._all ??
+          0,
+      })),
+      canSetGrade: hq,
+      startingGrade: DM_STARTING_GRADE,
+    };
+  }
+
+  /**
    * D05n: HQ creates a society with its details and starting grade. The Exco
-   * starts empty; the Society Officer HQ assigns next (D05a) enters it, and the
+   * starts empty; the Society Officer assigned next (D05a) enters it, and the
    * record shows it as incomplete until all 25 seats are filled.
+   *
+   * Issue #272: a District Manager may create one in their own district. They
+   * do not choose the grade (it starts at C until HQ decides), and they cannot
+   * create one where no active SPC could be assigned to it.
    */
   async create(input: CreateSocietyDto, principal: Principal) {
-    assertHq(principal);
+    const hq = hasRole(principal, 'HQ_ADMIN');
+    if (!hq && !hasRole(principal, 'DISTRICT_MANAGER'))
+      throw new ForbiddenException(
+        'Only HQ or a District Manager can create societies',
+      );
+    if (!hq && !principal.districtIds.includes(input.districtId))
+      throw new ForbiddenException(
+        'You can create societies only in your own district',
+      );
+    // `null` counts as sent: @IsOptional lets it past the grade check.
+    if (!hq && input.grade !== undefined)
+      throw new ForbiddenException("Only HQ sets a society's grade");
+    if (hq && input.grade == null)
+      throw new BadRequestException('Choose the starting grade');
+    // Exco seats (with NICs) on a new society are an older HQ client's
+    // shortcut. A District Manager's society gets its Exco from the Society
+    // Officer assigned to it, and the NIC vault would refuse a DM only after
+    // the society was saved, so refuse before anything is written.
+    if (!hq && input.council !== undefined)
+      throw new ForbiddenException(
+        'Only HQ can send Exco members with a new society. The Society Officer you assign enters the Exco.',
+      );
+    const grade = input.grade ?? DM_STARTING_GRADE;
     const code = input.societyCode.trim().toUpperCase();
     const existing = await this.prisma.society.findUnique({
       where: { societyCode: code },
@@ -199,12 +287,25 @@ export class SocietyAdminService {
       throw new ConflictException(
         `${code} is already used by ${existing.nameEn}. Check the number on the registration.`,
       );
+    const district = await this.prisma.district.findUnique({
+      where: { id: input.districtId },
+      select: { nameEn: true },
+    });
+    if (!district) throw new BadRequestException('Select a valid district');
+    // Issue #272: a DM's new society must be able to have an SPC.
     if (
-      !(await this.prisma.district.findUnique({
-        where: { id: input.districtId },
+      !hq &&
+      !(await this.prisma.platformAccount.count({
+        where: {
+          role: 'PROGRAMME_COORDINATOR',
+          status: 'ACTIVE',
+          districtId: input.districtId,
+        },
       }))
     )
-      throw new BadRequestException('Select a valid district');
+      throw new ConflictException(
+        `No SPC is available in ${district.nameEn}, so the society could not be created. Ask HQ to add or reactivate an SPC for the district, then create it.`,
+      );
     // The Exco is entered later by the Society Officer HQ assigns (D05a).
     const council = input.council ?? [];
     assertValidCouncil(council);
@@ -227,10 +328,15 @@ export class SocietyAdminService {
           latitude: input.latitude,
           longitude: input.longitude,
           status: 'ACTIVE',
-          grade: input.grade,
-          gradeChangedAt: now,
-          gradeChangedByName: principal.displayName,
-          gradeChangedByRole: principal.roles[0] ?? null,
+          grade,
+          // A DM's starting grade is not a grade decision: HQ makes those.
+          ...(hq
+            ? {
+                gradeChangedAt: now,
+                gradeChangedByName: principal.displayName,
+                gradeChangedByRole: principal.roles[0] ?? null,
+              }
+            : {}),
         },
       });
       if (council.length)
@@ -262,9 +368,14 @@ export class SocietyAdminService {
           targetId: created.id,
           societyId: created.id,
           districtId: created.districtId,
-          detail: council.length
-            ? `Society ${code} created with grade ${input.grade} and ${council.length} of ${EXCO_SEATS} Exco members`
-            : `Society ${code} created with grade ${input.grade}; Exco not entered yet`,
+          detail: [
+            hq
+              ? `Society ${code} created with grade ${grade}`
+              : `Society ${code} created by the District Manager with starting grade ${grade} for HQ to confirm`,
+            council.length
+              ? ` and ${council.length} of ${EXCO_SEATS} Exco members`
+              : '; Exco not entered yet',
+          ].join(''),
         },
       });
       return created;

@@ -563,6 +563,13 @@ export class SocietiesService {
             location: {
               latitude: record.latitude,
               longitude: record.longitude,
+              // Issue #271: present when the location came from a phone's GPS.
+              ...(record.locationAccuracyMeters != null
+                ? { accuracyMeters: record.locationAccuracyMeters }
+                : {}),
+              ...(record.locationCapturedAt
+                ? { capturedAt: record.locationCapturedAt.toISOString() }
+                : {}),
             },
           }
         : {}),

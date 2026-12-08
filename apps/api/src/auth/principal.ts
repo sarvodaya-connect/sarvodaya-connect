@@ -24,6 +24,12 @@ export interface Principal {
     expiresAt: string;
     grantedByName?: string;
   }[];
+  /**
+   * Issue #271: Society Officers only. When first-sign-in society setup was
+   * finished, or null while it is still to do. Informational: never used to
+   * decide access.
+   */
+  societySetupCompletedAt?: string | null;
 }
 
 export function hasRole(principal: Principal, role: UserRole): boolean {

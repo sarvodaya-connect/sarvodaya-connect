@@ -73,5 +73,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Sarvodaya Connect uses your location once, when you set up your society, to record where the society is. It never tracks you.</string>
 </dict>
 </plist>

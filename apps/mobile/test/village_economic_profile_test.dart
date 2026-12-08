@@ -823,6 +823,18 @@ void main() {
         const Offset(0, 3000),
       );
       await tester.pumpAndSettle();
+      // Issue #274: the Society/Member businesses tabs sit above the list,
+      // so on a small phone with large text Add business may start below.
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('vep.addBusiness')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const PageStorageKey('vep.$_pahala')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await _tap(tester, find.byKey(const ValueKey('vep.addBusiness')));
       await tester.enterText(
         find.byKey(const ValueKey('vep.form.name')),

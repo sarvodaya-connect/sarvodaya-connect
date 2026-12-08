@@ -3,7 +3,11 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import type { Principal } from '../auth/principal.js';
 import { executeDatabaseOperation } from '../prisma/prisma-operation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { ApproveActivityDto, ActivityInputDto } from './activities.dto.js';
+import type { ActivityInputDto } from './activities.dto.js';
+import type {
+  ActivityEntryFields,
+  FinalClassification,
+} from './activity-classification.js';
 
 const ACTIVITY_INCLUDE = {
   sdgs: { select: { sdg: true }, orderBy: { sdg: 'asc' } },
@@ -26,14 +30,17 @@ function actorFields(principal: Principal) {
   };
 }
 
-function activityFields(input: ActivityInputDto) {
+function activityFields(input: ActivityInputDto, entry: ActivityEntryFields) {
   return {
     year: input.year,
     month: input.month,
-    name: input.name,
-    description: input.description,
-    sector: input.sector,
-    dimension: input.dimension,
+    name: entry.name,
+    description: entry.description,
+    sector: entry.sector,
+    dimension: entry.dimension,
+    catalogueRef: entry.catalogueRef,
+    appliedCategories: entry.appliedCategories,
+    appliedSdgs: entry.appliedSdgs,
     datesLabel: input.datesLabel ?? null,
     allocatedCost: input.allocatedCost,
     femaleParticipants: input.femaleParticipants ?? null,
@@ -66,6 +73,18 @@ export class ActivitiesRepository {
     );
   }
 
+  /** Issue #277: the activity this person's submit already created, if any. */
+  findByMutation(createdById: string, clientMutationId: string) {
+    return executeDatabaseOperation(() =>
+      this.prisma.workPlanActivity.findUnique({
+        where: {
+          createdById_clientMutationId: { createdById, clientMutationId },
+        },
+        include: ACTIVITY_INCLUDE,
+      }),
+    );
+  }
+
   findActivity(id: string) {
     return executeDatabaseOperation(() =>
       this.prisma.workPlanActivity.findUnique({
@@ -76,13 +95,19 @@ export class ActivitiesRepository {
   }
 
   /** Saves a new activity as waiting for the SPC and records it in the society history. */
-  create(society: SocietyRef, input: ActivityInputDto, principal: Principal) {
+  create(
+    society: SocietyRef,
+    input: ActivityInputDto,
+    entry: ActivityEntryFields,
+    principal: Principal,
+  ) {
     const now = new Date();
     return executeDatabaseOperation(() =>
       this.prisma.$transaction(async (tx) => {
         const activity = await tx.workPlanActivity.create({
           data: {
-            ...activityFields(input),
+            ...activityFields(input, entry),
+            clientMutationId: input.clientMutationId ?? null,
             societyId: society.id,
             status: 'WAITING_FOR_SPC',
             submittedAt: now,
@@ -102,7 +127,7 @@ export class ActivitiesRepository {
             societyId: society.id,
             districtId: society.districtId,
             detail:
-              `Activity “${input.name}” added to the ${input.year} work plan and sent to the SPC`.slice(
+              `Activity “${entry.name}” added to the ${input.year} work plan and sent to the SPC`.slice(
                 0,
                 2000,
               ),
@@ -122,6 +147,7 @@ export class ActivitiesRepository {
     activityId: string,
     society: SocietyRef,
     input: ActivityInputDto,
+    entry: ActivityEntryFields,
     principal: Principal,
   ) {
     return executeDatabaseOperation(() =>
@@ -132,7 +158,7 @@ export class ActivitiesRepository {
             status: { in: ['WAITING_FOR_SPC', 'SENT_BACK'] },
           },
           data: {
-            ...activityFields(input),
+            ...activityFields(input, entry),
             status: 'WAITING_FOR_SPC',
             submittedAt: new Date(),
             updatedByName: principal.displayName,
@@ -152,7 +178,7 @@ export class ActivitiesRepository {
             societyId: society.id,
             districtId: society.districtId,
             detail:
-              `Activity “${input.name}” changed and sent to the SPC again`.slice(
+              `Activity “${entry.name}” changed and sent to the SPC again`.slice(
                 0,
                 2000,
               ),
@@ -166,19 +192,29 @@ export class ActivitiesRepository {
     );
   }
 
-  /** Approves a waiting activity with its UN SDGs. A second decision is refused. */
+  /**
+   * Approves a waiting activity with its final classification. A second
+   * decision is refused, and so is an approval of an activity changed since
+   * the classification was worked out from it (`readAt`).
+   */
   approve(
     activityId: string,
     society: SocietyRef & { name: string },
-    input: ApproveActivityDto,
+    input: FinalClassification,
+    readAt: Date,
     principal: Principal,
   ) {
     return executeDatabaseOperation(() =>
       this.prisma.$transaction(async (tx) => {
         const decided = await tx.workPlanActivity.updateMany({
-          where: { id: activityId, status: 'WAITING_FOR_SPC' },
+          where: {
+            id: activityId,
+            status: 'WAITING_FOR_SPC',
+            updatedAt: readAt,
+          },
           data: {
             status: 'APPROVED',
+            dimension: input.dimension,
             spcDimensions: input.dimensions,
             spcCategories: input.categories,
             reviewedById: principal.id,
@@ -189,7 +225,7 @@ export class ActivitiesRepository {
         });
         if (decided.count === 0) {
           throw new ConflictException(
-            'This activity is no longer waiting for approval',
+            'This activity changed or is no longer waiting for approval. Reload it and try again.',
           );
         }
         await tx.workPlanActivitySdg.deleteMany({ where: { activityId } });

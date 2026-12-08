@@ -16,11 +16,13 @@ dependencies:
     sdk: flutter
   flutter_map: ^8.3.2
   flutter_secure_storage: ^11.2.0
+  geolocator: ^14.0.1
   http: ^1.5.0
   intl: any
   latlong2: ^0.10.1
   path_provider: ^2.1.5
   shared_preferences: ^2.5.3
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -34,8 +36,10 @@ flutter:
   assets:
     - assets/branding/sarvodaya_connect_logo.jpg
     - assets/branding/sarvodaya_connect_logo_white.png
+    - assets/branding/sarvodaya_connect_splash.png
     - assets/branding/sarvodaya_connect_wordmark.png
     - assets/sdg/
+    - assets/founder/
 
 flutter_launcher_icons:
   android: true

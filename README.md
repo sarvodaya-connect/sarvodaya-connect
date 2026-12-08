@@ -87,7 +87,7 @@ For local development, Docker PostgreSQL and local file storage replace RDS/S3; 
 | Society Officer (SO) | View/edit one assigned society, its records and permitted submissions | Mobile |
 | Society Programme Coordinator (SPC) | View/edit assigned societies; review activity submissions | Mobile and dashboard |
 | Deputy District Manager (DDM) | View/edit assigned societies; temporary district-wide access is read-only and must be currently valid | Mobile and dashboard |
-| District Manager (DM) | View the district, review permitted records and manage temporary DDM district access | Mobile and dashboard |
+| District Manager (DM) | View the district, review permitted records, create societies in their district and assign their DDM, SPC and Society Officer, and manage temporary DDM district access | Mobile and dashboard |
 | HQ | National views, account/assignment management, grades and HQ-only functions | Mobile and dashboard |
 
 Modules include society registry and Exco records, aggregate membership, annual summaries and Registrar documents, work plans and activities with SDGs, grade requests, disaster incidents and assessments, response coordination, information requests, notifications and audit history. Feature and document permissions are enforced separately: access to a society or summary does not grant access to every attached document. Signed members lists remain restricted to DM/HQ.
