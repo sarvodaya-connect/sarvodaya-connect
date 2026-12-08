@@ -4403,6 +4403,138 @@
       }
     }
   },
+  "actFieldActivity": "Activity name",
+  "actPickHint": "Search the activity list",
+  "actPickTitle": "Choose the Activity",
+  "actPickSearch": "Name, reference or programme area",
+  "actPickNoMatch": "No activity in the list matches “{query}”. Choose Other to describe it.",
+  "@actPickNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "actPickOther": "Other: not in the list",
+  "actPickOtherNote": "The SPC classifies an activity that isn’t in the list when they approve it.",
+  "actChooseActivity": "Choose an activity from the list, or choose Other.",
+  "actFieldOtherTitle": "Activity title",
+  "actOtherTitleShort": "Enter the activity title (at least 3 characters).",
+  "actFieldDescriptionOptional": "Description (optional)",
+  "actAppliedTitle": "Applied automatically",
+  "actAppliedNote": "From the activity list. The SPC can add sectors and UN SDGs.",
+  "actProgrammeArea": "Programme area {number} · {name}",
+  "@actProgrammeArea": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actKvReference": "Activity reference",
+  "actNotListed": "Other: not in the activity list",
+  "actGoesToReview": "This goes to {spc}. They review its classification and approve it. Until then it shows as \"Waiting for SPC\" in your work plan.",
+  "@actGoesToReview": {
+    "placeholders": {
+      "spc": {
+        "type": "String"
+      }
+    }
+  },
+  "actSpcReviewsNote": "Your SPC reviews the classification when they approve the activity.",
+  "actReviewClassification": "Dimension, sectors and UN SDGs",
+  "actReviewAppliedHint": "Applied automatically from activity {ref}. These stay as they are. You can add sectors and UN SDGs before approving.",
+  "@actReviewAppliedHint": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "actReviewOtherHint": "This activity isn’t in the activity list, so nothing was applied. Choose its dimension, sectors and UN SDGs.",
+  "actFixed": "Fixed",
+  "actAddedByYou": "Added by you",
+  "actReviewSectors": "Sarvodaya sectors",
+  "actChooseDimension": "Choose one dimension.",
+  "actChooseSector": "Choose at least one sector.",
+  "setupTitle": "Set Up Your Society",
+  "setupStepOf": "STEP {step} OF {total}",
+  "@setupStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setupResumed": "Picking up where you left off. The steps you finished are kept.",
+  "setupLoadFailedTitle": "Couldn’t Load Your Society",
+  "setupLoadFailed": "Check your connection and try again.",
+  "setupSignOut": "Sign Out",
+  "setupConfirmTitle": "Is This Your Society?",
+  "setupConfirmBody": "You are assigned to this society. Check the full name before you go on.",
+  "setupDistrict": "{district} District",
+  "@setupDistrict": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "setupConfirmYes": "Yes, This Is My Society",
+  "setupConfirmNo": "This Isn’t My Society",
+  "setupWrongSocietyTitle": "Ask for Your Assignment to Be Checked",
+  "setupWrongSocietyBody": "Your District Manager or HQ can check which society you are assigned to. Sign out for now, and sign in again once it is fixed.",
+  "setupCodeTitle": "Enter the Society’s S Number",
+  "setupCodeBody": "Type the registration (S) number of {society}, as it appears on the society’s documents.",
+  "@setupCodeBody": {
+    "placeholders": {
+      "society": {
+        "type": "String"
+      }
+    }
+  },
+  "setupCodeLabel": "S number",
+  "setupCodeCheck": "Check S Number",
+  "setupChecking": "Checking…",
+  "setupCodeEmpty": "Enter the S number.",
+  "setupCodeMismatchHelp": "If you are sure the number is right, ask your District Manager or HQ to check your assignment.",
+  "setupOffline": "You’re offline. Connect to the internet and try again. Your finished steps are kept.",
+  "setupServerError": "Something went wrong on the server. Try again.",
+  "setupLocationTitle": "Record Where Your Society Is",
+  "setupLocationWhy": "Your phone can record the society’s location once, now, so Sarvodaya can show the society on the map and send help in a disaster. It is not tracked afterwards.",
+  "setupLocationWhere": "Stand at the society’s office or usual meeting place before you allow location.",
+  "setupLocationAllow": "Allow Location",
+  "setupLocationSkip": "Continue Without Location",
+  "setupCapturing": "Finding your location…",
+  "setupCapturedTitle": "Location Found",
+  "setupAccuracy": "Accurate to about {meters} m",
+  "@setupAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "setupLowAccuracy": "This reading is not very accurate. Move to an open place and find it again for a better one.",
+  "setupUseLocation": "Use This Location",
+  "setupCaptureAgain": "Find It Again",
+  "setupFinishing": "Finishing…",
+  "setupDeniedTitle": "Location Is Off for Sarvodaya Connect",
+  "setupDeniedBody": "Allow location to record where the society is, or continue without it. Your District Manager can add it later.",
+  "setupDeniedForeverBody": "Allow location for Sarvodaya Connect in your phone’s settings, then come back and try again. Or continue without it.",
+  "setupOpenSettings": "Open Settings",
+  "setupSettingsHelp": "Open your phone’s settings, allow location for Sarvodaya Connect, then try again.",
+  "setupServiceOffTitle": "Location Is Turned Off on This Phone",
+  "setupServiceOffBody": "Turn on location in your phone’s settings and try again, or continue without it.",
+  "setupFailedTitle": "Couldn’t Find Your Location",
+  "setupFailedBody": "Move to an open place, away from tall buildings, and try again. Or continue without it.",
+  "setupLocationRejected": "This location couldn’t be saved because it isn’t accurate enough. Find it again in an open place, or continue without it.",
   "incidentSample": "Sample data · fictional incident for demonstration",
   "incidentActive": "Active Incident · {reference}",
   "@incidentActive": {

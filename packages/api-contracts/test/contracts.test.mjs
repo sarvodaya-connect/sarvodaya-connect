@@ -130,3 +130,33 @@ test("SPC categories use stable codes in prototype order", () => {
     "AGRICULTURE", "ENVIRONMENT",
   ]);
 });
+
+test("issue #275: the activity catalogue has the 51 activities of methodology v1.1", async () => {
+  const { ACTIVITY_CATALOGUE, PROGRAMME_AREAS, ACTIVITY_CATALOGUE_VERSION, catalogueActivity } = await import("../dist/index.js");
+  assert.equal(ACTIVITY_CATALOGUE_VERSION, "1.1");
+  assert.equal(ACTIVITY_CATALOGUE.length, 51);
+  assert.equal(PROGRAMME_AREAS.length, 14);
+  assert.deepEqual(catalogueActivity("10.1").sdgs, [15, 13]);
+  assert.deepEqual(catalogueActivity("10.1").sectors, ["ENVIRONMENT"]);
+});
+
+test("issue #277: a notification link opens only a V2 destination inside the app", async () => {
+  const { notificationDestination, isInternalPath } = await import("../dist/index.js");
+  const { readFileSync } = await import("node:fs");
+  const { cases } = JSON.parse(readFileSync(new URL("./notification-links.json", import.meta.url), "utf8"));
+  for (const item of cases) {
+    const found = notificationDestination(item.link);
+    assert.equal(found?.kind ?? null, item.kind, String(item.link));
+    if (!found) continue;
+    const id = found.activityId ?? found.societyId ?? found.incidentId;
+    assert.equal(id, item.id, item.link);
+    if (found.kind === "INCIDENT") assert.equal(found.actions, item.actions, item.link);
+  }
+  assert.equal(isInternalPath("/membership/corrections"), true);
+  assert.equal(isInternalPath("//evil.example"), false);
+});
+
+test("SarvoAI reply languages expose English and Sinhala", async () => {
+  const { ASSISTANT_REPLY_LANGUAGES } = await import("../dist/index.js");
+  assert.deepEqual(ASSISTANT_REPLY_LANGUAGES, ["en", "si"]);
+});

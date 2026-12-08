@@ -19,6 +19,7 @@ import { EMERGENCY_ROLES } from './emergency-access.policy.js';
 import {
   AssignHelpersDto,
   CreateActionDto,
+  HelpOfferDto,
   CreateEvidenceDto,
   CreateReportDto,
   IncidentListQueryDto,
@@ -49,6 +50,34 @@ export class EmergenciesController {
     @CurrentPrincipal() principal: Principal,
   ) {
     return this.service.list(principal, query.status);
+  }
+
+  /** Issue #276 (V6 M44n): active incidents in the officer's district. */
+  @Get('nearby')
+  @RequireRoles('SOCIETY_OFFICER')
+  nearby(@CurrentPrincipal() principal: Principal) {
+    return this.service.nearby(principal);
+  }
+
+  /** Issue #276 (V6 M44h): "How can I help?" for one incident. */
+  @Get('incidents/:id/help')
+  @RequireRoles('SOCIETY_OFFICER')
+  help(
+    @Param('id', uuid) id: string,
+    @CurrentPrincipal() principal: Principal,
+  ) {
+    return this.service.help(id, principal);
+  }
+
+  /** A retry with the same clientMutationId returns the same offer. */
+  @Post('incidents/:id/offers')
+  @RequireRoles('SOCIETY_OFFICER')
+  offerHelp(
+    @Param('id', uuid) id: string,
+    @Body() input: HelpOfferDto,
+    @CurrentPrincipal() principal: Principal,
+  ) {
+    return this.service.offerHelp(id, input, principal);
   }
 
   @Get('report-options')

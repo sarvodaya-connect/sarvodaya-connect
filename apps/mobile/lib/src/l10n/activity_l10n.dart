@@ -67,6 +67,24 @@ extension ActivityL10n on AppLocalizations {
     _ => sector,
   };
 
+  /// Issue #275: a sector code ("ENVIRONMENT") in the reader's language.
+  String sectorCode(String code) {
+    final index = sectorCodes.indexOf(code);
+    return index < 0 ? code : sector(sarvodayaSectors[index]);
+  }
+
+  /// Issue #275: an activity's sectors for reading. The SPC's final list once
+  /// approved, otherwise what the catalogue applied, otherwise the sector an
+  /// older activity was recorded with.
+  String? activitySectors(WorkPlanActivity activity) {
+    final codes = activity.categories.isNotEmpty
+        ? activity.categories
+        : activity.appliedCategories;
+    if (codes.isNotEmpty) return codes.map(sectorCode).join(', ');
+    // An unknown older sector stays exactly as recorded.
+    return activity.sector == null ? null : sector(activity.sector!);
+  }
+
   /// "4 · Economy", for sector choices and summaries.
   String sectorOption(String stored) {
     final index = sarvodayaSectors.indexOf(stored);

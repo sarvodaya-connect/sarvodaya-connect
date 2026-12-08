@@ -197,6 +197,11 @@ export interface EmergencyIncidentDetail {
   /** Societies the viewer may send an assessment for: their own scope, inside the area. */
   assessableSocieties: EmergencySocietyRef[];
   lastReminderAt: IsoDateTime | null;
+  /**
+   * Issue #276: help societies offered on their own, newest first. Kept apart
+   * from `actions[].helpers`, which HQ assigned.
+   */
+  helpOffers: EmergencyHelpOffer[];
 }
 
 export type EmergencySocietyPage = PaginatedResponse<EmergencySocietyRow>;
@@ -306,4 +311,92 @@ export interface EmergencyHelpingCandidate {
   state: EmergencySocietyState;
   /** Straight-line distance from the society in need, when both have a location. */
   distanceKm: number | null;
+}
+
+/**
+ * Issue #276 (V6 M44h): help a society offered on its own, without waiting
+ * for HQ. It counts as soon as it is made. `requestId` is the HQ request it
+ * answers, or null when it is a general offer.
+ */
+export interface EmergencyHelpOffer {
+  id: string;
+  society: EmergencySocietyRef;
+  need: EmergencyNeed;
+  quantity: number | null;
+  unit: string;
+  note: string;
+  requestId: string | null;
+  requestTitle: string | null;
+  offeredBy: EmergencyPersonRef;
+  offeredAt: IsoDateTime;
+}
+
+export interface EmergencyHelpOfferInput {
+  /** Generated once per offer on the phone, so a retry is never counted twice. */
+  clientMutationId: string;
+  /** The HQ request being answered; leave it out for a general offer. */
+  requestId?: string;
+  /** Taken from the request when one is given. */
+  need?: EmergencyNeed;
+  quantity?: number;
+  unit?: string;
+  note?: string;
+}
+
+/** Issue #276 (V6 M44n): an active incident in the officer's district. */
+export interface EmergencyNearbyIncident {
+  incident: EmergencyIncidentSummary;
+  location: string;
+  /** False when the incident has no map coordinates. */
+  hasCoordinates: boolean;
+  /** The incident was reported for the officer's own society. */
+  concernsYourSociety: boolean;
+  /** Items HQ has asked for. */
+  requestedItems: number;
+  /** Offers the officer's society has made. */
+  yourOffers: number;
+}
+
+export interface EmergencyNearbyList {
+  society: EmergencySocietyRef;
+  /** Nearby means the society's own district; no distance is applied. */
+  rule: "SAME_DISTRICT";
+  data: EmergencyNearbyIncident[];
+}
+
+/** An HQ request that any nearby society may answer. */
+export interface EmergencyRequestedItem {
+  id: string;
+  need: EmergencyNeed;
+  title: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  dueAt: IsoDateTime | null;
+  forSociety: EmergencySocietyRef | null;
+  /** HQ already asked the officer's society to help with this. */
+  assignedToYourSociety: boolean;
+}
+
+/** A contact the affected society shares with helping societies. */
+export interface EmergencyAffectedContact {
+  society: EmergencySocietyRef;
+  name: string | null;
+  position: string | null;
+  phone: string;
+}
+
+/** Issue #276 (V6 M44h): "How can I help?" for one incident. */
+export interface EmergencyHelpView {
+  incident: EmergencyIncidentSummary;
+  location: string;
+  hasCoordinates: boolean;
+  /** False once the incident is closed. */
+  canOffer: boolean;
+  /** HQ's requests; empty when HQ has asked for nothing yet. */
+  requested: EmergencyRequestedItem[];
+  /** Null when the affected society has no contact number to share. */
+  contact: EmergencyAffectedContact | null;
+  /** What the officer's society has offered on its own. */
+  yourOffers: EmergencyHelpOffer[];
 }

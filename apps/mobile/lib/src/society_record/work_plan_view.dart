@@ -229,7 +229,7 @@ class _ActivityRow extends StatelessWidget {
                   Text(activity.name, style: RecordStyle.value),
                   Text(
                     [
-                      if (activity.sector != null) l.sector(activity.sector!),
+                      ?l.activitySectors(activity),
                       l.lkr(activity.allocatedCost),
                     ].join(' · '),
                     style: RecordStyle.caption,
@@ -334,8 +334,7 @@ class _Calendar extends StatelessWidget {
                                       Text(
                                         [
                                           ?activity.datesLabel,
-                                          if (activity.sector != null)
-                                            l.sector(activity.sector!),
+                                          ?l.activitySectors(activity),
                                         ].join(' · '),
                                         style: RecordStyle.caption,
                                       ),

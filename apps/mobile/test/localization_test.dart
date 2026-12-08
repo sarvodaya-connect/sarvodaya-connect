@@ -13,6 +13,8 @@ import 'package:sarvodaya_connect_mobile/src/screens/sign_in_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n_awaiting_translation.dart';
+
 /// Issue #108: the foundation. Everyone here is fictional.
 Map<String, dynamic> _arb(String code) =>
     jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync())
@@ -55,11 +57,18 @@ void main() {
       final arb = _arb(code);
 
       test('has every English key and no others', () {
-        expect(_keys(arb), _keys(english));
+        // Issue #275: keys awaiting the #108 translation pass fall back to
+        // English and are left out of the translations until then.
+        expect(_keys(arb), _keys(english).difference(awaitingTranslation));
+      });
+
+      test('lists only keys that exist and are still untranslated', () {
+        expect(_keys(english).containsAll(awaitingTranslation), isTrue);
+        expect(_keys(arb).intersection(awaitingTranslation), isEmpty);
       });
 
       test('keeps each message\'s placeholders', () {
-        for (final key in _keys(english)) {
+        for (final key in _keys(arb)) {
           expect(
             _placeholders(arb[key] as String),
             _placeholders(english[key] as String),
@@ -69,7 +78,7 @@ void main() {
       });
 
       test('does not leave a message in English', () {
-        final same = _keys(english)
+        final same = _keys(arb)
             .where((key) => arb[key] == english[key] && key != 'navExco');
         expect(same, isEmpty);
       });

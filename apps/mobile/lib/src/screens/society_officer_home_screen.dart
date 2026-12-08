@@ -258,6 +258,12 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
               onTap: () => store.selectTab(OfficerTabs.society),
             ),
           ),
+          // Issue #276 (V6 M44n): incidents in the district, to offer help.
+          const MotionEntrance(
+            id: 'officer.nearby',
+            order: 5,
+            child: NearbyIncidentsLink(),
+          ),
         ],
       ),
     );
@@ -323,8 +329,7 @@ class _AccessStrip extends StatelessWidget {
             record.permissions.canEdit
                 ? context.l10n.officerAccess(record.nameEn)
                 : context.l10n.officerAccessViewOnly(record.nameEn),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            // Issue #271: the full society name, never cut short.
             style: const TextStyle(
               color: AppColors.pine,
               fontSize: 11,
