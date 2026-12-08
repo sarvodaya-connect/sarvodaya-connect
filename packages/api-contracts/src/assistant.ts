@@ -13,6 +13,10 @@ export const ASSISTANT_ANSWER_KINDS = [
 ] as const;
 export type AssistantAnswerKind = (typeof ASSISTANT_ANSWER_KINDS)[number];
 
+/** Reply languages supported by SarvoAI. Requests omitting language default to English ("en"). */
+export const ASSISTANT_REPLY_LANGUAGES = ["en", "si"] as const;
+export type AssistantReplyLanguage = (typeof ASSISTANT_REPLY_LANGUAGES)[number];
+
 /** Earlier turns of the same conversation, sent back by the client for follow-ups. */
 export interface AssistantTurn {
   role: "user" | "assistant";
@@ -22,6 +26,8 @@ export interface AssistantTurn {
 export interface AskAssistantRequest {
   question: string;
   history?: AssistantTurn[];
+  /** Optional reply language override; older clients omit this and receive English. */
+  language?: AssistantReplyLanguage;
 }
 
 /** What the answer covers; every count comes from the records, never from the model. */

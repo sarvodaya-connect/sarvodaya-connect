@@ -139,3 +139,8 @@ test("issue #275: the activity catalogue has the 51 activities of methodology v1
   assert.deepEqual(catalogueActivity("10.1").sdgs, [15, 13]);
   assert.deepEqual(catalogueActivity("10.1").sectors, ["ENVIRONMENT"]);
 });
+
+test("SarvoAI reply languages expose English and Sinhala", async () => {
+  const { ASSISTANT_REPLY_LANGUAGES } = await import("../dist/index.js");
+  assert.deepEqual(ASSISTANT_REPLY_LANGUAGES, ["en", "si"]);
+});
