@@ -4,12 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AssistantAnswer } from "@sarvodaya-connect/api-contracts";
 
+import { LOCALES, type Locale } from "@/i18n/config";
+import { en } from "@/i18n/messages/en";
+import { I18nProvider, useI18n } from "@/i18n/provider";
 import { demoAnswer } from "@/lib/sarvoai-demo";
 
 const { askSarvoAi } = vi.hoisted(() => ({ askSarvoAi: vi.fn() }));
 vi.mock("@/app/(dashboard)/sarvoai/actions", () => ({ askSarvoAi }));
 
-import { SarvoAiChat } from "./sarvoai-chat";
+import { defaultReplyLanguage, SarvoAiChat } from "./sarvoai-chat";
 import { RolePageNoAccess } from "../district-access/no-access-views";
 
 const answer = (overrides: Partial<AssistantAnswer>): AssistantAnswer => ({
@@ -21,8 +24,18 @@ const answer = (overrides: Partial<AssistantAnswer>): AssistantAnswer => ({
   ...overrides,
 });
 
-function renderChat(initialQuestion?: string) {
-  return render(<SarvoAiChat demo={false} initialQuestion={initialQuestion} viewerId="hq-1" viewerInitials="DG" />);
+function LocaleProbe() {
+  const { locale } = useI18n();
+  return <span data-testid="app-locale">{locale}</span>;
+}
+
+function renderChat(initialQuestion?: string, locale: Locale = "en") {
+  return render(
+    <I18nProvider available={LOCALES} locale={locale} messages={en}>
+      <LocaleProbe />
+      <SarvoAiChat demo={false} initialQuestion={initialQuestion} viewerId="hq-1" viewerInitials="DG" />
+    </I18nProvider>,
+  );
 }
 
 async function ask(user: ReturnType<typeof userEvent.setup>, question: string) {
@@ -104,10 +117,14 @@ describe("V5 D40–D49f SarvoAI", () => {
     expect(await screen.findByText("Average was LKR 298,400.")).toBeInTheDocument();
     await ask(user, "Which of these had the highest profit?");
     expect(await screen.findByText("Pahala Kosgama SSS had the highest.")).toBeInTheDocument();
-    expect(askSarvoAi).toHaveBeenLastCalledWith("Which of these had the highest profit?", [
-      { role: "user", text: "What was the average profit in Kurunegala?" },
-      { role: "assistant", text: "Average was LKR 298,400." },
-    ]);
+    expect(askSarvoAi).toHaveBeenLastCalledWith(
+      "Which of these had the highest profit?",
+      [
+        { role: "user", text: "What was the average profit in Kurunegala?" },
+        { role: "assistant", text: "Average was LKR 298,400." },
+      ],
+      "en",
+    );
   });
 
   it("asks which meaning, then answers with the chosen one (D46–D47)", async () => {
@@ -218,5 +235,95 @@ describe("demonstration answers", () => {
     for (const question of ["total share capital", "savings in Kandy", "loans outstanding"]) {
       expect(demoAnswer(question).kind).toBe("UNSUPPORTED");
     }
+  });
+
+  it("returns Sinhala sample replies while preserving society names, IDs, dates and LKR figures", () => {
+    const president = demoAnswer("Pahala Kosgama SSS president කවුද?", [], "si");
+    expect(president.kind).toBe("ANSWER");
+    expect(president.summary).toContain("Pahala Kosgama SSS (S-104233)");
+    expect(president.summary).toContain("A. Jayasekara");
+    expect(president.summary).toContain("14 Jun 2026");
+
+    const activities = demoAnswer("Pahala Kosgama SSS හි recent activities මොනවාද?", [], "si");
+    expect(activities.kind).toBe("ANSWER");
+    expect(activities.summary).toContain("S-104233");
+    expect(activities.summary).toContain("Shramadana Road Clearing");
+
+    const incident = demoAnswer("Kurunegala flood incident වාර්තා පෙන්වන්න", [], "si");
+    expect(incident.kind).toBe("UNSUPPORTED");
+    expect(incident.summary).toContain("හදිසි ආපදා");
+  });
+});
+
+describe("SarvoAI reply language selector", () => {
+  beforeEach(() => {
+    askSarvoAi.mockReset();
+    window.localStorage.clear();
+  });
+
+  it("defaults to the app language when supported (en, si) and falls back to en for unsupported locales (ta)", async () => {
+    expect(defaultReplyLanguage("en")).toBe("en");
+    expect(defaultReplyLanguage("si")).toBe("si");
+    expect(defaultReplyLanguage("ta")).toBe("en");
+
+    askSarvoAi.mockResolvedValue({ ok: true, sample: true, answer: demoAnswer("average profit Kurunegala", [], "si") });
+    const user = userEvent.setup();
+    const { unmount } = renderChat(undefined, "si");
+
+    const group = screen.getByRole("group", { name: "Reply language" });
+    expect(within(group).getByRole("button", { name: "සිංහල" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(group).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "false");
+
+    await ask(user, "Kurunegala average profit කීයද?");
+    expect(askSarvoAi).toHaveBeenCalledWith("Kurunegala average profit කීයද?", [], "si");
+    const reply = await screen.findByText(/LKR 298,400/);
+    expect(reply).toHaveAttribute("lang", "si");
+
+    unmount();
+    askSarvoAi.mockReset();
+    askSarvoAi.mockResolvedValue({ ok: true, sample: false, answer: answer({ summary: "Done." }) });
+    renderChat(undefined, "ta");
+    const tamilGroup = screen.getByRole("group", { name: "Reply language" });
+    expect(within(tamilGroup).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("overrides the chat reply language without changing the dashboard app language and applies it to follow-ups", async () => {
+    askSarvoAi
+      .mockResolvedValueOnce({ ok: true, sample: true, answer: demoAnswer("average profit Kurunegala", [], "si") })
+      .mockResolvedValueOnce({ ok: true, sample: true, answer: demoAnswer("highest profit", [{ role: "user", text: "average profit" }], "si") })
+      .mockResolvedValueOnce({ ok: true, sample: true, answer: demoAnswer("Who is the president?", [], "en") });
+    const user = userEvent.setup();
+    renderChat(undefined, "en");
+
+    expect(screen.getByTestId("app-locale")).toHaveTextContent("en");
+    await user.click(screen.getByRole("button", { name: "සිංහල" }));
+    expect(screen.getByRole("button", { name: "සිංහල" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("app-locale")).toHaveTextContent("en");
+
+    await ask(user, "What was the average profit for Kurunegala in FY 2025/26?");
+    const firstSummary = await screen.findByText(/සාමාන්‍ය වාර්ෂික මුළු ලාභය/);
+    expect(firstSummary).toHaveAttribute("lang", "si");
+    expect(askSarvoAi).toHaveBeenNthCalledWith(1, "What was the average profit for Kurunegala in FY 2025/26?", [], "si");
+
+    // Follow-up in the same conversation keeps Sinhala selected.
+    await ask(user, "Which society had the highest profit?");
+    const secondSummary = await screen.findByText(/වැඩිම මුළු ලාභය වාර්තා කළේ Pahala Kosgama SSS/);
+    expect(secondSummary).toHaveAttribute("lang", "si");
+    expect(askSarvoAi).toHaveBeenNthCalledWith(
+      2,
+      "Which society had the highest profit?",
+      [
+        { role: "user", text: "What was the average profit for Kurunegala in FY 2025/26?" },
+        { role: "assistant", text: firstSummary.textContent },
+      ],
+      "si",
+    );
+
+    // Switching back to English inside the conversation applies to the next follow-up without changing app locale.
+    await user.click(screen.getByRole("button", { name: "English" }));
+    await ask(user, "Who is the president of Pahala Kosgama SSS?");
+    expect(await screen.findByText("The president of Pahala Kosgama SSS is A. Jayasekara.")).toBeInTheDocument();
+    expect(askSarvoAi.mock.calls[2]![2]).toBe("en");
+    expect(screen.getByTestId("app-locale")).toHaveTextContent("en");
   });
 });

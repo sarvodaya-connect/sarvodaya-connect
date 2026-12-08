@@ -3,17 +3,77 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import type { AssistantAnswer, AssistantTurn } from "@sarvodaya-connect/api-contracts";
+import type { AssistantAnswer, AssistantReplyLanguage, AssistantTurn } from "@sarvodaya-connect/api-contracts";
 
 import { askSarvoAi, type SarvoAiResult } from "@/app/(dashboard)/sarvoai/actions";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/dashboard/data-states";
 import { Icon } from "@/components/dashboard/icon";
 import { Pill } from "@/components/dashboard/ui/pill";
+import type { Locale } from "@/i18n/config";
+import { useI18n } from "@/i18n/provider";
 
 import { SARVOAI_EXAMPLES, SARVOAI_NEVER, SARVOAI_USES } from "./examples";
 
-type Turn = { id: number; question: string; result?: SarvoAiResult; stopped?: boolean };
+type Turn = { id: number; question: string; language: AssistantReplyLanguage; result?: SarvoAiResult; stopped?: boolean };
 type Recent = { question: string; at: string };
+
+const REPLY_LANGUAGE_OPTIONS: readonly { code: AssistantReplyLanguage; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "si", label: "සිංහල" },
+];
+
+/** Defaults SarvoAI's reply language to the dashboard language when supported by SarvoAI. */
+export function defaultReplyLanguage(locale: Locale): AssistantReplyLanguage {
+  return locale === "si" ? "si" : "en";
+}
+
+function ReplyLanguageSelector({
+  disabled,
+  onChange,
+  tone,
+  value,
+}: {
+  disabled: boolean;
+  onChange: (language: AssistantReplyLanguage) => void;
+  tone: "dark" | "light";
+  value: AssistantReplyLanguage;
+}) {
+  const wrapperClass =
+    tone === "dark"
+      ? "inline-flex items-center rounded-full border border-white/25 bg-white/10 p-0.5"
+      : "inline-flex items-center rounded-full border border-line bg-[#f4f5f1] p-0.5";
+  return (
+    <div aria-label="Reply language" className="inline-flex items-center gap-2" role="group">
+      <span className={`text-[11px] font-medium ${tone === "dark" ? "text-white/80" : "text-muted"}`}>Reply in</span>
+      <div className={wrapperClass}>
+        {REPLY_LANGUAGE_OPTIONS.map((option) => {
+          const active = value === option.code;
+          const buttonClass =
+            tone === "dark"
+              ? active
+                ? "bg-white text-brand-forest"
+                : "text-white/90 hover:text-white"
+              : active
+                ? "bg-brand-forest text-white"
+                : "text-ink-soft hover:text-ink";
+          return (
+            <button
+              aria-pressed={active}
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${buttonClass}`}
+              disabled={disabled}
+              key={option.code}
+              lang={option.code}
+              onClick={() => onChange(option.code)}
+              type="button"
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const RECENT_LIMIT = 5;
 const recentKey = (viewerId: string) => `sarvoai.recent.${viewerId}`;
@@ -156,12 +216,14 @@ function HowAnswered({ answer, onClose, question, sample }: { answer: AssistantA
 
 function AnswerCard({
   answer,
+  language,
   onAsk,
   onDetails,
   onRefine,
   sample,
 }: {
   answer: AssistantAnswer;
+  language: AssistantReplyLanguage;
   onAsk: (text: string) => void;
   onDetails: () => void;
   onRefine: () => void;
@@ -175,7 +237,7 @@ function AnswerCard({
         {label && <p className="mb-1.5 text-[12px] font-semibold text-ink">{label}</p>}
         <div className="flex flex-wrap gap-1.5">
           {answer.options.map((option) => (
-            <button className="rounded-full border border-line bg-surface px-3 py-1 text-[12px] text-ink hover:border-brand-forest" key={option} onClick={() => onAsk(option)} type="button">
+            <button className="rounded-full border border-line bg-surface px-3 py-1 text-[12px] leading-relaxed text-ink hover:border-brand-forest" key={option} lang={language} onClick={() => onAsk(option)} type="button">
               {option}
             </button>
           ))}
@@ -185,10 +247,10 @@ function AnswerCard({
 
   if (answer.kind === "CLARIFY") {
     // V5 D46 "Which do you mean?" (choices to pick) and D48 unclear question (chips).
-    const isChoice = answer.options.length >= 2 && answer.options.length <= 4 && /which do you mean/i.test(answer.summary);
+    const isChoice = answer.options.length >= 2 && answer.options.length <= 4 && /which do you mean|කුමන අර්ථයද/i.test(answer.summary);
     return (
       <div className="rounded-card border border-line bg-surface p-4">
-        <p className="flex items-start gap-2 text-[13px] text-ink">
+        <p className="flex items-start gap-2 text-[13px] leading-relaxed text-ink" lang={language}>
           <Icon className="mt-0.5 size-4 shrink-0 text-[#315d88]" name="help" />
           <span>{answer.summary}</span>
         </p>
@@ -198,8 +260,9 @@ function AnswerCard({
               <legend className="sr-only">Which Do You Mean?</legend>
               {answer.options.map((option, index) => (
                 <label
-                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-[12px] font-semibold text-ink ${index === choice ? "border-brand-forest bg-[#eef6ef]" : "border-line"}`}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-[12px] font-semibold leading-relaxed text-ink ${index === choice ? "border-brand-forest bg-[#eef6ef]" : "border-line"}`}
                   key={option}
+                  lang={language}
                 >
                   <input checked={index === choice} className="accent-[var(--brand-forest)]" name="clarify" onChange={() => setChoice(index)} type="radio" />
                   {option}
@@ -239,7 +302,7 @@ function AnswerCard({
           </span>
           <div className="min-w-0">
             {tone.title && <p className="text-[14px] font-bold text-ink">{tone.title}</p>}
-            <p className={`text-[13px] ${answer.kind === "INCOMPLETE" ? "font-semibold" : ""} text-ink`}>{answer.summary}</p>
+            <p className={`text-[13px] leading-relaxed ${answer.kind === "INCOMPLETE" ? "font-semibold" : ""} text-ink`} lang={language}>{answer.summary}</p>
             <ScopeChips answer={answer} />
             {sample && <p className="mt-2"><Pill tone="preview">Sample Data</Pill></p>}
             {optionChips(answer.kind === "NO_MATCH" ? "Try instead" : answer.kind === "UNSUPPORTED" ? "You could ask" : undefined)}
@@ -258,7 +321,7 @@ function AnswerCard({
   const table = answer.table;
   return (
     <div className="rounded-card border border-line bg-surface p-4">
-      <p className="text-[14px] text-ink">{answer.summary}</p>
+      <p className="text-[14px] leading-relaxed text-ink" lang={language}>{answer.summary}</p>
       <ScopeChips answer={answer} />
       {answer.scope?.societiesIncluded !== undefined && (
         <ul className="mt-3 grid auto-rows-fr gap-2 sm:grid-cols-2">
@@ -395,6 +458,9 @@ function Mark() {
 
 /** V5 D40–D49f: SarvoAI for HQ. Every question goes to the API, which allows HQ only. */
 export function SarvoAiChat({ demo, initialQuestion, viewerId, viewerInitials }: { demo: boolean; initialQuestion?: string; viewerId: string; viewerInitials: string }) {
+  const { locale } = useI18n();
+  const [overrideLanguage, setOverrideLanguage] = useState<AssistantReplyLanguage | null>(null);
+  const replyLanguage: AssistantReplyLanguage = overrideLanguage ?? defaultReplyLanguage(locale);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [recent, setRecent] = useState<Recent[]>([]);
@@ -414,16 +480,16 @@ export function SarvoAiChat({ demo, initialQuestion, viewerId, viewerInitials }:
       turn.result?.ok ? [{ role: "user" as const, text: turn.question }, { role: "assistant" as const, text: turn.result.answer.summary }] : [],
     );
 
-  function ask(text: string, base = turns) {
+  function ask(text: string, base = turns, language = replyLanguage) {
     const question = text.trim();
     if (question.length < 3 || working) return;
     const id = nextId.current++;
     const earlier = history(base);
-    setTurns([...base, { id, question }]);
+    setTurns([...base, { id, question, language }]);
     setInput("");
     setRecent(saveRecent(viewerId, question));
     startTransition(async () => {
-      const result = await askSarvoAi(question, earlier);
+      const result = await askSarvoAi(question, earlier, language);
       setTurns((current) => current.map((turn) => (turn.id === id && !turn.stopped ? { ...turn, result } : turn)));
     });
   }
@@ -431,7 +497,7 @@ export function SarvoAiChat({ demo, initialQuestion, viewerId, viewerInitials }:
   useEffect(() => {
     if (initialQuestion && !started.current) {
       started.current = true;
-      ask(initialQuestion, []);
+      ask(initialQuestion, [], replyLanguage);
     }
     // Run once for a question passed from the D02 bar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -538,7 +604,10 @@ export function SarvoAiChat({ demo, initialQuestion, viewerId, viewerInitials }:
                   <p className="text-[12px] text-white/80">Ask in plain words about societies, districts, Exco members, or yearly total profit and expenses.</p>
                 </div>
               </div>
-              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold"><Icon className="size-3" name="lock" />HQ Only</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <ReplyLanguageSelector disabled={working} onChange={setOverrideLanguage} tone="dark" value={replyLanguage} />
+                <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold"><Icon className="size-3" name="lock" />HQ Only</span>
+              </div>
             </div>
             <div className="mt-4 text-ink">{askBox("e.g. Which societies in Kandy have not submitted their FY 2025/26 figures?", true)}</div>
             <p className="mt-2 text-[11px] text-white/80">SarvoAI answers only from Sarvodaya Connect records your HQ account can open. If a record is missing it says so — it does not guess.</p>
@@ -568,16 +637,19 @@ export function SarvoAiChat({ demo, initialQuestion, viewerId, viewerInitials }:
         </div>
       ) : (
         <section aria-label="SarvoAI Conversation" className="flex min-h-[560px] flex-col rounded-card border border-line bg-surface">
-          <header className="flex items-center justify-between border-b border-line-soft px-4 py-3">
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-4 py-3">
             <p className="flex items-center gap-2 text-[14px] font-bold text-ink">
               <Mark />
               Sarvo<span className="-ml-2 text-[#f0a040]">AI</span>
               <Pill tone="inactive">HQ only</Pill>
             </p>
-            <button className={secondaryButtonClass} disabled={Boolean(working)} onClick={() => setTurns([])} type="button">
-              <span aria-hidden className="text-[15px] leading-none">+</span>
-              New Question
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <ReplyLanguageSelector disabled={working} onChange={setOverrideLanguage} tone="light" value={replyLanguage} />
+              <button className={secondaryButtonClass} disabled={Boolean(working)} onClick={() => setTurns([])} type="button">
+                <span aria-hidden className="text-[15px] leading-none">+</span>
+                New Question
+              </button>
+            </div>
           </header>
           <ol aria-live="polite" className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
             {turns.map((turn, index) => (
@@ -605,6 +677,7 @@ export function SarvoAiChat({ demo, initialQuestion, viewerId, viewerInitials }:
                     ) : turn.result.ok ? (
                       <AnswerCard
                         answer={turn.result.answer}
+                        language={turn.language}
                         onAsk={(text) => ask(text, turns.slice(0, index + 1))}
                         onDetails={() => turn.result?.ok && setDetails({ answer: turn.result.answer, question: turn.question, sample: turn.result.sample })}
                         onRefine={() => edit(turn.question)}

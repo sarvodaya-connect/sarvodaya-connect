@@ -14,7 +14,7 @@ import {
   THRESHOLD_MODES,
   type ThresholdMode,
 } from './assistant-calculations.js';
-import type { AssistantDetails, AssistantScope, AssistantTable } from './assistant.types.js';
+import type { AssistantDetails, AssistantReplyLanguage, AssistantScope, AssistantTable } from './assistant.types.js';
 import { AssistantInsights } from './assistant-insights.js';
 
 /**
@@ -138,7 +138,7 @@ export class AssistantTools {
       : {};
   }
 
-  async run(name: string, input: unknown, now = new Date()): Promise<ToolOutcome> {
+  async run(name: string, input: unknown, now = new Date(), language: AssistantReplyLanguage = 'en'): Promise<ToolOutcome> {
     const args = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
     try {
       switch (name) {
@@ -158,7 +158,7 @@ export class AssistantTools {
         case 'get_society_overview': {
           const code = text(args, 'societyCode', 20);
           if (!code) throw new ToolInputError('societyCode is required; use find_societies first');
-          return await new AssistantInsights(this.prisma, this.fictionalOnly).overview(code, this.year(args.financialYear, now), now);
+          return await new AssistantInsights(this.prisma, this.fictionalOnly).overview(code, this.year(args.financialYear, now), now, language);
         }
         case 'find_compliance_gaps': {
           const year = this.year(args.financialYear, now);

@@ -155,3 +155,8 @@ test("issue #277: a notification link opens only a V2 destination inside the app
   assert.equal(isInternalPath("/membership/corrections"), true);
   assert.equal(isInternalPath("//evil.example"), false);
 });
+
+test("SarvoAI reply languages expose English and Sinhala", async () => {
+  const { ASSISTANT_REPLY_LANGUAGES } = await import("../dist/index.js");
+  assert.deepEqual(ASSISTANT_REPLY_LANGUAGES, ["en", "si"]);
+});
