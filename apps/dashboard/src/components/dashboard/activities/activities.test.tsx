@@ -1,3 +1,5 @@
+import { ta as tamil } from "@/i18n/messages/ta";
+import { createTranslator } from "@/i18n/translate";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -7,7 +9,7 @@ import type { ActivityApprovalInput, SocietyRegistrarDocuments } from "@sarvoday
 
 import { si } from "@/i18n/messages/si";
 import { I18nProvider } from "@/i18n/provider";
-import { ACTIVITY_CATEGORIES } from "@/lib/activity-format";
+import { SPC_CATEGORY_CODES } from "@/lib/activity-catalogue";
 
 import { RegistrarDocumentsList } from "../documents/registrar-documents";
 import { SdgSelector } from "../sdg/sdg-selector";
@@ -88,7 +90,7 @@ describe("V6 SP07 Development Goals approval", () => {
       "/development-goals/governance.png",
     ]);
     const categories = within(screen.getByRole("group", { name: /Sarvodaya Categories/ })).getAllByRole("checkbox");
-    expect(categories.map((box) => box.getAttribute("value"))).toEqual([...ACTIVITY_CATEGORIES]);
+    expect(categories.map((box) => box.getAttribute("value"))).toEqual([...SPC_CATEGORY_CODES]);
     expect(screen.getAllByText("None selected yet")).toHaveLength(2);
   });
 
@@ -310,6 +312,14 @@ describe("V5 M13 / D05 Registrar documents", () => {
     expect(screen.getAllByText("Not submitted")).toHaveLength(2);
     expect(screen.getAllByText("Uploaded")).toHaveLength(2);
     expect(screen.getByText(/Audit_Report_FY2025-26.pdf · 1.8 MB · uploaded 22 Oct 2026 by N. Wijesinghe \(Society Officer\)/)).toBeInTheDocument();
+  });
+
+  it("translates Registrar labels while preserving filenames and access rules", () => {
+    render(<RegistrarDocumentsList registrar={registrar} societyId="s1" t={createTranslator(tamil, "ta")} />);
+    expect(screen.getByText(tamil["doc.AUDIT_REPORT"])).toBeInTheDocument();
+    expect(screen.getByText(/Audit_Report_FY2025-26\.pdf/)).toBeInTheDocument();
+    expect(screen.getByText(tamil["rd.restricted"])).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: tamil["rd.open"] })).toHaveLength(1);
   });
 
   it("does not offer the signed members list to roles that cannot open it", () => {

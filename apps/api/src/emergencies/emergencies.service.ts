@@ -17,6 +17,10 @@ import {
   maxUploadBytes,
 } from '../documents/upload-rules.js';
 import type { EmergencyEvidence, Prisma } from '../generated/prisma/client.js';
+import {
+  notificationKey,
+  REMINDER_SPACING_MS,
+} from '../notifications/notification-keys.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { executeDatabaseOperation } from '../prisma/prisma-operation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -39,6 +43,7 @@ import type {
   CreateActionDto,
   CreateEvidenceDto,
   CreateReportDto,
+  HelpOfferDto,
   OpenIncidentDto,
   SendAssessmentDto,
   SocietyListQueryDto,
@@ -175,6 +180,237 @@ export class EmergenciesService {
     return { data: summaries, counts: { active, closed } };
   }
 
+  /**
+   * Issue #276 (V6 M44n): active incidents near the Society Officer's
+   * society. The client chose "same district": an incident is nearby when its
+   * area includes the society's district, with no distance applied.
+   */
+  async nearby(principal: Principal) {
+    const society = await this.officerSociety(principal);
+    const rows = await executeDatabaseOperation(() =>
+      this.prisma.emergencyIncident.findMany({
+        where: {
+          areaDistrictIds: { has: society.districtId },
+          status: { in: ['ACTIVE', 'CONTAINED'] },
+        },
+        include: incidentInclude,
+        orderBy: [{ activatedAt: 'desc' }, { id: 'asc' }],
+        take: LIST_LIMIT,
+      }),
+    );
+    const ids = rows.map((r) => r.id);
+    const [summaries, requested, offers] = await Promise.all([
+      this.summaries(rows),
+      ids.length
+        ? executeDatabaseOperation(() =>
+            this.prisma.emergencyResponseAction.groupBy({
+              by: ['incidentId'],
+              where: { incidentId: { in: ids } },
+              _count: { _all: true },
+            }),
+          )
+        : Promise.resolve([]),
+      ids.length
+        ? executeDatabaseOperation(() =>
+            this.prisma.emergencyHelpOffer.groupBy({
+              by: ['incidentId'],
+              where: { incidentId: { in: ids }, helperSocietyId: society.id },
+              _count: { _all: true },
+            }),
+          )
+        : Promise.resolve([]),
+    ]);
+    const count = (list: { incidentId: string; _count: { _all: number } }[]) =>
+      new Map(list.map((row) => [row.incidentId, row._count._all]));
+    const requestedBy = count(requested);
+    const offeredBy = count(offers);
+    return {
+      society: societyRef(society),
+      rule: 'SAME_DISTRICT' as const,
+      data: rows.map((row, i) => ({
+        incident: summaries[i]!,
+        location: row.location,
+        hasCoordinates: row.latitude !== null && row.longitude !== null,
+        concernsYourSociety: row.reportingSocietyId === society.id,
+        requestedItems: requestedBy.get(row.id) ?? 0,
+        yourOffers: offeredBy.get(row.id) ?? 0,
+      })),
+    };
+  }
+
+  /**
+   * Issue #276 (V6 M44h): "How can I help?". Shows HQ's requests (none when
+   * HQ has not asked yet), the affected society's shared contact and what
+   * this society has already offered. Closed incidents stay readable but
+   * take no new offers.
+   */
+  async help(id: string, principal: Principal) {
+    const society = await this.officerSociety(principal);
+    const incident = await this.nearbyIncident(id, society);
+    const [[summary], actions, contact, offers] = await Promise.all([
+      this.summaries([incident]),
+      executeDatabaseOperation(() =>
+        this.prisma.emergencyResponseAction.findMany({
+          where: { incidentId: incident.id },
+          include: {
+            society: { select: societyRefSelect },
+            helpers: {
+              where: { helperSocietyId: society.id },
+              select: { id: true },
+            },
+          },
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          take: ACTION_LIMIT,
+        }),
+      ),
+      this.affectedContact(incident),
+      this.helpOffers(incident.id, { helperSocietyId: society.id }),
+    ]);
+    return {
+      incident: summary!,
+      location: incident.location,
+      hasCoordinates: incident.latitude !== null && incident.longitude !== null,
+      canOffer: incident.status !== 'CLOSED',
+      requested: actions.map((action) => ({
+        id: action.id,
+        need: action.need,
+        title: action.title,
+        description: action.description,
+        quantity: action.quantity,
+        unit: action.unit,
+        dueAt: action.dueAt?.toISOString() ?? null,
+        forSociety: action.society ? societyRef(action.society) : null,
+        assignedToYourSociety: action.helpers.length > 0,
+      })),
+      contact,
+      yourOffers: offers,
+    };
+  }
+
+  /**
+   * Issue #276: a Society Officer offers help on their own. The client chose
+   * that an offer counts straight away, with no HQ step; it is kept apart
+   * from HQ's assigned helpers so the two stay distinguishable.
+   */
+  async offerHelp(id: string, input: HelpOfferDto, principal: Principal) {
+    const replay = await this.helpOfferReplay(id, input, principal);
+    if (replay) return replay;
+    const society = await this.officerSociety(principal);
+    const incident = await this.nearbyIncident(id, society);
+    const request = input.requestId
+      ? await executeDatabaseOperation(() =>
+          this.prisma.emergencyResponseAction.findFirst({
+            where: { id: input.requestId, incidentId: incident.id },
+          }),
+        )
+      : null;
+    if (input.requestId && !request) {
+      throw new NotFoundException('Request not found');
+    }
+    const need = request?.need ?? input.need;
+    if (!need) {
+      throw new BadRequestException('Choose what kind of help you offer');
+    }
+    const unit = input.unit ?? (input.quantity ? (request?.unit ?? '') : '');
+    let created;
+    try {
+      created = await executeDatabaseOperation(() =>
+        this.prisma.$transaction(async (tx) => {
+          const [current] = await tx.$queryRaw<{ status: string }[]>`
+            SELECT status FROM emergency_incidents WHERE id = ${incident.id}::uuid FOR UPDATE
+          `;
+          if (!current) {
+            throw new NotFoundException('Incident not found');
+          }
+          if (current.status === 'CLOSED') {
+            throw new ConflictException(
+              'This incident is closed. It no longer takes offers of help.',
+            );
+          }
+          const offer = await tx.emergencyHelpOffer.create({
+            data: {
+              incidentId: incident.id,
+              helperSocietyId: society.id,
+              actionId: request?.id ?? null,
+              need,
+              quantity: input.quantity ?? null,
+              unit,
+              note: input.note ?? '',
+              clientMutationId: input.clientMutationId,
+              offeredById: principal.id,
+              offeredByName: principal.displayName,
+              offeredByRole: principal.roles[0] ?? null,
+            },
+          });
+          await tx.platformAuditEvent.create({
+            data: {
+              ...actorFields(principal),
+              action: 'INCIDENT_HELP_OFFERED',
+              targetId: incident.id,
+              districtId: incident.districtId,
+              detail: `${society.nameEn}: ${need}`,
+            },
+          });
+          return offer;
+        }),
+      );
+    } catch (error) {
+      const cause = (error as { cause?: unknown }).cause ?? error;
+      if (isUniqueViolation(cause) || error instanceof ConflictException) {
+        const raced = await this.helpOfferReplay(id, input, principal);
+        if (raced) return raced;
+      }
+      throw error;
+    }
+    await this.notify(
+      () =>
+        this.audience({
+          districtIds: incident.areaDistrictIds,
+          societyIds: [],
+          includeHq: true,
+        }),
+      principal,
+      {
+        title: `Help offered: ${incident.title}`,
+        body: `${society.nameEn} offered help${request ? ` with "${request.title}"` : ''}.`,
+        linkPath: `/emergencies/${incident.id}`,
+      },
+      incident.id,
+    );
+    const [offer] = await this.helpOffers(incident.id, { id: created.id });
+    return { ...offer!, replayed: false };
+  }
+
+  private async helpOfferReplay(
+    id: string,
+    input: HelpOfferDto,
+    principal: Principal,
+  ) {
+    const replay = await executeDatabaseOperation(() =>
+      this.prisma.emergencyHelpOffer.findUnique({
+        where: {
+          offeredById_clientMutationId: {
+            offeredById: principal.id,
+            clientMutationId: input.clientMutationId,
+          },
+        },
+      }),
+    );
+    if (!replay) return null;
+    if (
+      !sameId(replay.incidentId, id) ||
+      !sameId(replay.actionId, input.requestId) ||
+      (!input.requestId && replay.need !== input.need) ||
+      replay.quantity !== (input.quantity ?? null) ||
+      (input.unit != null && replay.unit !== input.unit) ||
+      replay.note !== (input.note ?? '')
+    ) {
+      throw new ConflictException('This offer ID was already used');
+    }
+    const [offer] = await this.helpOffers(replay.incidentId, { id: replay.id });
+    return { ...offer!, replayed: true };
+  }
+
   /** V5 D30, IR02, M48: the societies the user may report for, and every district. */
   async reportOptions(principal: Principal, search?: string) {
     const acting = actingScope(principal);
@@ -309,6 +545,7 @@ export class EmergenciesService {
       () => this.audience({ districtIds, includeHq: true }),
       principal,
       {
+        dedupeKey: notificationKey.incidentOpened(incident.id),
         title: `New incident: ${incident.title}`,
         body: `Opened by ${principal.displayName} (${society.nameEn}). ${areaNames.join(' and ')}. Send a rapid assessment by ${sriLankaTime(dueAt)}${incident.message ? ` ${incident.message}` : ''}`,
         linkPath: `/emergencies/${incident.id}`,
@@ -371,6 +608,10 @@ export class EmergenciesService {
         : Promise.resolve([]),
       this.coversArea(acting, area),
     ]);
+    const helpOffers = await this.helpOffers(
+      incident.id,
+      scope.national ? {} : { helperSociety: societyScopeFilter(scope) },
+    );
     return {
       incident: summary!,
       permissions: {
@@ -393,6 +634,7 @@ export class EmergenciesService {
       })),
       assessableSocieties: assessable.map(societyRef),
       lastReminderAt: incident.lastReminderAt?.toISOString() ?? null,
+      helpOffers,
     };
   }
 
@@ -654,6 +896,7 @@ export class EmergenciesService {
         }),
       principal,
       {
+        dedupeKey: notificationKey.incidentClosed(id),
         title: `Incident closed: ${incident.title}`,
         body: `Closed by ${principal.displayName} (${ROLE_NAMES[principal.roles[0] ?? ''] ?? 'staff'}) on ${sriLankaTime(closedAt)}`,
         linkPath: `/emergencies/${id}`,
@@ -673,22 +916,51 @@ export class EmergenciesService {
       incident.areaDistrictIds,
     );
     const now = new Date();
-    await executeDatabaseOperation(() =>
-      this.prisma.$transaction([
-        this.prisma.emergencyIncident.update({
-          where: { id },
+    // Issue #277 (event 7): a second tap within a minute sends nothing. One
+    // update claims the reminder only when none was sent in that time, so two
+    // requests arriving together cannot both pass.
+    const claimed = await executeDatabaseOperation(() =>
+      this.prisma.$transaction(async (tx) => {
+        const taken = await tx.emergencyIncident.updateMany({
+          where: {
+            id,
+            OR: [
+              { lastReminderAt: null },
+              {
+                lastReminderAt: {
+                  lt: new Date(now.getTime() - REMINDER_SPACING_MS),
+                },
+              },
+            ],
+          },
           data: { lastReminderAt: now },
-        }),
-        this.prisma.platformAuditEvent.create({
+        });
+        if (taken.count === 0) return false;
+        await tx.platformAuditEvent.create({
           data: {
             ...actorFields(principal),
             action: 'INCIDENT_REMINDER_SENT',
             targetId: id,
             detail: `${missing.length} societies`,
           },
-        }),
-      ]),
+        });
+        return true;
+      }),
     );
+    if (!claimed) {
+      const latest = await executeDatabaseOperation(() =>
+        this.prisma.emergencyIncident.findUnique({
+          where: { id },
+          select: { lastReminderAt: true },
+        }),
+      );
+      return {
+        societies: missing.length,
+        notified: 0,
+        sentAt: (latest?.lastReminderAt ?? now).toISOString(),
+        repeated: true,
+      };
+    }
     const notified = missing.length
       ? await this.notify(
           () =>
@@ -698,6 +970,7 @@ export class EmergenciesService {
             }),
           principal,
           {
+            dedupeKey: notificationKey.incidentReminder(id, now),
             title: `Assessment due: ${incident.title}`,
             body: incident.assessmentsDueAt
               ? `Send a rapid assessment for your society by ${sriLankaTime(incident.assessmentsDueAt)}`
@@ -707,7 +980,12 @@ export class EmergenciesService {
           id,
         )
       : 0;
-    return { societies: missing.length, notified, sentAt: now.toISOString() };
+    return {
+      societies: missing.length,
+      notified,
+      sentAt: now.toISOString(),
+      repeated: false,
+    };
   }
 
   /** V5 D32: HQ records a need for a society in the area. */
@@ -900,6 +1178,11 @@ export class EmergenciesService {
         }),
       principal,
       {
+        dedupeKey: notificationKey.helpersAssigned(
+          action.incidentId,
+          action.id,
+          helpers.map((h) => h.id),
+        ),
         title: `Helpers assigned: ${action.title} for ${forName}`,
         body: `${helpers.map((h) => h.nameEn).join(', ')} will help. Deliver by ${sriLankaTime(dueAt)}${input.note ? ` ${input.note}` : ''}`,
         linkPath: `/emergencies/${action.incidentId}?tab=actions`,
@@ -1403,6 +1686,96 @@ export class EmergenciesService {
   }
 
   /** Incidents whose area includes a society the scope covers. */
+  /** The one society a Society Officer looks after (issue #276). */
+  private async officerSociety(principal: Principal) {
+    const society = principal.societyIds.length
+      ? await executeDatabaseOperation(() =>
+          this.prisma.society.findFirst({
+            where: { id: { in: principal.societyIds }, status: 'ACTIVE' },
+            select: societyRefSelect,
+            orderBy: { id: 'asc' },
+          }),
+        )
+      : null;
+    if (!society) {
+      throw new NotFoundException(
+        'You are not assigned to a society yet. Ask your District Manager.',
+      );
+    }
+    return society;
+  }
+
+  /** Incidents outside the officer's district are reported as not found. */
+  private async nearbyIncident(id: string, society: { districtId: string }) {
+    const incident = await executeDatabaseOperation(() =>
+      this.prisma.emergencyIncident.findUnique({
+        where: { id },
+        include: incidentInclude,
+      }),
+    );
+    if (!incident || !incident.areaDistrictIds.includes(society.districtId)) {
+      throw new NotFoundException('Incident not found');
+    }
+    return incident;
+  }
+
+  /**
+   * The client chose to share the affected society's primary contact with
+   * helping societies. Only a contact with a phone number is shared, and only
+   * the name, position and phone (no email or address).
+   */
+  private async affectedContact(incident: IncidentRecord) {
+    const affected = incident.reportingSociety;
+    if (!affected) return null;
+    const contact = await executeDatabaseOperation(() =>
+      this.prisma.societyContact.findFirst({
+        where: {
+          societyId: affected.id,
+          isPrimary: true,
+          phone: { not: null },
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { fullName: true, position: true, phone: true },
+      }),
+    );
+    if (!contact?.phone?.trim()) return null;
+    return {
+      society: societyRef(affected),
+      name: contact.fullName,
+      position: contact.position,
+      phone: contact.phone.trim(),
+    };
+  }
+
+  private async helpOffers(
+    incidentId: string,
+    where: Prisma.EmergencyHelpOfferWhereInput,
+  ) {
+    const rows = await executeDatabaseOperation(() =>
+      this.prisma.emergencyHelpOffer.findMany({
+        where: { incidentId, ...where },
+        include: {
+          helperSociety: { select: societyRefSelect },
+          action: { select: { title: true } },
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        take: ACTION_LIMIT,
+      }),
+    );
+    return rows.map((offer) => ({
+      id: offer.id,
+      society: societyRef(offer.helperSociety),
+      need: offer.need,
+      quantity: offer.quantity,
+      unit: offer.unit,
+      note: offer.note,
+      requestId: offer.actionId,
+      requestTitle: offer.action?.title ?? null,
+      offeredBy: { name: offer.offeredByName, role: offer.offeredByRole },
+      offeredAt: offer.createdAt.toISOString(),
+    }));
+  }
+
   private async visibleIncidentFilter(
     scope: EmergencyScope,
   ): Promise<Prisma.EmergencyIncidentWhereInput> {
@@ -1936,12 +2309,19 @@ export class EmergenciesService {
   private async notify(
     recipients: () => Promise<string[]>,
     principal: Principal,
-    message: { title: string; body: string; linkPath: string },
+    message: {
+      title: string;
+      body: string;
+      linkPath: string;
+      /** Issue #277: names the event so a repeat reaches nobody twice. */
+      dedupeKey?: string;
+    },
     incidentId: string,
   ) {
     try {
       const ids = (await recipients()).filter((id) => id !== principal.id);
       return await this.notifications.notifyUsers(ids, {
+        ...(message.dedupeKey ? { dedupeKey: message.dedupeKey } : {}),
         category: 'EMERGENCY',
         topic: 'INCIDENT',
         title: message.title.slice(0, 200),

@@ -22,7 +22,7 @@ import {
 import { scrubAssistantPayload } from './assistant-privacy.js';
 import { AssistantSpendingService } from './assistant-spending.service.js';
 import { ASSISTANT_TOOLS, AssistantTools } from './assistant-tools.js';
-import { ASSISTANT_ANSWER_KINDS } from './assistant.types.js';
+import { ASSISTANT_ANSWER_KINDS, type AssistantReplyLanguage } from './assistant.types.js';
 
 /** Output allowance per model call; also what each call reserves (issue #96). */
 const MAX_OUTPUT_TOKENS = 2048;
@@ -30,7 +30,20 @@ export const approvedAssistantToolNames: ReadonlySet<string> = new Set(
   ASSISTANT_TOOLS.map((tool) => tool.name),
 );
 
-function systemPrompt(now: Date) {
+function replyLanguageGuidance(language: AssistantReplyLanguage) {
+  if (language === 'si') {
+    return `Reply language:
+- Write summary and every entry in options directly in natural Sinhala script (සිංහල), even if the user's question or earlier turns are in English or mix Sinhala and English.
+- Keep society names, district and DS division names, S numbers and record IDs (such as S-104233 or TEST-A01), dates, LKR figures (such as LKR 298,400), and links faithful to the source records. Do not translate, alter or invent names, codes, dates or figures.
+- Localize the explanation naturally in Sinhala while preserving all facts, caveats (such as missing figures not being zero, upload presence not establishing approval, and queue overlap or truncation notes), and existing tool and permission rules.
+- When the answer depends on an ambiguous society name, district, financial year or record, use kind CLARIFY and ask a short clarifying question in Sinhala with Sinhala options that keep source names, IDs, dates and figures exact.
+- When a topic is not supported by the available tools (including share capital, savings, loans, assets, cash, or incident/emergency records with no SarvoAI tool), reply with kind UNSUPPORTED in natural Sinhala explaining what is not available and suggesting supported questions in Sinhala.`;
+  }
+  return `Reply language:
+- Reply in plain English. Keep society names, record IDs, dates, figures and links faithful to the source records.`;
+}
+
+function systemPrompt(now: Date, language: AssistantReplyLanguage = 'en') {
   const latest = financialYear(latestCompletedFinancialYear(now));
   return `You are SarvoAI, the question assistant for Sarvodaya headquarters (HQ) staff in the Sarvodaya Connect platform. You answer questions about Sarvodaya Shramadana societies in Sri Lanka using only the tools provided.
 
@@ -56,7 +69,9 @@ How to answer:
 - If so many societies are missing figures that an average would mislead (fewer than half included), use kind INCOMPLETE and say how many are included and missing.
 - Otherwise use kind ANSWER.
 - summary: one or two plain sentences. State the result first, with the financial year, the district (or "all districts"), "LKR" for money, and how many societies were included and left out. Write money like "LKR 298,400".
-- The app shows the table and the details from the tool results itself, so do not repeat long lists in the summary.`;
+- The app shows the table and the details from the tool results itself, so do not repeat long lists in the summary.
+
+${replyLanguageGuidance(language)}`;
 }
 
 const ANSWER_SCHEMA = {
@@ -79,7 +94,7 @@ export class AssistantOperations {
     private readonly spending: AssistantSpendingService,
   ) {}
 
-  forQuestion(principal: Principal, now: Date, signal: AbortSignal) {
+  forQuestion(principal: Principal, now: Date, signal: AbortSignal, language: AssistantReplyLanguage = 'en') {
     if (!hasRole(principal, 'HQ_ADMIN'))
       throw new ForbiddenException('SarvoAI is for HQ only');
 
@@ -88,7 +103,7 @@ export class AssistantOperations {
         this.callModel(
           {
             max_tokens: MAX_OUTPUT_TOKENS,
-            system: [{ type: 'text', text: systemPrompt(now) }],
+            system: [{ type: 'text', text: systemPrompt(now, language) }],
             tools: ASSISTANT_TOOLS,
             messages,
             // Keep billed output within the reserved token budget.
@@ -108,7 +123,7 @@ export class AssistantOperations {
           throw new BadRequestException('SarvoAI tool is not approved');
         }
         return Promise.all(
-          calls.map((call) => this.tools.run(call.name, call.input, now)),
+          calls.map((call) => this.tools.run(call.name, call.input, now, language)),
         );
       },
     };

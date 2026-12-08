@@ -2,9 +2,10 @@
 
 import type { ActivityCategory, ActivityClassification, ActivityDimension } from "@sarvodaya-connect/api-contracts";
 
-import type { MessageKey } from "@/i18n/messages/en";
+import { categoryName, dimensionName } from "@/i18n/activities";
 import { localeTag, type Translator } from "@/i18n/translate";
-import { ACTIVITY_CATEGORIES, ACTIVITY_DIMENSIONS } from "@/lib/activity-format";
+import { SPC_CATEGORY_CODES } from "@/lib/activity-catalogue";
+import { ACTIVITY_DIMENSIONS } from "@/lib/v5-constants";
 
 import { SdgChips } from "../sdg/sdg-chip";
 
@@ -21,12 +22,6 @@ const DIMENSION_TONE: Record<ActivityDimension, { ring: string; text: string; so
   ECONOMIC: { ring: "#e59a45", text: "#8a4b12", soft: "#fdf3e8" },
   GOVERNANCE: { ring: "#4f93d2", text: "#234f7c", soft: "#eaf2fb" },
 };
-
-export const dimensionLabel = (t: Translator, dimension: ActivityDimension) => t(`dimension.${dimension}` as MessageKey);
-
-/** The ten categories share their order and names with the Sarvodaya sectors (sector.1 … sector.10). */
-export const categoryLabel = (t: Translator, category: ActivityCategory) =>
-  t(`sector.${ACTIVITY_CATEGORIES.indexOf(category) + 1}` as MessageKey);
 
 /** Keeps a choice in catalogue order, whatever order it was clicked in. */
 export function inCatalogueOrder<T extends string>(catalogue: readonly T[], chosen: Iterable<T>): T[] {
@@ -69,19 +64,23 @@ const tick = (
 
 /**
  * V6 SP07g: the three dimension pictures as checkboxes. Any number can be
- * chosen; a chosen card has a dark border and a tick.
+ * chosen; a chosen card has a dark border and a tick. Issue #275: an activity
+ * that is not in the catalogue takes one dimension, so `single` makes them
+ * radio buttons.
  */
 export function DimensionPicker({
   disabled,
   errorId,
   onToggle,
   selected,
+  single = false,
   t,
 }: {
   disabled?: boolean;
   errorId?: string;
   onToggle: (dimension: ActivityDimension) => void;
-  selected: ActivityDimension[];
+  selected: readonly ActivityDimension[];
+  single?: boolean;
   t: Translator;
 }) {
   return (
@@ -99,12 +98,14 @@ export function DimensionPicker({
               <input
                 aria-describedby={errorId}
                 aria-invalid={errorId ? true : undefined}
-                aria-label={dimensionLabel(t, dimension)}
+                aria-label={dimensionName(t, dimension)}
                 checked={checked}
                 className="peer sr-only"
                 disabled={disabled}
+                name={single ? "dimension" : undefined}
                 onChange={() => onToggle(dimension)}
-                type="checkbox"
+                required={single}
+                type={single ? "radio" : "checkbox"}
                 value={dimension}
               />
               <span
@@ -117,7 +118,7 @@ export function DimensionPicker({
               </span>
               <img alt="" className="size-28 rounded-full object-contain" height={112} src={DIMENSION_IMAGES[dimension]} width={112} />
               <span className="mt-2 text-[14px] font-bold" style={{ color: tone.text }}>
-                {dimensionLabel(t, dimension)}
+                {dimensionName(t, dimension)}
               </span>
               {/* The checkbox already says whether it is checked. */}
               <span aria-hidden className={`text-[11px] ${checked ? "font-semibold text-brand-forest" : "text-muted"}`}>
@@ -131,42 +132,54 @@ export function DimensionPicker({
   );
 }
 
-/** V6 SP07g: the ten categories in their defined order, each chosen on its own. */
+/**
+ * V6 SP07g: the ten categories in their defined order, each chosen on its own.
+ * Issue #275: `locked` are the ones the activity catalogue applied. They stay
+ * chosen and cannot be removed; `addedTag` marks the ones chosen beside them.
+ */
 export function CategoryPicker({
+  addedTag = false,
   disabled,
   errorId,
+  locked = [],
   onToggle,
   selected,
   t,
 }: {
+  addedTag?: boolean;
   disabled?: boolean;
   errorId?: string;
+  locked?: readonly ActivityCategory[];
   onToggle: (category: ActivityCategory) => void;
-  selected: ActivityCategory[];
+  /** The categories the person chose, without the locked ones. */
+  selected: readonly ActivityCategory[];
   t: Translator;
 }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-2">
-      {ACTIVITY_CATEGORIES.map((category) => {
-        const checked = selected.includes(category);
+      {SPC_CATEGORY_CODES.map((category) => {
+        const fixed = locked.includes(category);
+        const checked = fixed || selected.includes(category);
         return (
           <li key={category}>
             <label
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-leaf has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 motion-safe:transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-leaf has-[:disabled]:cursor-not-allowed motion-safe:transition-colors ${
                 checked ? "border-[#1b2a22] bg-[#e8f2e6] font-semibold text-ink" : "border-line bg-surface text-ink hover:border-brand-leaf"
-              }`}
+              } ${fixed ? "" : "has-[:disabled]:opacity-60"}`}
             >
               <input
                 aria-describedby={errorId}
                 aria-invalid={errorId ? true : undefined}
                 checked={checked}
                 className="size-4 accent-[#2f6b45]"
-                disabled={disabled}
+                disabled={disabled || fixed}
                 onChange={() => onToggle(category)}
                 type="checkbox"
                 value={category}
               />
-              {categoryLabel(t, category)}
+              {categoryName(t, category)}
+              {fixed && <span className="text-[10px] font-semibold text-muted">{t("act.r.fixed")}</span>}
+              {!fixed && checked && addedTag && <span className="text-[10px] font-semibold text-brand-forest">{t("act.r.addedByYou")}</span>}
             </label>
           </li>
         );
@@ -184,7 +197,7 @@ export function DimensionPill({ dimension, t }: { dimension: ActivityDimension; 
       style={{ borderColor: tone.ring, backgroundColor: tone.soft, color: tone.text }}
     >
       <img alt="" className="size-7 rounded-full object-contain" height={28} src={DIMENSION_IMAGES[dimension]} width={28} />
-      {dimensionLabel(t, dimension)}
+      {dimensionName(t, dimension)}
     </span>
   );
 }
@@ -221,7 +234,7 @@ export function GoalsSummary({
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {classification.categories.map((category) => (
               <li className="rounded-md border border-line bg-[#f2f4f0] px-2 py-1 text-[11px] font-semibold text-ink" key={category}>
-                {categoryLabel(t, category)}
+                {categoryName(t, category)}
               </li>
             ))}
           </ul>

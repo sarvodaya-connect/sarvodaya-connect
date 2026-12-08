@@ -3,17 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
-import type { ActivityApprovalInput, ActivityCategory, ActivityDimension } from "@sarvodaya-connect/api-contracts";
+import type { ActivityApprovalInput, ActivityCategory, ActivityDimension, AppliedClassification } from "@sarvodaya-connect/api-contracts";
 
+import { categoryName, dimensionName } from "@/i18n/activities";
 import { useI18n } from "@/i18n/provider";
-import { ACTIVITY_CATEGORIES, ACTIVITY_DIMENSIONS } from "@/lib/activity-format";
+import { SPC_CATEGORY_CODES } from "@/lib/activity-catalogue";
+import { ACTIVITY_DIMENSIONS } from "@/lib/v5-constants";
 
 import { SdgSelector } from "../sdg/sdg-selector";
 import {
   CategoryPicker,
-  categoryLabel,
   DimensionPicker,
-  dimensionLabel,
+  DimensionPill,
   FieldError,
   GoalsSummary,
   inCatalogueOrder,
@@ -28,6 +29,17 @@ type Decide = {
   sendBack: (comment: string) => Promise<{ error?: string }>;
 };
 
+/**
+ * Issue #275: how the activity is classified. A catalogue activity arrives
+ * with its applied classification, which stays fixed; the SPC classifies
+ * Other with one dimension; activities from before the catalogue take any
+ * number of dimensions.
+ */
+export type ReviewKind =
+  | { kind: "catalogue"; ref: string; applied: AppliedClassification }
+  | { kind: "other" }
+  | { kind: "legacy" };
+
 const buttonBase =
   "inline-flex items-center gap-2 rounded-button px-4 py-2.5 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-60";
 const primaryButton = `${buttonBase} bg-brand-action text-white hover:bg-brand-action-pressed`;
@@ -39,6 +51,8 @@ const approveIcon = (
     <path d="m8 12 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+
+const NONE: readonly never[] = [];
 
 function toggle<T>(list: T[], item: T) {
   return list.includes(item) ? list.filter((value) => value !== item) : [...list, item];
@@ -91,6 +105,10 @@ function useDialogKeys(ref: React.RefObject<HTMLDivElement | null>, open: boolea
  * categories and the UN SDGs, checks them in a dialog and approves, or sends
  * the activity back with an optional note (M51b). Choices are kept after a
  * blocked or failed save, and only one decision is sent at a time.
+ *
+ * Issue #275: what can be chosen depends on `review`. A catalogue activity
+ * keeps its applied dimension, categories and UN SDGs, and the SPC can only
+ * add categories and UN SDGs. Other needs one dimension.
  */
 export function ActivityReview({
   actions,
@@ -99,6 +117,7 @@ export function ActivityReview({
   heading,
   initialSdgs = [],
   officerName,
+  review = { kind: "legacy" },
   subtitle,
 }: {
   actions: Decide;
@@ -107,6 +126,7 @@ export function ActivityReview({
   heading: React.ReactNode;
   initialSdgs?: number[];
   officerName: string;
+  review?: ReviewKind;
   /** Society, sender and time, repeated under the dialog title. */
   subtitle?: string;
 }) {
@@ -134,9 +154,20 @@ export function ActivityReview({
   const sendBackRef = useRef<HTMLDivElement>(null);
 
   const busy = pending !== undefined;
-  const orderedDimensions = inCatalogueOrder(ACTIVITY_DIMENSIONS, dimensions);
-  const orderedCategories = inCatalogueOrder(ACTIVITY_CATEGORIES, categories);
-  const missing = { dimension: orderedDimensions.length === 0, category: orderedCategories.length === 0, sdg: sdgs.length === 0 };
+  const applied = review.kind === "catalogue" ? review.applied : undefined;
+  const single = review.kind === "other";
+  const lockedCategories: readonly ActivityCategory[] = applied?.categories ?? NONE;
+  const lockedSdgs: readonly number[] = applied?.sdgs ?? NONE;
+  // What the SPC chose, and what the approval saves once the applied part is included.
+  const chosenCategories = inCatalogueOrder(SPC_CATEGORY_CODES, categories.filter((category) => !lockedCategories.includes(category)));
+  const chosenSdgs = sdgs.filter((sdg) => !lockedSdgs.includes(sdg));
+  const orderedDimensions = applied ? [applied.dimension] : inCatalogueOrder(ACTIVITY_DIMENSIONS, dimensions);
+  const orderedCategories = inCatalogueOrder(SPC_CATEGORY_CODES, [...lockedCategories, ...chosenCategories]);
+  const finalSdgs = [...new Set([...lockedSdgs, ...chosenSdgs])].sort((a, b) => a - b);
+  // A catalogue activity is already classified, so nothing more has to be chosen.
+  const missing = applied
+    ? { dimension: false, category: false, sdg: false }
+    : { dimension: orderedDimensions.length === 0, category: orderedCategories.length === 0, sdg: finalSdgs.length === 0 };
   const complete = !missing.dimension && !missing.category && !missing.sdg;
 
   const closeConfirm = useCallback(() => {
@@ -164,7 +195,7 @@ export function ActivityReview({
     if (showErrors) summaryRef.current?.focus();
   }, [showErrors]);
 
-  function review() {
+  function openConfirm() {
     if (!complete) {
       // Re-show (and re-focus) the summary on every blocked attempt.
       setShowErrors(false);
@@ -184,7 +215,11 @@ export function ActivityReview({
     startTransition(async () => {
       let result: ApproveResult | undefined;
       try {
-        result = await actions.approve({ dimensions: orderedDimensions, categories: orderedCategories, sdgs });
+        result = await actions.approve(
+          applied
+            ? { categories: chosenCategories, sdgs: chosenSdgs }
+            : { dimensions: orderedDimensions, categories: orderedCategories, sdgs: finalSdgs },
+        );
       } catch (error) {
         // A redirect after a successful save is not a failure.
         if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
@@ -219,7 +254,7 @@ export function ActivityReview({
       } catch (error) {
         // A redirect after a successful send-back is not a failure.
         if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
-        setSendBackError("The activity could not be sent back. Try again.");
+        setSendBackError(t("act.r.sendBackFailed"));
       } finally {
         inFlight.current = false;
         setPending(undefined);
@@ -238,7 +273,7 @@ export function ActivityReview({
           <button className={secondaryButton} disabled={busy || stale} onClick={() => setSendingBack(true)} ref={sendBackButton} type="button">
             {t("goals.sendBack")}
           </button>
-          <button className={primaryButton} disabled={busy || stale} onClick={review} ref={reviewButton} type="button">
+          <button className={primaryButton} disabled={busy || stale} onClick={openConfirm} ref={reviewButton} type="button">
             {approveIcon}
             {t("goals.reviewApprove")}
           </button>
@@ -278,37 +313,55 @@ export function ActivityReview({
           </div>
           <span className="rounded-full bg-[#e8f2e6] px-2.5 py-0.5 text-[10px] font-semibold text-brand-forest">{t("goals.editable")}</span>
         </div>
-        <p className="mt-1 text-[12px] text-ink-soft">{t("goals.intro")}</p>
+        <p className="mt-1 text-[12px] text-ink-soft">
+          {review.kind === "catalogue" ? t("act.r.appliedHint", { ref: review.ref }) : review.kind === "other" ? t("act.r.otherHint") : t("goals.intro")}
+        </p>
 
-        <fieldset aria-describedby="dimensions-hint" className="mt-4">
-          <legend className="text-[13px] font-bold text-ink">
-            {t("goals.dimensions")} <span aria-hidden className="text-danger-text">*</span>
-          </legend>
-          <p className="text-[11px] text-ink-soft" id="dimensions-hint">{t("goals.selectDimensions")}</p>
-          <SelectionStatus labels={orderedDimensions.map((dimension) => dimensionLabel(t, dimension))} t={t} />
-          <FieldError id="dimensions-error" message={showErrors && missing.dimension ? t("goals.chooseDimension") : undefined} />
-          <DimensionPicker
-            disabled={busy}
-            errorId={showErrors && missing.dimension ? "dimensions-error" : undefined}
-            onToggle={(dimension) => setDimensions((current) => toggle(current, dimension))}
-            selected={orderedDimensions}
-            t={t}
-          />
-        </fieldset>
+        {applied ? (
+          <div className="mt-4">
+            <h3 className="text-[13px] font-bold text-ink">{t("goals.dimensions")}</h3>
+            <p className="mt-2 flex flex-wrap items-center gap-2">
+              <DimensionPill dimension={applied.dimension} t={t} />
+              <span className="text-[10px] font-semibold text-muted">{t("act.r.fixed")}</span>
+            </p>
+          </div>
+        ) : (
+          <fieldset aria-describedby="dimensions-hint" className="mt-4">
+            <legend className="text-[13px] font-bold text-ink">
+              {t("goals.dimensions")} <span aria-hidden className="text-danger-text">*</span>
+            </legend>
+            <p className="text-[11px] text-ink-soft" id="dimensions-hint">{single ? t("act.r.chooseDimension") : t("goals.selectDimensions")}</p>
+            <SelectionStatus labels={orderedDimensions.map((dimension) => dimensionName(t, dimension))} t={t} />
+            <FieldError
+              id="dimensions-error"
+              message={showErrors && missing.dimension ? t(single ? "act.r.chooseDimension" : "goals.chooseDimension") : undefined}
+            />
+            <DimensionPicker
+              disabled={busy}
+              errorId={showErrors && missing.dimension ? "dimensions-error" : undefined}
+              onToggle={(dimension) => setDimensions((current) => (single ? [dimension] : toggle(current, dimension)))}
+              selected={orderedDimensions}
+              single={single}
+              t={t}
+            />
+          </fieldset>
+        )}
 
         <div aria-hidden className="mt-5 border-t border-line-soft" />
         <fieldset aria-describedby="categories-hint" className="mt-4">
           <legend className="text-[13px] font-bold text-ink">
-            {t("goals.categories")} <span aria-hidden className="text-danger-text">*</span>
+            {t("goals.categories")} {!applied && <span aria-hidden className="text-danger-text">*</span>}
           </legend>
           <p className="text-[11px] text-ink-soft" id="categories-hint">{t("goals.selectCategories")}</p>
-          <SelectionStatus labels={orderedCategories.map((category) => categoryLabel(t, category))} t={t} />
+          <SelectionStatus labels={orderedCategories.map((category) => categoryName(t, category))} t={t} />
           <FieldError id="categories-error" message={showErrors && missing.category ? t("goals.chooseCategory") : undefined} />
           <CategoryPicker
+            addedTag={Boolean(applied)}
             disabled={busy}
             errorId={showErrors && missing.category ? "categories-error" : undefined}
+            locked={lockedCategories}
             onToggle={(category) => setCategories((current) => toggle(current, category))}
-            selected={orderedCategories}
+            selected={chosenCategories}
             t={t}
           />
         </fieldset>
@@ -322,13 +375,13 @@ export function ActivityReview({
           </div>
           <span className="rounded-full bg-[#e8f2e6] px-2.5 py-0.5 text-[10px] font-semibold text-brand-forest">{t("goals.editable")}</span>
         </div>
-        <p className="mb-4 mt-1 text-[12px] text-ink-soft">{t("goals.sdgsIntro")}</p>
+        <p className="mb-4 mt-1 text-[12px] text-ink-soft">{review.kind === "legacy" ? t("act.r.legacyHint") : t("goals.sdgsIntro")}</p>
         {showErrors && missing.sdg && (
           <div className="mb-3">
             <FieldError id="sdgs-error" message={t("goals.chooseSdg")} />
           </div>
         )}
-        <SdgSelector disabled={busy} onChange={setSdgs} selected={sdgs} />
+        <SdgSelector disabled={busy} locked={lockedSdgs} onChange={(next) => setSdgs(next.filter((sdg) => !lockedSdgs.includes(sdg)))} selected={chosenSdgs} />
       </section>
 
       {confirming && (
@@ -358,7 +411,7 @@ export function ActivityReview({
 
             <div className="mt-3 rounded-lg border border-line-soft bg-[#f4f5f1] p-3">
               <p className="mb-2 text-[10px] font-bold tracking-[0.08em] text-brand-forest">{t("goals.youChose")}</p>
-              <GoalsSummary classification={{ dimensions: orderedDimensions, categories: orderedCategories }} sdgs={sdgs} t={t} />
+              <GoalsSummary classification={{ dimensions: orderedDimensions, categories: orderedCategories }} sdgs={finalSdgs} t={t} />
             </div>
             <p className="mt-3 text-[12px] text-ink-soft" id="confirm-note">{t("goals.confirmNote", { officer: officerName })}</p>
 
@@ -391,9 +444,9 @@ export function ActivityReview({
             role="dialog"
             tabIndex={-1}
           >
-            <h2 className="text-[16px] font-bold text-ink" id="send-back-title">Send Back to {officerName}?</h2>
+            <h2 className="text-[16px] font-bold text-ink" id="send-back-title">{t("act.r.sendBackTitle", { name: officerName })}</h2>
             <p className="mt-1 text-[12px] text-ink-soft">
-              The activity goes back to the Society Officer to change. It stays out of the dashboards until you approve it.
+              {t("act.r.sendBackBody")}
             </p>
             {sendBackError && (
               <p className="mt-3 rounded-lg border border-[#efc4bd] bg-danger-bg px-3 py-2 text-[12px] font-semibold text-danger-text" role="alert">
@@ -401,7 +454,7 @@ export function ActivityReview({
               </p>
             )}
             <label className="mt-3 block text-[12px] font-semibold text-ink">
-              What should change? (optional)
+              {t("act.r.whatChange")}
               <textarea
                 className="mt-1 w-full rounded-input border border-line px-3 py-2 text-[12px] font-normal outline-none focus:border-brand-leaf focus:ring-2 focus:ring-brand-mint-ring"
                 disabled={busy}
@@ -413,10 +466,10 @@ export function ActivityReview({
             </label>
             <div className="mt-4 flex justify-end gap-2">
               <button className={`${buttonBase} border border-line bg-surface text-ink`} disabled={busy} onClick={closeSendBack} type="button">
-                Cancel
+                {t("sr.cancel")}
               </button>
               <button className={primaryButton} disabled={busy} onClick={sendBack} type="button">
-                {pending === "send-back" ? "Sending Back…" : "Send Back"}
+                {pending === "send-back" ? t("act.r.sendingBack") : t("act.r.sendBack")}
               </button>
             </div>
           </div>

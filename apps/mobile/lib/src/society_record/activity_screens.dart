@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../format.dart';
+import '../l10n/activity_l10n.dart';
 import '../l10n/l10n.dart';
+import '../l10n/l10n_format.dart';
+import '../l10n/record_l10n.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/count_field.dart';
 import '../widgets/state_views.dart';
+import 'activity_picker.dart';
 import 'record_widgets.dart';
 import 'sdg_widgets.dart';
 import 'society_record_api.dart';
@@ -17,16 +20,27 @@ const _dense = InputDecoration(
   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
 );
 
-const _stepTitles = [
-  'Details and sector',
-  'Participants and Beneficiaries',
-  'Resources and partners',
-  'Check and send',
+List<String> _stepTitles(AppLocalizations l) => [
+  l.actStepDetails,
+  l.actStepPeople,
+  l.actStepResources,
+  l.actStepCheck,
 ];
 
+/// The next step's button: "Next: Participants".
+String _nextLabel(AppLocalizations l, int step) => switch (step) {
+  0 => l.actNextPeople,
+  1 => l.actNextResources,
+  _ => l.actNextCheck,
+};
+
 /// V5 M09a–M09d: the Society Officer plans an activity in four steps and
-/// sends it to the SPC, who chooses the UN SDGs and approves it. Also used
-/// to change an activity that is waiting or was sent back.
+/// sends it to the SPC, who reviews its classification and approves it. Also
+/// used to change an activity that is waiting or was sent back.
+///
+/// Issue #275: one searchable Activity name chooses a catalogue entry, which
+/// supplies the title and classification, or Other, which needs a title and
+/// a description of at least 10 characters.
 class ActivityWizardScreen extends StatefulWidget {
   const ActivityWizardScreen({
     super.key,
@@ -65,9 +79,16 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
     text: _existing?.volunteerHours?.toString(),
   );
   late int _month = _existing?.month ?? 1;
-  late String _sector = _existing?.sector ?? sarvodayaSectors.first;
-  late ActivityDimension _dimension =
-      _existing?.dimension ?? ActivityDimension.social;
+
+  /// An activity from before the catalogue starts with nothing picked.
+  late PickedActivity? _picked = switch (_existing) {
+    final a? when a.catalogueEntry != null => PickedCatalogue(
+      a.catalogueEntry!,
+    ),
+    final a? when a.isOther => const PickedOther(),
+    _ => null,
+  };
+  bool get _isOther => _picked is PickedOther;
   late final _people = <String, int>{
     'female': _existing?.femaleParticipants ?? 0,
     'male': _existing?.maleParticipants ?? 0,
@@ -104,22 +125,26 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
       double.tryParse(_cost.text.replaceAll(',', '').trim());
 
   /// Plain-language problems with the current step, or empty when it is fine.
-  List<String> _problems(int step) => switch (step) {
-    0 => [
-      if (_name.text.trim().length < 3) 'Enter the activity name.',
-      if (_description.text.trim().length < 10)
-        'Describe the activity in at least 10 characters.',
-    ],
-    1 => [
-      if (_invalidCounts.isNotEmpty) context.l10n.countFixBeforeNext,
-      if (_people['youth']! > _people['female']! + _people['male']!) 'Youth are counted inside the female and male participants, so they cannot be more than both together.',
-      if (_people['womenHeaded']! > _people['households']!) 'Women-headed households are part of the households benefited, so they cannot be more.',
-    ],
-    2 => [
-      if (_costValue == null || _costValue! < 0) 'Enter the allocated cost in LKR using numbers only, for example 55000.',
-    ],
-    _ => const [],
-  };
+  List<String> _problems(int step) {
+    final l = context.l10n;
+    return switch (step) {
+      0 => [
+        if (_picked == null) l.actChooseActivity,
+        if (_isOther && _name.text.trim().length < 3) l.actOtherTitleShort,
+        if (_isOther && _description.text.trim().length < 10)
+          l.actDescriptionShort,
+      ],
+      1 => [
+        if (_invalidCounts.isNotEmpty) l.countFixBeforeNext,
+        if (_people['youth']! > _people['female']! + _people['male']!)
+          l.actYouthTooMany,
+        if (_people['womenHeaded']! > _people['households']!)
+          l.actWomenHeadedTooMany,
+      ],
+      2 => [if (_costValue == null || _costValue! < 0) l.actCostInvalid],
+      _ => const [],
+    };
+  }
 
   void _next() {
     setState(() => _attempted = true);
@@ -133,10 +158,16 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
   ActivityInput get _input => ActivityInput(
     year: _existing?.year ?? widget.year,
     month: _month,
-    name: _name.text.trim(),
+    catalogueRef: switch (_picked) {
+      PickedCatalogue(:final entry) => entry.ref,
+      PickedOther() => otherActivityRef,
+      null => null,
+    },
+    name: switch (_picked) {
+      PickedCatalogue(:final entry) => entry.name,
+      _ => _name.text.trim(),
+    },
     description: _description.text.trim(),
-    sector: _sector,
-    dimension: _dimension,
     allocatedCost: _costValue ?? 0,
     datesLabel: _dates.text,
     femaleParticipants: _people['female'],
@@ -163,10 +194,15 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
       if (mounted) setState(() => _sent = sent);
     } on SocietyRecordException catch (error) {
       if (mounted) {
+        final l = context.l10n;
         setState(
           () => _error = error.offline
-              ? 'You are offline. The activity was not sent. Nothing you entered has been lost.'
-              : '${error.message}. Nothing you entered has been lost.',
+              ? l.actOffline
+              // The app wrote this failure itself, so it has a translation;
+              // a message from the server stays as sent until phase 9.
+              : error.failure != null
+              ? l.actFailureKept(l.failure(error.failure!))
+              : l.actServerError(error.message),
         );
       }
     } finally {
@@ -179,12 +215,16 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
     final sent = _sent;
     if (sent != null) return _SentScreen(detail: sent, spcName: widget.spcName);
     final problems = _attempted ? _problems(_step) : const <String>[];
+    final l = context.l10n;
+    final titles = _stepTitles(l);
     return Scaffold(
       appBar: recordFormAppBar(
         context,
-        title: _existing == null ? 'New Activity' : 'Change Activity',
-        subtitle:
-            '${widget.societyName} · Work plan ${_existing?.year ?? widget.year}',
+        title: _existing == null ? l.actNewTitle : l.actChangeTitle,
+        subtitle: l.actWizardSubtitle(
+          widget.societyName,
+          '${_existing?.year ?? widget.year}',
+        ),
         onClose: _saving ? () {} : null,
       ),
       body: ListView(
@@ -192,14 +232,17 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
         children: [
           Semantics(
             header: true,
-            label: 'Step ${_step + 1} of 4: ${_stepTitles[_step]}',
+            label: l.actStepSemantics('${_step + 1}', titles[_step]),
             excludeSemantics: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('STEP ${_step + 1} OF 4', style: RecordStyle.sectionLabel),
+                Text(
+                  l.actStepOf('${_step + 1}'),
+                  style: RecordStyle.sectionLabel,
+                ),
                 const SizedBox(height: 2),
-                Text(_stepTitles[_step], style: RecordStyle.screenTitle),
+                Text(titles[_step], style: RecordStyle.screenTitle),
               ],
             ),
           ),
@@ -223,7 +266,7 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
             RecordNote(
               icon: Icons.error_outline,
               tone: NoteTone.error,
-              title: 'Not Sent',
+              title: l.actNotSent,
               message: _error!,
             ),
           ],
@@ -240,265 +283,301 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
                   _invalidCounts.clear();
                   _step -= 1;
                 }),
-          child: Text(_step == 0 ? 'Cancel' : 'Back'),
+          child: Text(_step == 0 ? l.commonCancel : l.commonBack),
         ),
         primary: FilledButton(
           onPressed: _saving ? null : (_step == 3 ? _send : _next),
           child: Text(
             _step == 3
-                ? (_saving ? 'Sending…' : 'Send to SPC')
-                : 'Next: ${_stepTitles[_step + 1].split(' and ').first}',
+                ? (_saving ? l.actSending : l.actSendToSpc)
+                : _nextLabel(l, _step),
           ),
         ),
       ),
     );
   }
 
-  List<Widget> _details() => [
-    const FieldLabel('Activity name', required: true),
-    TextField(
-      controller: _name,
-      maxLength: 150,
-      style: recordInputStyle,
-      decoration: _dense.copyWith(counterText: ''),
-    ),
-    const SizedBox(height: 12),
-    const FieldLabel('Description', required: true),
-    TextField(
-      controller: _description,
-      maxLength: 1000,
-      minLines: 3,
-      maxLines: 6,
-      style: recordInputStyle,
-      decoration: _dense.copyWith(counterText: ''),
-    ),
-    const SizedBox(height: 12),
-    LayoutBuilder(
-      builder: (context, constraints) {
-        final month = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const FieldLabel('Month', required: true),
-            DropdownButtonFormField<int>(
-              initialValue: _month,
-              isExpanded: true,
-              style: recordInputStyle,
-              decoration: _dense,
-              items: [
-                for (var m = 1; m <= 12; m++)
-                  DropdownMenuItem(value: m, child: Text(monthNames[m - 1])),
-              ],
-              onChanged: (value) => setState(() => _month = value ?? _month),
+  Future<void> _pick() async {
+    final picked = await Navigator.of(context).push<PickedActivity>(
+      MaterialPageRoute(builder: (_) => const ActivityPickerScreen()),
+    );
+    if (picked != null && mounted) setState(() => _picked = picked);
+  }
+
+  List<Widget> _details() {
+    final l = context.l10n;
+    final picked = _picked;
+    return [
+      FieldLabel(l.actFieldActivity, required: true),
+      Semantics(
+        button: true,
+        label: l.actFieldActivity,
+        value: switch (picked) {
+          PickedCatalogue(:final entry) => '${entry.ref} ${entry.name}',
+          PickedOther() => l.actPickOther,
+          null => l.actPickHint,
+        },
+        excludeSemantics: true,
+        onTap: _saving ? null : _pick,
+        child: InkWell(
+          onTap: _saving ? null : _pick,
+          borderRadius: BorderRadius.circular(8),
+          child: InputDecorator(
+            decoration: _dense.copyWith(
+              suffixIcon: const Icon(Icons.search),
+              hintText: l.actPickHint,
             ),
-          ],
-        );
-        final dates = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const FieldLabel('Dates (optional)'),
-            TextField(
-              controller: _dates,
-              maxLength: 60,
-              style: recordInputStyle,
-              decoration: _dense.copyWith(
-                hintText: '12–14 Sep',
-                counterText: '',
+            isEmpty: picked == null,
+            child: picked == null
+                ? null
+                : Text(switch (picked) {
+                    PickedCatalogue(:final entry) =>
+                      '${entry.ref} · ${entry.name}',
+                    PickedOther() => l.actPickOther,
+                  }, style: recordInputStyle),
+          ),
+        ),
+      ),
+      if (picked case PickedCatalogue(:final entry)) ...[
+        const SizedBox(height: 8),
+        AppliedSummary(entry: entry),
+      ],
+      if (_isOther) ...[
+        const SizedBox(height: 6),
+        Text(l.actPickOtherNote, style: RecordStyle.caption),
+        const SizedBox(height: 12),
+        FieldLabel(l.actFieldOtherTitle, required: true),
+        TextField(
+          controller: _name,
+          maxLength: 150,
+          style: recordInputStyle,
+          decoration: _dense.copyWith(counterText: ''),
+        ),
+      ],
+      const SizedBox(height: 12),
+      _isOther
+          ? FieldLabel(l.actFieldDescription, required: true)
+          : FieldLabel(l.actFieldDescriptionOptional),
+      TextField(
+        controller: _description,
+        maxLength: 1000,
+        minLines: 3,
+        maxLines: 6,
+        style: recordInputStyle,
+        decoration: _dense.copyWith(counterText: ''),
+      ),
+      const SizedBox(height: 12),
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final month = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FieldLabel(l.actFieldMonth, required: true),
+              DropdownButtonFormField<int>(
+                initialValue: _month,
+                isExpanded: true,
+                style: recordInputStyle,
+                decoration: _dense,
+                items: [
+                  for (var m = 1; m <= 12; m++)
+                    DropdownMenuItem(value: m, child: Text(l.monthName(m))),
+                ],
+                onChanged: (value) => setState(() => _month = value ?? _month),
               ),
-            ),
-          ],
-        );
-        if (constraints.maxWidth < 330) {
-          return Column(children: [month, const SizedBox(height: 12), dates]);
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: month),
-            const SizedBox(width: 10),
-            Expanded(child: dates),
-          ],
-        );
-      },
-    ),
-    const SizedBox(height: 12),
-    const FieldLabel('Sector', required: true),
-    DropdownButtonFormField<String>(
-      initialValue: _sector,
-      isExpanded: true,
-      style: recordInputStyle,
-      decoration: _dense.copyWith(
-        helperText: 'One of the 10 Sarvodaya sectors.',
-        helperStyle: RecordStyle.caption,
-      ),
-      items: [
-        for (final (index, sector) in sarvodayaSectors.indexed)
-          DropdownMenuItem(
-            value: sector,
-            child: Text('${index + 1} · $sector'),
-          ),
-      ],
-      onChanged: (value) => setState(() => _sector = value ?? _sector),
-    ),
-    const SizedBox(height: 12),
-    const FieldLabel('Dimension', required: true),
-    Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final dimension in ActivityDimension.values)
-          ChoiceChip(
-            label: Text(dimension.label),
-            selected: _dimension == dimension,
-            onSelected: (_) => setState(() => _dimension = dimension),
-          ),
-      ],
-    ),
-  ];
-
-  List<Widget> _participants() => [
-    const Text(
-      'How many people take part, and who benefits? Use your best count — you can change it until the SPC approves.',
-      style: RecordStyle.body,
-    ),
-    const SizedBox(height: 10),
-    for (final (key, label, note) in const [
-      ('female', 'Female participants', 'Members and volunteers'),
-      ('male', 'Male participants', 'Members and volunteers'),
-      ('youth', 'Youth (15–25)', 'Included above'),
-      ('households', 'Households benefited', 'Families using the result'),
-      ('womenHeaded', 'Women-headed households', 'Of the households above'),
-    ])
-      _Counter(
-        label: label,
-        note: note,
-        value: _people[key]!,
-        onChanged: (value) => setState(() {
-          if (value == null) {
-            _invalidCounts.add(key);
-          } else {
-            _invalidCounts.remove(key);
-            _people[key] = value;
+            ],
+          );
+          final dates = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FieldLabel(l.actFieldDates),
+              TextField(
+                controller: _dates,
+                maxLength: 60,
+                style: recordInputStyle,
+                decoration: _dense.copyWith(
+                  hintText: l.actDatesHint,
+                  counterText: '',
+                ),
+              ),
+            ],
+          );
+          if (constraints.maxWidth < 330) {
+            return Column(children: [month, const SizedBox(height: 12), dates]);
           }
-        }),
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: month),
+              const SizedBox(width: 10),
+              Expanded(child: dates),
+            ],
+          );
+        },
       ),
-    const SizedBox(height: 6),
-    RecordCard(
-      color: AppColors.mintSoft,
-      padding: const EdgeInsets.all(12),
-      children: [
-        Text(
-          'Total participants ${_people['female']! + _people['male']!}',
-          style: RecordStyle.value,
-        ),
-        Text(
-          'Female ${_people['female']} + male ${_people['male']}. Youth are counted inside these numbers.',
-          style: RecordStyle.caption,
-        ),
-      ],
-    ),
-    const SizedBox(height: 8),
-    const RecordNote(
-      icon: Icons.info_outline,
-      message: 'Your SPC chooses the UN SDGs when they approve the activity.',
-    ),
-  ];
+    ];
+  }
 
-  List<Widget> _resourcesStep() => [
-    const FieldLabel('Allocated cost (LKR)', required: true),
-    TextField(
-      controller: _cost,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))],
-      style: recordInputStyle,
-      decoration: _dense.copyWith(
-        helperText: 'Planning amount only — not a payment or spending record.',
-        helperStyle: RecordStyle.caption,
+  List<Widget> _participants() {
+    final l = context.l10n;
+    return [
+      Text(l.actPeopleIntro, style: RecordStyle.body),
+      const SizedBox(height: 10),
+      for (final (key, label, note) in [
+        ('female', l.actFemale, l.actNoteMembers),
+        ('male', l.actMale, l.actNoteMembers),
+        ('youth', l.actYouth, l.actNoteIncluded),
+        ('households', l.actHouseholds, l.actNoteFamilies),
+        ('womenHeaded', l.actWomenHeaded, l.actNoteOfHouseholds),
+      ])
+        _Counter(
+          label: label,
+          note: note,
+          value: _people[key]!,
+          onChanged: (value) => setState(() {
+            if (value == null) {
+              _invalidCounts.add(key);
+            } else {
+              _invalidCounts.remove(key);
+              _people[key] = value;
+            }
+          }),
+        ),
+      const SizedBox(height: 6),
+      RecordCard(
+        color: AppColors.mintSoft,
+        padding: const EdgeInsets.all(12),
+        children: [
+          Text(
+            l.actTotalParticipants(
+              l.countText(_people['female']! + _people['male']!),
+            ),
+            style: RecordStyle.value,
+          ),
+          Text(
+            l.actTotalNote(
+              l.countText(_people['female']),
+              l.countText(_people['male']),
+            ),
+            style: RecordStyle.caption,
+          ),
+        ],
       ),
-    ),
-    const SizedBox(height: 12),
-    const FieldLabel('Partners (optional)'),
-    TextField(
-      controller: _partners,
-      maxLength: 500,
-      style: recordInputStyle,
-      decoration: _dense.copyWith(counterText: ''),
-    ),
-    const SizedBox(height: 12),
-    const FieldLabel('Resources needed (optional)'),
-    TextField(
-      controller: _resources,
-      maxLength: 500,
-      minLines: 2,
-      maxLines: 4,
-      style: recordInputStyle,
-      decoration: _dense.copyWith(counterText: ''),
-    ),
-    const SizedBox(height: 12),
-    const FieldLabel('Volunteer hours (optional)'),
-    TextField(
-      controller: _hours,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      style: recordInputStyle,
-      decoration: _dense,
-    ),
-  ];
+      const SizedBox(height: 8),
+      RecordNote(icon: Icons.info_outline, message: l.actSpcReviewsNote),
+    ];
+  }
+
+  List<Widget> _resourcesStep() {
+    final l = context.l10n;
+    return [
+      FieldLabel(l.actFieldCost, required: true),
+      TextField(
+        controller: _cost,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]')),
+        ],
+        style: recordInputStyle,
+        decoration: _dense.copyWith(
+          helperText: l.actCostHelp,
+          helperStyle: RecordStyle.caption,
+        ),
+      ),
+      const SizedBox(height: 12),
+      FieldLabel(l.actFieldPartners),
+      TextField(
+        controller: _partners,
+        maxLength: 500,
+        style: recordInputStyle,
+        decoration: _dense.copyWith(counterText: ''),
+      ),
+      const SizedBox(height: 12),
+      FieldLabel(l.actFieldResources),
+      TextField(
+        controller: _resources,
+        maxLength: 500,
+        minLines: 2,
+        maxLines: 4,
+        style: recordInputStyle,
+        decoration: _dense.copyWith(counterText: ''),
+      ),
+      const SizedBox(height: 12),
+      FieldLabel(l.actFieldHours),
+      TextField(
+        controller: _hours,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        style: recordInputStyle,
+        decoration: _dense,
+      ),
+    ];
+  }
 
   List<Widget> _check() {
     final input = _input;
+    final l = context.l10n;
     Widget section(String title, int step, List<KeyValue> values) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: RecordCard(
         title: title,
         trailing: TextButton(
           onPressed: _saving ? null : () => setState(() => _step = step),
-          child: const Text('Change'),
+          child: Text(l.actChange),
         ),
         children: [KeyValueGrid(values)],
       ),
     );
     return [
-      section('Details and sector', 0, [
-        KeyValue('Activity', input.name),
+      section(l.actStepDetails, 0, [
+        KeyValue(l.actKvActivity, input.name),
         KeyValue(
-          'When',
+          l.actKvWhen,
           [
             if (input.datesLabel?.trim().isNotEmpty ?? false)
               input.datesLabel!.trim(),
-            '${monthNames[input.month - 1]} ${input.year}',
+            l.monthYear(input.month, input.year),
           ].join(' · '),
         ),
         KeyValue(
-          'Sector',
-          '${sarvodayaSectors.indexOf(input.sector) + 1} · ${input.sector}',
+          l.actKvReference,
+          input.catalogueRef == otherActivityRef
+              ? l.actNotListed
+              : input.catalogueRef ?? '—',
         ),
-        KeyValue('Dimension', input.dimension.label),
+        if (catalogueActivity(input.catalogueRef) case final entry?) ...[
+          KeyValue(
+            l.actFieldDimension,
+            l.dimension(ActivityDimension.fromApi(entry.dimension)!),
+          ),
+          KeyValue(
+            l.actFieldSector,
+            entry.sectors.map(l.sectorCode).join(', '),
+          ),
+        ],
       ]),
-      section('Participants and Beneficiaries', 1, [
-        KeyValue('Female participants', '${input.femaleParticipants}'),
-        KeyValue('Male participants', '${input.maleParticipants}'),
-        KeyValue('Youth (15–25)', '${input.youthParticipants}'),
-        KeyValue('Households benefited', '${input.householdsBenefited}'),
-        KeyValue('Women-headed households', '${input.womenHeadedHouseholds}'),
+      section(l.actStepPeople, 1, [
+        KeyValue(l.actFemale, l.countText(input.femaleParticipants)),
+        KeyValue(l.actMale, l.countText(input.maleParticipants)),
+        KeyValue(l.actYouth, l.countText(input.youthParticipants)),
+        KeyValue(l.actHouseholds, l.countText(input.householdsBenefited)),
+        KeyValue(l.actWomenHeaded, l.countText(input.womenHeadedHouseholds)),
       ]),
-      section('Resources and partners', 2, [
+      section(l.actStepResources, 2, [
+        KeyValue(l.actKvCost, l.actCostPlanning(l.lkr(input.allocatedCost))),
         KeyValue(
-          'Allocated cost',
-          '${formatLkr(input.allocatedCost)} (planning)',
-        ),
-        KeyValue(
-          'Partners',
+          l.actKvPartners,
           (input.partners?.trim().isEmpty ?? true)
               ? '—'
               : input.partners!.trim(),
         ),
-        KeyValue('Volunteer hours', input.volunteerHours?.toString() ?? '—'),
+        KeyValue(l.actKvHours, l.countText(input.volunteerHours)),
       ]),
       RecordNote(
         icon: Icons.send_outlined,
         tone: NoteTone.success,
-        message:
-            'This goes to ${widget.spcName == null ? 'your SPC' : '${widget.spcName} (SPC)'}. They choose the UN SDGs and approve it. Until then it shows as "Waiting for SPC" in your work plan.',
+        message: l.actGoesToReview(
+          widget.spcName == null ? l.actYourSpc : '${widget.spcName} (SPC)',
+        ),
       ),
     ];
   }
@@ -521,39 +600,42 @@ class _Counter extends StatelessWidget {
   final ValueChanged<int?> onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: RecordCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: RecordStyle.value),
-                    Text(note, style: RecordStyle.caption),
-                  ],
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: RecordCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: RecordStyle.value),
+                      Text(note, style: RecordStyle.caption),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            CountField(
-              label: label,
-              value: value,
-              onChanged: onChanged,
-              max: maxActivityCount,
-              decreaseTooltip: 'Fewer $label'.toLowerCase(),
-              increaseTooltip: 'More $label'.toLowerCase(),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
+              CountField(
+                label: label,
+                value: value,
+                onChanged: onChanged,
+                max: maxActivityCount,
+                decreaseTooltip: l.actFewer(label).toLowerCase(),
+                increaseTooltip: l.actMore(label).toLowerCase(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The API's limit for each activity count (activities.dto.ts MAX_PEOPLE).
@@ -567,22 +649,27 @@ class _SentScreen extends StatelessWidget {
   final String? spcName;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: recordFormAppBar(
-      context,
-      title: 'New Activity',
-      subtitle: detail.societyName,
-      onClose: () => Navigator.of(context).pop(true),
-    ),
-    body: StateMessage(
-      icon: Icons.check_circle_outline,
-      title: 'Sent to Your SPC',
-      message:
-          '${detail.activity.name} is waiting for ${spcName == null ? 'your SPC' : '$spcName (SPC)'}. They will choose the UN SDGs and approve it. You get a notification when it is approved.',
-      primaryLabel: 'Back to work plan',
-      onPrimary: () => Navigator.of(context).pop(true),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      appBar: recordFormAppBar(
+        context,
+        title: l.actNewTitle,
+        subtitle: detail.societyName,
+        onClose: () => Navigator.of(context).pop(true),
+      ),
+      body: StateMessage(
+        icon: Icons.check_circle_outline,
+        title: l.actSentTitle,
+        message: l.actSentBody(
+          detail.activity.name,
+          spcName == null ? l.actYourSpc : '$spcName (SPC)',
+        ),
+        primaryLabel: l.actBackToPlan,
+        onPrimary: () => Navigator.of(context).pop(true),
+      ),
+    );
+  }
 }
 
 /// Loads one activity with the standard loading, error and no-access states.
@@ -612,7 +699,10 @@ class _ActivityLoaderState extends State<_ActivityLoader> {
   }
 
   Future<void> _load() async {
-    setState(() => _error = null);
+    setState(() {
+      _detail = null;
+      _error = null;
+    });
     try {
       final detail = await DemoScope.read(context).societyRecords
           .fetchActivity(widget.activityId);
@@ -625,12 +715,13 @@ class _ActivityLoaderState extends State<_ActivityLoader> {
   @override
   Widget build(BuildContext context) {
     final error = _error;
+    final l = context.l10n;
     if (error != null) {
       if (error.status == 404 || error.status == 403) {
         return NoAccessView(
-          title: "You can't open this activity",
-          message: 'It belongs to a society outside your assigned access. Ask your DM or HQ if you need it.',
-          backLabel: 'Back',
+          title: l.actNoAccessTitle,
+          message: l.actNoAccessBody,
+          backLabel: l.commonBack,
           onBack: () => Navigator.of(context).maybePop(),
         );
       }
@@ -638,15 +729,15 @@ class _ActivityLoaderState extends State<_ActivityLoader> {
         icon: Icons.error_outline,
         tone: StateTone.error,
         isAlert: true,
-        title: "Couldn't load the activity",
-        message: '${error.message} Nothing has been changed.',
-        primaryLabel: 'Try again',
+        title: l.actLoadFailed,
+        message: l.actNothingChanged(l.recordError(error)),
+        primaryLabel: l.commonTryAgain,
         onPrimary: _load,
       );
     }
     final detail = _detail;
     if (detail == null) {
-      return const LoadingSkeleton(label: 'Loading the activity');
+      return LoadingSkeleton(label: l.actLoading);
     }
     return widget.builder(context, detail, _load);
   }
@@ -663,6 +754,7 @@ class ActivityDetailsCards extends StatelessWidget {
     final activity = detail.activity;
     final sentBy = activity.createdBy;
     final submitted = activity.submittedAt;
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -675,62 +767,65 @@ class ActivityDetailsCards extends StatelessWidget {
                   child: Text(activity.name, style: RecordStyle.cardTitle),
                 ),
                 const SizedBox(width: 8),
-                ActivityStatusChip(activity),
+                // A long Sinhala or Tamil status wraps instead of running off
+                // a small screen.
+                Flexible(child: ActivityStatusChip(activity)),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               [
                 detail.societyName,
-                if (sentBy != null) 'sent by ${sentBy.label}',
-                if (submitted != null) formatDateTime(submitted),
+                if (sentBy != null) l.actSentBy(l.actor(sentBy)),
+                if (submitted != null) l.dateTime(submitted),
               ].join(' · '),
               style: RecordStyle.caption,
             ),
-            const SizedBox(height: 8),
-            Text(activity.description, style: RecordStyle.body),
+            if (activity.description.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(activity.description, style: RecordStyle.body),
+            ],
             const SizedBox(height: 10),
             KeyValueGrid([
-              KeyValue('When', activity.whenLabel),
+              KeyValue(l.actKvWhen, l.activityWhen(activity)),
+              if (activity.catalogueRef != null)
+                KeyValue(
+                  l.actKvReference,
+                  activity.isOther ? l.actNotListed : activity.catalogueRef!,
+                ),
+              KeyValue(l.actFieldSector, l.activitySectors(activity) ?? '—'),
               KeyValue(
-                'Sector',
-                activity.sector == null
+                l.actFieldDimension,
+                activity.dimension == null
                     ? '—'
-                    : '${sarvodayaSectors.indexOf(activity.sector!) + 1} · ${activity.sector}',
+                    : l.dimension(activity.dimension!),
               ),
-              KeyValue('Dimension', activity.dimension?.label ?? '—'),
               KeyValue(
-                'Allocated cost',
-                '${formatLkr(activity.allocatedCost)} (planning)',
+                l.actKvCost,
+                l.actCostPlanning(l.lkr(activity.allocatedCost)),
               ),
               if (activity.partners != null)
-                KeyValue('Partners', activity.partners!),
+                KeyValue(l.actKvPartners, activity.partners!),
               if (activity.volunteerHours != null)
-                KeyValue('Volunteer hours', '${activity.volunteerHours}'),
+                KeyValue(l.actKvHours, l.countText(activity.volunteerHours)),
             ]),
           ],
         ),
         const SizedBox(height: 10),
         RecordCard(
-          title: 'Participants and Beneficiaries',
+          title: l.actStepPeople,
           children: [
             KeyValueGrid([
+              KeyValue(l.actFemale, l.countText(activity.femaleParticipants)),
+              KeyValue(l.actMale, l.countText(activity.maleParticipants)),
+              KeyValue(l.actYouth, l.countText(activity.youthParticipants)),
               KeyValue(
-                'Female participants',
-                '${activity.femaleParticipants ?? '—'}',
+                l.actHouseholds,
+                l.countText(activity.householdsBenefited),
               ),
               KeyValue(
-                'Male participants',
-                '${activity.maleParticipants ?? '—'}',
-              ),
-              KeyValue('Youth (15–25)', '${activity.youthParticipants ?? '—'}'),
-              KeyValue(
-                'Households benefited',
-                '${activity.householdsBenefited ?? '—'}',
-              ),
-              KeyValue(
-                'Women-headed households',
-                '${activity.womenHeadedHouseholds ?? '—'}',
+                l.actWomenHeaded,
+                l.countText(activity.womenHeadedHouseholds),
               ),
             ]),
           ],
@@ -756,11 +851,12 @@ class ActivityDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Activity')),
+    appBar: AppBar(title: Text(context.l10n.actKvActivity)),
     body: _ActivityLoader(
       activityId: activityId,
       builder: (context, detail, reload) {
         final activity = detail.activity;
+        final l = context.l10n;
         return ListView(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
           children: [
@@ -768,17 +864,18 @@ class ActivityDetailScreen extends StatelessWidget {
               RecordNote(
                 icon: Icons.undo,
                 tone: NoteTone.warning,
-                title:
-                    'Sent Back by ${activity.reviewedBy?.label ?? 'the SPC'}',
-                message:
-                    activity.reviewComment ??
-                    'Change the activity and send it again.',
+                title: l.actSentBackBy(
+                  activity.reviewedBy == null
+                      ? l.actTheSpc
+                      : l.actor(activity.reviewedBy!),
+                ),
+                message: activity.reviewComment ?? l.actChangeAndResend,
               ),
               const SizedBox(height: 10),
             ],
             if (activity.status == ActivityStatus.approved) ...[
               RecordCard(
-                title: 'UN SDGs Chosen by the SPC',
+                title: l.actSdgsChosen,
                 children: [
                   Wrap(
                     spacing: 6,
@@ -809,8 +906,8 @@ class ActivityDetailScreen extends StatelessWidget {
                 },
                 child: Text(
                   activity.status == ActivityStatus.sentBack
-                      ? 'Change and send again'
-                      : 'Change Activity',
+                      ? l.actChangeSendAgain
+                      : l.actChangeTitle,
                 ),
               ),
             ],
@@ -868,16 +965,20 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
     final queue = _queue;
     final error = _error;
     final now = DemoScope.of(context).now;
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Activities to Approve', style: RecordStyle.screenTitle),
+            Text(l.actQueueTitle, style: RecordStyle.screenTitle),
             if (queue != null)
               Text(
-                '${queue.waiting.length} waiting · your ${queue.societyCount} ${queue.societyCount == 1 ? 'society' : 'societies'}',
+                l.actQueueSubtitle(
+                  queue.societyCount,
+                  l.countText(queue.waiting.length),
+                ),
                 style: RecordStyle.screenSubtitle,
               ),
           ],
@@ -886,22 +987,22 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
       body: error != null
           ? (error.status == 403
                 ? NoAccessView(
-                    title: 'Only SPCs Approve Activities',
-                    message: 'Activities are approved by the SPC assigned to each society.',
-                    backLabel: 'Back',
+                    title: l.actOnlySpcTitle,
+                    message: l.actOnlySpcBody,
+                    backLabel: l.commonBack,
                     onBack: () => Navigator.of(context).maybePop(),
                   )
                 : StateMessage(
                     icon: Icons.error_outline,
                     tone: StateTone.error,
                     isAlert: true,
-                    title: "Couldn't load activities",
-                    message: '${error.message} Nothing has been changed.',
-                    primaryLabel: 'Try again',
+                    title: l.actQueueLoadFailed,
+                    message: l.actNothingChanged(l.recordError(error)),
+                    primaryLabel: l.commonTryAgain,
                     onPrimary: _load,
                   ))
           : queue == null
-          ? const LoadingSkeleton(label: 'Loading activities to approve')
+          ? LoadingSkeleton(label: l.actQueueLoading)
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
@@ -910,22 +1011,15 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                   RecordNote(
                     icon: Icons.verified_user_outlined,
                     tone: NoteTone.success,
-                    message:
-                        'SPC · you approve activities for your ${queue.societyCount} assigned societies',
+                    message: l.actQueueScope(l.countText(queue.societyCount)),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Waiting for You',
-                    style: RecordStyle.sectionLabel,
-                  ),
+                  Text(l.actWaitingForYou, style: RecordStyle.sectionLabel),
                   const SizedBox(height: 6),
                   if (queue.waiting.isEmpty)
-                    const RecordCard(
+                    RecordCard(
                       children: [
-                        Text(
-                          'Nothing is waiting. New activities appear here when a Society Officer sends one.',
-                          style: RecordStyle.body,
-                        ),
+                        Text(l.actNothingWaiting, style: RecordStyle.body),
                       ],
                     )
                   else
@@ -954,7 +1048,12 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                                             item.societyName,
                                             ?item.sentBy?.displayName,
                                             if (item.submittedAt != null)
-                                              'sent ${formatWhen(item.submittedAt!, now)}',
+                                              l.actSentWhen(
+                                                l.recordWhen(
+                                                  item.submittedAt!,
+                                                  now,
+                                                ),
+                                              ),
                                           ].join(' · '),
                                           style: RecordStyle.caption,
                                         ),
@@ -963,7 +1062,7 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                                   ),
                                   const SizedBox(width: 6),
                                   RecordChip(
-                                    _waitingLabel(item.submittedAt, now),
+                                    _waitingLabel(l, item.submittedAt, now),
                                     tone: ChipTone.warning,
                                   ),
                                   const Icon(
@@ -979,16 +1078,10 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                       ],
                     ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Approved Recently',
-                    style: RecordStyle.sectionLabel,
-                  ),
+                  Text(l.actApprovedRecently, style: RecordStyle.sectionLabel),
                   const SizedBox(height: 6),
                   if (queue.approvedRecently.isEmpty)
-                    const Text(
-                      'No activities approved in the last 30 days.',
-                      style: RecordStyle.body,
-                    )
+                    Text(l.actNoneApproved, style: RecordStyle.body)
                   else
                     RecordCard(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1006,7 +1099,7 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                                   [
                                     item.societyName,
                                     if (item.approvedAt != null)
-                                      'approved ${formatDate(item.approvedAt!)}',
+                                      l.actApprovedOn(l.date(item.approvedAt!)),
                                   ].join(' · '),
                                   style: RecordStyle.caption,
                                 ),
@@ -1025,8 +1118,8 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                       ],
                     ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Society Officers create activities. You choose the UN SDGs and approve them. Only approved activities count in the dashboards.',
+                  Text(
+                    l.actRuleCaption,
                     style: RecordStyle.caption,
                     textAlign: TextAlign.center,
                   ),
@@ -1038,10 +1131,10 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
 }
 
 /// "New" for today, otherwise "2 days".
-String _waitingLabel(DateTime? submittedAt, DateTime now) {
-  if (submittedAt == null) return 'Waiting';
+String _waitingLabel(AppLocalizations l, DateTime? submittedAt, DateTime now) {
+  if (submittedAt == null) return l.actWaiting;
   final days = now.difference(submittedAt).inDays;
-  return days <= 0 ? 'New' : '$days ${days == 1 ? 'day' : 'days'}';
+  return days <= 0 ? l.actNew : l.actDays(days);
 }
 
 /// V5 M51 (choose the UN SDGs and approve), M51b (send back) and M52
@@ -1063,14 +1156,51 @@ class ActivityReviewScreen extends StatefulWidget {
 }
 
 class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
+  /// The SPC's own choices: additions for a catalogue activity, the whole
+  /// classification for Other, the SDGs for an older activity (issue #275).
   var _sdgs = <int>[];
+  var _categories = <String>[];
+  ActivityDimension? _dimension;
   var _saving = false;
   String? _error;
   ActivityDetail? _approved;
+  bool _needsReload = false;
+
+  /// What to send, or the first thing missing.
+  Object _approval(ActivityDetail detail) {
+    final activity = detail.activity;
+    final l = context.l10n;
+    if (activity.catalogueEntry != null) {
+      return ActivityApproval(
+        reviewedVersion: detail.version,
+        categories: _categories,
+        sdgs: _sdgs,
+      );
+    }
+    if (activity.isOther) {
+      if (_dimension == null) return l.actChooseDimension;
+      if (_categories.isEmpty) return l.actChooseSector;
+      if (_sdgs.isEmpty) return l.actChooseOne;
+      return ActivityApproval(
+        reviewedVersion: detail.version,
+        dimensions: [_dimension!],
+        categories: _categories,
+        sdgs: _sdgs,
+      );
+    }
+    return _sdgs.isEmpty
+        ? l.actChooseOne
+        : ActivityApproval(reviewedVersion: detail.version, sdgs: _sdgs);
+  }
 
   Future<void> _approve(ActivityDetail detail) async {
-    if (_sdgs.isEmpty) {
-      setState(() => _error = 'Choose at least one UN SDG to approve.');
+    final approval = _approval(detail);
+    if (approval is String) {
+      setState(() => _error = approval);
+      // The note sits below the goals, often off screen; say it by the buttons too.
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(approval)));
       return;
     }
     setState(() {
@@ -1079,10 +1209,15 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
     });
     try {
       final approved = await DemoScope.read(context).societyRecords
-          .approveActivity(detail.activity.id, _sdgs);
+          .approveActivity(detail.activity.id, approval as ActivityApproval);
       if (mounted) setState(() => _approved = approved);
     } on SocietyRecordException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(() {
+          _error = context.l10n.recordError(error);
+          _needsReload = error.status == 409;
+        });
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1090,7 +1225,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
 
   Future<void> _sendBack(ActivityDetail detail) async {
     final officer =
-        detail.activity.createdBy?.displayName ?? 'the Society Officer';
+        detail.activity.createdBy?.displayName ?? context.l10n.actTheOfficer;
     final comment = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -1106,14 +1241,104 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
       await DemoScope.read(context).societyRecords
           .sendBackActivity(detail.activity.id, comment: comment);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Sent back to $officer.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.actSentBackTo(officer))),
+      );
       Navigator.of(context).pop();
     } on SocietyRecordException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = context.l10n.recordError(error));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Issue #275: a catalogue activity's applied classification, fixed, with
+  /// the SPC's additions; or Other, which the SPC classifies.
+  Widget _classification(WorkPlanActivity activity) {
+    final l = context.l10n;
+    final entry = activity.catalogueEntry;
+    final lockedSdgs = activity.appliedSdgs;
+    final lockedSectors = activity.appliedCategories;
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      child: Text(text, style: RecordStyle.value),
+    );
+    return RecordCard(
+      title: l.actReviewClassification,
+      children: [
+        Text(
+          entry != null
+              ? l.actReviewAppliedHint(entry.ref)
+              : l.actReviewOtherHint,
+          style: RecordStyle.caption,
+        ),
+        label(l.actFieldDimension),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (entry != null)
+              ChoiceChip(
+                label: Text(
+                  '${l.dimension(ActivityDimension.fromApi(entry.dimension)!)} · ${l.actFixed}',
+                ),
+                selected: true,
+                onSelected: null,
+              )
+            else
+              for (final dimension in ActivityDimension.values)
+                ChoiceChip(
+                  label: Text(l.dimension(dimension)),
+                  selected: _dimension == dimension,
+                  onSelected: _saving || _needsReload
+                      ? null
+                      : (_) => setState(() {
+                          _dimension = dimension;
+                          _error = null;
+                        }),
+                ),
+          ],
+        ),
+        label(l.actReviewSectors),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final code in sectorCodes)
+              FilterChip(
+                label: Text(
+                  lockedSectors.contains(code)
+                      ? '${l.sectorCode(code)} · ${l.actFixed}'
+                      : entry != null && _categories.contains(code)
+                      ? '${l.sectorCode(code)} · ${l.actAddedByYou}'
+                      : l.sectorCode(code),
+                ),
+                selected:
+                    lockedSectors.contains(code) || _categories.contains(code),
+                onSelected:
+                    _saving || _needsReload || lockedSectors.contains(code)
+                    ? null
+                    : (on) => setState(() {
+                        _categories = on
+                            ? [..._categories, code]
+                            : (_categories.where((c) => c != code).toList());
+                        _error = null;
+                      }),
+              ),
+          ],
+        ),
+        label(l.actSdgs),
+        SdgGrid(
+          selected: _sdgs,
+          locked: lockedSdgs,
+          enabled: !_saving && !_needsReload,
+          onChanged: (sdgs) => setState(() {
+            _sdgs = sdgs;
+            _error = null;
+          }),
+        ),
+      ],
+    );
   }
 
   @override
@@ -1125,15 +1350,16 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
         waitingAfter: widget.waitingAfter,
       );
     }
+    final l = context.l10n;
     return _ActivityLoader(
       activityId: widget.activityId,
-      builder: (context, detail, _) => Scaffold(
+      builder: (context, detail, reload) => Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Review Activity', style: RecordStyle.screenTitle),
+              Text(l.actReviewTitle, style: RecordStyle.screenTitle),
               Text(detail.societyName, style: RecordStyle.screenSubtitle),
             ],
           ),
@@ -1147,19 +1373,22 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
               RecordNote(
                 icon: Icons.lock_outline,
                 message: detail.activity.status == ActivityStatus.waitingForSpc
-                    ? "Only the society's SPC approves its activities."
-                    : 'This activity is no longer waiting for approval.',
+                    ? l.actOnlyThisSpc
+                    : l.actNoLongerWaiting,
               )
+            else if (detail.activity.catalogueEntry != null ||
+                detail.activity.isOther)
+              _classification(detail.activity)
             else
               RecordCard(
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text.rich(
                           TextSpan(
-                            text: 'UN SDGs',
-                            children: [
+                            text: l.actSdgs,
+                            children: const [
                               TextSpan(
                                 text: ' *',
                                 style: TextStyle(color: AppColors.danger),
@@ -1171,7 +1400,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
                       ),
                       Flexible(
                         child: Text(
-                          'Tap every goal that applies (${_sdgs.length} chosen)',
+                          l.actTapGoals(l.countText(_sdgs.length)),
                           textAlign: TextAlign.end,
                           style: RecordStyle.caption,
                         ),
@@ -1181,7 +1410,7 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
                   const SizedBox(height: 12),
                   SdgGrid(
                     selected: _sdgs,
-                    enabled: !_saving,
+                    enabled: !_saving && !_needsReload,
                     onChanged: (sdgs) => setState(() {
                       _sdgs = sdgs;
                       _error = null;
@@ -1199,16 +1428,32 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
             ],
           ],
         ),
-        bottomNavigationBar: detail.canReview
+        bottomNavigationBar: _needsReload
+            ? BottomActionBar(
+                primary: FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      _needsReload = false;
+                      _error = null;
+                      _sdgs = [];
+                      _categories = [];
+                      _dimension = null;
+                    });
+                    reload();
+                  },
+                  child: Text(l.commonTryAgain),
+                ),
+              )
+            : detail.canReview
             ? BottomActionBar(
                 secondary: OutlinedButton(
                   onPressed: _saving ? null : () => _sendBack(detail),
-                  child: const Text('Send back'),
+                  child: Text(l.actSendBack),
                 ),
                 primary: FilledButton.icon(
                   onPressed: _saving ? null : () => _approve(detail),
                   icon: const Icon(Icons.check_circle_outline, size: 18),
-                  label: Text(_saving ? 'Saving…' : 'Approve'),
+                  label: Text(_saving ? l.actSaving : l.actApprove),
                 ),
               )
             : null,
@@ -1237,54 +1482,57 @@ class _SendBackSheetState extends State<_SendBackSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      20,
-      0,
-      20,
-      20 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Send Back to ${widget.officer}?', style: RecordStyle.screenTitle),
-        const SizedBox(height: 6),
-        const Text(
-          'The activity goes back to the Society Officer to change. It stays out of the dashboards until you approve it.',
-          style: RecordStyle.body,
-        ),
-        const SizedBox(height: 12),
-        const FieldLabel('What should change? (optional)'),
-        TextField(
-          controller: _comment,
-          maxLength: 500,
-          minLines: 3,
-          maxLines: 5,
-          style: recordInputStyle,
-          decoration: _dense.copyWith(counterText: ''),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        20 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.actSendBackTitle(widget.officer),
+            style: RecordStyle.screenTitle,
+          ),
+          const SizedBox(height: 6),
+          Text(l.actSendBackBody, style: RecordStyle.body),
+          const SizedBox(height: 12),
+          FieldLabel(l.actWhatChange),
+          TextField(
+            controller: _comment,
+            maxLength: 500,
+            minLines: 3,
+            maxLines: 5,
+            style: recordInputStyle,
+            decoration: _dense.copyWith(counterText: ''),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l.commonCancel),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(_comment.text),
-                child: const Text('Send back'),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(_comment.text),
+                  child: Text(l.actSendBack),
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// M52: approved, with the chosen goals.
@@ -1298,13 +1546,14 @@ class _ApprovedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final activity = detail.activity;
     final officer = activity.createdBy?.displayName;
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Review Activity', style: RecordStyle.screenTitle),
+            Text(l.actReviewTitle, style: RecordStyle.screenTitle),
             Text(detail.societyName, style: RecordStyle.screenSubtitle),
           ],
         ),
@@ -1320,15 +1569,21 @@ class _ApprovedScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Semantics(
             liveRegion: true,
-            child: const Text(
-              'Activity approved',
+            child: Text(
+              l.actApprovedTitle,
               textAlign: TextAlign.center,
               style: RecordStyle.screenTitle,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            '${activity.name} · ${detail.societyName}.${officer == null ? '' : ' $officer is notified.'} It now counts in the activity figures for your societies, the district and HQ.',
+            officer == null
+                ? l.actApprovedBody(activity.name, detail.societyName)
+                : l.actApprovedBodyNotified(
+                    activity.name,
+                    detail.societyName,
+                    officer,
+                  ),
             textAlign: TextAlign.center,
             style: RecordStyle.body,
           ),
@@ -1345,7 +1600,7 @@ class _ApprovedScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'SDG $sdg · ${sdgTitle(sdg)}',
+                      'SDG $sdg · ${l.sdg(sdg)}',
                       style: RecordStyle.value,
                     ),
                   ),
@@ -1358,12 +1613,12 @@ class _ApprovedScreen extends StatelessWidget {
         secondary: waitingAfter > 0
             ? OutlinedButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text('Next activity ($waitingAfter left)'),
+                child: Text(l.actNextActivity(l.countText(waitingAfter))),
               )
             : null,
         primary: FilledButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
+          child: Text(l.actDone),
         ),
       ),
     );

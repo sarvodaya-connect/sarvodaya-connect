@@ -30,7 +30,7 @@ jobs:
       aws: ${{ steps.areas.outputs.aws }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -58,7 +58,7 @@ jobs:
                   node=true ;;
               esac
               case "$file" in
-                apps/mobile/* | scripts/play/* | .github/workflows/mobile-ci.yml | .github/workflows/play-internal-release.yml)
+                apps/mobile/* | scripts/play/* | scripts/ios/* | .github/workflows/ios-testflight-release.yml | .github/workflows/mobile-ci.yml | .github/workflows/play-internal-release.yml)
                   mobile=true ;;
               esac
               case "$file" in

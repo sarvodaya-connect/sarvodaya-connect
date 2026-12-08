@@ -151,6 +151,8 @@ describe('Issue #117 programme scope', () => {
 describe('Issue #117 scoped programme figures', () => {
   const repository = () => {
     const activities = vi.fn().mockResolvedValue({
+      // Issue #275: totals count each activity once.
+      total: { planned: 4, completed: 2 },
       dimensions: [{ dimension: 'SOCIAL', planned: 3, completed: 2 }],
       sectors: [
         {

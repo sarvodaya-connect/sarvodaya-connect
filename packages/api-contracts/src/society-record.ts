@@ -1,4 +1,4 @@
-import type { ActivityClassification, ActivityDimension, ActivityParticipants, ActivityReview, ActivityStatus } from "./activities.js";
+import type { ActivityCatalogueFields, ActivityClassification, ActivityDimension, ActivityParticipants, ActivityReview, ActivityStatus } from "./activities.js";
 import type { IsoDate, IsoDateTime } from "./common.js";
 import type { UserRole } from "./identity.js";
 import type { SocietyDetails } from "./registry.js";
@@ -252,7 +252,7 @@ export interface SocietyHistoryEvent {
 }
 
 /** Planning allocation for one activity. Not a payment or spending record. */
-export interface WorkPlanActivity extends ActivityParticipants {
+export interface WorkPlanActivity extends ActivityParticipants, ActivityCatalogueFields {
   id: string;
   year: number;
   month: number;
@@ -351,6 +351,21 @@ export interface StaffOptions {
   deputies: StaffOption[];
   coordinators: StaffOption[];
   officers: StaffOption[];
+}
+
+/**
+ * Issue #272: what the signed-in user may create. HQ may create in any
+ * district and chooses the starting grade. A District Manager creates only in
+ * their own district, without a grade (it starts at
+ * `startingGrade` until HQ decides), and only where an active SPC can be
+ * assigned: `coordinators` counts them.
+ */
+export interface SocietyCreationOptions {
+  districts: { id: string; nameEn: string; code: string; coordinators: number }[];
+  /** HQ only. */
+  canSetGrade: boolean;
+  /** The grade a society starts with when the creator cannot choose one. */
+  startingGrade: SocietyGrade;
 }
 
 /** V5 D05a. null leaves the role without anyone. */

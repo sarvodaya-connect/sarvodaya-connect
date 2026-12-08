@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 import type { Principal } from '../auth/principal.js';
+import { notificationKey } from '../notifications/notification-keys.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import type {
   AnnualSummaryUpdateDto,
@@ -216,7 +217,9 @@ export class SocietyRecordService {
         this.repository.hqRecipientIds(
           this.config.get<string>('NODE_ENV') !== 'production',
         ),
+      principal,
       {
+        dedupeKey: notificationKey.gradeRequested(request.id),
         category: 'REQUEST',
         topic: 'GRADE_REQUEST',
         title: `Grade change ${society.grade ?? '—'} → ${input.toGrade} requested`,
@@ -261,7 +264,9 @@ export class SocietyRecordService {
     );
     await this.notify(
       () => Promise.resolve([request.requestedById]),
+      principal,
       {
+        dedupeKey: notificationKey.gradeDecided(request.id),
         category: approve ? 'APPROVAL' : 'RETURNED',
         topic: 'GRADE_REQUEST',
         title: `Grade ${request.fromGrade ?? '—'} → ${request.toGrade} ${approve ? 'approved' : 'rejected'} by HQ`,
@@ -361,14 +366,20 @@ export class SocietyRecordService {
     };
   }
 
-  /** A failed notification must not undo a saved request or decision. */
+  /**
+   * A failed notification must not undo a saved request or decision. Issue
+   * #277: the person who made the request or decision is never notified of
+   * it, including an HQ user deciding a request they sent themselves.
+   */
   private async notify(
     recipients: () => Promise<string[]>,
+    principal: Principal,
     notification: Parameters<NotificationsService['notifyUsers']>[1],
     requestId: string,
   ) {
     try {
-      await this.notifications.notifyUsers(await recipients(), notification);
+      const ids = (await recipients()).filter((id) => id !== principal.id);
+      await this.notifications.notifyUsers(ids, notification);
     } catch (error) {
       this.logger.warn(
         `Could not send notifications for grade-change request ${requestId}`,
