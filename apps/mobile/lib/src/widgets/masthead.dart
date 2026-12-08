@@ -4,114 +4,147 @@ import '../l10n/l10n.dart';
 import '../screens/notifications_screen.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
-import 'brand.dart';
+import 'live_greeting.dart';
 
-/// Shared M05 masthead for every role. Text determines the height so long
-/// names, translated copy and accessibility text sizes are never truncated.
+/// The pavilion drawing behind every role's home header, exported from the
+/// Figma layer "Header artwork · pavilion illustration" without its text.
+const homeArtworkAsset = 'assets/home/home_pavilion.webp';
+
+/// The drawing's own width over height, and its paper colour.
+const _artworkAspect = 1560 / 557;
+const _artworkPaper = Color(0xFFFDFBF9);
+
+/// Shared M05 masthead for every role: the pavilion drawing with the logo,
+/// the bell, the greeting and the role line over it. The greeting is real
+/// text, so it follows the phone's time, language and text size, and screen
+/// readers announce it. Text determines the height so long names, translated
+/// copy and accessibility text sizes are never truncated.
 class HomeMasthead extends StatelessWidget {
   const HomeMasthead({
     super.key,
-    required this.title,
+    required this.name,
     required this.subtitle,
     this.actions = const [],
   });
 
-  final String title;
+  /// Who the greeting names; null greets without a name.
+  final String? name;
   final String subtitle;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.surface,
-    child: SafeArea(
-      bottom: false,
-      child: ClipRect(
-        child: Stack(
-          children: [
-            // Fixed artwork height: trees do not grow over long names when
-            // the text wraps. Decoration cannot intercept taps or be read.
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 120,
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: CustomPaint(painter: HillsPainter()),
+    color: _artworkPaper,
+    child: Stack(
+      children: [
+        // The drawing runs behind the status bar, as in Figma. Decoration
+        // cannot intercept taps or be read.
+        const Positioned.fill(
+          child: IgnorePointer(child: ExcludeSemantics(child: _HomeArtwork())),
+        ),
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const MastheadLogo(),
+                    const Spacer(),
+                    ...actions,
+                    if (actions.isNotEmpty) const SizedBox(width: 8),
+                    NotificationsButton(
+                      key: ValueKey(DemoScope.of(context).user?.id),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 12, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const MastheadLogo(),
-                      const Spacer(),
-                      ...actions,
-                      if (actions.isNotEmpty) const SizedBox(width: 8),
-                      NotificationsButton(
-                        key: ValueKey(DemoScope.of(context).user?.id),
+                const SizedBox(height: 8),
+                LiveGreeting(
+                  name: name,
+                  builder: (context, greeting) => Semantics(
+                    // Its own node, so a list does not fold the heading into
+                    // the logo and the role line.
+                    container: true,
+                    header: true,
+                    child: Text(
+                      greeting,
+                      // Figma "Heading/20 Bold", ink/primary.
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                        height: 27 / 20,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  // Keep text clear of the tree cluster at the right edge.
-                  Padding(
-                    padding: const EdgeInsets.only(right: 48),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.ink,
-                              height: 1.15,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          subtitle,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  // Figma "Caption/11 Regular", ink/soft.
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF4F5D54),
+                    height: 15 / 11,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
 
-/// The small logo at the top of a home screen's masthead (M05, M05h).
+/// Fills a phone header edge to edge, pinned to the ground line so a taller
+/// header (a long name, large text) only adds paper above the roof. On a
+/// header wider than the drawing it keeps its full height at the right
+/// rather than cropping the roof, and fades into the paper at its left edge.
+class _HomeArtwork extends StatelessWidget {
+  const _HomeArtwork();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final wide = box.maxWidth > box.maxHeight * _artworkAspect;
+      final image = Image.asset(
+        homeArtworkAsset,
+        fit: wide ? BoxFit.fitHeight : BoxFit.cover,
+        alignment: wide ? Alignment.bottomRight : Alignment.bottomCenter,
+        width: box.maxWidth,
+        height: box.maxHeight,
+      );
+      if (!wide) return image;
+      final start = 1 - box.maxHeight * _artworkAspect / box.maxWidth;
+      return ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          colors: const [Color(0x00000000), Color(0xFF000000)],
+          stops: [start, start + (1 - start) * 0.12],
+        ).createShader(bounds),
+        child: image,
+      );
+    },
+  );
+}
+
+/// The small logo at the top of a home screen's masthead (M05, M05h): the
+/// transparent wordmark, so the drawing shows around it.
 class MastheadLogo extends StatelessWidget {
   const MastheadLogo({super.key});
 
   @override
-  Widget build(BuildContext context) => const ColorFiltered(
-    // Lifts the logo's off-white JPEG background to the header's white so no
-    // box shows around it.
-    colorFilter: ColorFilter.matrix([
-      1.06, 0, 0, 0, 0, //
-      0, 1.06, 0, 0, 0, //
-      0, 0, 1.06, 0, 0, //
-      0, 0, 0, 1, 0, //
-    ]),
-    child: BrandMark(width: 104),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: 'Sarvodaya Connect',
+    image: true,
+    child: Image.asset(
+      'assets/branding/sarvodaya_connect_wordmark.png',
+      width: 104,
+    ),
   );
 }
 
@@ -183,50 +216,4 @@ class _NotificationsButtonState extends State<NotificationsButton> {
       ),
     );
   }
-}
-
-/// Pale hills and a cluster of trees at the right of the M05 header.
-class HillsPainter extends CustomPainter {
-  const HillsPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final far = Path()
-      ..moveTo(w * 0.50, h)
-      ..lineTo(w * 0.80, h * 0.40)
-      ..lineTo(w * 0.92, h * 0.58)
-      ..lineTo(w, h * 0.50)
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(far, Paint()..color = const Color(0xFFE2ECDC));
-    final middle = Path()
-      ..moveTo(w * 0.30, h)
-      ..quadraticBezierTo(w * 0.62, h * 0.80, w, h * 0.80)
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(middle, Paint()..color = const Color(0xFFC9DEBE));
-    final front = Path()
-      ..moveTo(w * 0.52, h)
-      ..quadraticBezierTo(w * 0.80, h * 0.90, w, h * 0.90)
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(front, Paint()..color = const Color(0xFF9CC48C));
-    final r = h / 9;
-    for (final (x, y, radius, color) in <(double, double, double, int)>[
-      (0.885, 0.77, 0.75, 0xFF2F6B45),
-      (0.935, 0.64, 1.15, 0xFF2F6B45),
-      (0.965, 0.73, 0.80, 0xFF1F5236),
-      (1.005, 0.64, 1.00, 0xFF2F6B45),
-    ]) {
-      canvas.drawCircle(
-        Offset(w * x, h * y),
-        r * radius,
-        Paint()..color = Color(color),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant HillsPainter oldDelegate) => false;
 }

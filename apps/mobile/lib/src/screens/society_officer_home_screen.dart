@@ -112,7 +112,7 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
                     MotionEntrance(
                       id: 'officer.header',
                       child: HomeMasthead(
-                        title: l.greeting(store.now, user.displayName),
+                        name: user.displayName,
                         subtitle: [
                           l.recRoleSocietyOfficer,
                           ?record?.nameEn,

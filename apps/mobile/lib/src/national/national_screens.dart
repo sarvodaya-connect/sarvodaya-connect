@@ -519,7 +519,7 @@ class NationalDashboardScreen extends StatelessWidget {
 }
 
 /// V5 M05h masthead: logo, search and bell, heading and greeting, the SarvoAI
-/// entry point (HQ only; the API checks it too) and the hills.
+/// entry point (HQ only; the API checks it too) over the pavilion drawing.
 class _NationalHeader extends StatelessWidget {
   const _NationalHeader();
 
@@ -542,7 +542,7 @@ class _NationalHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HomeMasthead(
-          title: l.greeting(store.now, name),
+          name: name,
           subtitle: [l.nationalTitle, ?role].join(' · '),
           actions: [
             MastheadButton(

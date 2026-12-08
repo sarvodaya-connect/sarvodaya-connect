@@ -10,6 +10,13 @@ import 'l10n.dart';
 /// API messages phase (docs/localization.md).
 enum ClientFailure { offline, server, unreachable }
 
+/// The next moment the home greeting changes, on the phone's own clock:
+/// 12:00 (afternoon), 17:00 (evening) or midnight (morning).
+DateTime nextGreetingChange(DateTime now) {
+  final hour = now.hour < 12 ? 12 : (now.hour < 17 ? 17 : 24);
+  return DateTime(now.year, now.month, now.day, hour);
+}
+
 /// Locale-aware wording for numbers, dates and time left. English keeps the
 /// exact text the app showed before, so existing behaviour and tests hold.
 extension LocalizedFormat on AppLocalizations {
