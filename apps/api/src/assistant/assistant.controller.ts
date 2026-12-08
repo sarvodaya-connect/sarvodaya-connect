@@ -18,6 +18,6 @@ export class AssistantController {
   @Post('questions')
   @HttpCode(200)
   ask(@Body() input: AskAssistantDto, @CurrentPrincipal() principal: Principal) {
-    return this.service.ask(principal, input.question, input.history);
+    return this.service.ask(principal, input.question, input.history, new Date(), input.language);
   }
 }

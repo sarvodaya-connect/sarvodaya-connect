@@ -1,25 +1,24 @@
 import Link from "next/link";
 
 import { ActivityDetails } from "@/components/dashboard/activities/activity-details";
+import { ActivityReview, type ReviewKind } from "@/components/dashboard/activities/activity-review";
 import { DevelopmentGoals } from "@/components/dashboard/activities/development-goals";
-import { ActivityReview } from "@/components/dashboard/activities/activity-review";
 import { ApprovalRuleNotice } from "@/components/dashboard/activities/approval-notice";
 import { NoAccessState, secondaryButtonClass } from "@/components/dashboard/data-states";
 import { Pill } from "@/components/dashboard/ui/pill";
+import { sentAt } from "@/i18n/activities";
 import { getT } from "@/i18n/server";
-import { asSpc, getActivity } from "@/lib/activities-api";
-import { ROLE_LABELS } from "@/lib/society-record-format";
+import { actorName } from "@/i18n/society-record";
+import { asSpc, getActivity, type ActivityDetail } from "@/lib/activities-api";
+import { OTHER_ACTIVITY_REF } from "@/lib/activity-catalogue";
 
 import { approveActivity, sendBackActivity } from "../actions";
 
-const timeFormatter = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" });
-const dayFormatter = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Colombo" });
-
-function sentAt(value?: string) {
-  if (!value) return "";
-  const date = new Date(value);
-  const today = dayFormatter.format(new Date()) === dayFormatter.format(date);
-  return ` · ${today ? "today" : dayFormatter.format(date)} ${timeFormatter.format(date)}`;
+/** Issue #275: catalogue activity, Other, or one recorded before the catalogue. */
+function reviewKind(activity: ActivityDetail): ReviewKind {
+  if (activity.catalogueRef && activity.applied) return { kind: "catalogue", ref: activity.catalogueRef, applied: activity.applied };
+  if (activity.catalogueRef === OTHER_ACTIVITY_REF) return { kind: "other" };
+  return { kind: "legacy" };
 }
 
 /** V5 SP07: review one activity, choose its UN SDGs and approve or send it back. */
@@ -32,22 +31,32 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
       <h1 className="text-[22px] font-bold text-ink">{activity.name}</h1>
       <p className="text-[12px] text-ink-soft">
         {activity.society.name}
-        {officer ? ` · sent by ${officer.displayName}${officer.role ? ` (${ROLE_LABELS[officer.role]})` : ""}` : ""}
-        {sentAt(activity.submittedAt)}
+        {officer ? ` · ${t("act.r.sentBy", { name: actorName(t, officer) })}` : ""}
+        {sentAt(t, activity.submittedAt)}
       </p>
     </div>
   );
 
   const breadcrumb = (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-ink-soft">
-      <Link className="text-brand-forest underline underline-offset-2" href="/activities-to-approve">Activities to Approve</Link>
+    <nav aria-label={t("act.r.breadcrumb")} className="flex items-center gap-1.5 text-[11px] text-ink-soft">
+      <Link className="text-brand-forest underline underline-offset-2" href="/activities-to-approve">{t("nav.activitiesToApprove")}</Link>
       <span aria-hidden>›</span>
       <span aria-current="page">{activity.name}</span>
     </nav>
   );
 
   if (activity.status !== "WAITING_FOR_SPC" || !activity.permissions.canReview) {
-    const decided = activity.status === "APPROVED" ? "approved" : activity.status === "SENT_BACK" ? "sent back" : null;
+    const reviewer = activity.review?.by.displayName;
+    const decided =
+      activity.status === "APPROVED"
+        ? reviewer
+          ? t("act.r.approvedBy", { name: reviewer })
+          : t("act.r.approved")
+        : activity.status === "SENT_BACK"
+          ? reviewer
+            ? t("act.r.sentBackBy", { name: reviewer })
+            : t("act.r.sentBack")
+          : null;
     return (
       <>
         {breadcrumb}
@@ -55,24 +64,22 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
         {decided ? (
           <section className="mt-4 rounded-card border border-line bg-surface p-4" role="status">
             <Pill tone={activity.status === "APPROVED" ? "verified" : "returned"}>
-              {activity.status === "APPROVED" ? "Approved" : "Sent back"}
+              {t(activity.status === "APPROVED" ? "act.status.APPROVED" : "act.status.SENT_BACK")}
             </Pill>
-            <p className="mt-2 text-[12px] text-ink-soft">
-              This activity was {decided}
-              {activity.review ? ` by ${activity.review.by.displayName}` : ""}. It is no longer waiting for you.
-            </p>
+            <p className="mt-2 text-[12px] text-ink-soft">{decided}</p>
             {activity.review?.comment && <p className="mt-2 text-[12px] text-ink">“{activity.review.comment}”</p>}
           </section>
         ) : (
           <section className="mt-4 rounded-card border border-line bg-surface">
             <NoAccessState
-              action={<Link className={secondaryButtonClass} href="/activities-to-approve">Back to Activities</Link>}
-              description="Only the society’s SPC approves its activities."
-              title="You Can’t Approve This Activity"
+              action={<Link className={secondaryButtonClass} href="/activities-to-approve">{t("act.r.backToActivities")}</Link>}
+              description={t("act.r.noReviewBody")}
+              t={t}
+              title={t("act.r.noReviewTitle")}
             />
           </section>
         )}
-        <ActivityDetails activity={activity} />
+        <ActivityDetails activity={activity} t={t} />
         <DevelopmentGoals activity={activity} t={t} />
       </>
     );
@@ -82,14 +89,16 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
     <>
       {breadcrumb}
       <div className="mt-3">
-        <ApprovalRuleNotice />
+        <ApprovalRuleNotice t={t} />
       </div>
       <div className="mt-4">
         <ActivityReview
-          actions={{ approve: approveActivity.bind(null, activity.id), sendBack: sendBackActivity.bind(null, activity.id) }}
-          details={<ActivityDetails activity={activity} />}
+          key={activity.version}
+          actions={{ approve: approveActivity.bind(null, activity.id, activity.version), sendBack: sendBackActivity.bind(null, activity.id) }}
+          details={<ActivityDetails activity={activity} t={t} />}
           heading={heading}
-          officerName={officer?.displayName ?? "the Society Officer"}
+          officerName={officer?.displayName ?? t("act.r.theOfficer")}
+          review={reviewKind(activity)}
         />
       </div>
     </>

@@ -14,6 +14,43 @@ export const ECONOMY_INDUSTRIES = [
 ] as const;
 export type EconomyIndustry = (typeof ECONOMY_INDUSTRIES)[number];
 
+/**
+ * Issue #274: the industry picker's groups, in display order, and an icon
+ * name for each industry. Every industry is in exactly one group. The clients
+ * map icon names to their own artwork. Built from today's industries until the
+ * client confirms the final list.
+ */
+export const ECONOMY_INDUSTRY_GROUPS = [
+  {
+    code: 'FARMING_AND_FOOD',
+    industries: [
+      'AGRICULTURE',
+      'LIVESTOCK_DAIRY',
+      'FISHERIES',
+      'FOOD_PROCESSING',
+    ],
+  },
+  {
+    code: 'MAKING_AND_CRAFTS',
+    industries: ['TEXTILES_GARMENTS', 'HANDICRAFTS'],
+  },
+  { code: 'SERVICES', industries: ['SERVICES'] },
+  { code: 'OTHER', industries: ['OTHER'] },
+] as const;
+export type EconomyIndustryGroup =
+  (typeof ECONOMY_INDUSTRY_GROUPS)[number]['code'];
+
+export const ECONOMY_INDUSTRY_ICONS = {
+  AGRICULTURE: 'sprout',
+  LIVESTOCK_DAIRY: 'cow',
+  FISHERIES: 'fish',
+  FOOD_PROCESSING: 'cooking-pot',
+  TEXTILES_GARMENTS: 'shirt',
+  HANDICRAFTS: 'palette',
+  SERVICES: 'wrench',
+  OTHER: 'more',
+} as const;
+
 export const BUSINESS_STATUSES = [
   'OPERATING',
   'SEASONAL',

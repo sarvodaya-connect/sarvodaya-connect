@@ -51,6 +51,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   bool _refused = false;
+  SarvoAiLanguage? _overrideLanguage;
 
   @override
   void dispose() {
@@ -60,6 +61,9 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
   }
 
   bool get _working => _turns.isNotEmpty && _turns.last.waiting;
+
+  SarvoAiLanguage _replyLanguage(DemoStore store) =>
+      _overrideLanguage ?? defaultSarvoAiLanguage(store.selectedLanguage);
 
   List<({String role, String text})> _history(Iterable<_Turn> turns) => [
     for (final turn in turns)
@@ -72,6 +76,8 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
   Future<void> _ask(String text, {int? upTo}) async {
     final question = text.trim();
     if (question.length < 3 || _working) return;
+    final store = DemoScope.of(context);
+    final language = _replyLanguage(store);
     final base = upTo == null ? _turns : _turns.sublist(0, upTo);
     final history = _history(base);
     final turn = _Turn(question);
@@ -81,8 +87,11 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
       _input.clear();
     });
     try {
-      final answer = await DemoScope.of(context).sarvoAi
-          .ask(question, history: history);
+      final answer = await store.sarvoAi.ask(
+        question,
+        history: history,
+        language: language.code,
+      );
       if (!mounted || turn.stopped) return;
       setState(() => turn.answer = answer);
     } on SarvoAiException catch (error) {
@@ -107,9 +116,11 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = DemoScope.of(context).user;
+    final store = DemoScope.of(context);
+    final user = store.user;
     final isHq = user?.roles.contains(UserRole.hqAdmin) == true;
     final demo = DemoStore.demoMode;
+    final replyLanguage = _replyLanguage(store);
     if (!isHq || _refused) {
       return Scaffold(
         appBar: AppBar(
@@ -139,12 +150,101 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
             ),
         ],
       ),
-      body: _turns.isEmpty ? _welcome() : _conversation(),
+      body: _turns.isEmpty
+          ? _welcome(replyLanguage)
+          : Column(
+              children: [
+                _conversationLanguageBar(replyLanguage),
+                Expanded(child: _conversation()),
+              ],
+            ),
       bottomNavigationBar: _turns.isEmpty ? null : _composer(),
     );
   }
 
-  Widget _welcome() => ListView(
+  Widget _languageSelector(
+    SarvoAiLanguage selected, {
+    required bool onDark,
+  }) => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 8,
+    runSpacing: 6,
+    children: [
+      Text(
+        'Reply in',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: onDark ? Colors.white70 : AppColors.muted,
+        ),
+      ),
+      Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: onDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : AppColors.stateGrey,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: onDark
+                ? Colors.white.withValues(alpha: 0.24)
+                : AppColors.line,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final option in SarvoAiLanguage.values)
+              Semantics(
+                button: true,
+                selected: selected == option,
+                label: 'Reply in ${option.label}',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: _working
+                      ? null
+                      : () => setState(() => _overrideLanguage = option),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected == option
+                          ? (onDark ? Colors.white : AppColors.forest)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      option.label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: selected == option
+                            ? (onDark ? AppColors.forest : Colors.white)
+                            : (onDark ? Colors.white : AppColors.inkSoft),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _conversationLanguageBar(SarvoAiLanguage selected) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    decoration: const BoxDecoration(
+      color: AppColors.surface,
+      border: Border(bottom: BorderSide(color: AppColors.line)),
+    ),
+    child: _languageSelector(selected, onDark: false),
+  );
+
+  Widget _welcome(SarvoAiLanguage replyLanguage) => ListView(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
     children: [
       Container(
@@ -207,7 +307,9 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
+            _languageSelector(replyLanguage, onDark: true),
+            const SizedBox(height: 12),
             _askField('Ask about societies or yearly figures…', onDark: true),
           ],
         ),
@@ -634,7 +736,10 @@ class _AnswerView extends StatelessWidget {
             runSpacing: 4,
             children: [
               for (final option in answer.options)
-                ActionChip(label: Text(option), onPressed: () => onAsk(option)),
+                ActionChip(
+                  label: Text(option, softWrap: true),
+                  onPressed: () => onAsk(option),
+                ),
             ],
           ),
         ],
@@ -777,6 +882,7 @@ class _AnswerView extends StatelessWidget {
                       answer.summary,
                       style: const TextStyle(
                         fontSize: 13.5,
+                        height: 1.5,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -840,6 +946,7 @@ class _AnswerView extends StatelessWidget {
                       answer.summary,
                       style: TextStyle(
                         fontSize: 12.5,
+                        height: 1.5,
                         fontWeight: answer.kind == AnswerKind.incomplete
                             ? FontWeight.w600
                             : FontWeight.w400,
@@ -861,7 +968,10 @@ class _AnswerView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(answer.summary, style: const TextStyle(fontSize: 14)),
+              Text(
+                answer.summary,
+                style: const TextStyle(fontSize: 14, height: 1.5),
+              ),
               _scope(),
               if (scope?.included != null) ...[
                 const SizedBox(height: 10),

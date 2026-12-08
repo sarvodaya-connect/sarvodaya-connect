@@ -1,14 +1,23 @@
 import '../economy/demo_economy_api.dart';
 import '../economy/economy_api.dart';
+import '../economy/member_business_api.dart';
+import '../membership/monthly_membership_api.dart';
 import '../home/home_api.dart';
 import '../national/demo_national_api.dart';
 import '../national/national_api.dart';
+import '../society_admin/create_guide_preference.dart';
 import '../society_admin/society_admin_api.dart'
     show DemoSocietyAdminApi, HttpSocietyAdminApi, SocietyAdminApi;
 import '../sarvoai/sarvoai_api.dart';
 import '../district_access/district_access_api.dart';
 import '../incidents/demo_incident_api.dart';
+import '../drafts/draft_store.dart';
+import '../incidents/assessment_queue.dart';
+import '../incidents/incident_cache.dart';
 import '../incidents/incident_api.dart';
+import '../incidents/nearby_help_api.dart';
+import '../society_setup/location_service.dart';
+import '../society_setup/society_setup_api.dart';
 import '../society_record/demo_society_record_api.dart';
 import '../society_record/document_picker.dart';
 import '../society_record/society_record_api.dart';
@@ -87,15 +96,25 @@ class DemoStore extends ChangeNotifier {
     HomeApi? homeApi,
     DistrictAccessApi? districtAccessApi,
     IncidentApi? incidentApi,
+    NearbyHelpApi? nearbyHelpApi,
+    SocietySetupApi? societySetupApi,
+    LocationService? locationService,
+    QueueStorage? assessmentStorage,
+    DraftStorage? draftStorage,
+    IncidentCacheStorage? incidentCacheStorage,
     EconomyApi? economyApi,
+    MemberBusinessApi? memberBusinessApi,
+    MonthlyMembershipApi? monthlyMembershipApi,
     DocumentPicker? documentPicker,
     this.showSplash = true,
     this.languageChosen = false,
     bool? demo,
     IdentityApi? identityApi,
     LanguagePreference? languagePreference,
+    CreateGuidePreference? createGuidePreference,
     List<AppLanguage>? languages,
   }) : _languagePreference = languagePreference ?? MemoryLanguagePreference(),
+       createGuide = createGuidePreference ?? MemoryCreateGuidePreference(),
        languages = languages ?? availableLanguages(),
        isDemo = demo ?? demoMode,
        identityApi = identityApi ?? IdentityApi(),
@@ -129,7 +148,9 @@ class DemoStore extends ChangeNotifier {
     societyAdmin =
         societyAdminApi ??
         (isDemo
-            ? const DemoSocietyAdminApi()
+            ? DemoSocietyAdminApi(
+                isHq: () => _user?.primaryRole == UserRole.hqAdmin,
+              )
             : HttpSocietyAdminApi(this.identityApi));
     sarvoAi =
         sarvoAiApi ??
@@ -155,8 +176,53 @@ class DemoStore extends ChangeNotifier {
     incidents =
         incidentApi ??
         (isDemo
-            ? DemoIncidentApi(clock: _clock)
+            ? DemoIncidentApi(clock: _clock, isOnline: () => !offline)
             : HttpIncidentApi(this.identityApi));
+    // Issue #276: nearby incidents and offers of help for Society Officers.
+    nearbyHelp =
+        nearbyHelpApi ??
+        (isDemo
+            ? DemoNearbyHelpApi(clock: _clock, isOnline: () => !offline)
+            : HttpNearbyHelpApi(this.identityApi, () => _user?.id));
+    // Issue #271: first-sign-in setup and the one-off location capture.
+    societySetup =
+        societySetupApi ??
+        (isDemo
+            ? DemoSocietySetupApi(clock: _clock, isOnline: () => !offline)
+            : HttpSocietySetupApi(this.identityApi));
+    location =
+        locationService ??
+        (isDemo
+            ? DemoLocationService(denied: () => locationPermissionDenied)
+            : const GeolocatorLocationService());
+    // Issue #125: each account's saved assessments. Demonstration mode keeps
+    // them in memory; a real build encrypts them on the phone.
+    assessments = AssessmentQueue(
+      storage:
+          assessmentStorage ??
+          (isDemo ? MemoryQueueStorage() : EncryptedFileQueueStorage()),
+      accountId: () => _user?.id,
+      api: () => incidents,
+      clock: _clock,
+    );
+    // Issue #127: unfinished society forms, per account and society.
+    drafts = DraftStore(
+      storage:
+          draftStorage ??
+          (isDemo ? MemoryDraftStorage() : EncryptedFileDraftStorage()),
+      user: () => _user,
+      clock: _clock,
+    );
+    // Issue #126: the last incidents each account loaded, for offline reading.
+    incidentCache = IncidentCache(
+      storage:
+          incidentCacheStorage ??
+          (isDemo
+              ? MemoryIncidentCacheStorage()
+              : EncryptedFileIncidentCacheStorage()),
+      user: () => _user,
+      clock: _clock,
+    );
     economy =
         economyApi ??
         (isDemo
@@ -167,6 +233,16 @@ class DemoStore extends ChangeNotifier {
                 isOnline: () => !offline,
               )
             : HttpEconomyApi(this.identityApi));
+    memberBusinesses =
+        memberBusinessApi ??
+        (isDemo
+            ? DemoMemberBusinessApi(user: () => _user, clock: _clock)
+            : HttpMemberBusinessApi(this.identityApi));
+    monthlyMembership =
+        monthlyMembershipApi ??
+        (isDemo
+            ? DemoMonthlyMembershipApi(user: () => _user, clock: _clock)
+            : HttpMonthlyMembershipApi(this.identityApi));
     this.documentPicker =
         documentPicker ??
         (isDemo ? const DemoDocumentPicker() : const DeviceDocumentPicker());
@@ -218,10 +294,31 @@ class DemoStore extends ChangeNotifier {
 
   /// V5 PR 8 disaster response (M40–M49). Sent online only.
   late final IncidentApi incidents;
+  late final NearbyHelpApi nearbyHelp;
+  late final SocietySetupApi societySetup;
+  late final LocationService location;
+
+  /// Issue #125: rapid assessments saved on this phone until the API has them.
+  late final AssessmentQueue assessments;
+
+  /// Issue #127: the signed-in account's unfinished society forms.
+  late final DraftStore drafts;
+
+  /// Issue #126: the signed-in account's last loaded incidents, shown with a
+  /// "saved" notice when the phone is offline or the server does not answer.
+  late final IncidentCache incidentCache;
 
   /// Issue #146 Village Economic Profile (#145 API): only the assigned
   /// Society Officer writes on the server.
   late final EconomyApi economy;
+
+  /// Issue #274 (V6 M06pm): businesses run by society members. Only the
+  /// assigned Society Officer adds and changes them on the server.
+  late final MemberBusinessApi memberBusinesses;
+
+  /// Issue #273 (V6 M06mm, M06mr): monthly membership by age and gender.
+  /// Only the society's Society Officer submits on the server.
+  late final MonthlyMembershipApi monthlyMembership;
 
   /// Chooses the audit report file to upload (M13a).
   late final DocumentPicker documentPicker;
@@ -241,6 +338,10 @@ class DemoStore extends ChangeNotifier {
   /// notification screens show their empty states.
   bool emptyRecords = false;
 
+  /// Demo: the demo account signs in as a Society Officer who has not done
+  /// first-sign-in setup yet (issue #271).
+  bool firstSignInSetup = false;
+
   /// Demo: the next document upload stops part-way, so the failed-upload and
   /// retry states can be shown. It switches itself off after one failure.
   bool failNextUpload = false;
@@ -259,6 +360,9 @@ class DemoStore extends ChangeNotifier {
   /// What this build offers. Unreviewed drafts stay out of store builds.
   final List<AppLanguage> languages;
   final LanguagePreference _languagePreference;
+
+  /// Issue #272: who has dismissed the create-and-assign guidance here.
+  final CreateGuidePreference createGuide;
 
   /// Restores a saved language this build still offers. With only one language
   /// to offer, there is nothing to ask on first run.
@@ -417,7 +521,11 @@ class DemoStore extends ChangeNotifier {
       );
       if (session == null) return false;
       _startNotificationSession();
-      _user = session.user;
+      _user = isDemo && firstSignInSetup && _isOfficer(session.user)
+          ? session.user.withSocietySetupPending(true)
+          : session.user;
+      // Issue #270: only an interactive sign-in shows the founder welcome.
+      founderWelcomePending = true;
       notifyListeners();
       return true;
     } on AuthNetworkException {
@@ -425,6 +533,43 @@ class DemoStore extends ChangeNotifier {
     } on AuthServiceException {
       rethrow;
     }
+  }
+
+  /// Issue #270: the founder welcome is due after this sign-in. A restored
+  /// session, a token refresh or a failed sign-in leaves it false.
+  bool founderWelcomePending = false;
+
+  static bool _isOfficer(AuthenticatedUser user) =>
+      user.roles.contains(UserRole.societyOfficer);
+
+  /// Issue #271: a Society Officer who has not finished first-sign-in setup
+  /// sees it before Home, after the founder welcome. The society is their
+  /// assigned one.
+  bool get societySetupPending {
+    final user = _user;
+    return user != null &&
+        _isOfficer(user) &&
+        user.societySetupPending &&
+        user.societyIds.isNotEmpty;
+  }
+
+  /// Setup is finished: go on to Home, and never show it again.
+  void finishSocietySetup() {
+    final user = _user;
+    if (user == null || !user.societySetupPending) return;
+    _user = user.withSocietySetupPending(false);
+    // The demo remembers it too, as the API does: the next sign-in skips setup.
+    firstSignInSetup = false;
+    _selectedTab = 0;
+    notifyListeners();
+  }
+
+  /// The founder welcome has finished or was skipped: continue to the signed-in
+  /// role's destination (first-sign-in setup first, issue #271).
+  void finishFounderWelcome() {
+    if (!founderWelcomePending) return;
+    founderWelcomePending = false;
+    notifyListeners();
   }
 
   Future<void> refreshIdentity() async {
@@ -448,6 +593,10 @@ class DemoStore extends ChangeNotifier {
     }
     identityApi.token = null;
     _user = null;
+    founderWelcomePending = false;
+    // The saved assessments stay encrypted on the phone for this account;
+    // nothing of them is kept in memory for the next person to sign in.
+    assessments.forget();
     _selectedTab = 0;
     _startNotificationSession();
     notifyListeners();
@@ -460,8 +609,10 @@ class DemoStore extends ChangeNotifier {
     bool? locationPermissionDenied,
     bool? emptyRecords,
     bool? failNextUpload,
+    bool? firstSignInSetup,
   }) {
     if (!isDemo) return;
+    this.firstSignInSetup = firstSignInSetup ?? this.firstSignInSetup;
     this.offline = offline ?? this.offline;
     this.failLoads = failLoads ?? this.failLoads;
     this.emptyTracker = emptyTracker ?? this.emptyTracker;

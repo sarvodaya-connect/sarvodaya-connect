@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../models/user.dart';
 import '../society_record/record_widgets.dart' as english;
 import '../society_record/society_record_api.dart';
@@ -10,6 +12,23 @@ import 'l10n_format.dart';
 /// API sends them; only what people read is translated. English keeps the
 /// exact text the app showed before.
 extension RecordL10n on AppLocalizations {
+  /// Format money for display without changing the numeric form input.
+  String recordMoney(num value) => localeName == 'en'
+      ? english.formatLkr(value.toDouble())
+      : 'LKR ${(NumberFormat.decimalPattern(localeName)..maximumFractionDigits = 2).format(value)}';
+
+  String documentType(String type) => switch (type) {
+    'AUDIT_REPORT' => roleAuditsDocAudit,
+    'AGM_MINUTES' => roleAuditsDocAgm,
+    'OFFICE_BEARER_LIST' => roleAuditsDocOfficers,
+    'MEMBERS_LIST' => roleAuditsDocMembers,
+    'REGISTRATION' => rdRegistration,
+    'ACTIVITY_EVIDENCE' => rdEvidence,
+    'FINANCE' => rdFinance,
+    'OTHER' => rdOther,
+    _ => type,
+  };
+
   /// "Society Officer", "SPC", "DDM", "DM" or "HQ". Acronyms stay as they are.
   String recordRole(UserRole role) => switch (role) {
     UserRole.societyOfficer => recRoleSocietyOfficer,
@@ -89,25 +108,3 @@ extension RecordL10n on AppLocalizations {
       ? (error.failure == null ? error.message : failure(error.failure!))
       : error.toString();
 }
-
-/// A UN SDG's title in the reader's language.
-String programmeSdgLabel(AppLocalizations l, int sdg) => switch (sdg) {
-  1 => l.progSdg1,
-  2 => l.progSdg2,
-  3 => l.progSdg3,
-  4 => l.progSdg4,
-  5 => l.progSdg5,
-  6 => l.progSdg6,
-  7 => l.progSdg7,
-  8 => l.progSdg8,
-  9 => l.progSdg9,
-  10 => l.progSdg10,
-  11 => l.progSdg11,
-  12 => l.progSdg12,
-  13 => l.progSdg13,
-  14 => l.progSdg14,
-  15 => l.progSdg15,
-  16 => l.progSdg16,
-  17 => l.progSdg17,
-  _ => sdgTitle(sdg),
-};

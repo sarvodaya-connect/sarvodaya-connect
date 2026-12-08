@@ -62,62 +62,69 @@ model District {
 }
 
 model Society {
-  id                   String                      @id @default(uuid()) @db.Uuid
-  societyCode          String                      @unique @map("society_code") @db.VarChar(20)
-  nameEn               String                      @map("name_en") @db.VarChar(150)
-  nameLocal            String?                     @map("name_local") @db.VarChar(150)
-  districtId           String                      @map("district_id") @db.Uuid
-  district             District                    @relation(fields: [districtId], references: [id], onDelete: Restrict)
-  dsDivision           String?                     @map("ds_division") @db.VarChar(100)
-  gnDivision           String?                     @map("gn_division") @db.VarChar(100)
-  village              String?                     @db.VarChar(100)
-  addressLine          String?                     @map("address_line") @db.VarChar(255)
-  latitude             Float?
-  longitude            Float?
-  establishedOn        DateTime?                   @map("established_on") @db.Date
-  status               SocietyStatus               @default(UNDER_REVIEW)
+  id                     String                        @id @default(uuid()) @db.Uuid
+  societyCode            String                        @unique @map("society_code") @db.VarChar(20)
+  nameEn                 String                        @map("name_en") @db.VarChar(150)
+  nameLocal              String?                       @map("name_local") @db.VarChar(150)
+  districtId             String                        @map("district_id") @db.Uuid
+  district               District                      @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  dsDivision             String?                       @map("ds_division") @db.VarChar(100)
+  gnDivision             String?                       @map("gn_division") @db.VarChar(100)
+  village                String?                       @db.VarChar(100)
+  addressLine            String?                       @map("address_line") @db.VarChar(255)
+  latitude               Float?
+  longitude              Float?
+  // Issue #271: how accurate a location captured on a phone was, and when.
+  locationAccuracyMeters Float?                        @map("location_accuracy_m")
+  locationCapturedAt     DateTime?                     @map("location_captured_at") @db.Timestamptz(3)
+  establishedOn          DateTime?                     @map("established_on") @db.Date
+  status                 SocietyStatus                 @default(UNDER_REVIEW)
   // SC-65: V4 society record fields (Prototype v4, M06 and D05).
-  memberCount          Int?                        @map("member_count")
+  memberCount            Int?                          @map("member_count")
   // Issue #141: the profile's female and male members. Both are null until
   // entered; once entered, member_count is always their sum (a database
   // check enforces it). Older records keep a total with no split.
-  femaleMembers        Int?                        @map("female_members")
-  maleMembers          Int?                        @map("male_members")
+  femaleMembers          Int?                          @map("female_members")
+  maleMembers            Int?                          @map("male_members")
   // Issue #143: members younger than 18, a part of the total (never added to
   // it). Only entered with the female/male split; a database check keeps it
   // between 0 and member_count.
-  under18Members       Int?                        @map("under_18_members")
+  under18Members         Int?                          @map("under_18_members")
   // Issue #143: when a membership figure (total, female, male or under 18s)
   // last changed. Other profile or Exco edits leave it alone. Null until the
   // first saved change.
-  membershipUpdatedAt  DateTime?                   @map("membership_updated_at") @db.Timestamptz(3)
-  landline             String?                     @db.VarChar(30)
+  membershipUpdatedAt    DateTime?                     @map("membership_updated_at") @db.Timestamptz(3)
+  landline               String?                       @db.VarChar(30)
   // Information only: the app keeps no sales, stock or business accounts.
-  businessDescription  String?                     @map("business_description") @db.VarChar(1000)
+  businessDescription    String?                       @map("business_description") @db.VarChar(1000)
   // Only HQ changes the grade, directly or by approving a request.
-  grade                SocietyGrade?
-  gradeChangedAt       DateTime?                   @map("grade_changed_at") @db.Timestamptz(3)
-  gradeChangedByName   String?                     @map("grade_changed_by_name") @db.VarChar(150)
-  gradeChangedByRole   String?                     @map("grade_changed_by_role") @db.VarChar(40)
-  annualSummaries      AnnualFinancialSummary[]
-  gradeRequests        GradeChangeRequest[]
-  workPlanActivities   WorkPlanActivity[]
-  contacts             SocietyContact[]
-  councilMembers       SocietyCouncilMember[]
-  memberships          SocietyMembershipCount[]
-  documents            SocietyDocument[]
-  notifications        Notification[]
-  emergencyAssessments EmergencyAssessment[]
-  emergencyActions     EmergencyResponseAction[]
-  emergencyReports     EmergencySituationReport[]
-  informationRequests  InformationRequestSociety[]
-  reportedIncidents    EmergencyIncident[]         @relation("IncidentReportingSociety")
-  helpingActions       EmergencyActionHelper[]     @relation("ActionHelperSociety")
-  emergencyEvidence    EmergencyEvidence[]
+  grade                  SocietyGrade?
+  gradeChangedAt         DateTime?                     @map("grade_changed_at") @db.Timestamptz(3)
+  gradeChangedByName     String?                       @map("grade_changed_by_name") @db.VarChar(150)
+  gradeChangedByRole     String?                       @map("grade_changed_by_role") @db.VarChar(40)
+  annualSummaries        AnnualFinancialSummary[]
+  gradeRequests          GradeChangeRequest[]
+  workPlanActivities     WorkPlanActivity[]
+  contacts               SocietyContact[]
+  councilMembers         SocietyCouncilMember[]
+  memberships            SocietyMembershipCount[]
+  documents              SocietyDocument[]
+  notifications          Notification[]
+  emergencyAssessments   EmergencyAssessment[]
+  emergencyActions       EmergencyResponseAction[]
+  emergencyReports       EmergencySituationReport[]
+  informationRequests    InformationRequestSociety[]
+  reportedIncidents      EmergencyIncident[]           @relation("IncidentReportingSociety")
+  helpingActions         EmergencyActionHelper[]       @relation("ActionHelperSociety")
+  helpOffers             EmergencyHelpOffer[]          @relation("HelpOfferSociety")
+  emergencyEvidence      EmergencyEvidence[]
   // Issue #145: businesses the society itself operates.
-  businesses           SocietyBusiness[]
-  createdAt            DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  businesses             SocietyBusiness[]
+  memberBusinesses       MemberBusiness[]
+  // Issue #273: the monthly membership submissions (M06mm).
+  monthlyMemberships     MonthlyMembershipSubmission[]
+  createdAt              DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([districtId])
   @@index([status])
@@ -361,6 +368,13 @@ model WorkPlanActivity {
   spcDimensions         ActivityDimension[]   @default([]) @map("spc_dimensions")
   spcCategories         ActivityCategory[]    @default([]) @map("spc_categories")
   dimension             ActivityDimension?
+  // Issue #275: the catalogue reference ("10.1") or "OTHER". Null for
+  // activities recorded before the catalogue, which keep their classification.
+  catalogueRef          String?               @map("catalogue_ref") @db.VarChar(10)
+  // What the catalogue applied when it was sent. Fixed: the SPC only adds.
+  // The final lists are spcCategories and the SDG rows.
+  appliedCategories     ActivityCategory[]    @default([]) @map("applied_categories")
+  appliedSdgs           Int[]                 @default([]) @map("applied_sdgs")
   // Activities from before V5 PR 4 were planned without review, so they stay approved.
   status                ActivityStatus        @default(APPROVED)
   femaleParticipants    Int?                  @map("female_participants")
@@ -374,6 +388,9 @@ model WorkPlanActivity {
   createdById           String?               @map("created_by_id") @db.VarChar(64)
   createdByName         String?               @map("created_by_name") @db.VarChar(150)
   createdByRole         String?               @map("created_by_role") @db.VarChar(40)
+  // Issue #277: made once per submit by the client, so a retried or doubled
+  // create returns this activity. NULL for clients that send none.
+  clientMutationId      String?               @map("client_mutation_id") @db.Uuid
   submittedAt           DateTime?             @map("submitted_at") @db.Timestamptz(3)
   reviewedById          String?               @map("reviewed_by_id") @db.VarChar(64)
   reviewedByName        String?               @map("reviewed_by_name") @db.VarChar(150)
@@ -385,10 +402,12 @@ model WorkPlanActivity {
   createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  @@unique([createdById, clientMutationId])
   @@index([societyId, year, month])
   // SP06 / M50: the SPC's waiting queue and recently approved list.
   @@index([status, submittedAt])
   @@index([status, reviewedAt])
+  @@index([catalogueRef])
   @@map("work_plan_activities")
 }
 
@@ -529,8 +548,12 @@ model Notification {
   documentId      String?              @map("document_id") @db.Uuid
   document        SocietyDocument?     @relation(fields: [documentId], references: [id], onDelete: SetNull)
   readAt          DateTime?            @map("read_at") @db.Timestamptz(3)
+  // Issue #277: one event reaches one recipient once. Set for the V2 events;
+  // NULL (which never collides) for older rows and keyless notifications.
+  dedupeKey       String?              @map("dedupe_key") @db.VarChar(191)
   createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  @@unique([recipientUserId, dedupeKey])
   @@index([recipientUserId, createdAt])
   @@index([recipientUserId, readAt])
   @@index([recipientUserId, topic, createdAt])
@@ -574,6 +597,7 @@ model EmergencyIncident {
   actions            EmergencyResponseAction[]
   reports            EmergencySituationReport[]
   evidence           EmergencyEvidence[]
+  helpOffers         EmergencyHelpOffer[]
   createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -643,6 +667,7 @@ model EmergencyResponseAction {
   createdById      String                  @map("created_by_id") @db.VarChar(64)
   createdByName    String?                 @map("created_by_name") @db.VarChar(150)
   helpers          EmergencyActionHelper[]
+  helpOffers       EmergencyHelpOffer[]
   createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -681,6 +706,33 @@ model EmergencyActionHelper {
 
 // V5 M41/M46: photo or PDF evidence in private S3, uploaded by pre-signed URL.
 // The key holds only ids (incidents/{incident}/{kind}/{evidence}.{ext}).
+/// Issue #276 (V6 M44h): help a society offered on its own, without an HQ
+/// request. It counts as soon as it is made and is kept apart from the
+/// helpers HQ assigns. `actionId` is the HQ request it answers, if any.
+model EmergencyHelpOffer {
+  id               String                   @id @default(uuid()) @db.Uuid
+  incidentId       String                   @map("incident_id") @db.Uuid
+  incident         EmergencyIncident        @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  helperSocietyId  String                   @map("helper_society_id") @db.Uuid
+  helperSociety    Society                  @relation("HelpOfferSociety", fields: [helperSocietyId], references: [id], onDelete: Restrict)
+  actionId         String?                  @map("action_id") @db.Uuid
+  action           EmergencyResponseAction? @relation(fields: [actionId], references: [id], onDelete: SetNull)
+  need             EmergencyNeed
+  quantity         Int?
+  unit             String                   @default("") @db.VarChar(30)
+  note             String                   @default("") @db.VarChar(1000)
+  clientMutationId String                   @map("client_mutation_id") @db.Uuid
+  offeredById      String                   @map("offered_by_id") @db.VarChar(64)
+  offeredByName    String                   @map("offered_by_name") @db.VarChar(150)
+  offeredByRole    String?                  @map("offered_by_role") @db.VarChar(40)
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([offeredById, clientMutationId])
+  @@index([incidentId, createdAt])
+  @@index([helperSocietyId])
+  @@map("emergency_help_offers")
+}
+
 model EmergencyEvidence {
   id             String                 @id @default(uuid()) @db.Uuid
   incidentId     String                 @map("incident_id") @db.Uuid
@@ -697,9 +749,13 @@ model EmergencyEvidence {
   sizeBytes      Int                    @map("size_bytes")
   checksumSha256 String?                @map("checksum_sha256") @db.VarChar(44)
   uploadedById   String                 @map("uploaded_by_id") @db.VarChar(64)
+  // Issue #125: the phone's id for one photo, kept for every retry. One
+  // record per uploader and id, so a retry confirms or resumes that photo.
+  clientUploadId String?                @map("client_upload_id") @db.Uuid
   uploadedAt     DateTime?              @map("uploaded_at") @db.Timestamptz(3)
   createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  @@unique([uploadedById, clientUploadId])
   @@index([assessmentId])
   @@index([helperId])
   @@map("emergency_evidence")
@@ -734,31 +790,33 @@ model EmergencySituationReport {
 
 // V4 identity and access. Credentials and invitation tokens are never stored in plaintext.
 model PlatformAccount {
-  id                String              @id @default(uuid()) @db.Uuid
-  username          String              @unique @db.VarChar(100)
-  displayName       String              @map("display_name") @db.VarChar(150)
-  phone             String              @db.VarChar(30)
-  email             String?             @db.VarChar(254)
-  role              String              @db.VarChar(40)
-  districtId        String?             @map("district_id") @db.Uuid
-  district          District?           @relation(fields: [districtId], references: [id], onDelete: Restrict)
-  societyIds        String[]            @default([]) @map("society_ids") @db.Uuid
-  status            String              @default("PENDING") @db.VarChar(20)
-  passwordHash      String?             @map("password_hash")
+  id                      String              @id @default(uuid()) @db.Uuid
+  username                String              @unique @db.VarChar(100)
+  displayName             String              @map("display_name") @db.VarChar(150)
+  phone                   String              @db.VarChar(30)
+  email                   String?             @db.VarChar(254)
+  role                    String              @db.VarChar(40)
+  districtId              String?             @map("district_id") @db.Uuid
+  district                District?           @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  societyIds              String[]            @default([]) @map("society_ids") @db.Uuid
+  status                  String              @default("PENDING") @db.VarChar(20)
+  passwordHash            String?             @map("password_hash")
   // V5 D16: when HQ last set the password and how many times it has been set.
-  passwordSetAt     DateTime?           @map("password_set_at") @db.Timestamptz(3)
-  passwordSetCount  Int                 @default(0) @map("password_set_count")
+  passwordSetAt           DateTime?           @map("password_set_at") @db.Timestamptz(3)
+  passwordSetCount        Int                 @default(0) @map("password_set_count")
   // Sign-in lockout is kept in the database so it holds across API instances.
-  failedLoginCount  Int                 @default(0) @map("failed_login_count")
-  lockedUntil       DateTime?           @map("locked_until") @db.Timestamptz(3)
+  failedLoginCount        Int                 @default(0) @map("failed_login_count")
+  lockedUntil             DateTime?           @map("locked_until") @db.Timestamptz(3)
   // Amazon Cognito user (`sub`) for this account; role and scope stay here, never in the token.
-  providerSubject   String?             @unique @map("provider_subject")
+  providerSubject         String?             @unique @map("provider_subject")
   // Cognito tokens from a sign-in before this time are refused (password reset, scope change, disable).
-  sessionsRevokedAt DateTime?           @map("sessions_revoked_at") @db.Timestamptz(3)
-  invitations       AccountInvitation[]
-  sessions          AccountSession[]
-  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessionsRevokedAt       DateTime?           @map("sessions_revoked_at") @db.Timestamptz(3)
+  // Issue #271: when a Society Officer finished first-sign-in society setup.
+  societySetupCompletedAt DateTime?           @map("society_setup_completed_at") @db.Timestamptz(3)
+  invitations             AccountInvitation[]
+  sessions                AccountSession[]
+  createdAt               DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([districtId, role])
   @@map("platform_accounts")
@@ -836,19 +894,23 @@ enum InformationRequestAudience {
 }
 
 model InformationRequest {
-  id            String                      @id @default(uuid()) @db.Uuid
-  title         String                      @db.VarChar(200)
-  audience      InformationRequestAudience
-  districtId    String?                     @map("district_id") @db.Uuid
-  district      District?                   @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  id               String                      @id @default(uuid()) @db.Uuid
+  title            String                      @db.VarChar(200)
+  audience         InformationRequestAudience
+  districtId       String?                     @map("district_id") @db.Uuid
+  district         District?                   @relation(fields: [districtId], references: [id], onDelete: Restrict)
   // 2025 means FY 2025/26; used by the "figures not added" and "audit past due" groups.
-  financialYear Int?                        @map("financial_year_start")
-  dueOn         DateTime                    @map("due_on") @db.Date
-  createdById   String                      @map("created_by_id") @db.VarChar(64)
-  createdByName String                      @map("created_by_name") @db.VarChar(150)
-  createdAt     DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
-  societies     InformationRequestSociety[]
+  financialYear    Int?                        @map("financial_year_start")
+  dueOn            DateTime                    @map("due_on") @db.Date
+  createdById      String                      @map("created_by_id") @db.VarChar(64)
+  createdByName    String                      @map("created_by_name") @db.VarChar(150)
+  // Issue #277: made once per submit by the client, so a retried or doubled
+  // request returns this one. NULL for clients that send none.
+  clientMutationId String?                     @map("client_mutation_id") @db.Uuid
+  createdAt        DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  societies        InformationRequestSociety[]
 
+  @@unique([createdById, clientMutationId])
   @@index([createdAt])
   @@map("information_requests")
 }
@@ -955,6 +1017,39 @@ enum ProductionMeasurement {
   @@map("production_measurement")
 }
 
+// Issue #274: a business run by a society member, apart from the society's
+// own businesses. The member's NIC is stored only encrypted (AES-256-GCM, as
+// for Council members); lists and logs use the last four characters.
+model MemberBusiness {
+  id                  String         @id @db.Uuid
+  societyId           String         @map("society_id") @db.Uuid
+  society             Society        @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  name                String         @db.VarChar(150)
+  memberName          String         @map("member_name") @db.VarChar(150)
+  memberNicCiphertext String         @map("member_nic_ciphertext")
+  memberNicLastFour   String         @map("member_nic_last_four") @db.VarChar(4)
+  industry            String         @db.VarChar(40)
+  otherIndustry       String?        @map("other_industry") @db.VarChar(150)
+  // Product codes from the catalogue; OTHER needs `otherProduct`.
+  products            String[]       @default([])
+  otherProduct        String?        @map("other_product") @db.VarChar(150)
+  description         String?        @db.VarChar(500)
+  status              BusinessStatus @default(OPERATING)
+  closedAt            DateTime?      @map("closed_at") @db.Timestamptz(3)
+  // Raised on every change; an update naming an older version is refused.
+  version             Int            @default(1)
+  createdById         String         @map("created_by_id") @db.VarChar(64)
+  createdByName       String         @map("created_by_name") @db.VarChar(150)
+  createdByRole       String?        @map("created_by_role") @db.VarChar(40)
+  updatedByName       String?        @map("updated_by_name") @db.VarChar(150)
+  updatedByRole       String?        @map("updated_by_role") @db.VarChar(40)
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([societyId])
+  @@map("member_businesses")
+}
+
 model SocietyBusiness {
   id            String           @id @default(uuid()) @db.Uuid
   societyId     String           @map("society_id") @db.Uuid
@@ -1053,4 +1148,74 @@ model ProductionRecordRevision {
 
   @@unique([recordId, version])
   @@map("production_record_revisions")
+}
+
+// Issue #273: a correction the Society Officer asks for after a monthly
+// membership submission; the assigned SPC approves or rejects it.
+enum MembershipCorrectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("membership_correction_status")
+}
+
+// Issue #273 (V6 M06mm): one regular submission per society per month, with
+// members counted by age and gender. The row is never changed after it is
+// saved; an approved correction supersedes its figures and keeps it for the
+// history. Executive Committee seats are counted separately and never here.
+model MonthlyMembershipSubmission {
+  id               String                        @id @default(uuid()) @db.Uuid
+  societyId        String                        @map("society_id") @db.Uuid
+  society          Society                       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  // The first day of the reporting month.
+  month            DateTime                      @db.Date
+  male18Plus       Int                           @map("male_18_plus")
+  female18Plus     Int                           @map("female_18_plus")
+  maleUnder18      Int                           @map("male_under_18")
+  femaleUnder18    Int                           @map("female_under_18")
+  // Always the sum of the four counts (a database check enforces it).
+  total            Int
+  clientMutationId String                        @map("client_mutation_id") @db.Uuid
+  submittedById    String                        @map("submitted_by_id") @db.VarChar(64)
+  submittedByName  String                        @map("submitted_by_name") @db.VarChar(150)
+  submittedByRole  String?                       @map("submitted_by_role") @db.VarChar(40)
+  submittedAt      DateTime                      @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  corrections      MonthlyMembershipCorrection[]
+
+  @@unique([societyId, month])
+  @@unique([submittedById, clientMutationId])
+  @@index([month])
+  @@map("monthly_membership_submissions")
+}
+
+// Issue #273 (V6 M06mr / M06mrv): the corrected counts, why, and the SPC's
+// decision. At most one correction per submission waits at a time (a
+// partial unique index in the migration).
+model MonthlyMembershipCorrection {
+  id               String                      @id @default(uuid()) @db.Uuid
+  submissionId     String                      @map("submission_id") @db.Uuid
+  submission       MonthlyMembershipSubmission @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+  male18Plus       Int                         @map("male_18_plus")
+  female18Plus     Int                         @map("female_18_plus")
+  maleUnder18      Int                         @map("male_under_18")
+  femaleUnder18    Int                         @map("female_under_18")
+  total            Int
+  reason           String                      @db.VarChar(500)
+  status           MembershipCorrectionStatus  @default(PENDING)
+  clientMutationId String                      @map("client_mutation_id") @db.Uuid
+  requestedById    String                      @map("requested_by_id") @db.VarChar(64)
+  requestedByName  String                      @map("requested_by_name") @db.VarChar(150)
+  requestedByRole  String?                     @map("requested_by_role") @db.VarChar(40)
+  requestedAt      DateTime                    @default(now()) @map("requested_at") @db.Timestamptz(3)
+  reviewedById     String?                     @map("reviewed_by_id") @db.VarChar(64)
+  reviewedByName   String?                     @map("reviewed_by_name") @db.VarChar(150)
+  reviewedByRole   String?                     @map("reviewed_by_role") @db.VarChar(40)
+  reviewedAt       DateTime?                   @map("reviewed_at") @db.Timestamptz(3)
+  reviewComment    String?                     @map("review_comment") @db.VarChar(500)
+
+  @@unique([requestedById, clientMutationId])
+  @@index([submissionId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("monthly_membership_corrections")
 }

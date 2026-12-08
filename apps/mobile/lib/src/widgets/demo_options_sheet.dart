@@ -104,6 +104,15 @@ Future<void> showDemoOptions(BuildContext context) {
                     store.setDemoOptions(failNextUpload: value),
               ),
               SwitchListTile(
+                title: const Text('First Sign-in Setup'),
+                subtitle: const Text(
+                  'The demo account signs in as a Society Officer who still has to confirm the society, its S number and location',
+                ),
+                value: store.firstSignInSetup,
+                onChanged: (value) =>
+                    store.setDemoOptions(firstSignInSetup: value),
+              ),
+              SwitchListTile(
                 title: const Text('Location Permission Denied'),
                 subtitle: const Text(
                   '"Use my location" shows Open Settings and Place Pin Manually',

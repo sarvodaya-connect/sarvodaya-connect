@@ -25,9 +25,9 @@ export default async function WorkPlanActivityPage({ params }: PageProps<"/socie
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <h2 className="text-xl font-bold text-ink">{activity.name}</h2>
-        <ActivityStatusPill activity={activity} />
+        <ActivityStatusPill activity={activity} t={t} />
       </div>
-      <ActivityDetails activity={activity} />
+      <ActivityDetails activity={activity} t={t} />
       <DevelopmentGoals activity={activity} t={t} />
     </>
   );

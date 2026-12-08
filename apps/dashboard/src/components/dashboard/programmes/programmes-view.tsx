@@ -8,6 +8,7 @@ import { YearLinks } from "@/components/dashboard/national/links";
 import { share } from "@/components/dashboard/national/format";
 import { SdgChips } from "@/components/dashboard/sdg/sdg-chip";
 import { DataTable, Tbody, Td, Th, Thead, Tr } from "@/components/dashboard/ui/data-table";
+import { categoryName } from "@/i18n/activities";
 import type { MessageKey } from "@/i18n/messages/en";
 import { formatDate, formatNumber, type Translator } from "@/i18n/translate";
 import type { DashboardRole } from "@/lib/access";
@@ -21,6 +22,16 @@ const DIMENSION_COLOURS = { SOCIAL: "#c0392b", ECONOMIC: "#2f5590", GOVERNANCE: 
 export function sectorLabel(sector: string, t: Translator) {
   const index = SARVODAYA_SECTORS.indexOf(sector as (typeof SARVODAYA_SECTORS)[number]);
   return index < 0 ? sector : t(`sector.${index + 1}` as MessageKey);
+}
+
+/**
+ * Issue #275: a recent activity's sectors. The SPC's classification when it
+ * has one (catalogue and Other activities), otherwise the recorded sector.
+ */
+function recentSectors(row: { sector: string; classification?: { categories: string[] } | null }, t: Translator) {
+  const codes = row.classification?.categories ?? [];
+  if (codes.length) return codes.map((code) => categoryName(t, code)).join(", ");
+  return row.sector ? sectorLabel(row.sector, t) : null;
 }
 
 export const sdgLabel = (sdg: number, t: Translator) => (sdg >= 1 && sdg <= 17 ? t(`sdg.${sdg}` as MessageKey) : t("prog.sdgNumber", { number: sdg }));
@@ -180,7 +191,7 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
                           {row.name}
                         </Link>
                       </Td>
-                      <Td className="text-ink-soft">{row.sector ? sectorLabel(row.sector, t) : "—"}</Td>
+                      <Td className="text-ink-soft">{recentSectors(row, t) ?? "—"}</Td>
                       <Td className="text-ink-soft">{row.society.name}</Td>
                       <Td className="text-ink-soft">
                         {approvedWhen(row.approvedAt, t)}

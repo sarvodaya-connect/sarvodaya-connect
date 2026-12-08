@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:sarvodaya_connect_mobile/src/auth/api_auth_service.dart';
+import 'package:sarvodaya_connect_mobile/src/models/app_language.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/sarvoai/sarvoai_api.dart';
 import 'package:sarvodaya_connect_mobile/src/sarvoai/sarvoai_screen.dart';
@@ -15,16 +20,17 @@ import 'test_helpers.dart';
 class _FakeApi implements SarvoAiApi {
   _FakeApi(this.reply);
 
-  Future<SarvoAiAnswer> Function(String question) reply;
-  final asked = <(String, List<({String role, String text})>)>[];
+  Future<SarvoAiAnswer> Function(String question, {String? language}) reply;
+  final asked = <(String, List<({String role, String text})>, String?)>[];
 
   @override
   Future<SarvoAiAnswer> ask(
     String question, {
     List<({String role, String text})> history = const [],
+    String? language,
   }) {
-    asked.add((question, history));
-    return reply(question);
+    asked.add((question, history, language));
+    return reply(question, language: language);
   }
 }
 
@@ -32,6 +38,7 @@ Future<DemoStore> _pump(
   WidgetTester tester,
   Widget home, {
   UserRole role = UserRole.hqAdmin,
+  AppLanguage appLanguage = AppLanguage.english,
   SarvoAiApi? api,
   Size size = const Size(390, 1600),
 }) async {
@@ -42,7 +49,10 @@ Future<DemoStore> _pump(
     loadDelay: Duration.zero,
     clock: () => demoNow,
     sarvoAiApi: api,
-  )..switchDemoRole(role);
+    languages: AppLanguage.values,
+  )
+    ..chooseLanguage(appLanguage)
+    ..switchDemoRole(role);
   await tester.pumpWidget(
     DemoScope(
       store: store,
@@ -76,7 +86,7 @@ void main() {
     'M81–M84 shows a small spinner, then the answer with its sources',
     (tester) async {
       final pending = Completer<SarvoAiAnswer>();
-      final api = _FakeApi((_) => pending.future);
+      final api = _FakeApi((_, {language}) => pending.future);
       await _pump(tester, const SarvoAiScreen(), api: api);
       await tester.enterText(
         find.byType(TextField),
@@ -114,8 +124,11 @@ void main() {
 
   testWidgets('M85 sends the earlier answer with a follow-up', (tester) async {
     final api = _FakeApi(
-      (question) async =>
-          demoSarvoAiAnswer(question, earlier: 'average profit'),
+      (question, {language}) async => demoSarvoAiAnswer(
+        question,
+        earlier: 'average profit',
+        language: language ?? 'en',
+      ),
     );
     await _pump(tester, const SarvoAiScreen(), api: api);
     await _ask(tester, 'What was the average profit in Kurunegala?');
@@ -126,12 +139,16 @@ void main() {
       api.asked.last.$2.first.text,
       'What was the average profit in Kurunegala?',
     );
+    expect(api.asked.last.$3, 'en');
   });
 
   testWidgets('M86 asks which meaning, and a choice asks again', (
     tester,
   ) async {
-    final api = _FakeApi((question) async => demoSarvoAiAnswer(question));
+    final api = _FakeApi(
+      (question, {language}) async =>
+          demoSarvoAiAnswer(question, language: language ?? 'en'),
+    );
     await _pump(tester, const SarvoAiScreen(), api: api);
     await _ask(
       tester,
@@ -158,7 +175,10 @@ void main() {
       await _pump(
         tester,
         const SarvoAiScreen(),
-        api: _FakeApi((q) async => demoSarvoAiAnswer(q)),
+        api: _FakeApi(
+          (q, {language}) async =>
+              demoSarvoAiAnswer(q, language: language ?? 'en'),
+        ),
       );
       await _ask(tester, question);
       expect(find.textContaining(title.split('.').first), findsOneWidget);
@@ -169,7 +189,7 @@ void main() {
     tester,
   ) async {
     var calls = 0;
-    final api = _FakeApi((question) async {
+    final api = _FakeApi((question, {language}) async {
       calls++;
       if (calls == 1) {
         throw const SarvoAiException(
@@ -197,7 +217,7 @@ void main() {
       tester,
       const SarvoAiScreen(),
       api: _FakeApi(
-        (_) async => throw const SarvoAiException(message, status: 429),
+        (_, {language}) async => throw const SarvoAiException(message, status: 429),
       ),
     );
     await _ask(tester, 'Average profit in Kurunegala?');
@@ -215,7 +235,7 @@ void main() {
       tester,
       const SarvoAiScreen(),
       api: _FakeApi(
-        (_) async => throw const SarvoAiException(message, status: 503),
+        (_, {language}) async => throw const SarvoAiException(message, status: 503),
       ),
     );
     await _ask(tester, 'Average profit in Kurunegala?');
@@ -228,7 +248,7 @@ void main() {
     await _pump(
       tester,
       const SarvoAiScreen(),
-      api: _FakeApi((_) => Completer<SarvoAiAnswer>().future),
+      api: _FakeApi((_, {language}) => Completer<SarvoAiAnswer>().future),
     );
     await tester.enterText(find.byType(TextField), 'Average profit?');
     await tester.tap(find.byTooltip('Ask'));
@@ -277,7 +297,7 @@ void main() {
       tester,
       const SarvoAiScreen(),
       api: _FakeApi(
-        (_) async =>
+        (_, {language}) async =>
             throw const SarvoAiException('SarvoAI Is for HQ Only', status: 403),
       ),
     );
@@ -306,10 +326,154 @@ void main() {
     await _pump(
       tester,
       const SarvoAiScreen(),
-      api: _FakeApi((q) async => demoSarvoAiAnswer(q)),
+      api: _FakeApi(
+        (q, {language}) async =>
+            demoSarvoAiAnswer(q, language: language ?? 'en'),
+      ),
       size: const Size(320, 568),
     );
     await _ask(tester, 'Average profit in Kurunegala?');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'defaults reply language to app language when supported (si, en) and falls back to en for ta',
+    (tester) async {
+      expect(defaultSarvoAiLanguage(AppLanguage.english), SarvoAiLanguage.english);
+      expect(defaultSarvoAiLanguage(AppLanguage.sinhala), SarvoAiLanguage.sinhala);
+      expect(defaultSarvoAiLanguage(AppLanguage.tamil), SarvoAiLanguage.english);
+
+      final sinhalaApi = _FakeApi(
+        (q, {language}) async =>
+            demoSarvoAiAnswer(q, language: language ?? 'en'),
+      );
+      await _pump(
+        tester,
+        const SarvoAiScreen(),
+        appLanguage: AppLanguage.sinhala,
+        api: sinhalaApi,
+      );
+      await _ask(tester, 'Kurunegala average profit කීයද?');
+      expect(sinhalaApi.asked.single.$3, 'si');
+      expect(find.textContaining('සාමාන්‍ය වාර්ෂික මුළු ලාභය'), findsOneWidget);
+
+      final tamilApi = _FakeApi(
+        (q, {language}) async =>
+            demoSarvoAiAnswer(q, language: language ?? 'en'),
+      );
+      await _pump(
+        tester,
+        const SarvoAiScreen(),
+        appLanguage: AppLanguage.tamil,
+        api: tamilApi,
+      );
+      await _ask(tester, 'Average profit in Kurunegala?');
+      expect(tamilApi.asked.single.$3, 'en');
+    },
+  );
+
+  testWidgets(
+    'chat language override leaves app language unchanged and applies to follow-up replies',
+    (tester) async {
+      final api = _FakeApi(
+        (q, {language}) async => demoSarvoAiAnswer(
+          q,
+          earlier: 'average profit',
+          language: language ?? 'en',
+        ),
+      );
+      final store = await _pump(
+        tester,
+        const SarvoAiScreen(),
+        appLanguage: AppLanguage.english,
+        api: api,
+      );
+
+      expect(store.selectedLanguage, AppLanguage.english);
+      await tester.tap(find.text('සිංහල'));
+      await tester.pumpAndSettle();
+      expect(store.selectedLanguage, AppLanguage.english);
+
+      await _ask(tester, 'What was the average profit in Kurunegala?');
+      expect(api.asked[0].$3, 'si');
+      expect(find.textContaining('LKR 298,400'), findsOneWidget);
+
+      // Follow-up in the same conversation keeps Sinhala selected.
+      await _ask(tester, 'Which society had the highest profit?');
+      expect(api.asked[1].$3, 'si');
+      expect(api.asked[1].$2.map((turn) => turn.role), ['user', 'assistant']);
+      expect(find.textContaining('Pahala Kosgama SSS'), findsWidgets);
+
+      // Switching back to English inside the conversation applies to the next follow-up.
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+      await _ask(tester, 'Who is the president of Pahala Kosgama SSS?');
+      expect(api.asked[2].$3, 'en');
+      expect(find.textContaining('is A. Jayasekara'), findsOneWidget);
+      expect(store.selectedLanguage, AppLanguage.english);
+    },
+  );
+
+  testWidgets(
+    'Sinhala replies including societies, activities, incidents and clarifications render without overflow on a small phone',
+    (tester) async {
+      await _pump(
+        tester,
+        const SarvoAiScreen(),
+        appLanguage: AppLanguage.sinhala,
+        api: _FakeApi(
+          (q, {language}) async =>
+              demoSarvoAiAnswer(q, language: language ?? 'en'),
+        ),
+        size: const Size(320, 568),
+      );
+      await _ask(tester, 'Pahala Kosgama SSS හි recent activities මොනවාද?');
+      expect(find.textContaining('S-104233'), findsWidgets);
+      expect(tester.takeException(), isNull);
+
+      await _ask(tester, 'Kurunegala flood incident වාර්තා පෙන්වන්න');
+      expect(find.textContaining('හදිසි ආපදා'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await _ask(tester, 'LKR 100,000 profit පසුගිය වසර පහ');
+      expect(find.textContaining('ඔබ අදහස් කරන්නේ'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test(
+    'HttpSarvoAiApi sends language when specified and omits it for older callers',
+    () async {
+      final bodies = <Map<String, dynamic>>[];
+      final client = MockClient((request) async {
+        bodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+        return http.Response(
+          jsonEncode({
+            'kind': 'ANSWER',
+            'summary': 'පිළිතුර සූදානම්.',
+            'options': <String>[],
+            'details': {'recordsUsed': <String>[]},
+            'dataAsOf': '2026-11-03T04:35:00.000Z',
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final api = HttpSarvoAiApi(
+        IdentityApi(baseUrl: 'https://api.example.invalid/api/v1', client: client)
+          ..token = 'session',
+      );
+
+      final sinhala = await api.ask(
+        'Kurunegala profit?',
+        history: const [(role: 'user', text: 'Earlier')],
+        language: 'si',
+      );
+      expect(sinhala.summary, 'පිළිතුර සූදානම්.');
+      expect(bodies[0]['language'], 'si');
+
+      await api.ask('Average profit?');
+      expect(bodies[1].containsKey('language'), isFalse);
+    },
+  );
 }

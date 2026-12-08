@@ -75,10 +75,13 @@ function current(options: StaffOption[]) {
  */
 export function AssignStaffPanel({
   action,
+  canCreateAccounts = true,
   options,
   record,
 }: {
   action: (previous: RecordFormResult, form: FormData) => Promise<RecordFormResult>;
+  /** HQ creates accounts; a District Manager is told to ask HQ (issue #272). */
+  canCreateAccounts?: boolean;
   options: StaffOptions;
   record: SocietyRecord;
 }) {
@@ -161,10 +164,17 @@ export function AssignStaffPanel({
             <Icon className="mt-0.5 size-4 shrink-0" name="user" strokeWidth={2} />
             <span>
               <strong className="block">{t("sr.as.notListedTitle")}</strong>
-              {t("sr.as.notListed")}{" "}
-              <Link className="font-semibold underline underline-offset-2" href="/accounts">
-                {t("sr.as.createAccount")}
-              </Link>
+              {canCreateAccounts ? (
+                <>
+                  {t("sr.as.notListed")}{" "}
+                  <Link className="font-semibold underline underline-offset-2" href="/accounts">
+                    {t("sr.as.createAccount")}
+                  </Link>
+                </>
+              ) : (
+                // Issue #272: a District Manager assigns, but HQ creates accounts.
+                t("sr.as.askHqAccount")
+              )}
             </span>
           </p>
           <p className="flex gap-2.5 rounded-xl border border-[var(--banner-edit-line)] bg-[var(--banner-edit-bg)] px-3.5 py-2.5 text-[12px] text-[var(--banner-edit-text)]">

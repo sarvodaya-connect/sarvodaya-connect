@@ -37,7 +37,7 @@ Sarvodaya Connect gives authorised Sarvodaya staff a shared place to maintain vi
 | Languages | Shared English/Sinhala/Tamil localization, delivered in phases under [#108](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/108). Sinhala/Tamil remain review drafts; converted screens and build flags are documented in [Localization](docs/localization.md). |
 | SarvoAI | Existing HQ-only API integration with approved read-only tools and a spending ledger. Bedrock invocation was denied at the last owner test despite reported model availability; AWS investigation remains unresolved in the recorded status. |
 | Proposed AI work | LangGraph, AgentCore Runtime and document RAG are a design, not deployed features. |
-| Offline use | Do not assume general offline support. Restoration is tracked in [#125](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/125), [#126](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/126) and [#127](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/127). Verify each workflow against merged code. |
+| Offline use | Rapid assessments are saved on the phone and sent when the app is open and online again ([#125](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/125); see [docs/mobile-offline-assessments.md](docs/mobile-offline-assessments.md)). There is no other offline support yet: the remaining work is tracked in [#126](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/126) and [#127](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/127). Nothing is sent after the app is closed. |
 
 `main` contains merged source. An open PR, a passing build or a diagram does not establish that its changes are deployed. Database migrations, Lambda updates, Amplify builds and mobile releases have separate lifecycles.
 
@@ -87,7 +87,7 @@ For local development, Docker PostgreSQL and local file storage replace RDS/S3; 
 | Society Officer (SO) | View/edit one assigned society, its records and permitted submissions | Mobile |
 | Society Programme Coordinator (SPC) | View/edit assigned societies; review activity submissions | Mobile and dashboard |
 | Deputy District Manager (DDM) | View/edit assigned societies; temporary district-wide access is read-only and must be currently valid | Mobile and dashboard |
-| District Manager (DM) | View the district, review permitted records and manage temporary DDM district access | Mobile and dashboard |
+| District Manager (DM) | View the district, review permitted records, create societies in their district and assign their DDM, SPC and Society Officer, and manage temporary DDM district access | Mobile and dashboard |
 | HQ | National views, account/assignment management, grades and HQ-only functions | Mobile and dashboard |
 
 Modules include society registry and Exco records, aggregate membership, annual summaries and Registrar documents, work plans and activities with SDGs, grade requests, disaster incidents and assessments, response coordination, information requests, notifications and audit history. Feature and document permissions are enforced separately: access to a society or summary does not grant access to every attached document. Signed members lists remain restricted to DM/HQ.
