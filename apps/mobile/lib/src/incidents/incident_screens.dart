@@ -27,11 +27,11 @@ class _SampleLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DemoStore.demoMode
-      ? const Padding(
-          padding: EdgeInsets.only(bottom: 10),
+      ? Padding(
+          padding: const EdgeInsets.only(bottom: 10),
           child: Text(
-            'Sample data · fictional incident for demonstration',
-            style: TextStyle(fontSize: 11, color: AppColors.muted),
+            context.l10n.incidentSample,
+            style: const TextStyle(fontSize: 11, color: AppColors.muted),
           ),
         )
       : const SizedBox.shrink();
@@ -105,15 +105,21 @@ class StatusBadge extends StatelessWidget {
     },
   );
 
-  static StatusBadge action(ActionState state) => StatusBadge(
-    label: state == ActionState.delivered ? 'Done' : actionStateLabels[state]!,
-    tone: switch (state) {
-      ActionState.needed => red,
-      ActionState.assigned => blue,
-      ActionState.inProgress => amber,
-      ActionState.delivered => green,
-    },
-  );
+  static StatusBadge action(AppLocalizations l, ActionState state) =>
+      StatusBadge(
+        label: switch (state) {
+          ActionState.needed => l.incidentNeeded,
+          ActionState.assigned => l.incidentAssigned,
+          ActionState.inProgress => l.incidentInProgress,
+          ActionState.delivered => l.incidentDone,
+        },
+        tone: switch (state) {
+          ActionState.needed => red,
+          ActionState.assigned => blue,
+          ActionState.inProgress => amber,
+          ActionState.delivered => green,
+        },
+      );
 
   @override
   Widget build(BuildContext context) => Container(
@@ -180,7 +186,7 @@ class _TitledBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
     leading: close
         ? IconButton(
-            tooltip: 'Close',
+            tooltip: context.l10n.commonClose,
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.of(context).maybePop(),
           )
@@ -216,7 +222,17 @@ class ActiveIncidentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final due = incident.assessmentsDueAt;
+    final name = incident.openedByName ?? l.incidentUnknownOpener;
+    final role = switch (incident.openedByRole) {
+      'HQ_ADMIN' => l.incidentOpenerHq,
+      'DISTRICT_MANAGER' => l.incidentOpenerDm,
+      'DEPUTY_DISTRICT_MANAGER' => l.incidentOpenerDdm,
+      'PROGRAMME_COORDINATOR' => l.incidentOpenerSpc,
+      'SOCIETY_OFFICER' => l.recRoleSocietyOfficer,
+      _ => null,
+    };
     return Semantics(
       container: true,
       liveRegion: true,
@@ -254,7 +270,7 @@ class ActiveIncidentCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Active Incident · ${incident.reference}',
+                          l.incidentActive(incident.reference),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10.5,
@@ -273,21 +289,24 @@ class ActiveIncidentCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text.rich(
                           TextSpan(
-                            text:
-                                'Opened by ${openedByLine(incident)} · ${accessDateTime(incident.openedAt)}',
+                            text: l.incidentOpenedBy(
+                              role == null ? name : '$name ($role)',
+                              l.accessDateTime(incident.openedAt),
+                            ),
                             children: [
                               if (due != null) ...[
-                                const TextSpan(
-                                  text: ' Send a rapid assessment by ',
-                                ),
-                                TextSpan(
-                                  text: accessEnds(due),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
+                                const TextSpan(text: ' '),
+                                ...styledSpans(
+                                  l.incidentDue(
+                                    styledSlot,
+                                    l.accessTimeLeft(due, now),
                                   ),
-                                ),
-                                TextSpan(
-                                  text: ' · ${accessTimeLeft(due, now)}.',
+                                  TextSpan(
+                                    text: l.accessEndsAt(due),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ],
@@ -313,7 +332,7 @@ class ActiveIncidentCard extends StatelessWidget {
                   ),
                   onPressed: onStart,
                   icon: const Icon(Icons.checklist, size: 18),
-                  label: const Text('Start rapid assessment'),
+                  label: Text(l.incidentStartAssessment),
                 ),
               ],
             ],
@@ -324,14 +343,25 @@ class ActiveIncidentCard extends StatelessWidget {
   }
 }
 
-String _helpersLine(ResponseAction action) {
-  if (action.helpers.isEmpty) return 'No helper yet';
-  final names = action.helpers.map((h) => h.society.name).join(' and ');
-  if (action.state == ActionState.inProgress) {
-    return '$names helping · ${action.delivered} of ${action.quantity}';
+String _helpersLine(AppLocalizations l, ResponseAction action) {
+  if (action.helpers.isEmpty) return l.incidentNoHelper;
+  final names = action.helpers
+      .map((helper) => helper.society.name)
+      .reduce(l.incidentJoinHelpers);
+  if (action.state == ActionState.delivered) {
+    return l.incidentDeliveredBy(names);
   }
-  if (action.state == ActionState.delivered) return '$names · delivered';
-  return '$names helping · ${action.delivered} of ${quantityLine(action.quantity, action.unit)}';
+  final quantity = l.localeName == 'en'
+      ? '${action.quantity}'
+      : l.number(action.quantity);
+  final total = action.state == ActionState.inProgress || action.unit.isEmpty
+      ? quantity
+      : '$quantity ${action.unit}';
+  return l.incidentHelping(
+    names,
+    l.localeName == 'en' ? '${action.delivered}' : l.number(action.delivered),
+    total,
+  );
 }
 
 IconData _needIcon(String need) => switch (need) {
@@ -377,7 +407,7 @@ class _ActionRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        StatusBadge.action(action.state),
+        StatusBadge.action(context.l10n, action.state),
       ],
     ),
   );
@@ -457,14 +487,17 @@ class _IncidentHomeSectionState extends State<IncidentHomeSection> {
               : null,
         ),
         if (mine.isNotEmpty) ...[
-          const _SectionLabel('Response Actions for Your Society'),
+          _SectionLabel(context.l10n.incidentYourActions),
           _Card(
             padding: 12,
             child: Column(
               children: [
                 for (final (index, action) in mine.indexed) ...[
                   if (index > 0) const Divider(height: 1),
-                  _ActionRow(action: action, subtitle: _helpersLine(action)),
+                  _ActionRow(
+                    action: action,
+                    subtitle: _helpersLine(context.l10n, action),
+                  ),
                 ],
               ],
             ),
@@ -665,9 +698,9 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
     final incidents = _incidents;
     final savedAt = _savedAt;
     return Scaffold(
-      appBar: const _TitledBar(
-        title: 'Disaster Response',
-        subtitle: 'Live incidents for your societies',
+      appBar: _TitledBar(
+        title: l.incidentListTitle,
+        subtitle: l.incidentListSubtitle,
       ),
       body: _error != null
           ? _withSavedAssessments(
@@ -675,9 +708,9 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                 icon: Icons.error_outline,
                 tone: StateTone.error,
                 isAlert: true,
-                title: "Couldn't load incidents",
+                title: l.incidentListError,
                 message: _error!,
-                primaryLabel: 'Try again',
+                primaryLabel: l.commonTryAgain,
                 onPrimary: _load,
               ),
               () => _load(send: false),
@@ -694,7 +727,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
             )
           : incidents == null
           ? _withSavedAssessments(
-              const LoadingSkeleton(label: 'Loading incidents'),
+              LoadingSkeleton(label: l.incidentListLoading),
               () => _load(send: false),
             )
           : RefreshIndicator(
@@ -710,10 +743,10 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                     ),
                   PendingAssessmentsCard(onSent: () => _load(send: false)),
                   if (incidents.isEmpty)
-                    const _Card(
+                    _Card(
                       child: Text(
-                        'No live incidents cover your societies. If something has happened, report it so the people covering the area are told straight away.',
-                        style: TextStyle(fontSize: 13, height: 1.4),
+                        l.incidentListEmpty,
+                        style: const TextStyle(fontSize: 13, height: 1.4),
                       ),
                     ),
                   for (final incident in incidents) ...[
@@ -736,10 +769,10 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                     ),
                     onPressed: _report,
                     icon: const Icon(Icons.add),
-                    label: const Text('Report an incident'),
+                    label: Text(l.incidentReportAction),
                   ),
                   if (_alerts.isNotEmpty) ...[
-                    const _SectionLabel('Incident Notifications'),
+                    _SectionLabel(l.incidentNotifications),
                     for (final alert in _alerts)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -767,7 +800,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                                     ),
                                   ),
                                   Text(
-                                    accessDateTime(alert.at),
+                                    l.accessDateTime(alert.at),
                                     style: const TextStyle(
                                       fontSize: 10.5,
                                       color: AppColors.muted,
@@ -795,9 +828,12 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                           ),
                         ),
                       ),
-                    const Text(
-                      'Incident notifications go to everyone whose societies are in the incident area, and to HQ.',
-                      style: TextStyle(fontSize: 11, color: AppColors.muted),
+                    Text(
+                      l.incidentNotificationAudience,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ],
                 ],
@@ -2642,6 +2678,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
   late DateTime _startedAt = DemoScope.read(context).now;
   bool _opening = false;
   String? _error;
+  bool _missingDetails = false;
 
   @override
   void initState() {
@@ -2686,13 +2723,12 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
     if (_societyId == null ||
         _districts.isEmpty ||
         _description.text.trim().isEmpty) {
-      setState(
-        () => _error = 'Fill in what happened, the society, the area and a short description.',
-      );
+      setState(() => _missingDetails = true);
       return;
     }
     setState(() {
       _opening = true;
+      _missingDetails = false;
       _error = null;
     });
     try {
@@ -2714,51 +2750,58 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
   @override
   Widget build(BuildContext context) {
     final options = _options;
+    final l = context.l10n;
     return Scaffold(
-      appBar: const _TitledBar(
-        title: 'Report an Incident',
-        subtitle: 'Opens a disaster incident',
+      appBar: _TitledBar(
+        title: l.incidentReportTitle,
+        subtitle: l.incidentReportSubtitle,
         close: true,
       ),
       body: options == null && _error == null
-          ? const LoadingSkeleton(label: 'Loading your societies')
+          ? LoadingSkeleton(label: l.incidentReportLoading)
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const NoticeBanner(
+                NoticeBanner(
                   icon: Icons.info_outline,
-                  title: 'Any signed-in user can open an incident for a society they look after. Everyone whose societies are in the area is notified straight away.',
+                  title: l.incidentReportInfo,
                   tone: NoticeTone.info,
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
                   isExpanded: true,
                   initialValue: _type,
-                  decoration: const InputDecoration(
-                    labelText: 'What happened *',
-                  ),
+                  decoration: InputDecoration(labelText: l.incidentReportType),
                   items: [
                     for (final type in incidentTypeLabels.keys)
                       DropdownMenuItem(
                         value: type,
-                        child: Text(incidentTypeLabels[type]!),
+                        child: Text(switch (type) {
+                          'FLOOD' => l.incidentTypeFlood,
+                          'LANDSLIDE' => l.incidentTypeLandslide,
+                          'CYCLONE' => l.incidentTypeCyclone,
+                          'DROUGHT' => l.incidentTypeDrought,
+                          'FIRE' => l.incidentTypeFire,
+                          'PUBLIC_HEALTH' => l.incidentTypeHealth,
+                          _ => l.incidentTypeOther,
+                        }),
                       ),
                   ],
                   onChanged: (value) => setState(() => _type = value ?? _type),
                 ),
                 const SizedBox(height: 14),
                 if (options != null && options.societies.isEmpty)
-                  const NoticeBanner(
+                  NoticeBanner(
                     icon: Icons.lock_outline,
-                    title: 'You have no assigned societies to report for. Ask HQ to check your account.',
+                    title: l.incidentReportNoSocieties,
                     tone: NoticeTone.warning,
                   )
                 else if (options != null)
                   DropdownButtonFormField<String>(
                     isExpanded: true,
                     initialValue: _societyId,
-                    decoration: const InputDecoration(
-                      labelText: 'Society reporting *',
+                    decoration: InputDecoration(
+                      labelText: l.incidentReportSociety,
                     ),
                     items: [
                       for (final s in options.societies)
@@ -2775,9 +2818,12 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                   ),
                 const SizedBox(height: 14),
                 if (options != null) ...[
-                  const Text(
-                    'Area Affected *',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  Text(
+                    l.incidentReportArea,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -2797,9 +2843,12 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Choose all districts you know are affected.',
-                    style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                  Text(
+                    l.incidentReportDistricts,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.muted,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -2807,8 +2856,8 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                   controller: _description,
                   maxLength: 1000,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Short description *',
+                  decoration: InputDecoration(
+                    labelText: l.incidentReportDescription,
                   ),
                 ),
                 OutlinedButton.icon(
@@ -2844,20 +2893,20 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                     );
                   },
                   icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                  label: Text('Started ${accessDateTime(_startedAt)}'),
-                ),
-                const SizedBox(height: 12),
-                const AccessBanner(
-                  tone: AccessBannerTone.edit,
-                  child: Text(
-                    'Your name and the time are recorded as the person who opened it.',
+                  label: Text(
+                    l.incidentReportStarted(l.accessDateTime(_startedAt)),
                   ),
                 ),
-                if (_error != null) ...[
+                const SizedBox(height: 12),
+                AccessBanner(
+                  tone: AccessBannerTone.edit,
+                  child: Text(l.incidentReportAudit),
+                ),
+                if (_missingDetails || _error != null) ...[
                   const SizedBox(height: 12),
                   NoticeBanner(
                     icon: Icons.error_outline,
-                    title: _error!,
+                    title: _missingDetails ? l.incidentReportRequired : _error!,
                     tone: NoticeTone.error,
                   ),
                 ],
@@ -2866,14 +2915,16 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
       bottomNavigationBar: BottomActionBar(
         secondary: OutlinedButton(
           onPressed: _opening ? null : () => Navigator.of(context).maybePop(),
-          child: const Text('Cancel'),
+          child: Text(l.commonCancel),
         ),
         primary: FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
           onPressed: _opening || options == null || options.societies.isEmpty
               ? null
               : _open,
-          child: Text(_opening ? 'Opening…' : 'Open incident'),
+          child: Text(
+            _opening ? l.incidentReportOpening : l.incidentReportOpen,
+          ),
         ),
       ),
     );
