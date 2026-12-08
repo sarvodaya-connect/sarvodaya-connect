@@ -2,6 +2,10 @@
 
 This directory contains the technical and project documentation for Sarvodaya Connect.
 
+## Feature & Technical Guides
+
+- [Notifications V2 — Specification & Delivery Matrix](notifications-v2.md) (Issue #277)
+
 ## Planned Documentation
 
 - System requirements
