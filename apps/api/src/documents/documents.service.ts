@@ -12,6 +12,7 @@ import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 
 import type { Principal } from '../auth/principal.js';
+import { notificationKey } from '../notifications/notification-keys.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import {
   DOCUMENT_STORAGE,
@@ -296,6 +297,7 @@ export class DocumentsService {
       await this.notifications.notifyReviewers({
         districtId: record.society.districtId,
         excludeUserId: record.uploadedById,
+        dedupeKey: notificationKey.documentUploaded(record.id),
         category: 'APPROVAL',
         topic: 'RECORDS',
         title: `${DOCUMENT_TYPE_LABELS[record.documentType] ?? 'Document'} from ${record.society.nameEn} is waiting for review`,

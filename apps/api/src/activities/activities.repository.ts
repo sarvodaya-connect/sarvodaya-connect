@@ -73,6 +73,18 @@ export class ActivitiesRepository {
     );
   }
 
+  /** Issue #277: the activity this person's submit already created, if any. */
+  findByMutation(createdById: string, clientMutationId: string) {
+    return executeDatabaseOperation(() =>
+      this.prisma.workPlanActivity.findUnique({
+        where: {
+          createdById_clientMutationId: { createdById, clientMutationId },
+        },
+        include: ACTIVITY_INCLUDE,
+      }),
+    );
+  }
+
   findActivity(id: string) {
     return executeDatabaseOperation(() =>
       this.prisma.workPlanActivity.findUnique({
@@ -95,6 +107,7 @@ export class ActivitiesRepository {
         const activity = await tx.workPlanActivity.create({
           data: {
             ...activityFields(input, entry),
+            clientMutationId: input.clientMutationId ?? null,
             societyId: society.id,
             status: 'WAITING_FOR_SPC',
             submittedAt: now,

@@ -10,6 +10,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -66,6 +67,15 @@ export class ActivityInputDto {
   @IsInt() @Min(2000) @Max(2200) year!: number;
 
   @IsInt() @Min(1) @Max(12) month!: number;
+
+  /**
+   * Issue #277: made once per submit by the client. A second create with the
+   * same id (a double tap, or a retry after a lost answer) returns the
+   * activity already saved and notifies nobody again.
+   */
+  @IsOptional()
+  @IsUUID()
+  clientMutationId?: string;
 
   @IsOptional()
   @Transform(trim)

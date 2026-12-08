@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 
 import type { Principal } from '../auth/principal.js';
+import { notificationKey } from '../notifications/notification-keys.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { canViewSociety } from '../societies/society-access.policy.js';
 import type {
@@ -137,16 +138,38 @@ export class ActivitiesService {
     assertCanAddActivities(principal, society);
     this.checkPlan(input);
     const entry = activityEntry(input);
-    const activity = await this.repository.create(
-      society,
-      input,
-      entry,
-      principal,
-    );
+    // Issue #277: the same submit sent twice returns the activity it already
+    // made. Nothing is saved or sent again.
+    const replay = (existing: ActivityRow | null) => {
+      if (!existing) return null;
+      if (existing.societyId !== society.id) {
+        throw new ConflictException('This activity ID was already used');
+      }
+      return this.detail(existing, principal);
+    };
+    const mutationId = input.clientMutationId;
+    if (mutationId) {
+      const sent = replay(
+        await this.repository.findByMutation(principal.id, mutationId),
+      );
+      if (sent) return sent;
+    }
+    let activity: ActivityRow;
+    try {
+      activity = await this.repository.create(society, input, entry, principal);
+    } catch (error) {
+      // Two copies of the submit arrived together and the other one won.
+      const sent = mutationId
+        ? replay(await this.repository.findByMutation(principal.id, mutationId))
+        : null;
+      if (sent) return sent;
+      throw error;
+    }
     await this.notify(
       () => this.repository.spcRecipientIds(society.id),
       principal,
       {
+        dedupeKey: notificationKey.activityCreated(activity.id),
         category: 'APPROVAL',
         topic: 'ACTIVITY',
         title: `Activity to approve: ${activity.name} · ${society.nameEn}`,
@@ -240,6 +263,7 @@ export class ActivitiesService {
       async () => (activity.createdById ? [activity.createdById] : []),
       principal,
       {
+        dedupeKey: notificationKey.activityApproved(activity.id),
         category: 'APPROVAL',
         topic: 'ACTIVITY',
         title: `Activity approved: ${activity.name}`,
@@ -270,6 +294,10 @@ export class ActivitiesService {
       async () => (activity.createdById ? [activity.createdById] : []),
       principal,
       {
+        dedupeKey: notificationKey.activitySentBack(
+          activity.id,
+          activity.reviewedAt ?? new Date(),
+        ),
         category: 'RETURNED',
         topic: 'ACTIVITY',
         title: `Activity sent back: ${activity.name}`,
