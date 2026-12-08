@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 
+import { byCodeUnit } from '../common/compare.js';
+
 /**
  * Issue #277 (docs/notifications-v2.md, section 3.2): the key that names each
  * V2 event, so one recipient gets it once however often the write is
@@ -25,7 +27,8 @@ export const notificationKey = {
     helperIds: string[],
   ) =>
     `incident:${incidentId}:helpers:${actionId}:${createHash('sha256')
-      .update([...helperIds].sort().join(','))
+      // Plain code-unit order: the same on every server, whatever its locale.
+      .update([...helperIds].sort(byCodeUnit).join(','))
       .digest('hex')
       .slice(0, 16)}`,
   informationRequest: (requestId: string, societyId: string) =>
