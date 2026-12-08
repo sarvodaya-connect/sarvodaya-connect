@@ -140,7 +140,9 @@ export async function sendReminders(form: FormData): Promise<void> {
   if (!isUuid(id)) redirect("/emergencies");
   let outcome = "reminded";
   try {
-    await post(`/emergencies/incidents/${id}/reminders`, {});
+    const sent = await post(`/emergencies/incidents/${id}/reminders`, {});
+    // Issue #277: a second reminder within a minute sends nothing.
+    if (sent?.repeated) outcome = "remindedRecently";
   } catch {
     outcome = "remindFailed";
   }

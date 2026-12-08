@@ -967,10 +967,31 @@ class DemoStore extends ChangeNotifier {
     _notifications.clear();
     _serverUnreadCount = null;
     notificationsError = null;
+    notificationFilter = null;
   }
 
   /// Loads the signed-in user's notifications from the API (not in demo mode).
   /// Calls made in the same session while one is in progress share it.
+  /// Issue #277: the topic filter, as on the dashboard's Alerts page (one of
+  /// [notificationFilters], or null for all). The unread count is always
+  /// for everything.
+  String? notificationFilter;
+  static const notificationFilters = [
+    'grades',
+    'incidents',
+    'access',
+    'records',
+    'activities',
+  ];
+
+  Future<void> setNotificationFilter(String? filter) {
+    if (filter == notificationFilter) return Future.value();
+    notificationFilter = filter;
+    _notificationsLoading = null;
+    notifyListeners();
+    return loadNotifications();
+  }
+
   Future<void> loadNotifications() {
     final session = _notificationSession;
     return _notificationsLoading ??= _loadNotifications(session)
@@ -983,8 +1004,11 @@ class DemoStore extends ChangeNotifier {
     if (isDemo) return;
     List<AppNotification>? loaded;
     int? unreadCount;
+    final filter = notificationFilter;
     try {
-      final data = await identityApi.request('/notifications?pageSize=50');
+      final data = await identityApi.request(
+        '/notifications?pageSize=50${filter == null ? '' : '&filter=$filter'}',
+      );
       loaded = [
         for (final row in (data['data'] as List).cast<Map<String, dynamic>>())
           AppNotification.fromApi(row),
@@ -996,6 +1020,9 @@ class DemoStore extends ChangeNotifier {
     // The account changed while this was on its way: neither its notifications
     // nor its failure belong to whoever is signed in now.
     if (session != _notificationSession) return;
+    // The same for a filter the person has since changed: neither its list
+    // nor its failure may replace what the current filter shows.
+    if (filter != notificationFilter) return;
     if (loaded == null) {
       notificationsError = 'We couldn’t load your notifications. Check the connection and try again.';
     } else {

@@ -926,6 +926,7 @@ class ActivityInput {
     required this.name,
     required this.description,
     required this.allocatedCost,
+    this.clientMutationId,
     this.catalogueRef,
     this.sector,
     this.dimension,
@@ -942,6 +943,10 @@ class ActivityInput {
 
   final int year;
   final int month;
+
+  /// Issue #277: made once per new activity, the same on a retry, so a
+  /// doubled submit saves and notifies once. Not sent when changing one.
+  final String? clientMutationId;
   final String? catalogueRef;
   final String name;
   final String description;
@@ -965,6 +970,7 @@ class ActivityInput {
   Map<String, Object> toJson() => {
     'year': year,
     'month': month,
+    'clientMutationId': ?clientMutationId,
     ...switch (catalogueRef) {
       null => {
         'name': name,

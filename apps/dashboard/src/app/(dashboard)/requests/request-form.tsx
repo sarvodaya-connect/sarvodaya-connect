@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { primaryButtonClass } from "@/components/dashboard/data-states";
 import { Icon } from "@/components/dashboard/icon";
@@ -24,8 +24,15 @@ export function RequestForm({
 }) {
   const { t } = useI18n();
   const [state, action, pending] = useActionState<RequestFormState, FormData>(sendInformationRequest, { status: "idle" });
+  // Issue #277: one id per request, so a double click or a retry after a lost
+  // answer makes one request. A new one starts after each request that is sent.
+  const [mutationId, setMutationId] = useState("");
+  useEffect(() => {
+    if (state.status !== "error") setMutationId(crypto.randomUUID());
+  }, [state]);
   return (
     <form action={action} className="space-y-3">
+      <input name="clientMutationId" type="hidden" value={mutationId} />
       <div>
         <label className="text-[12px] font-semibold text-ink" htmlFor="request-to">{t("rq.sendTo")} <span className="text-[#a8312a]">*</span></label>
         <select className={fieldClass} defaultValue="ALL_ACTIVE" id="request-to" name="sendTo" required>
