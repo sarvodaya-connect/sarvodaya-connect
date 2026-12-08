@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 
 import type { Principal } from '../auth/principal.js';
+import { notificationKey } from '../notifications/notification-keys.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { canViewSociety } from '../societies/society-access.policy.js';
 import type {
@@ -137,16 +138,44 @@ export class ActivitiesService {
     assertCanAddActivities(principal, society);
     this.checkPlan(input);
     const entry = activityEntry(input);
-    const activity = await this.repository.create(
-      society,
-      input,
-      entry,
-      principal,
-    );
+    // Issue #277: the same submit sent twice returns the activity it already
+    // made, and nothing is saved again.
+    const mutationId = input.clientMutationId;
+    const alreadySent = async () => {
+      const existing = mutationId
+        ? await this.repository.findByMutation(principal.id, mutationId)
+        : null;
+      if (existing && existing.societyId !== society.id) {
+        throw new ConflictException('This activity ID was already used');
+      }
+      return existing;
+    };
+    let activity = await alreadySent();
+    if (!activity) {
+      try {
+        activity = await this.repository.create(
+          society,
+          input,
+          entry,
+          principal,
+        );
+      } catch (error) {
+        // Two copies of the submit arrived together and the other one won.
+        activity = await alreadySent();
+        if (!activity) throw error;
+      }
+    }
+    // A replay sends again only while the activity still waits for the SPC:
+    // if the first attempt saved it but could not notify, the retry finishes
+    // the job, and the key skips anyone already told.
+    if (activity.status !== 'WAITING_FOR_SPC') {
+      return this.detail(activity, principal);
+    }
     await this.notify(
       () => this.repository.spcRecipientIds(society.id),
       principal,
       {
+        dedupeKey: notificationKey.activityCreated(activity.id),
         category: 'APPROVAL',
         topic: 'ACTIVITY',
         title: `Activity to approve: ${activity.name} · ${society.nameEn}`,
@@ -240,6 +269,7 @@ export class ActivitiesService {
       async () => (activity.createdById ? [activity.createdById] : []),
       principal,
       {
+        dedupeKey: notificationKey.activityApproved(activity.id),
         category: 'APPROVAL',
         topic: 'ACTIVITY',
         title: `Activity approved: ${activity.name}`,
@@ -270,6 +300,10 @@ export class ActivitiesService {
       async () => (activity.createdById ? [activity.createdById] : []),
       principal,
       {
+        dedupeKey: notificationKey.activitySentBack(
+          activity.id,
+          activity.reviewedAt ?? new Date(),
+        ),
         category: 'RETURNED',
         topic: 'ACTIVITY',
         title: `Activity sent back: ${activity.name}`,

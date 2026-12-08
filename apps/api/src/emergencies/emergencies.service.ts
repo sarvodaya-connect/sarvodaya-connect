@@ -17,6 +17,10 @@ import {
   maxUploadBytes,
 } from '../documents/upload-rules.js';
 import type { EmergencyEvidence, Prisma } from '../generated/prisma/client.js';
+import {
+  notificationKey,
+  REMINDER_SPACING_MS,
+} from '../notifications/notification-keys.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { executeDatabaseOperation } from '../prisma/prisma-operation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -541,6 +545,7 @@ export class EmergenciesService {
       () => this.audience({ districtIds, includeHq: true }),
       principal,
       {
+        dedupeKey: notificationKey.incidentOpened(incident.id),
         title: `New incident: ${incident.title}`,
         body: `Opened by ${principal.displayName} (${society.nameEn}). ${areaNames.join(' and ')}. Send a rapid assessment by ${sriLankaTime(dueAt)}${incident.message ? ` ${incident.message}` : ''}`,
         linkPath: `/emergencies/${incident.id}`,
@@ -891,6 +896,7 @@ export class EmergenciesService {
         }),
       principal,
       {
+        dedupeKey: notificationKey.incidentClosed(id),
         title: `Incident closed: ${incident.title}`,
         body: `Closed by ${principal.displayName} (${ROLE_NAMES[principal.roles[0] ?? ''] ?? 'staff'}) on ${sriLankaTime(closedAt)}`,
         linkPath: `/emergencies/${id}`,
@@ -910,22 +916,51 @@ export class EmergenciesService {
       incident.areaDistrictIds,
     );
     const now = new Date();
-    await executeDatabaseOperation(() =>
-      this.prisma.$transaction([
-        this.prisma.emergencyIncident.update({
-          where: { id },
+    // Issue #277 (event 7): a second tap within a minute sends nothing. One
+    // update claims the reminder only when none was sent in that time, so two
+    // requests arriving together cannot both pass.
+    const claimed = await executeDatabaseOperation(() =>
+      this.prisma.$transaction(async (tx) => {
+        const taken = await tx.emergencyIncident.updateMany({
+          where: {
+            id,
+            OR: [
+              { lastReminderAt: null },
+              {
+                lastReminderAt: {
+                  lt: new Date(now.getTime() - REMINDER_SPACING_MS),
+                },
+              },
+            ],
+          },
           data: { lastReminderAt: now },
-        }),
-        this.prisma.platformAuditEvent.create({
+        });
+        if (taken.count === 0) return false;
+        await tx.platformAuditEvent.create({
           data: {
             ...actorFields(principal),
             action: 'INCIDENT_REMINDER_SENT',
             targetId: id,
             detail: `${missing.length} societies`,
           },
-        }),
-      ]),
+        });
+        return true;
+      }),
     );
+    if (!claimed) {
+      const latest = await executeDatabaseOperation(() =>
+        this.prisma.emergencyIncident.findUnique({
+          where: { id },
+          select: { lastReminderAt: true },
+        }),
+      );
+      return {
+        societies: missing.length,
+        notified: 0,
+        sentAt: (latest?.lastReminderAt ?? now).toISOString(),
+        repeated: true,
+      };
+    }
     const notified = missing.length
       ? await this.notify(
           () =>
@@ -935,6 +970,7 @@ export class EmergenciesService {
             }),
           principal,
           {
+            dedupeKey: notificationKey.incidentReminder(id, now),
             title: `Assessment due: ${incident.title}`,
             body: incident.assessmentsDueAt
               ? `Send a rapid assessment for your society by ${sriLankaTime(incident.assessmentsDueAt)}`
@@ -944,7 +980,12 @@ export class EmergenciesService {
           id,
         )
       : 0;
-    return { societies: missing.length, notified, sentAt: now.toISOString() };
+    return {
+      societies: missing.length,
+      notified,
+      sentAt: now.toISOString(),
+      repeated: false,
+    };
   }
 
   /** V5 D32: HQ records a need for a society in the area. */
@@ -1137,6 +1178,11 @@ export class EmergenciesService {
         }),
       principal,
       {
+        dedupeKey: notificationKey.helpersAssigned(
+          action.incidentId,
+          action.id,
+          helpers.map((h) => h.id),
+        ),
         title: `Helpers assigned: ${action.title} for ${forName}`,
         body: `${helpers.map((h) => h.nameEn).join(', ')} will help. Deliver by ${sriLankaTime(dueAt)}${input.note ? ` ${input.note}` : ''}`,
         linkPath: `/emergencies/${action.incidentId}?tab=actions`,
@@ -2263,12 +2309,19 @@ export class EmergenciesService {
   private async notify(
     recipients: () => Promise<string[]>,
     principal: Principal,
-    message: { title: string; body: string; linkPath: string },
+    message: {
+      title: string;
+      body: string;
+      linkPath: string;
+      /** Issue #277: names the event so a repeat reaches nobody twice. */
+      dedupeKey?: string;
+    },
     incidentId: string,
   ) {
     try {
       const ids = (await recipients()).filter((id) => id !== principal.id);
       return await this.notifications.notifyUsers(ids, {
+        ...(message.dedupeKey ? { dedupeKey: message.dedupeKey } : {}),
         category: 'EMERGENCY',
         topic: 'INCIDENT',
         title: message.title.slice(0, 200),

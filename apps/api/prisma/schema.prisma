@@ -62,46 +62,46 @@ model District {
 }
 
 model Society {
-  id                     String                      @id @default(uuid()) @db.Uuid
-  societyCode            String                      @unique @map("society_code") @db.VarChar(20)
-  nameEn                 String                      @map("name_en") @db.VarChar(150)
-  nameLocal              String?                     @map("name_local") @db.VarChar(150)
-  districtId             String                      @map("district_id") @db.Uuid
-  district               District                    @relation(fields: [districtId], references: [id], onDelete: Restrict)
-  dsDivision             String?                     @map("ds_division") @db.VarChar(100)
-  gnDivision             String?                     @map("gn_division") @db.VarChar(100)
-  village                String?                     @db.VarChar(100)
-  addressLine            String?                     @map("address_line") @db.VarChar(255)
+  id                     String                        @id @default(uuid()) @db.Uuid
+  societyCode            String                        @unique @map("society_code") @db.VarChar(20)
+  nameEn                 String                        @map("name_en") @db.VarChar(150)
+  nameLocal              String?                       @map("name_local") @db.VarChar(150)
+  districtId             String                        @map("district_id") @db.Uuid
+  district               District                      @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  dsDivision             String?                       @map("ds_division") @db.VarChar(100)
+  gnDivision             String?                       @map("gn_division") @db.VarChar(100)
+  village                String?                       @db.VarChar(100)
+  addressLine            String?                       @map("address_line") @db.VarChar(255)
   latitude               Float?
   longitude              Float?
   // Issue #271: how accurate a location captured on a phone was, and when.
-  locationAccuracyMeters Float?                      @map("location_accuracy_m")
-  locationCapturedAt     DateTime?                   @map("location_captured_at") @db.Timestamptz(3)
-  establishedOn          DateTime?                   @map("established_on") @db.Date
-  status                 SocietyStatus               @default(UNDER_REVIEW)
+  locationAccuracyMeters Float?                        @map("location_accuracy_m")
+  locationCapturedAt     DateTime?                     @map("location_captured_at") @db.Timestamptz(3)
+  establishedOn          DateTime?                     @map("established_on") @db.Date
+  status                 SocietyStatus                 @default(UNDER_REVIEW)
   // SC-65: V4 society record fields (Prototype v4, M06 and D05).
-  memberCount            Int?                        @map("member_count")
+  memberCount            Int?                          @map("member_count")
   // Issue #141: the profile's female and male members. Both are null until
   // entered; once entered, member_count is always their sum (a database
   // check enforces it). Older records keep a total with no split.
-  femaleMembers          Int?                        @map("female_members")
-  maleMembers            Int?                        @map("male_members")
+  femaleMembers          Int?                          @map("female_members")
+  maleMembers            Int?                          @map("male_members")
   // Issue #143: members younger than 18, a part of the total (never added to
   // it). Only entered with the female/male split; a database check keeps it
   // between 0 and member_count.
-  under18Members         Int?                        @map("under_18_members")
+  under18Members         Int?                          @map("under_18_members")
   // Issue #143: when a membership figure (total, female, male or under 18s)
   // last changed. Other profile or Exco edits leave it alone. Null until the
   // first saved change.
-  membershipUpdatedAt    DateTime?                   @map("membership_updated_at") @db.Timestamptz(3)
-  landline               String?                     @db.VarChar(30)
+  membershipUpdatedAt    DateTime?                     @map("membership_updated_at") @db.Timestamptz(3)
+  landline               String?                       @db.VarChar(30)
   // Information only: the app keeps no sales, stock or business accounts.
-  businessDescription    String?                     @map("business_description") @db.VarChar(1000)
+  businessDescription    String?                       @map("business_description") @db.VarChar(1000)
   // Only HQ changes the grade, directly or by approving a request.
   grade                  SocietyGrade?
-  gradeChangedAt         DateTime?                   @map("grade_changed_at") @db.Timestamptz(3)
-  gradeChangedByName     String?                     @map("grade_changed_by_name") @db.VarChar(150)
-  gradeChangedByRole     String?                     @map("grade_changed_by_role") @db.VarChar(40)
+  gradeChangedAt         DateTime?                     @map("grade_changed_at") @db.Timestamptz(3)
+  gradeChangedByName     String?                       @map("grade_changed_by_name") @db.VarChar(150)
+  gradeChangedByRole     String?                       @map("grade_changed_by_role") @db.VarChar(40)
   annualSummaries        AnnualFinancialSummary[]
   gradeRequests          GradeChangeRequest[]
   workPlanActivities     WorkPlanActivity[]
@@ -114,17 +114,17 @@ model Society {
   emergencyActions       EmergencyResponseAction[]
   emergencyReports       EmergencySituationReport[]
   informationRequests    InformationRequestSociety[]
-  reportedIncidents      EmergencyIncident[]         @relation("IncidentReportingSociety")
-  helpingActions         EmergencyActionHelper[]     @relation("ActionHelperSociety")
-  helpOffers             EmergencyHelpOffer[]        @relation("HelpOfferSociety")
+  reportedIncidents      EmergencyIncident[]           @relation("IncidentReportingSociety")
+  helpingActions         EmergencyActionHelper[]       @relation("ActionHelperSociety")
+  helpOffers             EmergencyHelpOffer[]          @relation("HelpOfferSociety")
   emergencyEvidence      EmergencyEvidence[]
   // Issue #145: businesses the society itself operates.
   businesses             SocietyBusiness[]
   memberBusinesses       MemberBusiness[]
   // Issue #273: the monthly membership submissions (M06mm).
   monthlyMemberships     MonthlyMembershipSubmission[]
-  createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt              DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([districtId])
   @@index([status])
@@ -388,6 +388,9 @@ model WorkPlanActivity {
   createdById           String?               @map("created_by_id") @db.VarChar(64)
   createdByName         String?               @map("created_by_name") @db.VarChar(150)
   createdByRole         String?               @map("created_by_role") @db.VarChar(40)
+  // Issue #277: made once per submit by the client, so a retried or doubled
+  // create returns this activity. NULL for clients that send none.
+  clientMutationId      String?               @map("client_mutation_id") @db.Uuid
   submittedAt           DateTime?             @map("submitted_at") @db.Timestamptz(3)
   reviewedById          String?               @map("reviewed_by_id") @db.VarChar(64)
   reviewedByName        String?               @map("reviewed_by_name") @db.VarChar(150)
@@ -399,6 +402,7 @@ model WorkPlanActivity {
   createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  @@unique([createdById, clientMutationId])
   @@index([societyId, year, month])
   // SP06 / M50: the SPC's waiting queue and recently approved list.
   @@index([status, submittedAt])
@@ -544,8 +548,12 @@ model Notification {
   documentId      String?              @map("document_id") @db.Uuid
   document        SocietyDocument?     @relation(fields: [documentId], references: [id], onDelete: SetNull)
   readAt          DateTime?            @map("read_at") @db.Timestamptz(3)
+  // Issue #277: one event reaches one recipient once. Set for the V2 events;
+  // NULL (which never collides) for older rows and keyless notifications.
+  dedupeKey       String?              @map("dedupe_key") @db.VarChar(191)
   createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  @@unique([recipientUserId, dedupeKey])
   @@index([recipientUserId, createdAt])
   @@index([recipientUserId, readAt])
   @@index([recipientUserId, topic, createdAt])
@@ -886,19 +894,23 @@ enum InformationRequestAudience {
 }
 
 model InformationRequest {
-  id            String                      @id @default(uuid()) @db.Uuid
-  title         String                      @db.VarChar(200)
-  audience      InformationRequestAudience
-  districtId    String?                     @map("district_id") @db.Uuid
-  district      District?                   @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  id               String                      @id @default(uuid()) @db.Uuid
+  title            String                      @db.VarChar(200)
+  audience         InformationRequestAudience
+  districtId       String?                     @map("district_id") @db.Uuid
+  district         District?                   @relation(fields: [districtId], references: [id], onDelete: Restrict)
   // 2025 means FY 2025/26; used by the "figures not added" and "audit past due" groups.
-  financialYear Int?                        @map("financial_year_start")
-  dueOn         DateTime                    @map("due_on") @db.Date
-  createdById   String                      @map("created_by_id") @db.VarChar(64)
-  createdByName String                      @map("created_by_name") @db.VarChar(150)
-  createdAt     DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
-  societies     InformationRequestSociety[]
+  financialYear    Int?                        @map("financial_year_start")
+  dueOn            DateTime                    @map("due_on") @db.Date
+  createdById      String                      @map("created_by_id") @db.VarChar(64)
+  createdByName    String                      @map("created_by_name") @db.VarChar(150)
+  // Issue #277: made once per submit by the client, so a retried or doubled
+  // request returns this one. NULL for clients that send none.
+  clientMutationId String?                     @map("client_mutation_id") @db.Uuid
+  createdAt        DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  societies        InformationRequestSociety[]
 
+  @@unique([createdById, clientMutationId])
   @@index([createdAt])
   @@map("information_requests")
 }
