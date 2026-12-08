@@ -1,6 +1,8 @@
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, MaxLength, MinLength, ValidateNested } from 'class-validator';
 
+import { ASSISTANT_REPLY_LANGUAGES, type AssistantReplyLanguage } from './assistant.types.js';
+
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 /** Earlier turns, kept short so a follow-up stays cheap. */
@@ -28,4 +30,9 @@ export class AskAssistantDto {
   @ValidateNested({ each: true })
   @Type(() => AssistantTurnDto)
   history?: AssistantTurnDto[];
+
+  @IsOptional()
+  @Transform(trim)
+  @IsIn(ASSISTANT_REPLY_LANGUAGES)
+  language?: AssistantReplyLanguage;
 }

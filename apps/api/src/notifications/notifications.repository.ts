@@ -33,6 +33,12 @@ export interface NewNotification {
   linkPath?: string;
   societyId?: string;
   documentId?: string;
+  /**
+   * Issue #277: names the event, for example `activity:{id}:approved`. A
+   * recipient gets one notification per key; a repeat is skipped. Leave it
+   * out for a notification that may be sent again.
+   */
+  dedupeKey?: string;
 }
 
 @Injectable()
@@ -71,9 +77,17 @@ export class NotificationsRepository {
     return { records, totalItems, unreadCount };
   }
 
+  /**
+   * Inserts the notifications and returns how many were new. A row whose
+   * recipient already has that `dedupeKey` is skipped (issue #277), so a
+   * retried or concurrent request never notifies someone twice.
+   */
   createMany(notifications: NewNotification[]) {
     return executeDatabaseOperation(() =>
-      this.prisma.notification.createMany({ data: notifications }),
+      this.prisma.notification.createMany({
+        data: notifications,
+        skipDuplicates: true,
+      }),
     );
   }
 

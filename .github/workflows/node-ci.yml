@@ -19,17 +19,18 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: packages/api-contracts/package-lock.json
 
       - name: Install contract dependencies
-        run: npm ci
+        # Lifecycle scripts stay off: the contracts package has none to run.
+        run: npm ci --ignore-scripts
 
       - name: Type-check shared contracts
         run: npm run check
@@ -76,17 +77,23 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: apps/api/package-lock.json
 
       - name: Install API dependencies
-        run: npm ci
+        # Lifecycle scripts stay off. The only one the API relies on is its own
+        # postinstall (prisma generate), run explicitly in the next step. The
+        # Prisma CLI fetches its checksum-verified schema engine on first use.
+        run: npm ci --ignore-scripts
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
 
       - name: Lint API
         run: npm run lint
@@ -98,13 +105,13 @@ jobs:
         run: npm run test:e2e
 
       - name: Validate Prisma schema
-        run: npx prisma validate
+        run: npm run prisma:validate
 
       - name: Apply database migrations
         run: npm run prisma:deploy
 
       - name: Check migrations match the Prisma schema
-        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+        run: npm run prisma:check-migrations
 
       - name: Run database tests
         run: npm run test:db
@@ -126,17 +133,19 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: apps/dashboard/package-lock.json
 
       - name: Install dashboard dependencies
-        run: npm ci
+        # Lifecycle scripts stay off; npm installs the platform-specific native
+        # packages (Next.js SWC, unrs-resolver) as optional dependencies.
+        run: npm ci --ignore-scripts
 
       - name: Lint dashboard
         run: npm run lint

@@ -2,9 +2,11 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
   Put,
   Query,
   UseGuards,
@@ -23,6 +25,11 @@ import {
 } from './dto/society-updates.dto.js';
 import { DistrictAccessService } from '../identity/district-access.service.js';
 import { SocietiesService } from './societies.service.js';
+import {
+  SocietySetupCompleteDto,
+  SocietySetupVerifyDto,
+} from './dto/society-setup.dto.js';
+import { SocietySetupService } from './society-setup.service.js';
 
 @Controller('societies')
 @UseGuards(AuthenticationGuard, RolesGuard)
@@ -30,7 +37,32 @@ export class SocietiesController {
   constructor(
     private readonly service: SocietiesService,
     private readonly access: DistrictAccessService,
+    private readonly setup: SocietySetupService,
   ) {}
+
+  /** Issue #271: checks the S number the officer typed during setup. */
+  @Post(':id/first-login/verify')
+  @HttpCode(200)
+  @RequireRoles('SOCIETY_OFFICER')
+  verifySetup(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() input: SocietySetupVerifyDto,
+    @CurrentPrincipal() principal: Principal,
+  ) {
+    return this.setup.verify(id, input, principal);
+  }
+
+  /** Issue #271: saves the captured location, if any, and finishes setup. */
+  @Post(':id/first-login/complete')
+  @HttpCode(200)
+  @RequireRoles('SOCIETY_OFFICER')
+  completeSetup(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() input: SocietySetupCompleteDto,
+    @CurrentPrincipal() principal: Principal,
+  ) {
+    return this.setup.complete(id, input, principal);
+  }
 
   @Get()
   list(

@@ -27,6 +27,10 @@ export interface DistrictSummary {
 export interface GeoLocation {
   latitude: number;
   longitude: number;
+  /** Issue #271: how accurate a location captured on a phone was, in metres. */
+  accuracyMeters?: number;
+  /** Issue #271: when that location was captured. */
+  capturedAt?: IsoDateTime;
 }
 
 export interface SocietyAddress {

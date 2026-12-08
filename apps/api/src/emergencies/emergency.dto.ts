@@ -144,6 +144,20 @@ export class CreateActionDto {
   @IsOptional() @IsDateString() dueAt?: string;
 }
 
+/**
+ * Issue #276 (V6 M44h): a Society Officer offers help for a nearby incident.
+ * `requestId` answers an HQ request; without it the offer is general and
+ * names what kind of help it is.
+ */
+export class HelpOfferDto {
+  @IsUUID() clientMutationId: string;
+  @IsOptional() @IsUUID() requestId?: string;
+  @IsOptional() @IsIn(NEEDS) need?: (typeof NEEDS)[number];
+  @IsOptional() @IsInt() @Min(1) @Max(MAX_COUNT) quantity?: number;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(30) unit?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(1000) note?: string;
+}
+
 export class HelperInputDto {
   @IsUUID() societyId: string;
   @IsInt() @Min(1) @Max(MAX_COUNT) quantity: number;
@@ -179,4 +193,10 @@ export class CreateEvidenceDto {
   contentType: keyof typeof ALLOWED_CONTENT_TYPES;
   @IsInt() @Min(1) sizeBytes: number;
   @IsOptional() @Matches(SHA256_BASE64) checksumSha256?: string;
+  /**
+   * Issue #125: the phone's id for this photo, the same on every retry. A
+   * retry then confirms or resumes that photo instead of adding another.
+   * Optional, so released clients that do not send it work as before.
+   */
+  @IsOptional() @IsUUID() clientUploadId?: string;
 }

@@ -35,6 +35,7 @@ class AuthenticatedUser {
     this.districtIds = const [],
     required this.societyIds,
     this.delegatedDistrictAccess = const [],
+    this.societySetupPending = false,
   });
   final String id;
   final String displayName;
@@ -43,7 +44,24 @@ class AuthenticatedUser {
   final List<String> districtIds;
   final List<String> societyIds;
   final List<DistrictAccessGrant> delegatedDistrictAccess;
+
+  /// Issue #271: a Society Officer who has not finished first-sign-in setup.
+  /// True only when the API says so (`societySetupCompletedAt: null`); an
+  /// older API that sends nothing never holds the officer back from Home.
+  final bool societySetupPending;
   UserRole get primaryRole => roles.first;
+
+  /// The same account with setup due or finished (issue #271).
+  AuthenticatedUser withSocietySetupPending(bool pending) => AuthenticatedUser(
+    id: id,
+    displayName: displayName,
+    email: email,
+    roles: roles,
+    districtIds: districtIds,
+    societyIds: societyIds,
+    delegatedDistrictAccess: delegatedDistrictAccess,
+    societySetupPending: pending,
+  );
   bool canViewSociety(String id, String districtId, DateTime now) =>
       roles.contains(UserRole.hqAdmin) ||
       societyIds.contains(id) ||
@@ -95,6 +113,10 @@ class AuthenticatedUser {
                   ),
                 )
                 .toList(),
+        societySetupPending:
+            (json['roles'] as List).contains('SOCIETY_OFFICER') &&
+            json.containsKey('societySetupCompletedAt') &&
+            json['societySetupCompletedAt'] == null,
       );
 }
 

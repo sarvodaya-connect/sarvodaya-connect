@@ -65,6 +65,15 @@ done
 pg_address="$("${compose[@]}" port postgres 5432)"
 minio_address="$("${compose[@]}" port minio 9000)"
 export DATABASE_URL="postgresql://aws_smoke:$SMOKE_DB_PASSWORD@$pg_address/aws_smoke"
+# Plain HTTP is deliberate and limited to this disposable CI check: MinIO is a
+# throwaway container published only on the runner's loopback interface
+# (docker-compose.aws-smoke.yml binds 127.0.0.1), uses random one-run
+# credentials and fictional data, and is removed when the script exits.
+# Deployed environments use AWS S3 over HTTPS. Refuse any non-loopback address.
+if [[ "$minio_address" != 127.0.0.1:* ]]; then
+  echo "MinIO must be published on 127.0.0.1 for the smoke checks (got $minio_address)" >&2
+  exit 1
+fi
 export S3_ENDPOINT_URL="http://$minio_address"
 for attempt in {1..60}; do
   if curl --fail --silent --max-time 2 "$S3_ENDPOINT_URL/minio/health/live" >/dev/null; then break; fi
