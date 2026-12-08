@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/count_field.dart';
 import '../widgets/state_views.dart';
 import 'activity_picker.dart';
+import 'development_goals_card.dart';
 import 'record_widgets.dart';
 import 'sdg_widgets.dart';
 import 'society_record_api.dart';
@@ -674,13 +675,17 @@ class _SentScreen extends StatelessWidget {
 
 /// Loads one activity with the standard loading, error and no-access states.
 class _ActivityLoader extends StatefulWidget {
-  const _ActivityLoader({required this.activityId, required this.builder});
+  const _ActivityLoader({
+    super.key,
+    required this.activityId,
+    required this.builder,
+  });
 
   final String activityId;
   final Widget Function(
     BuildContext context,
     ActivityDetail detail,
-    VoidCallback reload,
+    Future<void> Function() reload,
   )
   builder;
 
@@ -691,6 +696,7 @@ class _ActivityLoader extends StatefulWidget {
 class _ActivityLoaderState extends State<_ActivityLoader> {
   ActivityDetail? _detail;
   SocietyRecordException? _error;
+  var _loading = false;
 
   @override
   void initState() {
@@ -699,7 +705,9 @@ class _ActivityLoaderState extends State<_ActivityLoader> {
   }
 
   Future<void> _load() async {
+    if (!mounted || _loading) return;
     setState(() {
+      _loading = true;
       _detail = null;
       _error = null;
     });
@@ -709,6 +717,8 @@ class _ActivityLoaderState extends State<_ActivityLoader> {
       if (mounted) setState(() => _detail = detail);
     } on SocietyRecordException catch (error) {
       if (mounted) setState(() => _error = error);
+    } finally {
+      _loading = false;
     }
   }
 
@@ -853,65 +863,60 @@ class ActivityDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(context.l10n.actKvActivity)),
     body: _ActivityLoader(
+      key: ValueKey(activityId),
       activityId: activityId,
       builder: (context, detail, reload) {
         final activity = detail.activity;
         final l = context.l10n;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
-          children: [
-            if (activity.status == ActivityStatus.sentBack) ...[
-              RecordNote(
-                icon: Icons.undo,
-                tone: NoteTone.warning,
-                title: l.actSentBackBy(
-                  activity.reviewedBy == null
-                      ? l.actTheSpc
-                      : l.actor(activity.reviewedBy!),
-                ),
-                message: activity.reviewComment ?? l.actChangeAndResend,
-              ),
-              const SizedBox(height: 10),
-            ],
-            if (activity.status == ActivityStatus.approved) ...[
-              RecordCard(
-                title: l.actSdgsChosen,
-                children: [
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [for (final sdg in activity.sdgs) SdgChip(sdg)],
+        return RefreshIndicator(
+          onRefresh: reload,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+            children: [
+              if (activity.status == ActivityStatus.sentBack) ...[
+                RecordNote(
+                  icon: Icons.undo,
+                  tone: NoteTone.warning,
+                  title: l.actSentBackBy(
+                    activity.reviewedBy == null
+                        ? l.actTheSpc
+                        : l.actor(activity.reviewedBy!),
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-            ],
-            ActivityDetailsCards(detail: detail),
-            if (detail.canEdit) ...[
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: () async {
-                  final changed = await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(
-                      builder: (_) => ActivityWizardScreen(
-                        societyId: detail.societyId,
-                        societyName: societyName,
-                        year: activity.year,
-                        spcName: spcName,
-                        existing: activity,
-                      ),
-                    ),
-                  );
-                  if (changed == true) reload();
-                },
-                child: Text(
-                  activity.status == ActivityStatus.sentBack
-                      ? l.actChangeSendAgain
-                      : l.actChangeTitle,
+                  message: activity.reviewComment ?? l.actChangeAndResend,
                 ),
-              ),
+                const SizedBox(height: 10),
+              ],
+              ActivityDetailsCards(detail: detail),
+              const SizedBox(height: 10),
+              DevelopmentGoalsCard(activity: activity),
+              if (detail.canEdit &&
+                  activity.status != ActivityStatus.approved) ...[
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: () async {
+                    final changed = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => ActivityWizardScreen(
+                          societyId: detail.societyId,
+                          societyName: societyName,
+                          year: activity.year,
+                          spcName: spcName,
+                          existing: activity,
+                        ),
+                      ),
+                    );
+                    if (changed == true) reload();
+                  },
+                  child: Text(
+                    activity.status == ActivityStatus.sentBack
+                        ? l.actChangeSendAgain
+                        : l.actChangeTitle,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         );
       },
     ),
@@ -1089,29 +1094,41 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                         for (final (index, item)
                             in queue.approvedRecently.indexed) ...[
                           if (index > 0) const Divider(height: 1),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item.name, style: RecordStyle.value),
-                                Text(
-                                  [
-                                    item.societyName,
-                                    if (item.approvedAt != null)
-                                      l.actApprovedOn(l.date(item.approvedAt!)),
-                                  ].join(' · '),
-                                  style: RecordStyle.caption,
+                          InkWell(
+                            onTap: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => ActivityDetailScreen(
+                                  activityId: item.id,
+                                  societyName: item.societyName,
                                 ),
-                                const SizedBox(height: 5),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: [
-                                    for (final sdg in item.sdgs) SdgChip(sdg),
-                                  ],
-                                ),
-                              ],
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(item.name, style: RecordStyle.value),
+                                  Text(
+                                    [
+                                      item.societyName,
+                                      if (item.approvedAt != null)
+                                        l.actApprovedOn(
+                                          l.date(item.approvedAt!),
+                                        ),
+                                    ].join(' · '),
+                                    style: RecordStyle.caption,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      for (final sdg in item.sdgs) SdgChip(sdg),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -1369,14 +1386,16 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
           children: [
             ActivityDetailsCards(detail: detail),
             const SizedBox(height: 10),
-            if (!detail.canReview)
+            if (!detail.canReview) ...[
               RecordNote(
                 icon: Icons.lock_outline,
                 message: detail.activity.status == ActivityStatus.waitingForSpc
                     ? l.actOnlyThisSpc
                     : l.actNoLongerWaiting,
-              )
-            else if (detail.activity.catalogueEntry != null ||
+              ),
+              const SizedBox(height: 10),
+              DevelopmentGoalsCard(activity: detail.activity),
+            ] else if (detail.activity.catalogueEntry != null ||
                 detail.activity.isOther)
               _classification(detail.activity)
             else

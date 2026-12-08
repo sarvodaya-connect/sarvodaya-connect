@@ -896,6 +896,51 @@ const sarvodayaSectors = [
   'Environment',
 ];
 
+/// SPC-approved categories, ordered independently of the selected dimensions.
+enum ActivityCategory {
+  communityEducation('COMMUNITY_EDUCATION'),
+  childWellbeing('CHILD_WELLBEING'),
+  culture('CULTURE'),
+  economy('ECONOMY'),
+  governance('GOVERNANCE'),
+  healthAndNutrition('HEALTH_AND_NUTRITION'),
+  housingAndInfrastructure('HOUSING_AND_INFRASTRUCTURE'),
+  spiritualDevelopment('SPIRITUAL_DEVELOPMENT'),
+  agriculture('AGRICULTURE'),
+  environment('ENVIRONMENT');
+
+  const ActivityCategory(this.api);
+  final String api;
+}
+
+class ActivityClassification {
+  const ActivityClassification({
+    required this.dimensions,
+    required this.categories,
+  });
+
+  factory ActivityClassification.fromJson(Map<String, dynamic> json) {
+    final dimensions = json['dimensions'] as List? ?? const [];
+    final categories = json['categories'] as List? ?? const [];
+    return ActivityClassification(
+      dimensions: ActivityDimension.values
+          .where((item) => dimensions.contains(item.api))
+          .toList(),
+      categories: ActivityCategory.values
+          .where((item) => categories.contains(item.api))
+          .toList(),
+    );
+  }
+
+  final List<ActivityDimension> dimensions;
+  final List<ActivityCategory> categories;
+
+  Map<String, dynamic> toJson() => {
+    'dimensions': [for (final item in dimensions) item.api],
+    'categories': [for (final item in categories) item.api],
+  };
+}
+
 const monthNames = [
   'January',
   'February',
@@ -1006,6 +1051,7 @@ class WorkPlanActivity {
     this.status = ActivityStatus.approved,
     this.dimension,
     this.sdgs = const [],
+    this.classification,
     this.catalogueRef,
     this.appliedCategories = const [],
     this.appliedSdgs = const [],
@@ -1026,6 +1072,7 @@ class WorkPlanActivity {
   });
 
   factory WorkPlanActivity.fromJson(Map<String, dynamic> json) {
+    final classification = json['classification'] as Map<String, dynamic>?;
     final review = json['review'] as Map<String, dynamic>?;
     return WorkPlanActivity(
       id: json['id'] as String,
@@ -1039,6 +1086,9 @@ class WorkPlanActivity {
       status: ActivityStatus.fromApi(json['status']),
       dimension: ActivityDimension.fromApi(json['dimension']),
       sdgs: [for (final sdg in json['sdgs'] as List? ?? const []) sdg as int],
+      classification: classification == null
+          ? null
+          : ActivityClassification.fromJson(classification),
       catalogueRef: json['catalogueRef'] as String?,
       appliedCategories: [
         for (final code
@@ -1087,6 +1137,7 @@ class WorkPlanActivity {
   final ActivityStatus status;
   final ActivityDimension? dimension;
   final List<int> sdgs;
+  final ActivityClassification? classification;
 
   /// Issue #275: the catalogue reference ("10.1") or `OTHER`; null for an
   /// activity recorded before the catalogue.
