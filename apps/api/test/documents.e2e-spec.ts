@@ -265,7 +265,14 @@ describe('Documents and notifications (e2e)', () => {
       imports: [AppModule],
     })
       .overrideProvider(PrismaService)
-      .useValue({})
+      .useValue({
+        societyDocument: {
+          findMany: ({ where }: { where: { id: { in: string[] } } }) =>
+            Promise.all(where.id.in.map((id) => documents.findById(id))).then(
+              (rows) => rows.filter((row) => row !== null),
+            ),
+        },
+      })
       .overrideProvider(DocumentsRepository)
       .useFactory({
         factory: () => (documents = new InMemoryDocumentsRepository()),

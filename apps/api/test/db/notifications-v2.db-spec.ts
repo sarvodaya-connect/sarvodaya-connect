@@ -585,6 +585,28 @@ describe('Issue #277: Notifications V2 (PostgreSQL)', () => {
       .get(`/api/v1/activities/${approvedActivity}`)
       .set('Authorization', `Bearer ${moved.spc}`)
       .expect(404);
+    const previous = await db.notification.findFirstOrThrow({
+      where: {
+        recipientUserId: ids.spc,
+        linkPath: `/activities-to-approve/${approvedActivity}`,
+      },
+    });
+    const redacted = await request(app.getHttpServer())
+      .get('/api/v1/notifications?pageSize=50')
+      .set('Authorization', `Bearer ${moved.spc}`)
+      .expect(200);
+    expect(redacted.body.data).toContainEqual({
+      id: previous.id,
+      category: previous.category,
+      topic: previous.topic,
+      title: 'This item is no longer available',
+      read: false,
+      createdAt: previous.createdAt.toISOString(),
+    });
+    await request(app.getHttpServer())
+      .post(`/api/v1/notifications/${previous.id}/read`)
+      .set('Authorization', `Bearer ${moved.spc}`)
+      .expect(200, { id: previous.id, read: true });
     // A record that no longer exists.
     await api('get', `/activities/${randomUUID()}`, 'officer').expect(404);
     await api('get', `/emergencies/incidents/${randomUUID()}`, 'hq').expect(
