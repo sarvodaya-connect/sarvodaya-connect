@@ -20,6 +20,7 @@ import '../society_record/activity_screens.dart';
 import '../society_record/society_record_screen.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
 import 'home_api.dart';
 
@@ -135,6 +136,7 @@ class _Loader<T> extends StatefulWidget {
     required this.builder,
     required this.label,
     this.inline = false,
+    this.ownsTopInset = false,
   });
 
   final Future<T> Function(HomeApi api) load;
@@ -144,6 +146,10 @@ class _Loader<T> extends StatefulWidget {
   /// Inside another list: a short loading line and error instead of
   /// full-screen states.
   final bool inline;
+
+  /// The loaded view draws behind the status bar itself (a home header);
+  /// the loading, error and no-access states still keep clear of it.
+  final bool ownsTopInset;
 
   @override
   State<_Loader<T>> createState() => _LoaderState<T>();
@@ -162,71 +168,80 @@ class _LoaderState<T> extends State<_Loader<T>> {
   Widget build(BuildContext context) => FutureBuilder<T>(
     future: _future,
     builder: (context, snapshot) {
-      final l = context.l10n;
-      if (snapshot.connectionState != ConnectionState.done) {
-        if (!widget.inline) return LoadingSkeleton(label: widget.label);
-        return Semantics(
-          liveRegion: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${widget.label}…',
-                    style: const TextStyle(color: AppColors.muted),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }
-      final error = snapshot.error;
-      if (error is HomeException &&
-          (error.status == 403 || error.status == 404)) {
-        return const NoAccessView();
-      }
-      if (error != null && widget.inline) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _errorText(l, error, l.homeErrorSocieties),
-              style: const TextStyle(color: AppColors.danger),
-            ),
-            TextButton(
-              onPressed: () => setState(
-                () => _future = widget.load(DemoScope.of(context).home),
-              ),
-              child: Text(l.commonTryAgain),
-            ),
-          ],
-        );
-      }
-      if (error != null) {
-        return StateMessage(
-          icon: Icons.error_outline,
-          title: l.homeErrorTitle,
-          message: _errorText(l, error, l.homeErrorOverview),
-          tone: StateTone.error,
-          isAlert: true,
-          primaryLabel: l.commonTryAgain,
-          // A block body: setState refuses a callback that returns the Future.
-          onPrimary: () => setState(() {
-            _future = widget.load(DemoScope.of(context).home);
-          }),
-        );
-      }
-      return widget.builder(context, snapshot.data as T);
+      final state = _state(context, snapshot);
+      if (state == null) return widget.builder(context, snapshot.data as T);
+      return widget.ownsTopInset
+          ? SafeArea(bottom: false, child: state)
+          : state;
     },
   );
+
+  /// The loading, no-access or error view; null once the data is here.
+  Widget? _state(BuildContext context, AsyncSnapshot<T> snapshot) {
+    final l = context.l10n;
+    if (snapshot.connectionState != ConnectionState.done) {
+      if (!widget.inline) return LoadingSkeleton(label: widget.label);
+      return Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Row(
+            children: [
+              const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${widget.label}…',
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final error = snapshot.error;
+    if (error is HomeException &&
+        (error.status == 403 || error.status == 404)) {
+      return const NoAccessView();
+    }
+    if (error != null && widget.inline) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _errorText(l, error, l.homeErrorSocieties),
+            style: const TextStyle(color: AppColors.danger),
+          ),
+          TextButton(
+            onPressed: () => setState(
+              () => _future = widget.load(DemoScope.of(context).home),
+            ),
+            child: Text(l.commonTryAgain),
+          ),
+        ],
+      );
+    }
+    if (error != null) {
+      return StateMessage(
+        icon: Icons.error_outline,
+        title: l.homeErrorTitle,
+        message: _errorText(l, error, l.homeErrorOverview),
+        tone: StateTone.error,
+        isAlert: true,
+        primaryLabel: l.commonTryAgain,
+        // A block body: setState refuses a callback that returns the Future.
+        onPrimary: () => setState(() {
+          _future = widget.load(DemoScope.of(context).home);
+        }),
+      );
+    }
+    return null;
+  }
 }
 
 class _Tile extends StatelessWidget {
@@ -676,32 +691,37 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
         user.displayName;
     return Scaffold(
       body: SafeArea(
+        // The header's drawing runs behind the status bar.
+        top: false,
         child: _Loader<RoleHome>(
           label: l.homeLoading,
+          ownsTopInset: true,
           load: (api) => api.fetchHome(),
+          // The header is the first item, so it scrolls away with the page
+          // as the greeting always has here.
           builder: (context, home) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: motionBlocks('roleHome', [
-              Semantics(
-                header: true,
-                child: Text(
-                  l.greeting(store.now, name),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                  ),
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              MotionEntrance(
+                id: 'roleHome.header',
+                child: HomeMasthead(
+                  name: name,
+                  subtitle: [
+                    _roleLine(l, user.primaryRole),
+                    ?home.districtName,
+                  ].join(' · '),
                 ),
               ),
-              Text(
-                [
-                  _roleLine(l, user.primaryRole),
-                  ?home.districtName,
-                ].join(' · '),
-                style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
-              ),
-              const SizedBox(height: 10),
-              ..._body(context, l, store, user, home),
-            ]),
+              const SizedBox(height: 12),
+              for (final block in motionBlocks(
+                'roleHome',
+                _body(context, l, store, user, home),
+              ))
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: block,
+                ),
+            ],
           ),
         ),
       ),

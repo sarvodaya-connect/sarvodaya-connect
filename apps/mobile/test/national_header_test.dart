@@ -13,7 +13,6 @@ import 'package:sarvodaya_connect_mobile/src/sarvoai/sarvoai_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/notifications_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 import 'package:sarvodaya_connect_mobile/src/theme/app_theme.dart';
-import 'package:sarvodaya_connect_mobile/src/widgets/brand.dart';
 import 'package:sarvodaya_connect_mobile/src/widgets/masthead.dart';
 
 /// Issue #98: the HQ masthead (M05h). Everyone here is fictional.
@@ -111,7 +110,7 @@ void main() {
     tester,
   ) async {
     await _live(tester, server: (_) async => _page(unread: 0, onPage: 0));
-    expect(find.byType(BrandMark), findsOneWidget);
+    expect(find.byType(MastheadLogo), findsOneWidget);
     expect(find.byTooltip('Search societies'), findsOneWidget);
     expect(find.byTooltip('Notifications'), findsOneWidget);
     // The page name is now part of the header's subtitle (#120).
@@ -123,15 +122,7 @@ void main() {
       find.textContaining('Ask Sarvo', findRichText: true),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: find.byType(Stack),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is CustomPaint && widget.painter is HillsPainter,
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(find.image(const AssetImage(homeArtworkAsset)), findsOneWidget);
   });
 
   testWidgets('keeps HQ only at the right edge at normal text size', (
@@ -249,7 +240,7 @@ void main() {
       safeArea: const EdgeInsets.only(top: 59, bottom: 34),
     );
     expect(
-      tester.getTopLeft(find.byType(BrandMark)).dy,
+      tester.getTopLeft(find.byType(MastheadLogo)).dy,
       greaterThanOrEqualTo(59),
     );
   });

@@ -40,6 +40,7 @@ flutter:
     - assets/branding/sarvodaya_connect_wordmark.png
     - assets/sdg/
     - assets/founder/
+    - assets/home/
 
 flutter_launcher_icons:
   android: true
