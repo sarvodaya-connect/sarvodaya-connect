@@ -128,6 +128,8 @@ export interface ActivityParticipants {
 export interface ActivityInput extends ActivityParticipants {
   year: number;
   month: number;
+  /** Issue #277: made once per submit; the same id again returns the activity already saved. */
+  clientMutationId?: string;
   catalogueRef?: string;
   name?: string;
   description?: string;

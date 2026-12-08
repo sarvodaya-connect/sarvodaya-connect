@@ -21,6 +21,7 @@ import {
 
 import type { Principal } from '../auth/principal.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { notificationKey } from '../notifications/notification-keys.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { executeDatabaseOperation } from '../prisma/prisma-operation.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -37,6 +38,13 @@ export const AUDIENCES = [
 type Audience = (typeof AUDIENCES)[number];
 
 export class CreateInformationRequestDto {
+  /**
+   * Issue #277: made once per submit by the client. A second create with the
+   * same id returns the request already sent and notifies nobody again.
+   */
+  @IsOptional()
+  @IsUUID()
+  clientMutationId?: string;
   @IsIn(AUDIENCES)
   audience!: Audience;
   @IsOptional()
@@ -160,6 +168,23 @@ export class RequestsService {
     principal: Principal,
     now = new Date(),
   ) {
+    // Issue #277: the same submit sent twice returns the request it made.
+    const sent = () =>
+      input.clientMutationId
+        ? executeDatabaseOperation(() =>
+            this.prisma.informationRequest.findUnique({
+              where: {
+                createdById_clientMutationId: {
+                  createdById: principal.id,
+                  clientMutationId: input.clientMutationId!,
+                },
+              },
+              select: { id: true },
+            }),
+          )
+        : Promise.resolve(null);
+    const already = await sent();
+    if (already) return this.replay(already.id, now);
     const today = sriLankaToday(now);
     const latest = sriLankaToday(new Date(now.getTime() + 366 * DAY_MS));
     if (input.dueOn < today || input.dueOn > latest)
@@ -191,6 +216,7 @@ export class RequestsService {
             dueOn: new Date(`${input.dueOn}T00:00:00Z`),
             createdById: principal.id,
             createdByName: principal.displayName,
+            clientMutationId: input.clientMutationId ?? null,
           },
         });
         await tx.informationRequestSociety.createMany({
@@ -211,17 +237,52 @@ export class RequestsService {
         });
         return { request, societyIds: societies.map((society) => society.id) };
       }),
-    );
+    ).catch(async (error: unknown) => {
+      // Two copies of the submit arrived together and the other one won.
+      const other = await sent();
+      if (other) return null;
+      throw error;
+    });
+    if (!created) return this.replay((await sent())!.id, now);
 
-    await this.notifySocieties(created.societyIds, {
+    await this.notifySocieties(created.request.id, created.societyIds, {
       title: `HQ request: ${created.request.title}`,
       body: `Please respond by ${formatDay(input.dueOn)}.`,
     });
     return this.summary(created.request.id, now);
   }
 
+  /**
+   * Issue #277: the answer to a submit that was already sent. Delivery runs
+   * again, so if the first attempt saved the request but failed part-way
+   * through notifying, the retry reaches whoever was missed. The keys skip
+   * everyone already told.
+   */
+  private async replay(requestId: string, now: Date) {
+    const request = await executeDatabaseOperation(() =>
+      this.prisma.informationRequest.findUniqueOrThrow({
+        where: { id: requestId },
+        select: {
+          title: true,
+          dueOn: true,
+          societies: { select: { societyId: true } },
+        },
+      }),
+    );
+    await this.notifySocieties(
+      requestId,
+      request.societies.map((row) => row.societyId),
+      {
+        title: `HQ request: ${request.title}`,
+        body: `Please respond by ${formatDay(request.dueOn.toISOString().slice(0, 10))}.`,
+      },
+    );
+    return this.summary(requestId, now);
+  }
+
   /** Society Officers of each society, or its SPCs where it has no Society Officer. */
   private async notifySocieties(
+    requestId: string,
     societyIds: string[],
     message: { title: string; body: string },
   ) {
@@ -230,6 +291,9 @@ export class RequestsService {
       this.prisma.platformAccount.findMany({
         where: {
           role: { in: ['SOCIETY_OFFICER', 'PROGRAMME_COORDINATOR'] },
+          // Unlike the other events, an account not yet activated (PENDING)
+          // gets this, so the request is waiting at its first sign-in. The V2
+          // spec lists the difference for Sarvodaya to decide.
           status: { not: 'DISABLED' },
           NOT: { societyIds: { isEmpty: true } },
         },
@@ -253,6 +317,7 @@ export class RequestsService {
     await Promise.all(
       [...recipients].map(([accountId, societyId]) =>
         this.notifications.notifyUsers([accountId], {
+          dedupeKey: notificationKey.informationRequest(requestId, societyId),
           category: 'REQUEST',
           topic: 'INFORMATION_REQUEST',
           title: message.title,

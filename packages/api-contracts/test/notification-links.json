@@ -1,0 +1,23 @@
+{
+  "note": "Issue #277: where each notification link opens. Shared by the contract test and the phone's Dart test. Every id is fictional.",
+  "cases": [
+    { "link": "/activities-to-approve/11111111-1111-4111-8111-111111111111", "kind": "ACTIVITY_REVIEW", "id": "11111111-1111-4111-8111-111111111111" },
+    { "link": "/societies/22222222-2222-4222-8222-222222222222/work-plan", "kind": "SOCIETY_WORK_PLAN", "id": "22222222-2222-4222-8222-222222222222" },
+    { "link": "/documents?society=22222222-2222-4222-8222-222222222222", "kind": "SOCIETY_DOCUMENTS", "id": "22222222-2222-4222-8222-222222222222" },
+    { "link": "/emergencies/33333333-3333-4333-8333-333333333333", "kind": "INCIDENT", "id": "33333333-3333-4333-8333-333333333333", "actions": false },
+    { "link": "/emergencies/33333333-3333-4333-8333-333333333333?tab=actions", "kind": "INCIDENT", "id": "33333333-3333-4333-8333-333333333333", "actions": true },
+    { "link": "/societies/22222222-2222-4222-8222-222222222222", "kind": "SOCIETY", "id": "22222222-2222-4222-8222-222222222222" },
+    { "link": "/SOCIETIES/22222222-2222-4222-8222-222222222222", "kind": "SOCIETY", "id": "22222222-2222-4222-8222-222222222222" },
+    { "link": "/membership/corrections", "kind": null },
+    { "link": "/societies/22222222-2222-4222-8222-222222222222/membership", "kind": null },
+    { "link": "/societies/not-an-id", "kind": null },
+    { "link": "/emergencies/33333333-3333-4333-8333-333333333333?tab=other", "kind": null },
+    { "link": "/societies/22222222-2222-4222-8222-222222222222/../../admin", "kind": null },
+    { "link": "//evil.example/societies/22222222-2222-4222-8222-222222222222", "kind": null },
+    { "link": "https://evil.example/societies/22222222-2222-4222-8222-222222222222", "kind": null },
+    { "link": "/\\evil.example", "kind": null },
+    { "link": "societies/22222222-2222-4222-8222-222222222222", "kind": null },
+    { "link": "", "kind": null },
+    { "link": null, "kind": null }
+  ]
+}
