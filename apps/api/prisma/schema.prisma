@@ -116,10 +116,13 @@ model Society {
   informationRequests    InformationRequestSociety[]
   reportedIncidents      EmergencyIncident[]         @relation("IncidentReportingSociety")
   helpingActions         EmergencyActionHelper[]     @relation("ActionHelperSociety")
+  helpOffers             EmergencyHelpOffer[]        @relation("HelpOfferSociety")
   emergencyEvidence      EmergencyEvidence[]
   // Issue #145: businesses the society itself operates.
   businesses             SocietyBusiness[]
   memberBusinesses       MemberBusiness[]
+  // Issue #273: the monthly membership submissions (M06mm).
+  monthlyMemberships     MonthlyMembershipSubmission[]
   createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -365,6 +368,13 @@ model WorkPlanActivity {
   spcDimensions         ActivityDimension[]   @default([]) @map("spc_dimensions")
   spcCategories         ActivityCategory[]    @default([]) @map("spc_categories")
   dimension             ActivityDimension?
+  // Issue #275: the catalogue reference ("10.1") or "OTHER". Null for
+  // activities recorded before the catalogue, which keep their classification.
+  catalogueRef          String?               @map("catalogue_ref") @db.VarChar(10)
+  // What the catalogue applied when it was sent. Fixed: the SPC only adds.
+  // The final lists are spcCategories and the SDG rows.
+  appliedCategories     ActivityCategory[]    @default([]) @map("applied_categories")
+  appliedSdgs           Int[]                 @default([]) @map("applied_sdgs")
   // Activities from before V5 PR 4 were planned without review, so they stay approved.
   status                ActivityStatus        @default(APPROVED)
   femaleParticipants    Int?                  @map("female_participants")
@@ -393,6 +403,7 @@ model WorkPlanActivity {
   // SP06 / M50: the SPC's waiting queue and recently approved list.
   @@index([status, submittedAt])
   @@index([status, reviewedAt])
+  @@index([catalogueRef])
   @@map("work_plan_activities")
 }
 
@@ -578,6 +589,7 @@ model EmergencyIncident {
   actions            EmergencyResponseAction[]
   reports            EmergencySituationReport[]
   evidence           EmergencyEvidence[]
+  helpOffers         EmergencyHelpOffer[]
   createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -647,6 +659,7 @@ model EmergencyResponseAction {
   createdById      String                  @map("created_by_id") @db.VarChar(64)
   createdByName    String?                 @map("created_by_name") @db.VarChar(150)
   helpers          EmergencyActionHelper[]
+  helpOffers       EmergencyHelpOffer[]
   createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -685,6 +698,33 @@ model EmergencyActionHelper {
 
 // V5 M41/M46: photo or PDF evidence in private S3, uploaded by pre-signed URL.
 // The key holds only ids (incidents/{incident}/{kind}/{evidence}.{ext}).
+/// Issue #276 (V6 M44h): help a society offered on its own, without an HQ
+/// request. It counts as soon as it is made and is kept apart from the
+/// helpers HQ assigns. `actionId` is the HQ request it answers, if any.
+model EmergencyHelpOffer {
+  id               String                   @id @default(uuid()) @db.Uuid
+  incidentId       String                   @map("incident_id") @db.Uuid
+  incident         EmergencyIncident        @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  helperSocietyId  String                   @map("helper_society_id") @db.Uuid
+  helperSociety    Society                  @relation("HelpOfferSociety", fields: [helperSocietyId], references: [id], onDelete: Restrict)
+  actionId         String?                  @map("action_id") @db.Uuid
+  action           EmergencyResponseAction? @relation(fields: [actionId], references: [id], onDelete: SetNull)
+  need             EmergencyNeed
+  quantity         Int?
+  unit             String                   @default("") @db.VarChar(30)
+  note             String                   @default("") @db.VarChar(1000)
+  clientMutationId String                   @map("client_mutation_id") @db.Uuid
+  offeredById      String                   @map("offered_by_id") @db.VarChar(64)
+  offeredByName    String                   @map("offered_by_name") @db.VarChar(150)
+  offeredByRole    String?                  @map("offered_by_role") @db.VarChar(40)
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([offeredById, clientMutationId])
+  @@index([incidentId, createdAt])
+  @@index([helperSocietyId])
+  @@map("emergency_help_offers")
+}
+
 model EmergencyEvidence {
   id             String                 @id @default(uuid()) @db.Uuid
   incidentId     String                 @map("incident_id") @db.Uuid
@@ -1096,4 +1136,74 @@ model ProductionRecordRevision {
 
   @@unique([recordId, version])
   @@map("production_record_revisions")
+}
+
+// Issue #273: a correction the Society Officer asks for after a monthly
+// membership submission; the assigned SPC approves or rejects it.
+enum MembershipCorrectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("membership_correction_status")
+}
+
+// Issue #273 (V6 M06mm): one regular submission per society per month, with
+// members counted by age and gender. The row is never changed after it is
+// saved; an approved correction supersedes its figures and keeps it for the
+// history. Executive Committee seats are counted separately and never here.
+model MonthlyMembershipSubmission {
+  id               String                        @id @default(uuid()) @db.Uuid
+  societyId        String                        @map("society_id") @db.Uuid
+  society          Society                       @relation(fields: [societyId], references: [id], onDelete: Restrict)
+  // The first day of the reporting month.
+  month            DateTime                      @db.Date
+  male18Plus       Int                           @map("male_18_plus")
+  female18Plus     Int                           @map("female_18_plus")
+  maleUnder18      Int                           @map("male_under_18")
+  femaleUnder18    Int                           @map("female_under_18")
+  // Always the sum of the four counts (a database check enforces it).
+  total            Int
+  clientMutationId String                        @map("client_mutation_id") @db.Uuid
+  submittedById    String                        @map("submitted_by_id") @db.VarChar(64)
+  submittedByName  String                        @map("submitted_by_name") @db.VarChar(150)
+  submittedByRole  String?                       @map("submitted_by_role") @db.VarChar(40)
+  submittedAt      DateTime                      @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  corrections      MonthlyMembershipCorrection[]
+
+  @@unique([societyId, month])
+  @@unique([submittedById, clientMutationId])
+  @@index([month])
+  @@map("monthly_membership_submissions")
+}
+
+// Issue #273 (V6 M06mr / M06mrv): the corrected counts, why, and the SPC's
+// decision. At most one correction per submission waits at a time (a
+// partial unique index in the migration).
+model MonthlyMembershipCorrection {
+  id               String                      @id @default(uuid()) @db.Uuid
+  submissionId     String                      @map("submission_id") @db.Uuid
+  submission       MonthlyMembershipSubmission @relation(fields: [submissionId], references: [id], onDelete: Restrict)
+  male18Plus       Int                         @map("male_18_plus")
+  female18Plus     Int                         @map("female_18_plus")
+  maleUnder18      Int                         @map("male_under_18")
+  femaleUnder18    Int                         @map("female_under_18")
+  total            Int
+  reason           String                      @db.VarChar(500)
+  status           MembershipCorrectionStatus  @default(PENDING)
+  clientMutationId String                      @map("client_mutation_id") @db.Uuid
+  requestedById    String                      @map("requested_by_id") @db.VarChar(64)
+  requestedByName  String                      @map("requested_by_name") @db.VarChar(150)
+  requestedByRole  String?                     @map("requested_by_role") @db.VarChar(40)
+  requestedAt      DateTime                    @default(now()) @map("requested_at") @db.Timestamptz(3)
+  reviewedById     String?                     @map("reviewed_by_id") @db.VarChar(64)
+  reviewedByName   String?                     @map("reviewed_by_name") @db.VarChar(150)
+  reviewedByRole   String?                     @map("reviewed_by_role") @db.VarChar(40)
+  reviewedAt       DateTime?                   @map("reviewed_at") @db.Timestamptz(3)
+  reviewComment    String?                     @map("review_comment") @db.VarChar(500)
+
+  @@unique([requestedById, clientMutationId])
+  @@index([submissionId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("monthly_membership_corrections")
 }

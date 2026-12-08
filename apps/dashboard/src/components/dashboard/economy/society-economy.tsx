@@ -5,6 +5,7 @@ import type {
   ProductionRecord,
   ProductionRecordListItem,
   ProductionRecordRevision,
+  MemberBusiness,
   SocietyBusiness,
   SocietyEconomicProfile,
 } from "@sarvodaya-connect/api-contracts";
@@ -29,6 +30,7 @@ import {
 } from "@/lib/economy-format";
 
 import { RecordsTable } from "./economy-overview";
+import { MemberBusinesses } from "./member-businesses";
 import surface from "@/components/dashboard/ui/surface.module.css";
 
 function BusinessCard({ business, t }: { business: SocietyBusiness; t: Translator }) {
@@ -77,6 +79,8 @@ function BusinessCard({ business, t }: { business: SocietyBusiness; t: Translato
 type Props = {
   profile: SocietyEconomicProfile;
   records: Paged<ProductionRecordListItem>;
+  /** Issue #274: businesses run by members, shown apart from the society's own. */
+  memberBusinesses?: MemberBusiness[];
   /** The overview the viewer came from, with its filters. */
   returnTo?: string;
   t: Translator;
@@ -86,7 +90,7 @@ type Props = {
  * Issue #147, frame 1: the society record's Village Economic Profile. Read-only
  * on the dashboard: the Society Officer enters everything on the phone (#146).
  */
-export function SocietyEconomy({ profile, records, returnTo, t }: Props) {
+export function SocietyEconomy({ memberBusinesses, profile, records, returnTo, t }: Props) {
   const base = `/societies/${profile.society.id}/economy`;
   const keep = returnTo ? `?from=${encodeURIComponent(returnTo)}` : "";
   const totalPages = Math.max(1, Math.ceil(records.total / ECONOMY_PAGE_SIZE));
@@ -123,6 +127,8 @@ export function SocietyEconomy({ profile, records, returnTo, t }: Props) {
           </ul>
         )}
       </section>
+
+      {memberBusinesses && <MemberBusinesses businesses={memberBusinesses} t={t} />}
 
       {profile.businesses.length > 0 && (
         <section aria-labelledby="economy-records" className={`min-w-0 ${surface.card} p-4`}>

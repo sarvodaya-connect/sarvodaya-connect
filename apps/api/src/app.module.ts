@@ -29,6 +29,7 @@ import { DistrictsService } from './districts/districts.service.js';
 import { EmergenciesModule } from './emergencies/emergencies.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
 import { ActivitiesModule } from './activities/activities.module.js';
+import { MonthlyMembershipModule } from './membership/monthly-membership.module.js';
 import { NationalModule } from './national/national.module.js';
 import { HomeModule } from './home/home.module.js';
 import { EconomyModule } from './economy/economy.module.js';
@@ -52,6 +53,7 @@ const repositoryEnvironmentFile = resolve(
     EmergenciesModule,
     AssistantModule,
     ActivitiesModule,
+    MonthlyMembershipModule,
     NationalModule,
     HomeModule,
     EconomyModule,

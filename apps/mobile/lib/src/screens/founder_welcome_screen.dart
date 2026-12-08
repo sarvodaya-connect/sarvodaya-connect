@@ -152,7 +152,7 @@ class _FounderWelcomeScreenState extends State<FounderWelcomeScreen>
   }
 }
 
-/// The watercolour portrait; its paper edge fades into the white page.
+/// The watercolour already fades to white around the edges.
 class _Portrait extends StatelessWidget {
   const _Portrait({required this.width});
 
@@ -170,26 +170,19 @@ class _Portrait extends StatelessWidget {
         // The artwork's own shape, so the layout never moves when it loads.
         child: AspectRatio(
           aspectRatio: 1102 / 1427,
-          child: ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (bounds) => const RadialGradient(
-              colors: [Colors.black, Colors.black, Colors.transparent],
-              stops: [0, 0.72, 1],
-            ).createShader(bounds),
-            child: Image.asset(
-              'assets/founder/portrait-watercolour.webp',
-              fit: BoxFit.contain,
-              // If the artwork cannot load, his name stands in for it.
-              errorBuilder: (context, error, stack) => Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  l.founderName,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF18120A),
-                  ),
+          child: Image.asset(
+            'assets/founder/portrait-watercolour.webp',
+            fit: BoxFit.contain,
+            // If the artwork cannot load, his name stands in for it.
+            errorBuilder: (context, error, stack) => Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l.founderName,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF18120A),
                 ),
               ),
             ),

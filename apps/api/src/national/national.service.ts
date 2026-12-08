@@ -22,6 +22,8 @@ import {
 } from './national-rules.js';
 import {
   NationalRepository,
+  SECTOR_CODES,
+  SECTOR_LABELS,
   type SocietyScope,
 } from './national.repository.js';
 import { delegationEndsAt, programmeScopeFor } from './programme-scope.js';
@@ -153,14 +155,9 @@ export class NationalService {
         categories,
       },
       activities: {
-        planned:
-          byDimension.reduce((sum, row) => sum + row.planned, 0) +
-          (activities.dimensions.find((row) => row.dimension === null)
-            ?.planned ?? 0),
-        completed:
-          byDimension.reduce((sum, row) => sum + row.completed, 0) +
-          (activities.dimensions.find((row) => row.dimension === null)
-            ?.completed ?? 0),
+        // Issue #275: counted once, however many dimensions an activity has.
+        planned: activities.total.planned,
+        completed: activities.total.completed,
         byDimension,
         topSdgs: rankSdgs(activities.sdgs)
           .filter((row) => row.completed > 0)
@@ -365,14 +362,9 @@ export class NationalService {
         within,
       ),
     ]);
-    const planned = activities.sectors.reduce(
-      (sum, row) => sum + row.planned,
-      0,
-    );
-    const done = activities.sectors.reduce(
-      (sum, row) => sum + row.completed,
-      0,
-    );
+    // Issue #275: counted once, however many sectors an activity has.
+    const planned = activities.total.planned;
+    const done = activities.total.completed;
     return {
       financialYear: {
         ...period(startYear),
@@ -393,7 +385,12 @@ export class NationalService {
       recent: recent.map((activity) => ({
         id: activity.id,
         name: activity.name,
-        sector: activity.sector ?? '',
+        // Issue #275: catalogue activities have no free-text sector.
+        sector:
+          activity.sector ??
+          activity.spcCategories
+            .map((code) => SECTOR_LABELS[SECTOR_CODES.indexOf(code)] ?? code)
+            .join(', '),
         dimension: activity.dimension ?? 'SOCIAL',
         society: { id: activity.society.id, name: activity.society.nameEn },
         approvedAt: activity.reviewedAt!.toISOString(),
@@ -408,6 +405,9 @@ export class NationalService {
         createdBy: activity.createdByName,
         classification: spcClassification(activity),
         sdgs: activity.sdgs.map((row) => row.sdg),
+        ...(activity.catalogueRef
+          ? { catalogueRef: activity.catalogueRef }
+          : {}),
       })),
     };
   }
