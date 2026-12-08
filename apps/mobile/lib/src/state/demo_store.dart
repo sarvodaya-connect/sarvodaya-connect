@@ -1004,13 +1004,11 @@ class DemoStore extends ChangeNotifier {
     if (isDemo) return;
     List<AppNotification>? loaded;
     int? unreadCount;
+    final filter = notificationFilter;
     try {
-      final filter = notificationFilter;
       final data = await identityApi.request(
         '/notifications?pageSize=50${filter == null ? '' : '&filter=$filter'}',
       );
-      // An answer for a filter the person has since changed is dropped.
-      if (filter != notificationFilter) return;
       loaded = [
         for (final row in (data['data'] as List).cast<Map<String, dynamic>>())
           AppNotification.fromApi(row),
@@ -1022,6 +1020,9 @@ class DemoStore extends ChangeNotifier {
     // The account changed while this was on its way: neither its notifications
     // nor its failure belong to whoever is signed in now.
     if (session != _notificationSession) return;
+    // The same for a filter the person has since changed: neither its list
+    // nor its failure may replace what the current filter shows.
+    if (filter != notificationFilter) return;
     if (loaded == null) {
       notificationsError = 'We couldn’t load your notifications. Check the connection and try again.';
     } else {

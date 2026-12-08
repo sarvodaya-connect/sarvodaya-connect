@@ -9,6 +9,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Pill } from "@/components/dashboard/ui/pill";
 import { getRegistrarTotals } from "@/lib/activities-api";
 import { getCurrentViewer } from "@/lib/current-viewer";
+import { isUuid } from "@/lib/emergency-format";
 import { isDemoMode, platformApi } from "@/lib/platform-api";
 import { getT } from "@/i18n/server";
 import { recordDate } from "@/i18n/society-record";
@@ -44,8 +45,12 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
   const params = await searchParams;
   const type = ALL_TYPES.includes(first(params.type) ?? "") ? first(params.type)! : undefined;
   const page = Math.max(1, Number(first(params.page)) || 1);
+  // Issue #277: a document alert opens this page for one society. The API
+  // applies the filter within what the viewer may see.
+  const society = isUuid(first(params.society)) ? first(params.society)! : undefined;
   const query = new URLSearchParams({ page: String(page), pageSize: "20" });
   if (type) query.set("documentType", type);
+  if (society) query.set("societyId", society);
   const [totals, list] = await Promise.all([
     getRegistrarTotals(),
     platformApi(`/documents?${query}`) as Promise<{ data: LibraryDocument[]; meta: { totalItems: number; totalPages: number } }>,
@@ -54,6 +59,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
   const allCount = totals.documentCounts.reduce((sum, entry) => sum + entry.count, 0);
   const href = (next: { type?: string; page?: number }) => {
     const search = new URLSearchParams();
+    if (society) search.set("society", society);
     if (next.type) search.set("type", next.type);
     if (next.page && next.page > 1) search.set("page", String(next.page));
     return `/documents${search.size ? `?${search}` : ""}`;
@@ -68,6 +74,14 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
         </div>
         {isDemoMode() && <Pill tone="preview">{t("rd.sample")}</Pill>}
       </div>
+      {society && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface-muted px-4 py-2.5 text-[12px] text-ink" role="status">
+          {t("ntf.docsOneSociety")}
+          <Link className="font-semibold text-brand-forest underline underline-offset-2" href={type ? `/documents?type=${type}` : "/documents"}>
+            {t("ntf.docsShowAll")}
+          </Link>
+        </p>
+      )}
 
       <section aria-labelledby="registrar-heading" className="mt-4 rounded-card border border-line bg-surface p-4">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">

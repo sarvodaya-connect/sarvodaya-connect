@@ -1705,6 +1705,8 @@ export const en = {
   // Issue #277: Notifications V2. Awaiting translation (#108).
   "ntf.unavailableTitle": "That Item Isn’t Available",
   "ntf.unavailableBody": "It no longer exists, or you no longer have access to it. The alert is marked as read.",
+  "ntf.docsOneSociety": "Showing the documents of one society.",
+  "ntf.docsShowAll": "Show All Documents",
   "ntf.reminderRecent": "A reminder was sent less than a minute ago, so nothing new was sent.",
 } as const;
 

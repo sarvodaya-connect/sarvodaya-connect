@@ -58,6 +58,9 @@ class _Server {
   var recordStatus = 403;
   final requests = <String>[];
 
+  /// A list request for this filter answers late, with a server error.
+  String? failFilter;
+
   late final client = MockClient((request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
     final query = request.url.query;
@@ -75,7 +78,14 @@ class _Server {
       });
     }
     if (path == '/notifications' && request.method == 'GET') {
-      final incidents = request.url.queryParameters['filter'] == 'incidents';
+      final filter = request.url.queryParameters['filter'];
+      if (filter != null && filter == failFilter) {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        return _json({
+          'error': {'message': 'Fictional failure'},
+        }, 500);
+      }
+      final incidents = filter == 'incidents';
       return _json({
         'data': [
           if (!incidents) ...[
@@ -120,21 +130,26 @@ class _Server {
   });
 }
 
-Future<(DemoStore, _Server)> _signedIn(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(412, 1600) * 3;
-  tester.view.devicePixelRatio = 3;
-  addTearDown(tester.view.reset);
-  final server = _Server();
+/// A signed-out store that talks to [server] through the real API client.
+DemoStore _liveStore(_Server server) {
   final api = IdentityApi(
     baseUrl: 'http://fictional.invalid/api/v1',
     client: server.client,
   );
-  final store = DemoStore(
+  return DemoStore(
     demo: false,
     loadDelay: Duration.zero,
     authService: ApiAuthService(api),
     identityApi: api,
   );
+}
+
+Future<(DemoStore, _Server)> _signedIn(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(412, 1600) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  final server = _Server();
+  final store = _liveStore(server);
   await tester.runAsync(() => store.signIn('fictional', 'not-a-real-password'));
   await tester.pumpWidget(
     DemoScope(
@@ -228,6 +243,26 @@ void main() {
     expect(find.text('HQ request: Fictional minutes'), findsNothing);
     // Still everything unread, whatever the filter.
     expect(store.unreadNotificationCount, 7);
+  });
+
+  test('a failed request for a filter the person has left does not hide the '
+      'current list', () async {
+    final server = _Server();
+    final store = _liveStore(server);
+    await store.signIn('fictional', 'not-a-real-password');
+    await store.loadNotifications();
+    // The "access" request is slow and then fails; "incidents" is chosen
+    // meanwhile and succeeds.
+    server.failFilter = 'access';
+    final stale = store.setNotificationFilter('access');
+    final current = store.setNotificationFilter('incidents');
+    await Future.wait([stale, current]);
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(store.notificationFilter, 'incidents');
+    expect(store.notificationsError, isNull);
+    expect(store.notifications.map((n) => n.title), [
+      'New incident: Fictional flood',
+    ]);
   });
 
   testWidgets('lost access: marked read, a plain message, and back to the '
