@@ -12,7 +12,11 @@
 export const NOTIFICATION_CATEGORIES = ["APPROVAL", "RETURNED", "AUDIT", "REQUEST", "EMERGENCY", "STALE_DATA", "SYSTEM"] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
-/** One notification, as `GET /notifications` returns it. It belongs to one recipient. */
+/**
+ * One notification as returned to its recipient by `GET /notifications`.
+ * If its linked record is unavailable, the server returns a generic title
+ * and omits the body, link and target IDs. The recipient can still mark it read.
+ */
 export interface UserNotification {
   id: string;
   category: NotificationCategory;
