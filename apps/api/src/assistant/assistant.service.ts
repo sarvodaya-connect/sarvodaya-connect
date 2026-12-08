@@ -10,7 +10,13 @@ import { SpendingBlockedError } from './assistant-cost.js';
 import { scrubAssistantText } from './assistant-privacy.js';
 import { SpendingLimitReachedException } from './assistant-spending.service.js';
 import type { ToolOutcome } from './assistant-tools.js';
-import { ASSISTANT_ANSWER_KINDS, type AssistantAnswer, type AssistantAnswerKind, type AssistantTurn } from './assistant.types.js';
+import {
+  ASSISTANT_ANSWER_KINDS,
+  type AssistantAnswer,
+  type AssistantAnswerKind,
+  type AssistantReplyLanguage,
+  type AssistantTurn,
+} from './assistant.types.js';
 import { type AssistantWorkflowInput, runAssistantWorkflow } from './assistant-workflow.js';
 
 /** Longest summary and suggestion the screens show (V5 PR 10 output limits). */
@@ -30,9 +36,15 @@ export class AssistantService {
     private readonly agentCore?: AssistantAgentCore,
   ) {}
 
-  async ask(principal: Principal, question: string, history: AssistantTurn[] = [], now = new Date()): Promise<AssistantAnswer> {
+  async ask(
+    principal: Principal,
+    question: string,
+    history: AssistantTurn[] = [],
+    now = new Date(),
+    language: AssistantReplyLanguage = 'en',
+  ): Promise<AssistantAnswer> {
     const signal = AbortSignal.timeout(22_000);
-    const operations = this.operations.forQuestion(principal, now, signal);
+    const operations = this.operations.forQuestion(principal, now, signal, language);
 
     const messages: Anthropic.MessageParam[] = [
       ...history.map((turn): Anthropic.MessageParam => ({ role: turn.role, content: scrubAssistantText(turn.text) })),
@@ -51,7 +63,10 @@ export class AssistantService {
       const { response, answers } = await (this.agentCore?.run(workflow) ?? runAssistantWorkflow(workflow));
 
       if (response?.stop_reason === 'refusal') {
-        return this.finish(principal, toolsUsed, now, { kind: 'UNSUPPORTED', summary: 'SarvoAI can’t answer this question.', options: [] });
+        const refusalSummary = language === 'si'
+          ? 'මෙම ප්‍රශ්නයට SarvoAI හට පිළිතුරු දිය නොහැක.'
+          : 'SarvoAI can’t answer this question.';
+        return this.finish(principal, toolsUsed, now, { kind: 'UNSUPPORTED', summary: refusalSummary, options: [] });
       }
 
       if (response?.stop_reason === 'end_turn') {

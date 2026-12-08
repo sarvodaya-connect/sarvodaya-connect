@@ -1,6 +1,6 @@
 "use server";
 
-import type { AssistantAnswer, AssistantTurn } from "@sarvodaya-connect/api-contracts";
+import type { AssistantAnswer, AssistantReplyLanguage, AssistantTurn } from "@sarvodaya-connect/api-contracts";
 
 import { getCurrentViewer } from "@/lib/current-viewer";
 import { isDemoMode, platformApi, PlatformApiError } from "@/lib/platform-api";
@@ -15,15 +15,23 @@ export type SarvoAiResult =
  * The API allows HQ only and answers only from records HQ can open; this
  * action adds nothing to the answer.
  */
-export async function askSarvoAi(question: string, history: AssistantTurn[] = []): Promise<SarvoAiResult> {
+export async function askSarvoAi(
+  question: string,
+  history: AssistantTurn[] = [],
+  language?: AssistantReplyLanguage,
+): Promise<SarvoAiResult> {
   await getCurrentViewer();
   const text = question.trim();
   if (text.length < 3) return { ok: false, status: 400, message: "Type a question of at least three characters." };
-  if (isDemoMode()) return { ok: true, answer: demoAnswer(text, history), sample: true };
+  if (isDemoMode()) return { ok: true, answer: demoAnswer(text, history, language ?? "en"), sample: true };
   try {
     const answer: AssistantAnswer = await platformApi("/assistant/questions", {
       method: "POST",
-      body: JSON.stringify({ question: text, history: history.slice(-10) }),
+      body: JSON.stringify({
+        question: text,
+        history: history.slice(-10),
+        ...(language ? { language } : {}),
+      }),
     });
     return { ok: true, answer, sample: false };
   } catch (error) {
