@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { monthName } from "@/i18n/activities";
 import type { MessageKey } from "@/i18n/messages/en";
@@ -49,6 +49,9 @@ export function ActivityForm({
   const { t } = useI18n();
   const [picked, setPicked] = useState<PickedActivity>();
   const [pickError, setPickError] = useState(false);
+  // Issue #277: one id for this activity, the same on a retry.
+  const [mutationId, setMutationId] = useState("");
+  useEffect(() => setMutationId(crypto.randomUUID()), []);
   const isOther = picked?.kind === "other";
   const back = `/societies/${societyId}/work-plan`;
   const send = submitWithoutReset(submit);
@@ -64,6 +67,7 @@ export function ActivityForm({
         send(event);
       }}
     >
+      <input name="clientMutationId" type="hidden" value={mutationId} />
       <section className="rounded-card border border-line bg-surface p-4">
         <h3 className="text-[14px] font-bold text-ink">{t("act.f.step1")}</h3>
         <div className="mt-3 grid gap-3 md:grid-cols-2">

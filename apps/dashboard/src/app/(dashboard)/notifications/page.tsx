@@ -4,6 +4,7 @@ import { EmptyState, secondaryButtonClass } from "@/components/dashboard/data-st
 import { Icon, type IconName } from "@/components/dashboard/icon";
 import { Pagination } from "@/components/dashboard/national/links";
 import { first } from "@/components/dashboard/national/format";
+import { getT } from "@/i18n/server";
 import { getCurrentViewer } from "@/lib/current-viewer";
 import { type Alert, getAlerts } from "@/lib/national-api";
 
@@ -59,7 +60,7 @@ function AlertRow({ alert }: { alert: Alert }) {
 
 /** V5 D19 Alerts: the signed-in user's own notifications, newest first. */
 export default async function AlertsPage({ searchParams }: PageProps<"/notifications">) {
-  await getCurrentViewer();
+  const [, t] = await Promise.all([getCurrentViewer(), getT()]);
   const params = await searchParams;
   const filter = FILTERS.find((item) => item.key === first(params.filter))?.key ?? "";
   const page = Math.max(1, Number(first(params.page)) || 1);
@@ -86,6 +87,12 @@ export default async function AlertsPage({ searchParams }: PageProps<"/notificat
           </form>
         )}
       </div>
+      {first(params.unavailable) && (
+        <div className="mt-4 rounded-card border border-[#efc4bd] bg-danger-bg px-4 py-3" role="alert">
+          <p className="text-[13px] font-bold text-danger-text">{t("ntf.unavailableTitle")}</p>
+          <p className="text-[12px] text-ink">{t("ntf.unavailableBody")}</p>
+        </div>
+      )}
       <nav aria-label="Alert Types" className="mt-4 flex flex-wrap gap-2">
         {FILTERS.map((item) => (
           <Link
