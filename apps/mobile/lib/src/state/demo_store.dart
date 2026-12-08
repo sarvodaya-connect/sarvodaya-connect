@@ -967,10 +967,31 @@ class DemoStore extends ChangeNotifier {
     _notifications.clear();
     _serverUnreadCount = null;
     notificationsError = null;
+    notificationFilter = null;
   }
 
   /// Loads the signed-in user's notifications from the API (not in demo mode).
   /// Calls made in the same session while one is in progress share it.
+  /// Issue #277: the topic filter, as on the dashboard's Alerts page (one of
+  /// [notificationFilters], or null for all). The unread count is always
+  /// for everything.
+  String? notificationFilter;
+  static const notificationFilters = [
+    'grades',
+    'incidents',
+    'access',
+    'records',
+    'activities',
+  ];
+
+  Future<void> setNotificationFilter(String? filter) {
+    if (filter == notificationFilter) return Future.value();
+    notificationFilter = filter;
+    _notificationsLoading = null;
+    notifyListeners();
+    return loadNotifications();
+  }
+
   Future<void> loadNotifications() {
     final session = _notificationSession;
     return _notificationsLoading ??= _loadNotifications(session)
@@ -984,7 +1005,12 @@ class DemoStore extends ChangeNotifier {
     List<AppNotification>? loaded;
     int? unreadCount;
     try {
-      final data = await identityApi.request('/notifications?pageSize=50');
+      final filter = notificationFilter;
+      final data = await identityApi.request(
+        '/notifications?pageSize=50${filter == null ? '' : '&filter=$filter'}',
+      );
+      // An answer for a filter the person has since changed is dropped.
+      if (filter != notificationFilter) return;
       loaded = [
         for (final row in (data['data'] as List).cast<Map<String, dynamic>>())
           AppNotification.fromApi(row),

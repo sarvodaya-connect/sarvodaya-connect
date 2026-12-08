@@ -9,6 +9,7 @@ import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/count_field.dart';
 import '../widgets/state_views.dart';
+import '../incidents/assessment_queue.dart' show newClientMutationId;
 import 'activity_picker.dart';
 import 'record_widgets.dart';
 import 'sdg_widgets.dart';
@@ -155,9 +156,13 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
     });
   }
 
+  /// Issue #277: one id for this new activity, the same on every retry.
+  final _clientMutationId = newClientMutationId();
+
   ActivityInput get _input => ActivityInput(
     year: _existing?.year ?? widget.year,
     month: _month,
+    clientMutationId: _existing == null ? _clientMutationId : null,
     catalogueRef: switch (_picked) {
       PickedCatalogue(:final entry) => entry.ref,
       PickedOther() => otherActivityRef,

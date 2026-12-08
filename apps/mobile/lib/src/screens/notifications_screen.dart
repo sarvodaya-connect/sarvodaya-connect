@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../format.dart';
+import '../l10n/l10n.dart';
 import '../models/notification.dart';
 import '../models/submission.dart';
+import '../notifications/notification_open_screen.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/demo_loader.dart';
@@ -35,6 +37,8 @@ class NotificationsScreen extends StatelessWidget {
       body: Column(
         children: [
           if (store.offline) const OfflineBanner(),
+          // Issue #277: the same topic filters as the dashboard's Alerts.
+          if (!store.isDemo) const _TopicFilters(),
           Expanded(
             child: store.isDemo
                 ? DemoLoader(
@@ -100,6 +104,15 @@ class _NotificationsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = DemoScope.of(context);
     final notifications = store.notifications;
+    if (notifications.isEmpty && store.notificationFilter != null) {
+      return StateMessage(
+        icon: Icons.filter_alt_off_outlined,
+        title: 'No Notifications',
+        message: context.l10n.ntfEmptyFilter,
+        secondaryLabel: context.l10n.ntfFilterAll,
+        onSecondary: () => store.setNotificationFilter(null),
+      );
+    }
     if (notifications.isEmpty) {
       return StateMessage(
         icon: Icons.notifications_none,
@@ -230,6 +243,18 @@ class _NotificationTile extends StatelessWidget {
                               : FontWeight.w500,
                         ),
                       ),
+                      // Issue #277: the context line is shown, not only read out.
+                      if (notification.message.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          notification.message,
+                          style: const TextStyle(
+                            color: AppColors.inkBody,
+                            fontSize: 12,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 3),
                       Text(
                         when,
@@ -289,6 +314,11 @@ class _NotificationTile extends StatelessWidget {
           AppColors.leaf,
           AppColors.mint,
         ),
+        NotificationKind.incident => (
+          Icons.warning_amber_rounded,
+          AppColors.danger,
+          AppColors.dangerSoft,
+        ),
         NotificationKind.notice => (
           Icons.campaign_outlined,
           AppColors.inkSoft,
@@ -297,13 +327,33 @@ class _NotificationTile extends StatelessWidget {
       };
 }
 
-/// Marks the notification read and opens the local item it refers to.
+/// Marks the notification read and opens what it refers to.
+///
+/// Issue #277: it is marked read first, so a notification whose record can
+/// no longer be opened never stays unread. An API notification opens through
+/// [NotificationOpenScreen], which checks the reader's access.
 void openNotification(BuildContext context, AppNotification notification) {
   final store = DemoScope.read(context);
   store.markNotificationRead(notification.id);
   final navigator = Navigator.of(context);
+  final destination = notification.destination;
+  if (destination != null) {
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationOpenScreen(destination: destination),
+      ),
+    );
+    return;
+  }
   switch (notification.target) {
     case NotificationTarget.none:
+      if (notification.unsupportedLink) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(context.l10n.ntfNothingToOpen)),
+          );
+      }
       return;
     // V5 M13: documents live in the society record, under the Society tab.
     case NotificationTarget.documents:
@@ -329,5 +379,47 @@ void openNotification(BuildContext context, AppNotification notification) {
               : SubmissionDetailScreen(submissionId: submission.id),
         ),
       );
+  }
+}
+
+/// Issue #277: All, Grade requests, Incidents, Access, Records, Activities.
+/// The list reloads from the API for the chosen topic; the unread count
+/// stays the count of everything.
+class _TopicFilters extends StatelessWidget {
+  const _TopicFilters();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = DemoScope.of(context);
+    final l = context.l10n;
+    final options = <(String?, String)>[
+      (null, l.ntfFilterAll),
+      ('grades', l.ntfFilterGrades),
+      ('incidents', l.ntfFilterIncidents),
+      ('access', l.ntfFilterAccess),
+      ('records', l.ntfFilterRecords),
+      ('activities', l.ntfFilterActivities),
+    ];
+    return Semantics(
+      container: true,
+      label: l.ntfFilterLabel,
+      // Six chips: all built, so each is there to find and to scroll to.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            for (final (index, (key, label)) in options.indexed) ...[
+              if (index > 0) const SizedBox(width: 8),
+              ChoiceChip(
+                label: Text(label),
+                selected: store.notificationFilter == key,
+                onSelected: (_) => store.setNotificationFilter(key),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

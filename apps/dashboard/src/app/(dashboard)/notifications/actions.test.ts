@@ -55,10 +55,10 @@ describe("issue #277: opening an alert", () => {
 
   it.each([
     [`/activities-to-approve/${ACTIVITY}`, `/activities/${ACTIVITY}`],
-    [`/societies/${SOCIETY}/work-plan`, `/societies/${SOCIETY}/record`],
-    [`/documents?society=${SOCIETY}`, `/societies/${SOCIETY}/record`],
+    [`/societies/${SOCIETY}/work-plan`, `/societies/${SOCIETY}`],
+    [`/documents?society=${SOCIETY}`, `/societies/${SOCIETY}`],
     [`/emergencies/${INCIDENT}?tab=actions`, `/emergencies/incidents/${INCIDENT}`],
-    [`/societies/${SOCIETY}`, `/societies/${SOCIETY}/record`],
+    [`/societies/${SOCIETY}`, `/societies/${SOCIETY}`],
   ])("marks it read, checks the record, then opens %s", async (link, record) => {
     answer(() => ({}));
     await expect(open(link)).rejects.toMatchObject({ path: link });

@@ -10,9 +10,9 @@ import { platformApi, PlatformApiError } from "@/lib/platform-api";
 /** The record a V2 notification opens, asked for as the signed-in user. */
 const RECORD: Record<NotificationDestination["kind"], (d: NotificationDestination) => string> = {
   ACTIVITY_REVIEW: (d) => `/activities/${"activityId" in d ? d.activityId : ""}`,
-  SOCIETY_WORK_PLAN: (d) => `/societies/${"societyId" in d ? d.societyId : ""}/record`,
-  SOCIETY_DOCUMENTS: (d) => `/societies/${"societyId" in d ? d.societyId : ""}/record`,
-  SOCIETY: (d) => `/societies/${"societyId" in d ? d.societyId : ""}/record`,
+  SOCIETY_WORK_PLAN: (d) => `/societies/${"societyId" in d ? d.societyId : ""}`,
+  SOCIETY_DOCUMENTS: (d) => `/societies/${"societyId" in d ? d.societyId : ""}`,
+  SOCIETY: (d) => `/societies/${"societyId" in d ? d.societyId : ""}`,
   INCIDENT: (d) => `/emergencies/incidents/${"incidentId" in d ? d.incidentId : ""}`,
 };
 
