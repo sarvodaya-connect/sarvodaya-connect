@@ -545,7 +545,11 @@ describe('Issue #277: Notifications V2 (PostgreSQL)', () => {
     await api('get', `/emergencies/incidents/${incidentId}`, 'otherDm').expect(
       404,
     );
-    await api('get', `/societies/${sunrise}/record`, 'farOfficer').expect(404);
+    await api('get', `/societies/${sunrise}`, 'farOfficer').expect(404);
+    // The intended readers can: the check refuses nobody it should not.
+    await api('get', `/societies/${sunrise}`, 'officer').expect(200);
+    await api('get', `/activities/${approvedActivity}`, 'spc').expect(200);
+    await api('get', `/emergencies/incidents/${incidentId}`, 'dm').expect(200);
     // A recipient who has lost the society gets the same answer.
     await db.platformAccount.update({
       where: { id: ids.spc },
