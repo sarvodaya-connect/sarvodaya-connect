@@ -1,20 +1,20 @@
 # Notifications V2 — Specification & Delivery Matrix
 
 - **Issue:** [#277 — Define and implement Notifications V2](https://github.com/sarvodaya-connect/sarvodaya-connect/issues/277)
-- **Status:** Draft for Sarvodaya sign-off (before enabling V2 client/API delivery behaviour)
-- **Date:** 3 December 2026
-- **Scope:** In-app notifications only, covering the **11 confirmed workflow events** already emitted by the API.
+- **Status:** Draft for Sarvodaya sign-off. Not signed off yet: see [section 6](#6-sign-off-checklist-issue-277) for the decisions still needed.
+- **Date:** 3 December 2026, checked against `main` on 8 December 2026 ([section 2.1](#21-checked-against-main-8-december-2026))
+- **Scope:** In-app notifications only, covering the **11 workflow events** the API already sends.
 
 ---
 
-## 1. Confirmed Scope Decisions
+## 1. Proposed Scope Decisions (awaiting sign-off)
 
-| Decision | Confirmed V2 Direction |
+| Decision | Proposed V2 Direction |
 | --- | --- |
 | **Delivery channel** | **In-app only** (`GET /api/v1/notifications`, `POST /api/v1/notifications/:id/read`, `POST /api/v1/notifications/read-all`). No mobile push (FCM/APNs), email (SES), or SMS in V2. |
 | **Delivery timing** | **Immediate on event** inside the originating workflow (best-effort: a notification write failure never rolls back the saved business action). No scheduled digests or cron reminders in V2. |
 | **Event catalogue** | **11 existing events only** across Activities (3), Documents (1), Disaster Response (4), HQ Information Requests (1), and Grade-Change Requests (2). No new workflow triggers in V2. |
-| **Actor exclusion** | The user who triggered the event does not receive a self-notification (except where an HQ user decides their own prior grade request; V2 standardises excluding `principal.id` consistently across all 11 events). |
+| **Actor exclusion** | The user who triggered the event never receives a notification for it. This holds for all 11 events with no exception: an HQ user who decides a grade request they sent themselves is not notified. |
 | **Account eligibility** | Only active, non-disabled accounts receive notifications. Temporary DDM district access (`DistrictAccessGrant`) is honoured only while `revokedAt IS NULL` and `startsAt <= now < expiresAt`. |
 
 ### Explicitly out of scope for V2
@@ -33,10 +33,10 @@ Role abbreviations: **SO** (Society Officer), **SPC** (Society Programme Coordin
 | 2 | **Activity approved** | `ActivitiesService.approve` | `ACTIVITY` / `APPROVAL` | Activity creator (`createdById`, typically **SO**) | In-app, immediate | `/societies/:societyId/work-plan` | `SocietyRecordScreen(societyId, initialTab: workPlan)` |
 | 3 | **Activity sent back** | `ActivitiesService.sendBack` | `ACTIVITY` / `RETURNED` | Activity creator (`createdById`, typically **SO**) | In-app, immediate | `/societies/:societyId/work-plan` | `SocietyRecordScreen(societyId, initialTab: workPlan)` |
 | 4 | **Document uploaded for review** | `DocumentsService.complete` | `RECORDS` / `APPROVAL` | **DM** of the society's district + **HQ** | In-app, immediate | `/documents?society=:societyId` | `SocietyRecordScreen(societyId, initialTab: documents)` |
-| 5 | **Emergency incident opened** | `EmergenciesService.create` | `INCIDENT` / `EMERGENCY` | **HQ**, **DM** of affected districts, **SO / SPC / DDM** covering societies in affected districts, and **DDM** with active temporary district access | In-app, immediate | `/emergencies/:incidentId` | `IncidentScreen(incidentId)` |
+| 5 | **Emergency incident opened** | `EmergenciesService.open` | `INCIDENT` / `EMERGENCY` | **HQ**, **DM** of affected districts, **SO / SPC / DDM** covering societies in affected districts, and **DDM** with active temporary district access | In-app, immediate | `/emergencies/:incidentId` | `IncidentScreen(incidentId)` |
 | 6 | **Emergency incident closed** | `EmergenciesService.close` | `INCIDENT` / `EMERGENCY` | Same audience as Event #5 (affected districts + **HQ**) | In-app, immediate | `/emergencies/:incidentId` | `IncidentScreen(incidentId)` |
 | 7 | **Rapid assessment due reminder** | `EmergenciesService.remind` (manual HQ trigger) | `INCIDENT` / `EMERGENCY` | **SO / SPC / DDM** covering societies that have not yet submitted an assessment, **DM** of those districts, and **DDM** with active temporary access for those districts | In-app, immediate | `/emergencies/:incidentId` | `IncidentScreen(incidentId)` |
-| 8 | **Response helpers assigned** | `EmergenciesService.assignHelpers` | `INCIDENT` / `EMERGENCY` | **SO / SPC / DDM** covering helping societies and the society in need, **DM** of their districts, and **DDM** with active temporary access for those districts | In-app, immediate | `/emergencies/:incidentId?tab=actions` | `IncidentScreen(incidentId, initialTab: actions)` |
+| 8 | **Response helpers assigned** | `EmergenciesService.assignHelpers` | `INCIDENT` / `EMERGENCY` | **SO / SPC / DDM** covering helping societies and the society in need, **DM** of their districts, and **DDM** with active temporary access for those districts | In-app, immediate | `/emergencies/:incidentId?tab=actions` | `IncidentScreen(incidentId)` (the phone's incident screen has no tabs; its response actions are on that screen) |
 | 9 | **HQ information request sent** | `RequestsService.create` | `INFORMATION_REQUEST` / `REQUEST` | **SO** of each targeted society (falls back to **SPC** where a society has no active SO) | In-app, immediate | `/societies/:societyId` | `SocietyRecordScreen(societyId)` |
 | 10 | **Grade change requested** | `SocietyRecordService.requestGradeChange` | `GRADE_REQUEST` / `REQUEST` | **HQ** | In-app, immediate | `/societies/:societyId` | `SocietyRecordScreen(societyId)` (or `GradeRequestsScreen` for HQ queue) |
 | 11 | **Grade change approved / rejected** | `SocietyRecordService.decideGradeRequest` | `GRADE_REQUEST` / `APPROVAL` or `RETURNED` | Request author (`requestedById`, typically **DM**) | In-app, immediate | `/societies/:societyId` | `SocietyRecordScreen(societyId)` |
@@ -46,6 +46,26 @@ Role abbreviations: **SO** (Society Officer), **SPC** (Society Programme Coordin
 - Events #1–#4 and #9–#11 also populate `societyId` (and Event #4 populates `documentId`).
 - Events #5–#8 carry `incidentId` inside `linkPath` (`/emergencies/:incidentId` or `/emergencies/:incidentId?tab=actions`).
 - In V2 implementation, shared contracts in `packages/api-contracts` will define the canonical notification response shape and supported deep-link route patterns so both the dashboard and mobile parse destinations consistently.
+
+### 2.1 Checked against `main` (8 December 2026)
+
+Each row above was compared with the code that sends it. The 11 events, their recipients and their link paths match, with these corrections and gaps:
+
+- **Event 5** is sent by `EmergenciesService.open` (the earlier draft said `create`).
+- **Events 10 and 11** do not exclude the actor today. V2 adds the exclusion, so all 11 events follow the rule in section 1.
+- **Event 9** skips accounts whose status is `DISABLED`; the other events require `ACTIVE`. V2 uses `ACTIVE` for all of them.
+- **Event 8 on the phone** opens the incident screen. It has no separate actions tab.
+- **Event 1 is not sent again** when a Society Officer changes an activity that was sent back and resubmits it. That is a new trigger and stays out of V2.
+
+**Three notifications are delivered today that are not in the matrix.** They were added by other work after this draft and are **not** approved as part of V2:
+
+| Notification | Sent by | Recipients | Link |
+| --- | --- | --- | --- |
+| Help offered on an incident | `EmergenciesService.offerHelp` (#276) | **HQ** and **DM** of the affected districts | `/emergencies/:incidentId` |
+| Membership correction to review | `MonthlyMembershipService.requestCorrection` (#273) | **SPC** assigned to the society | `/membership/corrections` |
+| Membership correction approved / rejected | `MonthlyMembershipService` decision (#273) | The requesting **SO** | `/societies/:societyId/membership` |
+
+Until Sarvodaya decides (section 6), these three keep working exactly as they do now and get no V2 behaviour: no duplicate protection, and no phone destination. The dashboard still follows their links.
 
 ---
 
@@ -64,17 +84,24 @@ Role abbreviations: **SO** (Society Officer), **SPC** (Society Programme Coordin
   - Map all active topics (`ACTIVITY`, `RECORDS`, `INCIDENT`, `INFORMATION_REQUEST`, `GRADE_REQUEST`) to distinct icons/colours and provide topic filter chips aligned with the dashboard.
 
 ### 3.2 Duplicate-Event Handling (Idempotency)
-- **Problem in V1:** `Notification` rows currently have no deduplication key, so network retries, double-clicks, or repeated manual triggers can insert duplicate notifications for the same recipient and event.
-- **V2 design:**
-  - Add an optional `dedupeKey` (`VARCHAR(191)`) column on `notifications` with a unique constraint on `(recipient_user_id, dedupe_key)` (PostgreSQL treats `NULL` as distinct, keeping legacy rows unaffected).
-  - Use `createMany({ data, skipDuplicates: true })` so retries or concurrent writes for the same `(recipientUserId, dedupeKey)` silently skip duplicates without failing the request.
-  - Deterministic key formats per event:
-    - Activity lifecycle: `activity:{activityId}:created`, `activity:{activityId}:approved`, `activity:{activityId}:sent-back:{updatedAtIso}`
-    - Document upload: `document:{documentId}:uploaded`
-    - Emergency lifecycle: `incident:{incidentId}:opened`, `incident:{incidentId}:closed`, `incident:{incidentId}:helpers:{actionId}:{helperIdsSortedHash}`
-    - Emergency manual reminder (Event #7): time-bucketed or per-reminder-audit-id (`incident:{incidentId}:remind:{reminderBucket}`) so a double-tap within a short window does not spam recipients, while a legitimate later reminder still delivers.
-    - HQ information request: `info-request:{requestId}:society:{societyId}`
-    - Grade-change lifecycle: `grade-request:{requestId}:requested`, `grade-request:{requestId}:decided`
+
+- **Problem in V1:** `Notification` rows have no deduplication key, so a retried request or a repeated manual trigger can insert a second notification for the same recipient and event.
+- **What V2 guarantees.** One recipient gets at most one notification per event. There are two cases, handled differently:
+
+  1. **The same event on a record that already exists** (approve, send back, upload completed, incident opened or closed, helpers assigned, grade decided). Each notification carries a deterministic `dedupeKey`, and the database refuses a second row with the same `(recipient_user_id, dedupe_key)`.
+  2. **A create request sent twice** (events 1 and 9: a double-tap, or a retry after a lost answer). A key built from the new record's id cannot help here, because each attempt would create a new record with a new id. Instead the two create endpoints accept an optional **`clientMutationId`** (a UUID the client makes once per submit). A second request with the same id returns the record already created and sends nothing. Installed clients that send no id behave as they do today.
+
+- **Storage:**
+  - Add an optional `dedupe_key` (`VARCHAR(191)`) column on `notifications`, with a unique index on `(recipient_user_id, dedupe_key)`. PostgreSQL treats `NULL` as distinct, so existing rows and keyless notifications are unaffected.
+  - Insert with `createMany({ data, skipDuplicates: true })`, so a duplicate is skipped without failing the request.
+  - Add an optional `client_mutation_id` to activities and HQ information requests, unique per creator.
+- **Keys per event:**
+  - Activity lifecycle: `activity:{activityId}:created`, `activity:{activityId}:approved`, `activity:{activityId}:sent-back:{reviewedAtIso}` (an activity can be sent back more than once).
+  - Document upload: `document:{documentId}:uploaded`.
+  - Emergency lifecycle: `incident:{incidentId}:opened`, `incident:{incidentId}:closed`, `incident:{incidentId}:helpers:{actionId}:{hash of the helper record ids}`.
+  - **Manual reminder (event 7):** no fixed time buckets, since two taps either side of a bucket boundary would both be delivered. The API records `lastReminderAt` with one atomic update that succeeds only if no reminder was sent in the last **60 seconds**. A second tap inside that window sends nothing and answers with the earlier reminder's time. The key is `incident:{incidentId}:remind:{sentAtIso}`, the reminder's own timestamp, so a later, intended reminder is delivered.
+  - HQ information request: `info-request:{requestId}:society:{societyId}`.
+  - Grade-change lifecycle: `grade-request:{requestId}:requested`, `grade-request:{requestId}:decided`.
 
 ### 3.3 Deep-Linking & Access / Availability Verification
 - **Server remains the authority:** Opening a notification never grants access on its own. The destination screen loads the underlying record from the API under the viewer's **current** role, society assignments, and active temporary grants.
@@ -103,14 +130,22 @@ When V2 implementation PRs are built after sign-off, verify every applicable rol
 ## 5. Planned Implementation Sequence (After Sign-Off)
 
 1. **PR 1 (this document):** Confirm and merge the Notifications V2 specification & matrix (`docs/notifications-v2.md`) with Sarvodaya.
-2. **PR 2 (API & Shared Contracts):** Add `packages/api-contracts/src/notifications.ts`, additive Prisma migration for `dedupe_key` + unique index `(recipient_user_id, dedupe_key)`, deduplicated `notifyUsers` / `notifyReviewers`, and unit + DB integration tests for all 11 events and duplicate suppression.
+2. **PR 2 (API & Shared Contracts):** Add `packages/api-contracts/src/notifications.ts`, additive Prisma migration for `dedupe_key` + unique index `(recipient_user_id, dedupe_key)` and the optional `client_mutation_id` columns, deduplicated `notifyUsers` / `notifyReviewers`, the reminder spacing, and unit + DB integration tests for all 11 events and duplicate suppression.
 3. **PR 3 (Mobile & Dashboard V2):** Implement real API deep-link resolution on mobile (`AppNotification.fromApi` parsing `linkPath`/`societyId`/`documentId`, routing to `ActivityReviewScreen`, `SocietyRecordScreen`, and `IncidentScreen`), show notification body & topic filters on mobile, verify unavailable/lost-access responses on both clients, and add role-based widget/component tests.
 
 ---
 
 ## 6. Sign-Off Checklist (Issue #277)
 
-- [ ] Event list confirmed (11 existing events only; no new triggers in V2).
-- [ ] Recipient roles and actor-exclusion rules confirmed per event.
-- [ ] Delivery channel & timing confirmed (in-app only, immediate on event).
-- [ ] Dashboard and mobile deep-link destinations and access-loss behaviour confirmed.
+**Not signed off yet.** Nothing new is delivered until each line below is confirmed by Sarvodaya. The V2 work that does not depend on these answers (duplicate protection, safe links, read state and access checks for what is already delivered) goes ahead.
+
+- [ ] **Event list.** Confirm V2 covers the 11 events in section 2 and adds no new triggers.
+- [ ] **Recipients and actor exclusion.** Confirm the recipients in each row, and that the person who triggers an event is never notified of it (including an HQ user deciding their own grade request).
+- [ ] **Channel and timing.** Confirm in-app only and immediate, with no push, email, SMS or digests.
+- [ ] **Destinations and access loss.** Confirm where each notification opens on the dashboard and the phone, and that a record that is gone or no longer accessible shows a plain message with a way back to notifications.
+- [ ] **Reminder spacing (event 7).** Confirm that a second "send reminder" within 60 seconds is ignored, or give another interval.
+- [ ] **The three notifications outside the matrix (section 2.1).** For each, choose: approve it into the matrix with its recipients and destination, or switch it off.
+  - Help offered on an incident (HQ and the district's DM).
+  - Membership correction to review (assigned SPC).
+  - Membership correction approved or rejected (requesting Society Officer).
+- [ ] **Monthly membership submitted.** No notification is sent today. Confirm none is wanted, or name the recipients.
