@@ -224,6 +224,17 @@ describe('Issue #277: Notifications V2 (PostgreSQL)', () => {
       await db.workPlanActivity.count({ where: { societyId: sunrise } }),
     ).toBe(1);
     await expectOnly('Activity to approve:', ['spc']);
+    // Saved but not delivered the first time: the retry delivers it.
+    await db.notification.deleteMany({
+      where: { recipientUserId: ids.spc, title: { startsWith: 'Activity to' } },
+    });
+    await api(
+      'post',
+      `/societies/${sunrise}/activities`,
+      'officer',
+      body,
+    ).expect(201);
+    await expectOnly('Activity to approve:', ['spc']);
     const sent = await db.notification.findFirstOrThrow({
       where: { recipientUserId: ids.spc, title: { startsWith: 'Activity to' } },
     });
@@ -434,6 +445,20 @@ describe('Issue #277: Notifications V2 (PostgreSQL)', () => {
       await db.informationRequest.count({ where: { createdById: ids.hq } }),
     ).toBe(1);
     await expectOnly('HQ request:', ['officer', 'lotusSpc']);
+
+    // The first attempt saved the request but missed one recipient: the
+    // retry reaches them, and nobody already told is told again.
+    await db.notification.deleteMany({
+      where: {
+        recipientUserId: ids.officer,
+        title: { startsWith: 'HQ request:' },
+      },
+    });
+    await api('post', '/information-requests', 'hq', body).expect(201);
+    await expectOnly('HQ request:', ['officer', 'lotusSpc']);
+    expect(
+      await db.informationRequest.count({ where: { createdById: ids.hq } }),
+    ).toBe(1);
   });
 
   it('events 10 and 11: a grade request (from the assigned DDM) reaches HQ, and its decision reaches the requester only', async () => {

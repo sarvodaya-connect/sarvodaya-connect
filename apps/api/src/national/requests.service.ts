@@ -184,7 +184,7 @@ export class RequestsService {
           )
         : Promise.resolve(null);
     const already = await sent();
-    if (already) return this.summary(already.id, now);
+    if (already) return this.replay(already.id, now);
     const today = sriLankaToday(now);
     const latest = sriLankaToday(new Date(now.getTime() + 366 * DAY_MS));
     if (input.dueOn < today || input.dueOn > latest)
@@ -243,13 +243,41 @@ export class RequestsService {
       if (other) return null;
       throw error;
     });
-    if (!created) return this.summary((await sent())!.id, now);
+    if (!created) return this.replay((await sent())!.id, now);
 
     await this.notifySocieties(created.request.id, created.societyIds, {
       title: `HQ request: ${created.request.title}`,
       body: `Please respond by ${formatDay(input.dueOn)}.`,
     });
     return this.summary(created.request.id, now);
+  }
+
+  /**
+   * Issue #277: the answer to a submit that was already sent. Delivery runs
+   * again, so if the first attempt saved the request but failed part-way
+   * through notifying, the retry reaches whoever was missed. The keys skip
+   * everyone already told.
+   */
+  private async replay(requestId: string, now: Date) {
+    const request = await executeDatabaseOperation(() =>
+      this.prisma.informationRequest.findUniqueOrThrow({
+        where: { id: requestId },
+        select: {
+          title: true,
+          dueOn: true,
+          societies: { select: { societyId: true } },
+        },
+      }),
+    );
+    await this.notifySocieties(
+      requestId,
+      request.societies.map((row) => row.societyId),
+      {
+        title: `HQ request: ${request.title}`,
+        body: `Please respond by ${formatDay(request.dueOn.toISOString().slice(0, 10))}.`,
+      },
+    );
+    return this.summary(requestId, now);
   }
 
   /** Society Officers of each society, or its SPCs where it has no Society Officer. */

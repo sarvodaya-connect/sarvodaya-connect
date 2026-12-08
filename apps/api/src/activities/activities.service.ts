@@ -139,31 +139,37 @@ export class ActivitiesService {
     this.checkPlan(input);
     const entry = activityEntry(input);
     // Issue #277: the same submit sent twice returns the activity it already
-    // made. Nothing is saved or sent again.
-    const replay = (existing: ActivityRow | null) => {
-      if (!existing) return null;
-      if (existing.societyId !== society.id) {
+    // made, and nothing is saved again.
+    const mutationId = input.clientMutationId;
+    const alreadySent = async () => {
+      const existing = mutationId
+        ? await this.repository.findByMutation(principal.id, mutationId)
+        : null;
+      if (existing && existing.societyId !== society.id) {
         throw new ConflictException('This activity ID was already used');
       }
-      return this.detail(existing, principal);
+      return existing;
     };
-    const mutationId = input.clientMutationId;
-    if (mutationId) {
-      const sent = replay(
-        await this.repository.findByMutation(principal.id, mutationId),
-      );
-      if (sent) return sent;
+    let activity = await alreadySent();
+    if (!activity) {
+      try {
+        activity = await this.repository.create(
+          society,
+          input,
+          entry,
+          principal,
+        );
+      } catch (error) {
+        // Two copies of the submit arrived together and the other one won.
+        activity = await alreadySent();
+        if (!activity) throw error;
+      }
     }
-    let activity: ActivityRow;
-    try {
-      activity = await this.repository.create(society, input, entry, principal);
-    } catch (error) {
-      // Two copies of the submit arrived together and the other one won.
-      const sent = mutationId
-        ? replay(await this.repository.findByMutation(principal.id, mutationId))
-        : null;
-      if (sent) return sent;
-      throw error;
+    // A replay sends again only while the activity still waits for the SPC:
+    // if the first attempt saved it but could not notify, the retry finishes
+    // the job, and the key skips anyone already told.
+    if (activity.status !== 'WAITING_FOR_SPC') {
+      return this.detail(activity, principal);
     }
     await this.notify(
       () => this.repository.spcRecipientIds(society.id),
