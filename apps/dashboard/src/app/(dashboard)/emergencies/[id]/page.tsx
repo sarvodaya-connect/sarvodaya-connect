@@ -30,6 +30,7 @@ import {
   UrgentNeeds,
 } from "@/components/dashboard/emergencies/incident-view";
 import { Icon } from "@/components/dashboard/icon";
+import { getT } from "@/i18n/server";
 import { SHORT_ROLE_LABELS } from "@/lib/access";
 import { getDesktopViewer } from "@/lib/current-viewer";
 import { failureMessage, getHelpingCandidates, getIncident, getIncidentSocieties, getSituationReport, isNotFound } from "@/lib/emergency-api";
@@ -140,6 +141,11 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
       {first(query.closed) && <Notice tone="success">Incident closed. Your name and the time are in the incident history.</Notice>}
       {first(query.closeFailed) && <Notice tone="error">The incident could not be closed. It may be closed already. Refresh and try again.</Notice>}
       {first(query.reminded) && <Notice tone="success">Reminder sent to the people looking after societies that have not sent an assessment.</Notice>}
+      {first(query.remindedRecently) && (
+        <p className="rounded-card border border-[var(--warn-ring)] bg-warn-bg px-4 py-2.5 text-[12px] font-semibold text-warn-text" role="status">
+          {(await getT())("ntf.reminderRecent")}
+        </p>
+      )}
       {first(query.remindFailed) && <Notice tone="error">The reminder could not be sent. Try again.</Notice>}
       {first(query.added) && <Notice tone="success">Need added. Assign the societies that will help.</Notice>}
       {first(query.assigned) && <Notice tone="success">Helping societies assigned and notified.</Notice>}

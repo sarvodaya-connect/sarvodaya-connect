@@ -35,6 +35,11 @@ export const AWAITING_TRANSLATION = [
   "act.r.chooseSector",
   "act.r.reference",
   "act.r.notListed",
+  "ntf.unavailableTitle",
+  "ntf.unavailableBody",
+  "ntf.docsOneSociety",
+  "ntf.docsShowAll",
+  "ntf.reminderRecent",
 ] as const satisfies readonly MessageKey[];
 
 type AwaitingKey = (typeof AWAITING_TRANSLATION)[number];

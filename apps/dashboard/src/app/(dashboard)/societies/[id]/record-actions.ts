@@ -324,6 +324,8 @@ export async function createActivity(
     body.name = text("name");
   }
   if (text("description")) body.description = text("description");
+  // Issue #277: the same submit sent twice saves one activity.
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text("clientMutationId"))) body.clientMutationId = text("clientMutationId");
   const cost = text("allocatedCost").replaceAll(",", "");
   if (!/^\d+(\.\d{1,2})?$/.test(cost)) return { error: t("act.f.costInvalid") };
   body.allocatedCost = Number(cost);
