@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SocietyEconomy } from "@/components/dashboard/economy/society-economy";
 import { first } from "@/components/dashboard/national/format";
 import { getT } from "@/i18n/server";
-import { getEconomicProfile, getSocietyProductionRecords } from "@/lib/economy-api";
+import { getEconomicProfile, getMemberBusinesses, getSocietyProductionRecords } from "@/lib/economy-api";
 import { safeReturnPath } from "@/lib/economy-format";
 import { isSocietyRecordId } from "@/lib/society-record-format";
 
@@ -17,6 +17,19 @@ export default async function SocietyEconomyPage({ params, searchParams }: PageP
   if (!isSocietyRecordId(id)) notFound();
   const search = await searchParams;
   const page = Math.min(Math.max(Number(first(search.page)) || 1, 1), 10_000);
-  const [profile, records, t] = await Promise.all([getEconomicProfile(id), getSocietyProductionRecords(id, page), getT()]);
-  return <SocietyEconomy profile={profile} records={records} returnTo={safeReturnPath(search.from)} t={t} />;
+  const [profile, records, members, t] = await Promise.all([
+    getEconomicProfile(id),
+    getSocietyProductionRecords(id, page),
+    getMemberBusinesses(id),
+    getT(),
+  ]);
+  return (
+    <SocietyEconomy
+      memberBusinesses={members.businesses}
+      profile={profile}
+      records={records}
+      returnTo={safeReturnPath(search.from)}
+      t={t}
+    />
+  );
 }

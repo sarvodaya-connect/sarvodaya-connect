@@ -462,6 +462,7 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       nameEn: society.name,
       nameLocal: society.nameLocal,
       districtName: society.districtName,
+      districtId: society.districtId,
       memberCount: society.memberCount,
       femaleMembers: society.femaleMembers,
       maleMembers: society.maleMembers,
@@ -903,11 +904,19 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
     throw const SocietyRecordException('Activity not found', status: 404);
   }
 
+  /// Issue #275: each activity's version, moved on by every change, as the
+  /// API's `version` (its updatedAt) is.
+  final _versions = <String, int>{};
+  String _version(String activityId) => 'v${_versions[activityId] ?? 0}';
+  void _changed(String activityId) =>
+      _versions[activityId] = (_versions[activityId] ?? 0) + 1;
+
   ActivityDetail _detail(_DemoSociety society, WorkPlanActivity activity) =>
       ActivityDetail(
         activity: activity,
         societyId: society.id,
         societyName: society.name,
+        version: _version(activity.id),
         canEdit:
             activity.status != ActivityStatus.approved &&
             _canAddActivities(society),
@@ -916,43 +925,67 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
             _canReviewActivities(society),
       );
 
+  /// Issue #275, as the API does it: a catalogue entry supplies the name and
+  /// applied classification; Other keeps the officer's title.
   WorkPlanActivity _fromInput(
     String id,
     ActivityInput input, {
     ActorRef? createdBy,
-    DateTime? previousSubmittedAt,
-  }) => WorkPlanActivity(
-    id: id,
-    year: input.year,
-    month: input.month,
-    name: input.name,
-    description: input.description,
-    allocatedCost: input.allocatedCost,
-    sector: input.sector,
-    datesLabel: input.datesLabel,
-    dimension: input.dimension,
-    status: ActivityStatus.waitingForSpc,
-    femaleParticipants: input.femaleParticipants,
-    maleParticipants: input.maleParticipants,
-    youthParticipants: input.youthParticipants,
-    householdsBenefited: input.householdsBenefited,
-    womenHeadedHouseholds: input.womenHeadedHouseholds,
-    partners: input.partners,
-    resourcesNeeded: input.resourcesNeeded,
-    volunteerHours: input.volunteerHours,
-    createdBy: createdBy ?? _actor,
-    submittedAt: _nextSubmittedAt(previousSubmittedAt),
-  );
-
-  /// Each edit must move submittedAt forward, because approval compares it to
-  /// the version the SPC reviewed. Matches the API, even with a fixed clock.
-  DateTime _nextSubmittedAt(DateTime? previous) {
-    final now = clock();
-    if (previous == null || now.isAfter(previous)) return now;
-    return previous.add(const Duration(milliseconds: 1));
+  }) {
+    final entry = catalogueActivity(input.catalogueRef);
+    return WorkPlanActivity(
+      id: id,
+      year: input.year,
+      month: input.month,
+      name: entry?.name ?? input.name.trim(),
+      description: input.description.trim(),
+      allocatedCost: input.allocatedCost,
+      sector: input.catalogueRef == null ? input.sector : null,
+      datesLabel: input.datesLabel,
+      dimension: entry == null
+          ? (input.catalogueRef == null ? input.dimension : null)
+          : ActivityDimension.fromApi(entry.dimension),
+      catalogueRef: input.catalogueRef,
+      appliedCategories: entry?.sectors ?? const [],
+      appliedSdgs: entry?.sdgs ?? const [],
+      status: ActivityStatus.waitingForSpc,
+      femaleParticipants: input.femaleParticipants,
+      maleParticipants: input.maleParticipants,
+      youthParticipants: input.youthParticipants,
+      householdsBenefited: input.householdsBenefited,
+      womenHeadedHouseholds: input.womenHeadedHouseholds,
+      partners: input.partners,
+      resourcesNeeded: input.resourcesNeeded,
+      volunteerHours: input.volunteerHours,
+      createdBy: createdBy ?? _actor,
+      submittedAt: clock(),
+    );
   }
 
   void _checkActivity(ActivityInput input) {
+    final ref = input.catalogueRef;
+    if (ref != null &&
+        ref != otherActivityRef &&
+        catalogueActivity(ref) == null) {
+      throw const SocietyRecordException(
+        'Choose an activity from the list, or choose Other',
+        status: 400,
+      );
+    }
+    if (ref == otherActivityRef) {
+      if (input.name.trim().length < 3) {
+        throw const SocietyRecordException(
+          'Enter the activity title (at least 3 characters)',
+          status: 400,
+        );
+      }
+      if (input.description.trim().length < 10) {
+        throw const SocietyRecordException(
+          'Describe the activity in at least 10 characters',
+          status: 400,
+        );
+      }
+    }
     if ((input.youthParticipants ?? 0) > input.totalParticipants) {
       throw const SocietyRecordException(
         'Youth are counted inside the female and male participants, so they cannot be more than both together',
@@ -1025,9 +1058,9 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       activityId,
       input,
       createdBy: existing.createdBy,
-      previousSubmittedAt: existing.submittedAt,
     );
     society.workPlan = [...society.workPlan]..[index] = activity;
+    _changed(activity.id);
     return _detail(society, activity);
   }
 
@@ -1092,9 +1125,14 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
     WorkPlanActivity a, {
     required ActivityStatus status,
     List<int> sdgs = const [],
-    ActivityClassification? classification,
+    List<String> categories = const [],
+    ActivityDimension? dimension,
     String? comment,
   }) => WorkPlanActivity(
+    catalogueRef: a.catalogueRef,
+    appliedCategories: a.appliedCategories,
+    appliedSdgs: a.appliedSdgs,
+    categories: categories,
     id: a.id,
     year: a.year,
     month: a.month,
@@ -1104,9 +1142,8 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
     sector: a.sector,
     datesLabel: a.datesLabel,
     status: status,
-    dimension: a.dimension,
+    dimension: dimension ?? a.dimension,
     sdgs: sdgs,
-    classification: classification,
     femaleParticipants: a.femaleParticipants,
     maleParticipants: a.maleParticipants,
     youthParticipants: a.youthParticipants,
@@ -1143,57 +1180,87 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
   @override
   Future<ActivityDetail> approveActivity(
     String activityId,
-    List<int> sdgs, {
-    ActivityClassification? classification,
-    DateTime? reviewedSubmittedAt,
-  }) async {
+    ActivityApproval approval,
+  ) async {
     await _wait();
-    if (sdgs.isEmpty) {
-      throw const SocietyRecordException(
-        'Choose at least one UN SDG to approve',
-        status: 400,
-      );
-    }
-    if (sdgs.any((sdg) => sdg < 1 || sdg > 17)) {
+    if (approval.sdgs.any((sdg) => sdg < 1 || sdg > 17)) {
       throw const SocietyRecordException(
         'Each UN SDG is a number from 1 to 17',
         status: 400,
       );
     }
-    if (classification != null &&
-        (classification.dimensions.isEmpty ||
-            classification.categories.isEmpty ||
-            classification.dimensions.toSet().length !=
-                classification.dimensions.length ||
-            classification.categories.toSet().length !=
-                classification.categories.length)) {
-      throw const SocietyRecordException(
-        'Choose at least one dimension and category without duplicates',
-        status: 400,
-      );
-    }
     final found = _reviewable(activityId);
-    final current = found.society.workPlan[found.index];
-    // Like the server: approve only the version the SPC reviewed.
-    if (reviewedSubmittedAt != null &&
-        current.submittedAt?.isAtSameMomentAs(reviewedSubmittedAt) != true) {
+    // As the API does: an approval of a version the officer has since changed
+    // is refused. Clients that send no version are checked against the latest.
+    final reviewed = approval.reviewedVersion;
+    if (reviewed != null && reviewed != _version(activityId)) {
       throw const SocietyRecordException(
-        'This activity was changed while you were reviewing it. Check it again before approving',
+        'Reload the activity before approving. It may have changed since you opened it.',
         status: 409,
       );
     }
-    final sorted = sdgs.toSet().toList()..sort();
+    final current = found.society.workPlan[found.index];
+    // Issue #275, as the API does it (activity-classification.ts).
+    final entry = current.catalogueEntry;
+    List<String> inOrder(Iterable<String> codes) => [
+      for (final code in sectorCodes)
+        if (codes.contains(code)) code,
+    ];
+    final ActivityDimension? dimension;
+    final List<String> categories;
+    final List<int> sorted;
+    if (entry != null) {
+      if (approval.dimensions.any((d) => d != current.dimension)) {
+        throw const SocietyRecordException(
+          'The dimension comes from the activity catalogue and cannot be changed',
+          status: 400,
+        );
+      }
+      dimension = current.dimension;
+      categories = inOrder({
+        ...current.appliedCategories,
+        ...approval.categories,
+      });
+      sorted = {...current.appliedSdgs, ...approval.sdgs}.toList()..sort();
+    } else if (current.isOther) {
+      if (approval.dimensions.length != 1) {
+        throw const SocietyRecordException(
+          'Choose one dimension for an activity that is not in the catalogue',
+          status: 400,
+        );
+      }
+      if (approval.categories.isEmpty) {
+        throw const SocietyRecordException(
+          'Choose at least one Sarvodaya sector',
+          status: 400,
+        );
+      }
+      if (approval.sdgs.isEmpty) {
+        throw const SocietyRecordException(
+          'Choose at least one UN SDG to approve',
+          status: 400,
+        );
+      }
+      dimension = approval.dimensions.single;
+      categories = inOrder(approval.categories);
+      sorted = approval.sdgs.toSet().toList()..sort();
+    } else {
+      if (approval.sdgs.isEmpty) {
+        throw const SocietyRecordException(
+          'Choose at least one UN SDG to approve',
+          status: 400,
+        );
+      }
+      dimension = current.dimension;
+      categories = const [];
+      sorted = approval.sdgs.toSet().toList()..sort();
+    }
     final activity = _decide(
       current,
       status: ActivityStatus.approved,
-      sdgs: List.unmodifiable(sorted),
-      // A copy, so the caller cannot change the saved decision afterwards.
-      classification: classification == null
-          ? null
-          : ActivityClassification(
-              dimensions: List.unmodifiable(classification.dimensions),
-              categories: List.unmodifiable(classification.categories),
-            ),
+      sdgs: sorted,
+      categories: categories,
+      dimension: dimension,
     );
     found.society.workPlan = [...found.society.workPlan]
       ..[found.index] = activity;

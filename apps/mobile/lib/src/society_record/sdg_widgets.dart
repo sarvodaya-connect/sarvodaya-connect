@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/activity_l10n.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'record_widgets.dart';
 import 'society_record_models.dart';
@@ -29,13 +31,19 @@ class SdgGrid extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.enabled = true,
+    this.locked = const [],
   });
 
   final List<int> selected;
   final ValueChanged<List<int>> onChanged;
   final bool enabled;
 
+  /// Issue #275: goals applied from the activity catalogue. Always chosen and
+  /// cannot be removed; [selected] and [onChanged] hold only the others.
+  final List<int> locked;
+
   void _toggle(int sdg) {
+    if (locked.contains(sdg)) return;
     final next = selected.contains(sdg)
         ? (selected.where((value) => value != sdg).toList())
         : ([...selected, sdg]..sort());
@@ -57,8 +65,11 @@ class SdgGrid extends StatelessWidget {
               width: width,
               child: _SdgTile(
                 sdg: sdg,
-                selected: selected.contains(sdg),
-                onTap: enabled ? () => _toggle(sdg) : null,
+                selected: locked.contains(sdg) || selected.contains(sdg),
+                fixed: locked.contains(sdg),
+                onTap: enabled && !locked.contains(sdg)
+                    ? () => _toggle(sdg)
+                    : null,
               ),
             ),
         ],
@@ -68,10 +79,16 @@ class SdgGrid extends StatelessWidget {
 }
 
 class _SdgTile extends StatelessWidget {
-  const _SdgTile({required this.sdg, required this.selected, this.onTap});
+  const _SdgTile({
+    required this.sdg,
+    required this.selected,
+    this.fixed = false,
+    this.onTap,
+  });
 
   final int sdg;
   final bool selected;
+  final bool fixed;
   final VoidCallback? onTap;
 
   @override
@@ -79,7 +96,10 @@ class _SdgTile extends StatelessWidget {
     button: true,
     selected: selected,
     enabled: onTap != null,
-    label: sdgTileLabel(sdg, selected: selected),
+    label: [
+      context.l10n.sdgLabel(sdg, selected: selected),
+      if (fixed) context.l10n.actFixed,
+    ].join(', '),
     // excludeSemantics drops the InkWell's tap, so expose it here for screen readers.
     onTap: onTap,
     excludeSemantics: true,
@@ -128,7 +148,7 @@ class _SdgTile extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '$sdg · ${sdgTitle(sdg)}',
+            '$sdg · ${context.l10n.sdg(sdg)}',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
@@ -137,6 +157,11 @@ class _SdgTile extends StatelessWidget {
               fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
+          if (fixed)
+            Text(
+              context.l10n.actFixed,
+              style: const TextStyle(fontSize: 10, color: AppColors.muted),
+            ),
         ],
       ),
     ),
@@ -145,19 +170,16 @@ class _SdgTile extends StatelessWidget {
 
 /// The goal number in its colour and the full title, e.g. on M50 and M52.
 class SdgChip extends StatelessWidget {
-  const SdgChip(this.sdg, {super.key, this.title});
+  const SdgChip(this.sdg, {super.key});
 
   final int sdg;
-
-  /// The goal's name in the reader's language; English when not given.
-  final String? title;
 
   @override
   Widget build(BuildContext context) {
     final colour = sdgColour(sdg);
-    final name = title ?? sdgTitle(sdg);
+    final l = context.l10n;
     return Semantics(
-      label: 'SDG $sdg: $name',
+      label: l.sdgLabel(sdg),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(2, 2, 9, 2),
@@ -184,7 +206,7 @@ class SdgChip extends StatelessWidget {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                name,
+                l.sdg(sdg),
                 style: const TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
@@ -206,21 +228,24 @@ class ActivityStatusChip extends StatelessWidget {
   final WorkPlanActivity activity;
 
   @override
-  Widget build(BuildContext context) => switch (activity.status) {
-    ActivityStatus.approved => RecordChip(
-      activity.sdgs.isEmpty
-          ? 'Approved'
-          : 'Approved · ${sdgShortList(activity.sdgs)}',
-      tone: ChipTone.success,
-      icon: Icons.check,
-    ),
-    ActivityStatus.waitingForSpc => const RecordChip(
-      'Waiting for SPC',
-      tone: ChipTone.warning,
-    ),
-    ActivityStatus.sentBack => const RecordChip(
-      'Sent back',
-      tone: ChipTone.danger,
-    ),
-  };
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return switch (activity.status) {
+      ActivityStatus.approved => RecordChip(
+        activity.sdgs.isEmpty
+            ? l.actStatusApproved
+            : l.actStatusApprovedSdgs(sdgShortList(activity.sdgs)),
+        tone: ChipTone.success,
+        icon: Icons.check,
+      ),
+      ActivityStatus.waitingForSpc => RecordChip(
+        l.actStatusWaiting,
+        tone: ChipTone.warning,
+      ),
+      ActivityStatus.sentBack => RecordChip(
+        l.actStatusSentBack,
+        tone: ChipTone.danger,
+      ),
+    };
+  }
 }

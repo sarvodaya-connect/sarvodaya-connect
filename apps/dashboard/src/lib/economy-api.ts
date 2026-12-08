@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import type {
   EconomyFilterScope,
+  MemberBusinessList,
   Paged,
   ProductionQuery,
   ProductionRecord,
@@ -32,6 +33,11 @@ async function orNotFound<T>(read: () => Promise<T>): Promise<T> {
 
 export function getEconomicProfile(societyId: string): Promise<SocietyEconomicProfile> {
   return orNotFound(() => platformApi(`/societies/${societyId}/economic-profile`));
+}
+
+/** Issue #274: the society's member businesses (NICs masked by the API). */
+export function getMemberBusinesses(societyId: string): Promise<MemberBusinessList> {
+  return orNotFound(() => platformApi(`/societies/${societyId}/member-businesses`));
 }
 
 /** A society's records, newest period first, one page at a time. */

@@ -71,15 +71,11 @@ abstract interface class SocietyRecordApi {
   /// M50: SPC only; the server refuses other roles.
   Future<ActivityQueue> fetchActivityQueue();
 
-  /// M51: the assigned SPC approves with at least one UN SDG (1–17).
-  /// [reviewedSubmittedAt] is the submittedAt of the version the SPC reviewed;
-  /// the server refuses with 409 if the officer changed it since.
+  /// M51: the assigned SPC approves. Issue #275: see [ActivityApproval].
   Future<ActivityDetail> approveActivity(
     String activityId,
-    List<int> sdgs, {
-    ActivityClassification? classification,
-    DateTime? reviewedSubmittedAt,
-  });
+    ActivityApproval approval,
+  );
 
   /// M51b: the assigned SPC sends it back, with an optional note.
   Future<ActivityDetail> sendBackActivity(String activityId, {String? comment});
@@ -286,19 +282,12 @@ class HttpSocietyRecordApi implements SocietyRecordApi {
   @override
   Future<ActivityDetail> approveActivity(
     String activityId,
-    List<int> sdgs, {
-    ActivityClassification? classification,
-    DateTime? reviewedSubmittedAt,
-  }) async => ActivityDetail.fromJson(
+    ActivityApproval approval,
+  ) async => ActivityDetail.fromJson(
     await _call(
       '/activities/$activityId/approve',
       method: 'POST',
-      body: {
-        'sdgs': sdgs,
-        ...?classification?.toJson(),
-        if (reviewedSubmittedAt != null)
-          'reviewedSubmittedAt': reviewedSubmittedAt.toUtc().toIso8601String(),
-      },
+      body: approval.toJson(),
     ) as Map<String, dynamic>,
   );
 

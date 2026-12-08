@@ -57,6 +57,8 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
   const suffix = randomUUID().slice(0, 8).toUpperCase();
   const districtId = randomUUID();
   const otherDistrictId = randomUUID();
+  // Issue #272: a district with a DM but no SPC at all.
+  const emptyDistrictId = randomUUID();
   const societyId = randomUUID();
   const outsideId = randomUUID();
   const createdSocieties: string[] = [];
@@ -70,6 +72,8 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
     so2: randomUUID(),
     so3: randomUUID(),
     farSpc: randomUUID(),
+    emptyDm: randomUUID(),
+    inactiveSpc: randomUUID(),
   };
   const tokens: Record<keyof typeof ids, string> = {} as never;
 
@@ -106,6 +110,7 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
       data: [
         { id: districtId, code: `A${suffix}`, nameEn: `Admin ${suffix}` },
         { id: otherDistrictId, code: `B${suffix}`, nameEn: `Far ${suffix}` },
+        { id: emptyDistrictId, code: `C${suffix}`, nameEn: `Empty ${suffix}` },
       ],
     });
     await db.society.createMany({
@@ -129,14 +134,18 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
     const account = (
       id: string,
       role: string,
-      opts: { districtId?: string; societyIds?: string[] } = {},
+      opts: {
+        districtId?: string;
+        societyIds?: string[];
+        status?: 'ACTIVE' | 'SUSPENDED';
+      } = {},
     ) => ({
       id,
       username: `admin.${role.toLowerCase()}.${id.slice(0, 6)}`,
       displayName: `Test ${role}`,
       phone: '+94000000000',
       role,
-      status: 'ACTIVE',
+      status: opts.status ?? 'ACTIVE',
       passwordHash: passwordHash('test-password-123'),
       districtId: opts.districtId ?? null,
       societyIds: opts.societyIds ?? [],
@@ -168,9 +177,18 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
           districtId: otherDistrictId,
           societyIds: [outsideId],
         }),
+        account(ids.emptyDm, 'DISTRICT_MANAGER', {
+          districtId: emptyDistrictId,
+        }),
+        // Not active, so not an SPC a society could have.
+        account(ids.inactiveSpc, 'PROGRAMME_COORDINATOR', {
+          districtId: emptyDistrictId,
+          status: 'SUSPENDED',
+        }),
       ],
     });
     for (const key of Object.keys(ids) as (keyof typeof ids)[]) {
+      if (key === 'inactiveSpc') continue;
       const username = (
         await db.platformAccount.findUniqueOrThrow({ where: { id: ids[key] } })
       ).username;
@@ -201,7 +219,7 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
       });
       await db.society.deleteMany({ where: { id: { in: societies } } });
       await db.district.deleteMany({
-        where: { id: { in: [districtId, otherDistrictId] } },
+        where: { id: { in: [districtId, otherDistrictId, emptyDistrictId] } },
       });
     }
     await app?.close();
@@ -284,16 +302,17 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
     );
   });
 
-  it('D05a: only HQ assigns staff from the same district; changes sign people out', async () => {
+  it('D05a: HQ assigns staff from the same district; changes sign people out', async () => {
     const body = {
       deputyId: ids.ddm,
       coordinatorId: ids.spc2,
       officerId: ids.so2,
     };
+    // A DDM cannot assign staff, even in their own district (issue #272).
     await call(
       'put',
       `/societies/${societyId}/assignments`,
-      tokens.dm,
+      tokens.ddm,
       body,
     ).expect(403);
     await call(
@@ -349,7 +368,7 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
       memberCount: 164,
       grade: 'C',
     };
-    // The DM still has a session; the SPC was signed out by the assignment test.
+    // A DM may not choose the grade (issue #272); only HQ sets grades.
     await call('post', '/societies', tokens.dm, base).expect(403);
     const duplicate = await call('post', '/societies', tokens.hq, {
       ...base,
@@ -475,7 +494,7 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
       members: seats,
     }).expect(403);
 
-    // The officer cannot assign staff: that stays with HQ.
+    // The officer cannot assign staff: that stays with HQ and the DM.
     await call('put', `/societies/${newId}/assignments`, officer, {
       deputyId: ids.ddm,
       coordinatorId: ids.spc2,
@@ -611,6 +630,216 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
     await call('put', `/societies/${societyId}/council`, tokens.hq, {
       members: seats,
     }).expect(200);
+  });
+
+  describe('issue #272: a District Manager creates and assigns in their district', () => {
+    const dmSociety = {
+      societyCode: `SD-${suffix}`,
+      nameEn: 'Fictional District Manager Society',
+      districtId,
+      dsDivision: 'Fictional DS',
+      addressLine: 'Fictional Road',
+      memberCount: 72,
+    };
+    let dmSocietyId = '';
+
+    // Earlier assignments signed some of these accounts out; sign in again.
+    beforeAll(async () => {
+      for (const key of ['ddm', 'spc2', 'so3'] as const) {
+        const { username } = await db.platformAccount.findUniqueOrThrow({
+          where: { id: ids[key] },
+        });
+        const login = await request(app.getHttpServer())
+          .post('/api/v1/identity/login')
+          .send({ username, password: 'test-password-123' })
+          .expect(201);
+        tokens[key] = login.body.token;
+      }
+    });
+
+    it('says where each role may create, and how many SPCs each district has', async () => {
+      const dm = await call(
+        'get',
+        '/society-creation/options',
+        tokens.dm,
+      ).expect(200);
+      expect(dm.headers['cache-control']).toBe('no-store');
+      expect(dm.body).toEqual({
+        districts: [
+          {
+            id: districtId,
+            nameEn: `Admin ${suffix}`,
+            code: `A${suffix}`,
+            coordinators: 2,
+          },
+        ],
+        canSetGrade: false,
+        startingGrade: 'C',
+      });
+      // A suspended SPC does not count.
+      const empty = await call(
+        'get',
+        '/society-creation/options',
+        tokens.emptyDm,
+      ).expect(200);
+      expect(empty.body.districts).toEqual([
+        expect.objectContaining({ id: emptyDistrictId, coordinators: 0 }),
+      ]);
+      const hq = await call(
+        'get',
+        '/society-creation/options',
+        tokens.hq,
+      ).expect(200);
+      expect(hq.body.canSetGrade).toBe(true);
+      expect(
+        hq.body.districts.map((district: { id: string }) => district.id),
+      ).toEqual(expect.arrayContaining([districtId, otherDistrictId]));
+      for (const role of ['ddm', 'spc2', 'so3'] as const)
+        await call('get', '/society-creation/options', tokens[role]).expect(
+          403,
+        );
+    });
+
+    it('refuses other districts, a grade, missing details and other roles', async () => {
+      await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        districtId: otherDistrictId,
+      }).expect(403);
+      const graded = await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        grade: 'A',
+      }).expect(403);
+      expect(graded.body.error.message).toBe("Only HQ sets a society's grade");
+      await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        nameEn: '',
+        addressLine: undefined,
+      }).expect(400);
+      const duplicate = await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        societyCode: `SA-${suffix}`,
+      }).expect(409);
+      expect(duplicate.body.error.message).toContain(
+        'is already used by Fictional Admin Society',
+      );
+      for (const role of ['ddm', 'spc2'] as const)
+        await call('post', '/societies', tokens[role], dmSociety).expect(403);
+      // A grade of null is still a grade (it must not become C quietly).
+      await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        grade: null,
+      }).expect(403);
+      // Exco seats with NICs: refused before anything is saved, so a retry
+      // never meets "S number already used".
+      const withExco = await call('post', '/societies', tokens.dm, {
+        ...dmSociety,
+        council: council().slice(0, 1),
+      }).expect(403);
+      expect(withExco.body.error.message).toContain(
+        'Only HQ can send Exco members',
+      );
+      // HQ still creates anywhere, but must choose the grade.
+      await call('post', '/societies', tokens.hq, dmSociety).expect(400);
+      await call('post', '/societies', tokens.hq, {
+        ...dmSociety,
+        grade: null,
+      }).expect(400);
+      expect(
+        await db.society.count({ where: { societyCode: `SD-${suffix}` } }),
+      ).toBe(0);
+    });
+
+    it('cannot create where no SPC could be assigned', async () => {
+      const refused = await call('post', '/societies', tokens.emptyDm, {
+        ...dmSociety,
+        societyCode: `SE-${suffix}`,
+        districtId: emptyDistrictId,
+      }).expect(409);
+      expect(refused.body.error.message).toContain(
+        `No SPC is available in Empty ${suffix}`,
+      );
+      expect(
+        await db.society.count({ where: { societyCode: `SE-${suffix}` } }),
+      ).toBe(0);
+    });
+
+    it('creates in their own district at the starting grade, for HQ to confirm', async () => {
+      const created = await call(
+        'post',
+        '/societies',
+        tokens.dm,
+        dmSociety,
+      ).expect(201);
+      dmSocietyId = created.body.id;
+      createdSocieties.push(dmSocietyId);
+      const society = await db.society.findUniqueOrThrow({
+        where: { id: dmSocietyId },
+      });
+      expect(society).toMatchObject({
+        districtId,
+        grade: 'C',
+        status: 'ACTIVE',
+        gradeChangedByName: null,
+        gradeChangedByRole: null,
+      });
+      const audit = await db.platformAuditEvent.findFirstOrThrow({
+        where: { societyId: dmSocietyId, action: 'SOCIETY_CREATED' },
+      });
+      expect(audit).toMatchObject({
+        actorId: ids.dm,
+        actorRole: 'DISTRICT_MANAGER',
+      });
+      expect(audit.detail).toContain('for HQ to confirm');
+      // It is in the DM's societies at once.
+      const directory = await call(
+        'get',
+        `/society-directory?q=SD-${suffix}`,
+        tokens.dm,
+      ).expect(200);
+      expect(directory.body.data[0]).toMatchObject({ id: dmSocietyId });
+    });
+
+    it('assigns staff from their district only, and nowhere else', async () => {
+      const options = await call(
+        'get',
+        `/societies/${dmSocietyId}/staff-options`,
+        tokens.dm,
+      ).expect(200);
+      expect(
+        options.body.coordinators.map((row: { id: string }) => row.id),
+      ).not.toContain(ids.farSpc);
+      await call('put', `/societies/${dmSocietyId}/assignments`, tokens.dm, {
+        deputyId: null,
+        coordinatorId: ids.farSpc,
+        officerId: null,
+      }).expect(400);
+      await call('put', `/societies/${dmSocietyId}/assignments`, tokens.dm, {
+        deputyId: ids.ddm,
+        coordinatorId: ids.spc2,
+        officerId: null,
+      }).expect(200);
+      const spc = await db.platformAccount.findUniqueOrThrow({
+        where: { id: ids.spc2 },
+      });
+      expect(spc.societyIds).toContain(dmSocietyId);
+      // Another district's society is not even visible to them.
+      await call(
+        'get',
+        `/societies/${outsideId}/staff-options`,
+        tokens.dm,
+      ).expect(404);
+      await call('put', `/societies/${outsideId}/assignments`, tokens.dm, {
+        deputyId: null,
+        coordinatorId: ids.farSpc,
+        officerId: null,
+      }).expect(404);
+      // Nor can a DM from another district assign here.
+      await call(
+        'get',
+        `/societies/${dmSocietyId}/staff-options`,
+        tokens.emptyDm,
+      ).expect(404);
+    });
   });
 
   it('D24: the log is scoped, filterable, names people and never shows NICs', async () => {

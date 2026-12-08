@@ -23,6 +23,8 @@
   "signInHidePassword": "Hide password",
   "signInButton": "Sign in",
   "signInSigningIn": "Signing in",
+  "signInPrivacyPolicy": "Privacy policy",
+  "signInPrivacyOpenFailed": "The privacy policy could not be opened.",
   "signInForgot": "Forgot your password? Ask HQ to set a new one.",
   "signInEnterUsername": "Enter the username.",
   "signInEnterPassword": "Enter the password.",
@@ -84,6 +86,14 @@
   "commonContinue": "Continue",
   "commonBack": "Back",
   "commonClose": "Close",
+  "founderOpening": "Opening Sarvodaya Connect",
+  "@founderOpening": {
+    "description": "Issue #270: the founder welcome after sign-in."
+  },
+  "founderSkip": "Skip",
+  "founderSkipLabel": "Skip the welcome and open Sarvodaya Connect",
+  "founderPortrait": "Watercolour portrait of Dr. A. T. Ariyaratne, founder of the Sarvodaya Shramadana Movement.",
+  "founderName": "Dr. A. T. Ariyaratne",
   "errorOffline": "The server did not answer. Check your connection and try again.",
   "errorServer": "Something went wrong on the server. Try again.",
   "errorUnreachable": "Couldn't reach Sarvodaya Connect. Check your connection and try again.",
@@ -1319,7 +1329,7 @@
   "editLandlineFormat": "Enter a 10-digit number, for example 037 000 0000, or leave it empty.",
   "editSaved": "Saved. The change is in the society history.",
   "editLeaveTitle": "Leave Without Saving?",
-  "editLeaveBody": "{count, plural, =1{You changed 1 field: {fields}. If you leave now, these changes are lost.} other{You changed {count} fields: {fields}. If you leave now, these changes are lost.}}",
+  "editLeaveBody": "{count, plural, =1{You changed 1 field: {fields}. Keep the draft to finish later on this phone, save it to the record now, or discard the change.} other{You changed {count} fields: {fields}. Keep the draft to finish later on this phone, save them to the record now, or discard the changes.}}",
   "@editLeaveBody": {
     "placeholders": {
       "count": {
@@ -1889,6 +1899,38 @@
   "adminGn": "GN division",
   "adminStartingGrade": "Starting grade",
   "adminGradeHint": "Only HQ sets or changes the grade.",
+  "adminDistrictFixedHint": "You create societies in your own district.",
+  "@adminDistrictFixedHint": {
+    "description": "Issue #272: District Managers create and assign societies."
+  },
+  "adminGradeStartHint": "New societies start at grade C. HQ confirms or changes the grade.",
+  "adminNoSpcTitle": "No SPC available in {district}",
+  "@adminNoSpcTitle": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoSpcBody": "Every society needs an SPC, and {district} has no active SPC yet. Ask HQ to add or reactivate an SPC for the district, then create the society.",
+  "@adminNoSpcBody": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "guideCreateTitle": "New: create and assign societies",
+  "guideCreateBodyHq": "Choose Create society and enter the details, then assign the society's DDM, SPC and Society Officer. The Society Officer enters the Exco. District Managers can now create societies in their own district too.",
+  "guideCreateBodyDm": "You can now create societies in {district}. Choose Create society and enter the details, then assign the DDM, SPC and Society Officer. New societies start at grade C, and HQ confirms the grade.",
+  "@guideCreateBodyDm": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "guideDismiss": "Got it",
   "adminBusiness": "Business run by the society (optional)",
   "adminLocationOptional": "Optional. It can be set later by HQ or the society's staff.",
   "adminNotCreated": "The Society Was Not Created",
@@ -2112,6 +2154,435 @@
       }
     }
   },
+  "wpTitle": "Annual Work Plan · {year}",
+  "@wpTitle": {
+    "description": "Issue #108 phase 5: activities and work plans.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "wpAdd": "Add",
+  "wpEmptyTitle": "No Activities Planned for {year} Yet",
+  "@wpEmptyTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "wpEmptyBody": "Add the activities the society plans for the year, with a short description and the cost allocated to each.",
+  "wpAddFirst": "Add first activity",
+  "wpList": "List",
+  "wpCalendar": "Calendar",
+  "wpPlanned": "Activities Planned",
+  "wpApproved": "{count} approved",
+  "@wpApproved": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpWaiting": "{count} waiting",
+  "@wpWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpSentBack": "{count} sent back",
+  "@wpSentBack": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpAllocated": "Allocated (Planning)",
+  "wpNotPayments": "Not payments",
+  "wpActivities": "{count, plural, =1{{count} activity} other{{count} activities}}",
+  "@wpActivities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wpNothingPlannedDot": "Nothing planned.",
+  "wpNothingPlanned": "Nothing planned",
+  "wpCalendarNote": "Allocated in the plan: {amount} across {count} activities. Planning figures only.",
+  "@wpCalendarNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wpMonthPlanned": "{month}: {activities}, {amount}",
+  "@wpMonthPlanned": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "activities": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wpMonthNothing": "{month}: nothing planned",
+  "@wpMonthNothing": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "wpLoading": "Loading the work plan",
+  "wpLoadFailed": "Couldn't load the work plan",
+  "actStatusApproved": "Approved",
+  "actStatusApprovedSdgs": "Approved · {sdgs}",
+  "@actStatusApprovedSdgs": {
+    "placeholders": {
+      "sdgs": {
+        "type": "String"
+      }
+    }
+  },
+  "actStatusWaiting": "Waiting for SPC",
+  "actStatusSentBack": "Sent back",
+  "actSdgSelected": "{label}, selected",
+  "@actSdgSelected": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "actStepDetails": "Details and sector",
+  "actStepPeople": "Participants and Beneficiaries",
+  "actStepResources": "Resources and partners",
+  "actStepCheck": "Check and send",
+  "actNextPeople": "Next: Participants",
+  "actNextResources": "Next: Resources",
+  "actNextCheck": "Next: Check",
+  "actStepOf": "STEP {step} OF 4",
+  "@actStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "actStepSemantics": "Step {step} of 4: {title}",
+  "@actStepSemantics": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actNewTitle": "New Activity",
+  "actChangeTitle": "Change Activity",
+  "actWizardSubtitle": "{society} · Work plan {year}",
+  "@actWizardSubtitle": {
+    "placeholders": {
+      "society": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "actNameRequired": "Enter the activity name.",
+  "actDescriptionShort": "Describe the activity in at least 10 characters.",
+  "actYouthTooMany": "Youth are counted inside the female and male participants, so they cannot be more than both together.",
+  "actWomenHeadedTooMany": "Women-headed households are part of the households benefited, so they cannot be more.",
+  "actCostInvalid": "Enter the allocated cost in LKR using numbers only, for example 55000.",
+  "actOffline": "You are offline. The activity was not sent. Nothing you entered has been lost.",
+  "actServerError": "{message}. Nothing you entered has been lost.",
+  "@actServerError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "actFailureKept": "{message} Nothing you entered has been lost.",
+  "@actFailureKept": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "actNotSent": "Not Sent",
+  "actSending": "Sending…",
+  "actSendToSpc": "Send to SPC",
+  "actFieldName": "Activity name",
+  "actFieldDescription": "Description",
+  "actFieldMonth": "Month",
+  "actFieldDates": "Dates (optional)",
+  "actDatesHint": "12–14 Sep",
+  "actFieldSector": "Sector",
+  "actSectorHelp": "One of the 10 Sarvodaya sectors.",
+  "actFieldDimension": "Dimension",
+  "actPeopleIntro": "How many people take part, and who benefits? Use your best count — you can change it until the SPC approves.",
+  "actFemale": "Female participants",
+  "actMale": "Male participants",
+  "actYouth": "Youth (15–25)",
+  "actHouseholds": "Households benefited",
+  "actWomenHeaded": "Women-headed households",
+  "actNoteMembers": "Members and volunteers",
+  "actNoteIncluded": "Included above",
+  "actNoteFamilies": "Families using the result",
+  "actNoteOfHouseholds": "Of the households above",
+  "actFewer": "Fewer {label}",
+  "@actFewer": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "actMore": "More {label}",
+  "@actMore": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "actTotalParticipants": "Total participants {count}",
+  "@actTotalParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actTotalNote": "Female {female} + male {male}. Youth are counted inside these numbers.",
+  "@actTotalNote": {
+    "placeholders": {
+      "female": {
+        "type": "String"
+      },
+      "male": {
+        "type": "String"
+      }
+    }
+  },
+  "actSpcChoosesNote": "Your SPC chooses the UN SDGs when they approve the activity.",
+  "actFieldCost": "Allocated cost (LKR)",
+  "actCostHelp": "Planning amount only — not a payment or spending record.",
+  "actFieldPartners": "Partners (optional)",
+  "actFieldResources": "Resources needed (optional)",
+  "actFieldHours": "Volunteer hours (optional)",
+  "actChange": "Change",
+  "actKvActivity": "Activity",
+  "actKvWhen": "When",
+  "actKvCost": "Allocated cost",
+  "actCostPlanning": "{amount} (planning)",
+  "@actCostPlanning": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "actKvPartners": "Partners",
+  "actKvHours": "Volunteer hours",
+  "actGoesTo": "This goes to {spc}. They choose the UN SDGs and approve it. Until then it shows as \"Waiting for SPC\" in your work plan.",
+  "@actGoesTo": {
+    "placeholders": {
+      "spc": {
+        "type": "String"
+      }
+    }
+  },
+  "actYourSpc": "your SPC",
+  "actSentTitle": "Sent to Your SPC",
+  "actSentBody": "{activity} is waiting for {spc}. They will choose the UN SDGs and approve it. You get a notification when it is approved.",
+  "@actSentBody": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "spc": {
+        "type": "String"
+      }
+    }
+  },
+  "actBackToPlan": "Back to work plan",
+  "actNoAccessTitle": "You can't open this activity",
+  "actNoAccessBody": "It belongs to a society outside your assigned access. Ask your DM or HQ if you need it.",
+  "actLoadFailed": "Couldn't load the activity",
+  "actNothingChanged": "{message} Nothing has been changed.",
+  "@actNothingChanged": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "actLoading": "Loading the activity",
+  "actSentBy": "sent by {name}",
+  "@actSentBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actSentBackBy": "Sent Back by {name}",
+  "@actSentBackBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actTheSpc": "the SPC",
+  "actChangeAndResend": "Change the activity and send it again.",
+  "actSdgsChosen": "UN SDGs Chosen by the SPC",
+  "actChangeSendAgain": "Change and send again",
+  "actQueueTitle": "Activities to Approve",
+  "actQueueSubtitle": "{count, plural, =1{{waiting} waiting · your {count} society} other{{waiting} waiting · your {count} societies}}",
+  "@actQueueSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "String"
+      }
+    }
+  },
+  "actOnlySpcTitle": "Only SPCs Approve Activities",
+  "actOnlySpcBody": "Activities are approved by the SPC assigned to each society.",
+  "actQueueLoadFailed": "Couldn't load activities",
+  "actQueueLoading": "Loading activities to approve",
+  "actQueueScope": "SPC · you approve activities for your {count} assigned societies",
+  "@actQueueScope": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actWaitingForYou": "Waiting for You",
+  "actNothingWaiting": "Nothing is waiting. New activities appear here when a Society Officer sends one.",
+  "actSentWhen": "sent {when}",
+  "@actSentWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "actApprovedRecently": "Approved Recently",
+  "actNoneApproved": "No activities approved in the last 30 days.",
+  "actApprovedOn": "approved {date}",
+  "@actApprovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "actRuleCaption": "Society Officers create activities. You choose the UN SDGs and approve them. Only approved activities count in the dashboards.",
+  "actWaiting": "Waiting",
+  "actNew": "New",
+  "actDays": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@actDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actChooseOne": "Choose at least one UN SDG to approve.",
+  "actSentBackTo": "Sent back to {name}.",
+  "@actSentBackTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actTheOfficer": "the Society Officer",
+  "actReviewTitle": "Review Activity",
+  "actOnlyThisSpc": "Only the society's SPC approves its activities.",
+  "actNoLongerWaiting": "This activity is no longer waiting for approval.",
+  "actSdgs": "UN SDGs",
+  "actTapGoals": "Tap every goal that applies ({count} chosen)",
+  "@actTapGoals": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actSendBack": "Send back",
+  "actSaving": "Saving…",
+  "actApprove": "Approve",
+  "actSendBackTitle": "Send Back to {name}?",
+  "@actSendBackTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actSendBackBody": "The activity goes back to the Society Officer to change. It stays out of the dashboards until you approve it.",
+  "actWhatChange": "What should change? (optional)",
+  "actApprovedTitle": "Activity approved",
+  "actApprovedBody": "{activity} · {society}. It now counts in the activity figures for your societies, the district and HQ.",
+  "@actApprovedBody": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "society": {
+        "type": "String"
+      }
+    }
+  },
+  "actApprovedBodyNotified": "{activity} · {society}. {officer} is notified. It now counts in the activity figures for your societies, the district and HQ.",
+  "@actApprovedBodyNotified": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "society": {
+        "type": "String"
+      },
+      "officer": {
+        "type": "String"
+      }
+    }
+  },
+  "actNextActivity": "Next activity ({count} left)",
+  "@actNextActivity": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "actDone": "Done",
   "roleMembershipTileSubtitle": "Members by category in your societies · counts only",
   "roleMembershipScopeDm": "All societies in {district} · counts only",
   "@roleMembershipScopeDm": {
@@ -3608,56 +4079,460 @@
       }
     }
   },
-  "approvalReview": "Review Activity",
-  "approvalSocial": "Social",
-  "approvalEconomic": "Economic",
-  "approvalGovernance": "Governance",
-  "approvalCommunityEducation": "Community education",
-  "approvalChildWellbeing": "Child wellbeing",
-  "approvalCulture": "Culture",
-  "approvalEconomy": "Economy",
-  "approvalHealthAndNutrition": "Health and nutrition",
-  "approvalHousingAndInfrastructure": "Housing and infrastructure",
-  "approvalSpiritualDevelopment": "Spiritual development",
-  "approvalAgriculture": "Agriculture",
-  "approvalEnvironment": "Environment",
-  "approvalDimensions": "Sarvodaya dimensions",
-  "approvalCategories": "Sarvodaya categories",
-  "approvalSdgs": "UN SDGs",
-  "approvalConfirm": "Check and approve",
-  "approvalChooseDimension": "Choose at least one Sarvodaya dimension.",
-  "approvalChooseCategory": "Choose at least one Sarvodaya category.",
-  "approvalChooseSdg": "Choose at least one UN SDG to approve.",
-  "approvalOnlySpc": "Only the society’s SPC can approve its activities.",
-  "approvalNoLongerWaiting": "This activity is no longer waiting for approval.",
-  "approvalSendBack": "Send back",
-  "approvalBack": "Back",
-  "approvalSaving": "Approving…",
-  "approvalApprove": "Approve",
-  "approvalContinue": "Continue",
-  "approvalApproved": "Activity approved",
-  "approvalNextActivity": "Next activity",
-  "approvalDone": "Done",
-  "approvalClassificationMissing": "Sarvodaya classification was not recorded.",
-  "approvalStep": "Step {step} of 4",
-  "@approvalStep": {
+  "rdYearlySummary": "Yearly Summary",
+  "rdEnterTotal": "Enter the total, for example {example}.",
+  "@rdEnterTotal": {
     "placeholders": {
-      "step": {
-        "type": "int"
+      "example": {
+        "type": "String"
       }
     }
   },
-  "approvalApproveActivity": "Approve activity",
-  "approvalSelected": "Selected",
-  "approvalTapToSelect": "Tap to select",
-  "approvalSelectDimensions": "Select all dimensions that apply.",
-  "approvalSelectCategories": "Select all categories that apply.",
-  "approvalSelectionCount": "Selected: {count}",
-  "@approvalSelectionCount": {
+  "rdNumbersOnly": "Use numbers only, for example {example}.",
+  "@rdNumbersOnly": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "rdSaved": "Saved. The old and new values are in the society history.",
+  "rdKeptFigures": "{error} Your figures are still here.",
+  "@rdKeptFigures": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeave": "Leave Without Saving?",
+  "rdLeaveFigures": "You changed the yearly figures. If you leave now, these changes are lost.",
+  "rdKeepEditing": "Keep editing",
+  "rdDiscard": "Discard changes",
+  "rdWas": "Was {amount}",
+  "@rdWas": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLastChanged": "Last changed by {actor} · {date}",
+  "@rdLastChanged": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rdSummaryError": "Couldn't load the yearly summary",
+  "rdRetry": "Try again",
+  "rdLoadingSummary": "Loading the yearly summary",
+  "rdFinancialYear": "Financial year",
+  "rdProfitField": "Total profit for the year (LKR)",
+  "rdExpensesField": "Total expenses for the year (LKR)",
+  "rdAuditThisYear": "Audit report for this year",
+  "rdNotUploadedYet": "Not uploaded yet",
+  "rdMissing": "Missing",
+  "rdAnnualOnly": "Only two yearly totals are kept, with the audit report. The app records no transactions, loans, savings, payments, sales or accounts.",
+  "rdSavingHistory": "Saving adds the old and new values to the society history, with your name and the time.",
+  "rdNotSaved": "Not Saved",
+  "rdCancel": "Cancel",
+  "rdSaving": "Saving…",
+  "rdSave": "Save",
+  "rdAnnualCardTitle": "Annual Financial Summary · {year}",
+  "@rdAnnualCardTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNotAddedYet": "Not added yet",
+  "rdNotAddedBadge": "Not added",
+  "rdEditFigures": "Edit the yearly figures",
+  "rdAuditCard": "Audit Report {year}",
+  "@rdAuditCard": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "rdPhoto": "Photo",
+  "rdAddFigures": "Add figures",
+  "rdUploadAudit": "Upload audit report",
+  "rdLastUpdated": "Updated by {actor} · {date} · two yearly totals only",
+  "@rdLastUpdated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLoadingDocs": "Loading documents",
+  "rdDocumentsError": "Couldn't load documents",
+  "rdAnnualDocs": "Annual Documents · {year}",
+  "@rdAnnualDocs": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "rdUploadedCount": "{count} of {total} uploaded",
+  "@rdUploadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNoOthers": "No other documents yet.",
+  "rdPrivateDocs": "Uploads are stored privately for the society record. Nothing here needs District approval.",
+  "rdOnlyDmHq": "Only the DM and HQ can open this file",
+  "rdInvalidFile": "Choose a PDF or a photo (JPG or PNG).",
+  "rdEmptyFile": "This file is empty. Choose another file.",
+  "rdLargeFile": "This file is {size}. Choose a file up to 10 MB.",
+  "@rdLargeFile": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "rdUploadSuccess": "{document} uploaded. HQ can open it from the society record.",
+  "@rdUploadSuccess": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "rdOffline": "You are offline. The file was not uploaded. Try again when you are connected.",
+  "rdSelectedFile": "{error} The file you chose is still selected.",
+  "@rdSelectedFile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "rdUploadDocument": "Upload document",
+  "rdDocumentsCaption": "{society} · Documents",
+  "@rdDocumentsCaption": {
+    "placeholders": {
+      "society": {
+        "type": "String"
+      }
+    }
+  },
+  "rdDocumentType": "Document type",
+  "rdTitleHint": "For example Registration certificate",
+  "rdEnterName": "Give the document a name.",
+  "rdChooseFile": "Choose a PDF or photo",
+  "rdChangeFile": "Change the file",
+  "rdChoose": "Choose",
+  "rdChange": "Change",
+  "rdFileRequired": "Choose the file to upload.",
+  "rdUploadHint": "PDF or photo, up to 10 MB. You need a connection to upload.",
+  "rdUploader": "Uploaded by",
+  "rdUploadDate": "Upload date",
+  "rdHqAccess": "HQ can open and download this report from the society record.",
+  "rdAuditSubtitle": "Audit report and Registrar documents",
+  "rdAuditShortDue": "Due 30 Sep",
+  "rdAuditShortPast": "After 30 Sep",
+  "rdAuditAllFour": "{count} societies have all four · {percent}%",
+  "@rdAuditAllFour": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rdProfitTitle": "Profit & Expenses",
+  "rdProfitSubtitle": "The only two yearly figures societies enter",
+  "rdSampleYear": "Demonstration data · {year}",
+  "@rdSampleYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "rdProfitScope": "{year} · from {count} active societies",
+  "@rdProfitScope": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdFiguresCoverage": "{count} of {total} societies submitted both figures — {percent}% · {missing} not submitted",
+  "@rdFiguresCoverage": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTwoTotals": "Two Yearly Totals Only",
+  "rdTwoTotalsDetail": "Each society enters only its total profit and total expenses, with its audit report. No other financial details are kept.",
+  "rdFiguresMissing": "Not Added Yet · {count}",
+  "@rdFiguresMissing": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdProfit": "Total Profit for the Year",
+  "rdExpenses": "Total Expenses for the Year",
+  "rdUploadedBy": "Uploaded {date} by {actor}",
+  "@rdUploadedBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "rdAll": "All Documents",
+  "rdSubmitted": "Not submitted",
+  "rdDocument": "Document",
+  "rdFile": "File",
+  "rdName": "Name",
+  "rdUploading": "Uploading…",
+  "rdUpload": "Upload",
+  "rdRegistration": "Registration",
+  "rdEvidence": "Activity Evidence",
+  "rdFinance": "Finance Document",
+  "rdOther": "Other Document",
+  "rdNotUploaded": "Not Uploaded",
+  "icSavedTitle": "Showing a saved copy",
+  "icSavedListMessage": "You're offline or the server did not answer. These incidents were saved {date} and may be out of date.",
+  "@icSavedListMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "icSavedIncidentMessage": "You're offline or the server did not answer. This incident was saved {date} and may be out of date. Closing it needs a connection.",
+  "@icSavedIncidentMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "icNoSavedTitle": "No incidents saved on this phone",
+  "icNoSavedMessage": "You're offline or the server did not answer. Incidents load here once you're connected, and then stay readable offline.",
+  "icNoSavedIncidentTitle": "This incident isn't saved on this phone",
+  "icNoSavedIncidentMessage": "You're offline or the server did not answer. Connect to open it. Incidents you have opened stay readable offline.",
+  "draftSavedTitle": "Saved on this phone",
+  "draftSavedMessage": "Last saved {time}. Your changes stay here until you save them to the record or discard them.",
+  "@draftSavedMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "draftReload": "Reload record",
+  "draftDiscard": "Discard draft",
+  "draftKeep": "Keep draft",
+  "draftDiscardTitle": "Discard this draft?",
+  "draftDiscardBody": "Your unsaved changes to this society will be deleted from this phone.",
+  "draftKeepLeave": "Keep draft and leave",
+  "draftChangedTitle": "Someone else changed this society",
+  "draftConflictMessage": "Your changes are kept. {count, plural, =1{1 field you edited was also changed. Check the marked field, then save again.} other{{count} fields you edited were also changed. Check the marked fields, then save again.}}",
+  "@draftConflictMessage": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  }
+  },
+  "draftNewerMessage": "Your changes are kept. Newer values were filled in for the fields you had not changed.",
+  "draftConflictField": "Also changed by someone else. Now: {value}",
+  "@draftConflictField": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "draftConnectionTitle": "Connection required",
+  "draftConnectionMessage": "Your changes are saved on this phone, not yet in the record. Try again when you're online.",
+  "draftNoAccessTitle": "You can no longer edit this society",
+  "draftNoAccessMessage": "Nothing was sent. Your draft is kept on this phone until you discard it. Ask your DM or HQ if this is wrong.",
+  "draftDiscardFailed": "The draft could not be deleted from this phone. Your changes are still here. Try again.",
+  "draftKeepFailed": "Your latest changes could not be saved on this phone. Stay here and try again, or discard them.",
+  "draftLocationConflict": "Pin also moved by someone else. Now: {value}",
+  "@draftLocationConflict": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "actFieldActivity": "Activity name",
+  "actPickHint": "Search the activity list",
+  "actPickTitle": "Choose the Activity",
+  "actPickSearch": "Name, reference or programme area",
+  "actPickNoMatch": "No activity in the list matches “{query}”. Choose Other to describe it.",
+  "@actPickNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "actPickOther": "Other: not in the list",
+  "actPickOtherNote": "The SPC classifies an activity that isn’t in the list when they approve it.",
+  "actChooseActivity": "Choose an activity from the list, or choose Other.",
+  "actFieldOtherTitle": "Activity title",
+  "actOtherTitleShort": "Enter the activity title (at least 3 characters).",
+  "actFieldDescriptionOptional": "Description (optional)",
+  "actAppliedTitle": "Applied automatically",
+  "actAppliedNote": "From the activity list. The SPC can add sectors and UN SDGs.",
+  "actProgrammeArea": "Programme area {number} · {name}",
+  "@actProgrammeArea": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actKvReference": "Activity reference",
+  "actNotListed": "Other: not in the activity list",
+  "actGoesToReview": "This goes to {spc}. They review its classification and approve it. Until then it shows as \"Waiting for SPC\" in your work plan.",
+  "@actGoesToReview": {
+    "placeholders": {
+      "spc": {
+        "type": "String"
+      }
+    }
+  },
+  "actSpcReviewsNote": "Your SPC reviews the classification when they approve the activity.",
+  "actReviewClassification": "Dimension, sectors and UN SDGs",
+  "actReviewAppliedHint": "Applied automatically from activity {ref}. These stay as they are. You can add sectors and UN SDGs before approving.",
+  "@actReviewAppliedHint": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "actReviewOtherHint": "This activity isn’t in the activity list, so nothing was applied. Choose its dimension, sectors and UN SDGs.",
+  "actFixed": "Fixed",
+  "actAddedByYou": "Added by you",
+  "actReviewSectors": "Sarvodaya sectors",
+  "actChooseDimension": "Choose one dimension.",
+  "actChooseSector": "Choose at least one sector.",
+  "setupTitle": "Set Up Your Society",
+  "setupStepOf": "STEP {step} OF {total}",
+  "@setupStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setupResumed": "Picking up where you left off. The steps you finished are kept.",
+  "setupLoadFailedTitle": "Couldn’t Load Your Society",
+  "setupLoadFailed": "Check your connection and try again.",
+  "setupSignOut": "Sign Out",
+  "setupConfirmTitle": "Is This Your Society?",
+  "setupConfirmBody": "You are assigned to this society. Check the full name before you go on.",
+  "setupDistrict": "{district} District",
+  "@setupDistrict": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "setupConfirmYes": "Yes, This Is My Society",
+  "setupConfirmNo": "This Isn’t My Society",
+  "setupWrongSocietyTitle": "Ask for Your Assignment to Be Checked",
+  "setupWrongSocietyBody": "Your District Manager or HQ can check which society you are assigned to. Sign out for now, and sign in again once it is fixed.",
+  "setupCodeTitle": "Enter the Society’s S Number",
+  "setupCodeBody": "Type the registration (S) number of {society}, as it appears on the society’s documents.",
+  "@setupCodeBody": {
+    "placeholders": {
+      "society": {
+        "type": "String"
+      }
+    }
+  },
+  "setupCodeLabel": "S number",
+  "setupCodeCheck": "Check S Number",
+  "setupChecking": "Checking…",
+  "setupCodeEmpty": "Enter the S number.",
+  "setupCodeMismatchHelp": "If you are sure the number is right, ask your District Manager or HQ to check your assignment.",
+  "setupOffline": "You’re offline. Connect to the internet and try again. Your finished steps are kept.",
+  "setupServerError": "Something went wrong on the server. Try again.",
+  "setupLocationTitle": "Record Where Your Society Is",
+  "setupLocationWhy": "Your phone can record the society’s location once, now, so Sarvodaya can show the society on the map and send help in a disaster. It is not tracked afterwards.",
+  "setupLocationWhere": "Stand at the society’s office or usual meeting place before you allow location.",
+  "setupLocationAllow": "Allow Location",
+  "setupLocationSkip": "Continue Without Location",
+  "setupCapturing": "Finding your location…",
+  "setupCapturedTitle": "Location Found",
+  "setupAccuracy": "Accurate to about {meters} m",
+  "@setupAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "setupLowAccuracy": "This reading is not very accurate. Move to an open place and find it again for a better one.",
+  "setupUseLocation": "Use This Location",
+  "setupCaptureAgain": "Find It Again",
+  "setupFinishing": "Finishing…",
+  "setupDeniedTitle": "Location Is Off for Sarvodaya Connect",
+  "setupDeniedBody": "Allow location to record where the society is, or continue without it. Your District Manager can add it later.",
+  "setupDeniedForeverBody": "Allow location for Sarvodaya Connect in your phone’s settings, then come back and try again. Or continue without it.",
+  "setupOpenSettings": "Open Settings",
+  "setupSettingsHelp": "Open your phone’s settings, allow location for Sarvodaya Connect, then try again.",
+  "setupServiceOffTitle": "Location Is Turned Off on This Phone",
+  "setupServiceOffBody": "Turn on location in your phone’s settings and try again, or continue without it.",
+  "setupFailedTitle": "Couldn’t Find Your Location",
+  "setupFailedBody": "Move to an open place, away from tall buildings, and try again. Or continue without it.",
+  "setupLocationRejected": "This location couldn’t be saved because it isn’t accurate enough. Find it again in an open place, or continue without it."
 }

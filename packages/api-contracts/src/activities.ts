@@ -71,8 +71,42 @@ export interface ActivityClassification {
   categories: ActivityCategory[];
 }
 
-export interface ActivityApprovalInput extends ActivityClassification {
+/**
+ * SP07 / M51. Issue #275: for a catalogue activity the dimension and the
+ * applied sectors and SDGs are fixed; `categories` and `sdgs` only add to
+ * them, and `dimensions`, if sent, must be the applied dimension. For Other,
+ * the SPC chooses one dimension and at least one category and SDG. Older
+ * activities keep the earlier rule (at least one SDG).
+ */
+export interface ActivityApprovalInput {
+  /** Version from the activity detail. Required for catalogue and Other activities. */
+  reviewedVersion?: IsoDateTime;
+  dimensions?: ActivityDimension[];
+  categories?: ActivityCategory[];
+  sdgs?: number[];
+}
+
+/**
+ * Issue #275: what the catalogue applied when the activity was sent. Fixed:
+ * the SPC can add to it but not remove or change it.
+ */
+export interface AppliedClassification {
+  dimension: ActivityDimension;
+  categories: ActivityCategory[];
   sdgs: number[];
+}
+
+/**
+ * Issue #275: where an activity came from. `catalogueRef` is a catalogue
+ * reference such as "10.1", or "OTHER". Absent on activities recorded before
+ * the catalogue, which keep their original classification.
+ */
+export interface ActivityCatalogueFields {
+  catalogueRef?: string;
+  /** Programme area number (1–14) of a catalogue activity. */
+  programmeArea?: number;
+  /** Null for Other and for activities recorded before the catalogue. */
+  applied?: AppliedClassification | null;
 }
 
 export interface ActivityParticipants {
@@ -83,14 +117,24 @@ export interface ActivityParticipants {
   womenHeadedHouseholds?: number;
 }
 
-/** M09a–M09d: what the Society Officer sends to the SPC. */
+/**
+ * M09a–M09d: what the Society Officer sends to the SPC.
+ *
+ * Issue #275: send `catalogueRef`. A catalogue reference supplies the name
+ * and classification, and the description is optional. "OTHER" needs `name`
+ * and a description of at least 10 characters. Clients released before the
+ * catalogue send `name`, `description`, `sector` and `dimension` instead.
+ */
 export interface ActivityInput extends ActivityParticipants {
   year: number;
   month: number;
-  name: string;
-  description: string;
-  sector: string;
-  dimension: ActivityDimension;
+  /** Issue #277: made once per submit; the same id again returns the activity already saved. */
+  clientMutationId?: string;
+  catalogueRef?: string;
+  name?: string;
+  description?: string;
+  sector?: string;
+  dimension?: ActivityDimension;
   datesLabel?: string;
   allocatedCost: number;
   partners?: string;
@@ -117,7 +161,7 @@ export interface ActivitySummary {
 }
 
 /** SP06 / M50: one row of the SPC's queue or recently approved list. */
-export interface ActivityQueueItem {
+export interface ActivityQueueItem extends ActivityCatalogueFields {
   id: string;
   name: string;
   status: ActivityStatus;

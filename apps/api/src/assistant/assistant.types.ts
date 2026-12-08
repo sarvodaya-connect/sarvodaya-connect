@@ -8,6 +8,9 @@ export const ASSISTANT_ANSWER_KINDS = [
 ] as const;
 export type AssistantAnswerKind = (typeof ASSISTANT_ANSWER_KINDS)[number];
 
+export const ASSISTANT_REPLY_LANGUAGES = ['en', 'si'] as const;
+export type AssistantReplyLanguage = (typeof ASSISTANT_REPLY_LANGUAGES)[number];
+
 export interface AssistantTurn {
   role: 'user' | 'assistant';
   text: string;

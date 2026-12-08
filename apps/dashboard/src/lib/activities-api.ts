@@ -15,6 +15,7 @@ import { isDemoMode, platformApi } from "./platform-api";
 const asSpc = (): RequestInit => (isDemoMode() ? { headers: { "X-Demo-User": "demo-programme-coordinator" } } : {});
 
 export type ActivityDetail = WorkPlanActivity & {
+  version?: string;
   society: { id: string; name: string; societyCode: string };
   permissions: { canEdit: boolean; canReview: boolean };
 };

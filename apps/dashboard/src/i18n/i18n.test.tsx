@@ -13,6 +13,7 @@ import type { DemoViewer } from "@/lib/access";
 import { navigationFor } from "@/lib/navigation";
 
 import { availableLocales, DEFAULT_LOCALE, LOCALES, type Locale, REVIEWED_LOCALES, resolveLocale } from "./config";
+import { AWAITING_TRANSLATION } from "./messages/awaiting-translation";
 import { en, type MessageKey } from "./messages/en";
 import { si } from "./messages/si";
 import { ta } from "./messages/ta";
@@ -24,7 +25,7 @@ const keys = Object.keys(en) as MessageKey[];
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
 /** Same in every language on purpose: brand names, acronyms and pure placeholders. */
-const SAME_IN_EVERY_LANGUAGE = new Set<MessageKey>(["da.theDdm", "home.greeting", "s.filterSpc", "s.spcOf", "prog.sdgNumber", "eco.period.range", "eco.period.season", "eco.history.by"]);
+const SAME_IN_EVERY_LANGUAGE = new Set<MessageKey>(["da.theDdm", "home.greeting", "s.filterSpc", "s.spcOf", "prog.sdgNumber", "act.monthYear", "act.sentOn", "act.sdgTile", "act.s.tile", "eco.period.range", "eco.period.season", "eco.history.by"]);
 
 describe.each(["si", "ta"] as const)("the %s catalog", (locale) => {
   const catalog = CATALOGS[locale];
@@ -38,8 +39,13 @@ describe.each(["si", "ta"] as const)("the %s catalog", (locale) => {
   });
 
   it("does not leave a message in English", () => {
-    const untranslated = keys.filter((key) => catalog[key] === en[key] && !SAME_IN_EVERY_LANGUAGE.has(key));
+    const awaiting = new Set<MessageKey>(AWAITING_TRANSLATION);
+    const untranslated = keys.filter((key) => catalog[key] === en[key] && !SAME_IN_EVERY_LANGUAGE.has(key) && !awaiting.has(key));
     expect(untranslated).toEqual([]);
+  });
+
+  it("translates nothing still listed as awaiting translation (#108), so the list stays honest", () => {
+    expect(AWAITING_TRANSLATION.filter((key) => catalog[key] !== en[key])).toEqual([]);
   });
 
   it.each(["Sarvodaya Connect", "HQ", "SPC", "DDM"])("keeps %s where the English has it, except where a reviewed term replaces it", (brand) => {

@@ -110,4 +110,27 @@ export interface AuthenticatedUser {
   /** Time-limited whole-district read access granted to a DDM by a DM. */
   delegatedDistrictAccess?: { districtId: string; startsAt?: IsoDateTime; expiresAt: IsoDateTime }[];
   lastLoginAt?: IsoDateTime;
+  /**
+   * Issue #271: Society Officers only. Null until they finish first-sign-in
+   * society setup; the phone then shows that setup before Home. Missing from
+   * APIs before #271, and for every other role: treat missing as finished.
+   */
+  societySetupCompletedAt?: IsoDateTime | null;
+}
+
+/** Issue #271: the S number the officer typed, checked against their society. */
+export interface SocietySetupVerifyInput {
+  societyCode: string;
+}
+
+/**
+ * Issue #271: finishing first-sign-in setup. `location` is left out when the
+ * officer continued without one (permission denied or capture failed).
+ */
+export interface SocietySetupCompleteInput extends SocietySetupVerifyInput {
+  location?: { latitude: number; longitude: number; accuracyMeters: number };
+}
+
+export interface SocietySetupResult {
+  societySetupCompletedAt: IsoDateTime;
 }

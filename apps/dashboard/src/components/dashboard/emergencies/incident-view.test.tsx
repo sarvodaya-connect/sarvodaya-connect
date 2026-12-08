@@ -1,11 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { EmergencyIncidentSummary, EmergencyResponseAction, EmergencySocietyRow, EmergencyTotals } from "@sarvodaya-connect/api-contracts";
+import type { EmergencyHelpOffer, EmergencyIncidentSummary, EmergencyResponseAction, EmergencySocietyRow, EmergencyTotals } from "@sarvodaya-connect/api-contracts";
 
 import { dueLine, needsLine, openedByLine, safeLinkPath } from "@/lib/emergency-format";
 
-import { ActionsBoard, ActionsSummary, AssessmentsTable, IncidentHeader, IncidentTiles } from "./incident-view";
+import { ActionsBoard, ActionsSummary, AssessmentsTable, HelpOffersList, IncidentHeader, IncidentTiles } from "./incident-view";
 
 vi.mock("next/link", () => ({
   default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => (
@@ -178,5 +178,34 @@ describe("incident wording", () => {
     expect(safeLinkPath("//evil.example")).toBeNull();
     expect(safeLinkPath("https://evil.example")).toBeNull();
     expect(safeLinkPath(undefined)).toBeNull();
+  });
+});
+
+describe("issue #276: help offered by societies", () => {
+  const offer: EmergencyHelpOffer = {
+    id: "o1",
+    society: { id: "s9", name: "Fictional Helper Society", code: "S-9", districtName: "Fictional" },
+    need: "DRINKING_WATER",
+    quantity: 80,
+    unit: "litres",
+    note: "Fictional: two tanks by tractor.",
+    requestId: "a1",
+    requestTitle: "Drinking water for 40 families",
+    offeredBy: { name: "Fictional Officer", role: "SOCIETY_OFFICER" },
+    offeredAt: "2026-12-01T04:30:00.000Z",
+  };
+
+  it("lists offers apart from assigned helpers, marked as the society's own", () => {
+    render(<HelpOffersList offers={[offer, { ...offer, id: "o2", requestId: null, requestTitle: null, need: "VOLUNTEERS", quantity: null, unit: "", note: "" }]} />);
+    const section = screen.getByRole("region", { name: /Offered by Societies/ });
+    expect(within(section).getAllByText("Offered by Society")).toHaveLength(2);
+    expect(within(section).getByText(/Answers: Drinking water for 40 families · 80 litres · Fictional Officer/)).toBeInTheDocument();
+    expect(within(section).getByText(/^Volunteers · Fictional Officer/)).toBeInTheDocument();
+    expect(within(section).getByText("Fictional: two tanks by tractor.")).toBeInTheDocument();
+  });
+
+  it("says when nobody has offered yet", () => {
+    render(<HelpOffersList offers={[]} />);
+    expect(screen.getByText("No society has offered help on its own yet.")).toBeInTheDocument();
   });
 });
