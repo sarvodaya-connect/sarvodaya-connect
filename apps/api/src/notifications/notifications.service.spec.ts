@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findDemoPrincipal } from '../auth/demo-principals.js';
 import { DemoUserDirectory } from '../auth/user-directory.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationAccessService } from './notification-access.service.js';
 import type { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsService } from './notifications.service.js';
 
@@ -17,6 +19,10 @@ describe('NotificationsService', () => {
     exists: vi.fn(),
     markAllRead: vi.fn(),
   };
+  const prisma = {
+    emergencyIncident: { findMany: vi.fn() },
+    society: { findMany: vi.fn() },
+  };
   let service: NotificationsService;
 
   beforeEach(() => {
@@ -24,6 +30,7 @@ describe('NotificationsService', () => {
     service = new NotificationsService(
       repository as unknown as NotificationsRepository,
       new DemoUserDirectory(),
+      new NotificationAccessService(prisma as unknown as PrismaService),
     );
   });
 
@@ -89,6 +96,63 @@ describe('NotificationsService', () => {
       },
     ]);
     expect(result.meta.unreadCount).toBe(1);
+  });
+
+  it('hides incident details after district access expires and keeps the unread item', async () => {
+    const incidentId = '00000000-0000-4000-8000-0000000000b1';
+    const principal = {
+      id: 'deputy',
+      displayName: 'Deputy',
+      roles: ['DEPUTY_DISTRICT_MANAGER' as const],
+      districtIds: [],
+      societyIds: [],
+      delegatedDistrictAccess: [
+        { districtId: NORTH, expiresAt: '2000-01-01T00:00:00.000Z' },
+      ],
+    };
+    prisma.emergencyIncident.findMany.mockResolvedValue([
+      { id: incidentId, areaDistrictIds: [NORTH] },
+    ]);
+    repository.listForRecipient.mockResolvedValue({
+      records: [
+        {
+          id: NOTIFICATION_ID,
+          category: 'EMERGENCY',
+          topic: 'INCIDENT',
+          title: 'Private incident',
+          body: 'Private message',
+          linkPath: `/emergencies/${incidentId}?tab=actions`,
+          societyId: null,
+          documentId: null,
+          readAt: null,
+          createdAt: new Date('2026-10-18T10:00:00.000Z'),
+        },
+      ],
+      totalItems: 1,
+      unreadCount: 1,
+    });
+    const query = { page: 1, pageSize: 20, unreadOnly: false };
+    const hidden = await service.list(principal, query);
+
+    expect(hidden.data).toEqual([
+      {
+        id: NOTIFICATION_ID,
+        category: 'EMERGENCY',
+        topic: 'INCIDENT',
+        title: 'This item is no longer available',
+        read: false,
+        createdAt: '2026-10-18T10:00:00.000Z',
+      },
+    ]);
+    expect(hidden.meta.unreadCount).toBe(1);
+
+    principal.delegatedDistrictAccess[0].expiresAt = '2999-01-01T00:00:00.000Z';
+    const visible = await service.list(principal, query);
+    expect(visible.data[0]).toMatchObject({
+      title: 'Private incident',
+      body: 'Private message',
+      linkPath: `/emergencies/${incidentId}?tab=actions`,
+    });
   });
 
   it("does not let users change someone else's notification", async () => {

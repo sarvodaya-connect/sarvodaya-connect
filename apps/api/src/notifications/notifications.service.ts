@@ -6,22 +6,26 @@ import {
   ALERT_FILTERS,
   type NotificationQueryDto,
 } from './dto/notification-query.dto.js';
+import { NotificationAccessService } from './notification-access.service.js';
 import {
   type NewNotification,
   type NotificationRecord,
   NotificationsRepository,
 } from './notifications.repository.js';
 
-export function toNotificationResponse(record: NotificationRecord) {
+export function toNotificationResponse(
+  record: NotificationRecord,
+  hidden = false,
+) {
   return {
     id: record.id,
     category: record.category,
     ...(record.topic ? { topic: record.topic } : {}),
-    title: record.title,
-    ...(record.body ? { body: record.body } : {}),
-    ...(record.linkPath ? { linkPath: record.linkPath } : {}),
-    ...(record.societyId ? { societyId: record.societyId } : {}),
-    ...(record.documentId ? { documentId: record.documentId } : {}),
+    title: hidden ? 'This item is no longer available' : record.title,
+    ...(!hidden && record.body ? { body: record.body } : {}),
+    ...(!hidden && record.linkPath ? { linkPath: record.linkPath } : {}),
+    ...(!hidden && record.societyId ? { societyId: record.societyId } : {}),
+    ...(!hidden && record.documentId ? { documentId: record.documentId } : {}),
     read: record.readAt !== null,
     ...(record.readAt ? { readAt: record.readAt.toISOString() } : {}),
     createdAt: record.createdAt.toISOString(),
@@ -33,6 +37,7 @@ export class NotificationsService {
   constructor(
     private readonly repository: NotificationsRepository,
     @Inject(USER_DIRECTORY) private readonly users: UserDirectory,
+    private readonly access: NotificationAccessService,
   ) {}
 
   /** The signed-in user's own notifications, newest first. */
@@ -44,8 +49,11 @@ export class NotificationsService {
         pageSize: query.pageSize,
         ...(query.filter ? { topics: [...ALERT_FILTERS[query.filter]] } : {}),
       });
+    const hidden = await this.access.hiddenIds(principal, records);
     return {
-      data: records.map(toNotificationResponse),
+      data: records.map((record) =>
+        toNotificationResponse(record, hidden.has(record.id)),
+      ),
       meta: {
         page: query.page,
         pageSize: query.pageSize,
