@@ -127,6 +127,12 @@ export interface SocietyStaffMember {
   role: UserRole;
   displayName: string;
   accountStatus: "PENDING" | "ACTIVE" | "INACTIVE";
+  /**
+   * The SPC's contact details, sent only to a Society Officer of this
+   * society (Society Officer Home). Absent for every other viewer and role.
+   */
+  phone?: string;
+  email?: string;
 }
 
 /**

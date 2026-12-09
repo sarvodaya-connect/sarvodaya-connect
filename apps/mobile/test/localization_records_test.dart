@@ -260,14 +260,9 @@ void main() {
           code: code,
           role: UserRole.societyOfficer,
         );
-        expect(find.text(l.officerUpdate), findsOneWidget);
-        expect(find.text(l.officerInfo), findsOneWidget);
+        expect(find.text(l.recMembers), findsOneWidget);
         expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
         _noEnglish(tester, [
-          'Update Your Society',
-          'Society Information',
-          'Exco Members',
-          'Change History',
           'Your access',
           'requested by',
           'Summary and Audit Report',

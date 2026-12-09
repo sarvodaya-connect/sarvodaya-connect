@@ -67,34 +67,49 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('All changes synced · today'), findsOneWidget);
-      expect(find.text('Update Your Society'), findsOneWidget);
-      expect(find.text('25 of 25 · Complete'), findsOneWidget);
-      expect(find.text('Details, yearly profit and expenses'), findsOneWidget);
+      // Who looks after the society, with the SPC's contact for its officer.
+      expect(
+        find.textContaining('S. Karunaratne', findRichText: true),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('+94 70 000 0102', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('R. Fernando', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('P. Dissanayake', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Call S. Karunaratne'), findsOneWidget);
     });
 
-    testWidgets('tiles open the matching Society, Exco and Work plan tabs', (
+    testWidgets('shows the four quick actions in order', (tester) async {
+      await _openHome(tester);
+      final labels = [
+        'Add Activity',
+        'Update Members',
+        'Add Audit Report',
+        'Report Disaster',
+      ];
+      final xs = [
+        for (final label in labels) tester.getTopLeft(find.text(label)).dx,
+      ];
+      expect(xs, [...xs]..sort());
+      expect(find.text('Update Your Society'), findsNothing);
+    });
+
+    testWidgets('tapping the society card opens Society Overview', (
       tester,
     ) async {
       final store = await _openHome(tester);
-
-      for (final (tile, tab) in [
-        ('Exco Members', OfficerTabs.exco),
-        ('Annual Work Plan', OfficerTabs.workPlan),
-        ('Society Information', OfficerTabs.society),
-      ]) {
-        await tester.ensureVisible(find.text(tile));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(tile));
-        expect(store.selectedTab, tab);
-      }
-
-      await tester.ensureVisible(find.text('Change History'));
-      await tester.tap(find.text('Change History'));
+      await tester.tap(find.text('S-104233 · Kurunegala'));
       await tester.pumpAndSettle();
-      final record = tester.widget<SocietyRecordScreen>(
-        find.byType(SocietyRecordScreen),
-      );
-      expect(record.initialTab, RecordTab.history);
+      expect(store.selectedTab, OfficerTabs.overview);
+      expect(store.officerRecordTab, RecordTab.overview);
     });
 
     for (final (label, size, scale) in [

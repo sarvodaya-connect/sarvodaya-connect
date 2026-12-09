@@ -168,7 +168,14 @@ export class SocietiesRepository {
               { role: 'DISTRICT_MANAGER', districtId: society.districtId },
             ],
           },
-          select: { displayName: true, role: true, status: true },
+          select: {
+            displayName: true,
+            role: true,
+            status: true,
+            // Read for the SPC contact line only; see SocietiesService.getById.
+            phone: true,
+            email: true,
+          },
           orderBy: { displayName: 'asc' },
         }),
         this.prisma.platformAuditEvent.findFirst({

@@ -122,6 +122,64 @@ describe('SocietiesService V4 society record (SC-65)', () => {
     expect(result.annualSummary).not.toHaveProperty('expensesChange');
   });
 
+  it('gives the SPC phone and email to the society\'s own officer only', async () => {
+    repository.findRecordContext.mockResolvedValueOnce({
+      summary: null,
+      auditReport: null,
+      staff: [
+        {
+          displayName: 'R. Fernando',
+          role: 'DISTRICT_MANAGER',
+          status: 'ACTIVE',
+          phone: '+94 77 000 0001',
+          email: 'dm@example.org',
+        },
+        {
+          displayName: 'S. Karunaratne',
+          role: 'PROGRAMME_COORDINATOR',
+          status: 'ACTIVE',
+          phone: '+94 77 000 0002',
+          email: 'spc@example.org',
+        },
+      ],
+      lastChange: null,
+    });
+    const result = await service.getById(SUNRISE_ID, officer);
+    expect(result.staff).toEqual([
+      {
+        role: 'DISTRICT_MANAGER',
+        displayName: 'R. Fernando',
+        accountStatus: 'ACTIVE',
+      },
+      {
+        role: 'PROGRAMME_COORDINATOR',
+        displayName: 'S. Karunaratne',
+        accountStatus: 'ACTIVE',
+        phone: '+94 77 000 0002',
+        email: 'spc@example.org',
+      },
+    ]);
+  });
+
+  it('keeps staff contact details from every other viewer', async () => {
+    repository.findRecordContext.mockResolvedValueOnce({
+      summary: null,
+      auditReport: null,
+      staff: [
+        {
+          displayName: 'S. Karunaratne',
+          role: 'PROGRAMME_COORDINATOR',
+          status: 'ACTIVE',
+          phone: '+94 77 000 0002',
+          email: 'spc@example.org',
+        },
+      ],
+      lastChange: null,
+    });
+    const result = await service.getById(SUNRISE_ID, dm);
+    expect(JSON.stringify(result.staff)).not.toMatch(/phone|email|\+94/);
+  });
+
   it('lets only HQ correct the S number or change the grade', async () => {
     await expect(
       service.updateProfile(SUNRISE_ID, { societyCode: 'S-104233' }, officer),

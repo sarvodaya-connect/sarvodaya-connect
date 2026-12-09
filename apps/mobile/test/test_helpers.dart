@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sarvodaya_connect_mobile/src/widgets/officer_nav_bar.dart';
 import 'package:sarvodaya_connect_mobile/src/app.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 
@@ -51,17 +52,21 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// A bottom-bar tab. The V5 bar shows icons only, so tabs are found by their
-/// tooltip, which is also their screen-reader name.
-Finder navTab(String label) => find.descendant(
-  of: find.byType(NavigationBar),
-  matching: find.byTooltip(label),
+/// The bottom bar: the Society Officer's own bar or the V5 bar of the
+/// other roles.
+final bottomBar = find.byWidgetPredicate(
+  (widget) => widget is NavigationBar || widget is OfficerNavBar,
 );
+
+/// A bottom-bar tab, found by its tooltip, which is also its screen-reader
+/// name (the V5 bar shows icons only).
+Finder navTab(String label) =>
+    find.descendant(of: bottomBar, matching: find.byTooltip(label));
 
 /// Opens a screen over the signed-in app. V5 PR 10 removed the V3 Society
 /// Officer tabs (Submit, Requests) that used to lead to some older screens.
 Future<void> openScreen(WidgetTester tester, Widget screen) async {
-  Navigator.of(tester.element(find.byType(NavigationBar)))
+  Navigator.of(tester.element(bottomBar))
       .push(MaterialPageRoute<void>(builder: (_) => screen));
   await tester.pumpAndSettle();
 }

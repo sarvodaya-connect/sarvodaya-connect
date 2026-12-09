@@ -59,7 +59,14 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       staff: const [
         StaffMember(UserRole.districtManager, 'R. Fernando', 'ACTIVE'),
         StaffMember(UserRole.deputyDistrictManager, 'P. Dissanayake', 'ACTIVE'),
-        StaffMember(UserRole.programmeCoordinator, 'S. Karunaratne', 'ACTIVE'),
+        // Fictional contact details for the demonstration.
+        StaffMember(
+          UserRole.programmeCoordinator,
+          'S. Karunaratne',
+          'ACTIVE',
+          phone: '+94 70 000 0102',
+          email: 's.karunaratne@example.org',
+        ),
         StaffMember(UserRole.societyOfficer, 'Nimali Wijesinghe', 'ACTIVE'),
       ],
     );
@@ -479,7 +486,12 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       gradeChangedAt: society.gradeChangedAt,
       gradeChangedBy: society.gradeChangedBy,
       openGradeRequest: pending,
-      staff: society.staff,
+      // As the API: only the society's own officer gets the SPC contact.
+      staff:
+          _hasRole(UserRole.societyOfficer) &&
+              _signedIn.societyIds.contains(society.id)
+          ? society.staff
+          : [for (final member in society.staff) member.withoutContact],
       exco: society.exco,
       annualSummary: summary,
       lastChangeAt: society.history.isEmpty

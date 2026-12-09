@@ -50,6 +50,8 @@ class SocietyRecordScreen extends StatefulWidget {
     required this.societyId,
     this.showBack = true,
     this.initialTab = RecordTab.overview,
+    this.tab,
+    this.onTabChanged,
   });
 
   final String societyId;
@@ -59,6 +61,12 @@ class SocietyRecordScreen extends StatefulWidget {
 
   /// Tab shown first, one of [RecordTab].
   final int initialTab;
+
+  /// Society Officer shell: the tab the bottom bar asks for. When it changes
+  /// the record moves to it; [onTabChanged] reports the officer's own tab
+  /// changes, so the bottom bar can follow.
+  final int? tab;
+  final ValueChanged<int>? onTabChanged;
 
   @override
   State<SocietyRecordScreen> createState() => _SocietyRecordScreenState();
@@ -158,140 +166,149 @@ class _SocietyRecordScreenState extends State<SocietyRecordScreen> {
     final user = DemoScope.of(context).user!;
     return DefaultTabController(
       length: RecordTab.count,
-      initialIndex: widget.initialTab,
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 58,
-          automaticallyImplyLeading: widget.showBack,
-          titleSpacing: widget.showBack ? 0 : 16,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                record?.nameEn ?? l.recTitle,
-                style: RecordStyle.screenTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (record != null)
+      initialIndex: widget.tab ?? widget.initialTab,
+      child: _RecordTabSync(
+        tab: widget.tab,
+        onChanged: widget.onTabChanged,
+        child: Scaffold(
+          appBar: AppBar(
+            toolbarHeight: 58,
+            automaticallyImplyLeading: widget.showBack,
+            titleSpacing: widget.showBack ? 0 : 16,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  '${record.societyCode} · ${record.districtName}',
-                  style: RecordStyle.screenSubtitle,
+                  record?.nameEn ?? l.recTitle,
+                  style: RecordStyle.screenTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (record != null)
+                  Text(
+                    '${record.societyCode} · ${record.districtName}',
+                    style: RecordStyle.screenSubtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+            actions: [
+              if (record != null && record.permissions.canEdit)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: OutlinedButton.icon(
+                    style: compactOutlinedStyle,
+                    onPressed: () => _open(EditSocietyScreen(record: record)),
+                    icon: const Icon(Icons.edit_outlined, size: 14),
+                    label: Text(l.recEdit),
+                  ),
+                )
+              else if (record != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Center(
+                    child: RecordChip(l.recViewOnly, icon: Icons.lock_outline),
+                  ),
+                ),
             ],
-          ),
-          actions: [
-            if (record != null && record.permissions.canEdit)
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: OutlinedButton.icon(
-                  style: compactOutlinedStyle,
-                  onPressed: () => _open(EditSocietyScreen(record: record)),
-                  icon: const Icon(Icons.edit_outlined, size: 14),
-                  label: Text(l.recEdit),
-                ),
-              )
-            else if (record != null)
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Center(
-                  child: RecordChip(l.recViewOnly, icon: Icons.lock_outline),
-                ),
-              ),
-          ],
-          bottom: record == null
-              ? null
-              : PreferredSize(
-                  preferredSize: const Size.fromHeight(40),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: AppColors.line)),
-                    ),
-                    child: TabBar(
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      labelPadding: EdgeInsets.symmetric(horizontal: 10),
-                      labelColor: AppColors.ink,
-                      unselectedLabelColor: AppColors.muted,
-                      labelStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+            bottom: record == null
+                ? null
+                : PreferredSize(
+                    preferredSize: const Size.fromHeight(40),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: AppColors.line),
+                        ),
                       ),
-                      unselectedLabelStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                      child: TabBar(
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        labelPadding: EdgeInsets.symmetric(horizontal: 10),
+                        labelColor: AppColors.ink,
+                        unselectedLabelColor: AppColors.muted,
+                        labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        unselectedLabelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        indicatorColor: AppColors.leaf,
+                        indicatorWeight: 2.5,
+                        dividerHeight: 0,
+                        tabs: [
+                          Tab(height: recordTabHeight, text: l.recTabOverview),
+                          Tab(
+                            height: recordTabHeight,
+                            text: l.recTabMembersExco,
+                          ),
+                          Tab(height: recordTabHeight, text: l.recTabEconomy),
+                          Tab(height: recordTabHeight, text: l.recTabWorkPlan),
+                          Tab(height: recordTabHeight, text: l.recTabDocuments),
+                          Tab(height: recordTabHeight, text: l.recTabHistory),
+                        ],
                       ),
-                      indicatorColor: AppColors.leaf,
-                      indicatorWeight: 2.5,
-                      dividerHeight: 0,
-                      tabs: [
-                        Tab(height: recordTabHeight, text: l.recTabOverview),
-                        Tab(height: recordTabHeight, text: l.recTabMembersExco),
-                        Tab(height: recordTabHeight, text: l.recTabEconomy),
-                        Tab(height: recordTabHeight, text: l.recTabWorkPlan),
-                        Tab(height: recordTabHeight, text: l.recTabDocuments),
-                        Tab(height: recordTabHeight, text: l.recTabHistory),
-                      ],
                     ),
                   ),
+          ),
+          body: _loading && record == null
+              ? LoadingSkeleton(label: l.recLoading)
+              : _error != null && record == null
+              // The API answers 403 or 404 for a society outside the user's
+              // scope; neither is shown as an error, and nothing is named.
+              ? (_error!.status == 403 || _error!.status == 404)
+                    ? NoAccessView(
+                        title: l.recNoAccessSociety,
+                        onBack: () => Navigator.maybePop(context),
+                      )
+                    : StateMessage(
+                        icon: Icons.error_outline,
+                        tone: StateTone.error,
+                        isAlert: true,
+                        title: l.recLoadError,
+                        message: l.recNothingLost(l.recordError(_error!)),
+                        primaryLabel: l.commonTryAgain,
+                        onPrimary: _load,
+                      )
+              : Column(
+                  children: [
+                    ScopeBanner(record: record!, user: user),
+                    Expanded(
+                      child: TabBarView(
+                        children: [
+                          RefreshIndicator(
+                            onRefresh: () =>
+                                Future.wait([_load(), _loadEconomy()]),
+                            child: _OverviewTab(
+                              record: record,
+                              open: _open,
+                              economy: _economy,
+                              economyError: _economyError,
+                              economyLoading: _economyLoading,
+                              reloadEconomy: _loadEconomy,
+                            ),
+                          ),
+                          _ExcoTab(record: record, open: _open),
+                          EconomicProfileTab(
+                            societyId: record.id,
+                            initialProfile: _economy,
+                            sharedError: _economyError,
+                            onLoaded: _economyLoaded,
+                            onAccessEnded: _economyAccessEnded,
+                          ),
+                          _WorkPlanTab(record: record),
+                          _DocumentsTab(record: record, open: _open),
+                          _HistoryTab(societyId: record.id),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
         ),
-        body: _loading && record == null
-            ? LoadingSkeleton(label: l.recLoading)
-            : _error != null && record == null
-            // The API answers 403 or 404 for a society outside the user's
-            // scope; neither is shown as an error, and nothing is named.
-            ? (_error!.status == 403 || _error!.status == 404)
-                  ? NoAccessView(
-                      title: l.recNoAccessSociety,
-                      onBack: () => Navigator.maybePop(context),
-                    )
-                  : StateMessage(
-                      icon: Icons.error_outline,
-                      tone: StateTone.error,
-                      isAlert: true,
-                      title: l.recLoadError,
-                      message: l.recNothingLost(l.recordError(_error!)),
-                      primaryLabel: l.commonTryAgain,
-                      onPrimary: _load,
-                    )
-            : Column(
-                children: [
-                  ScopeBanner(record: record!, user: user),
-                  Expanded(
-                    child: TabBarView(
-                      children: [
-                        RefreshIndicator(
-                          onRefresh: () =>
-                              Future.wait([_load(), _loadEconomy()]),
-                          child: _OverviewTab(
-                            record: record,
-                            open: _open,
-                            economy: _economy,
-                            economyError: _economyError,
-                            economyLoading: _economyLoading,
-                            reloadEconomy: _loadEconomy,
-                          ),
-                        ),
-                        _ExcoTab(record: record, open: _open),
-                        EconomicProfileTab(
-                          societyId: record.id,
-                          initialProfile: _economy,
-                          sharedError: _economyError,
-                          onLoaded: _economyLoaded,
-                          onAccessEnded: _economyAccessEnded,
-                        ),
-                        _WorkPlanTab(record: record),
-                        _DocumentsTab(record: record, open: _open),
-                        _HistoryTab(societyId: record.id),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
       ),
     );
   }
@@ -1694,4 +1711,64 @@ bool canAssignStaffHere(AuthenticatedUser? user, SocietyRecord record) {
   return user.roles.contains(UserRole.districtManager) &&
       record.districtId != null &&
       user.districtIds.contains(record.districtId);
+}
+
+/// Keeps the record's tabs and the Society Officer's bottom bar in step:
+/// moves to [tab] when the bar changes it, and reports the officer's own
+/// tab changes through [onChanged].
+class _RecordTabSync extends StatefulWidget {
+  const _RecordTabSync({
+    required this.tab,
+    required this.onChanged,
+    required this.child,
+  });
+
+  final int? tab;
+  final ValueChanged<int>? onChanged;
+  final Widget child;
+
+  @override
+  State<_RecordTabSync> createState() => _RecordTabSyncState();
+}
+
+class _RecordTabSyncState extends State<_RecordTabSync> {
+  TabController? _controller;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = DefaultTabController.of(context);
+    if (controller == _controller) return;
+    _controller?.removeListener(_changed);
+    _controller = controller..addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_RecordTabSync oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final tab = widget.tab;
+    final controller = _controller;
+    if (tab == null || controller == null || controller.index == tab) return;
+    // Offscreen (another bottom tab is showing) there is nothing to animate.
+    if (TickerMode.valuesOf(context).enabled) {
+      controller.animateTo(tab);
+    } else {
+      controller.index = tab;
+    }
+  }
+
+  void _changed() {
+    final controller = _controller!;
+    if (controller.indexIsChanging || controller.index == widget.tab) return;
+    widget.onChanged?.call(controller.index);
+  }
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sarvodaya_connect_mobile/src/app.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/audit_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/changes_requested_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/notifications_screen.dart';
+import 'package:sarvodaya_connect_mobile/src/screens/society_officer_home_screen.dart';
+import 'package:sarvodaya_connect_mobile/src/society_record/society_record_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/submission_detail_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 
@@ -92,8 +93,10 @@ void main() {
     await _openNotifications(tester);
     await tester.tap(find.text('HQ asked for the 4 Registrar documents'));
     await tester.pumpAndSettle();
-    // V5 PR 10: documents are part of the society record (M13), not a V3 tab.
-    expect(store.selectedTab, HomeShell.societyTab);
+    // Documents are a tab of the officer's society record, which has no
+    // bottom tab of its own (Society Overview).
+    expect(store.selectedTab, OfficerTabs.overview);
+    expect(store.officerRecordTab, RecordTab.documents);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
@@ -105,7 +108,8 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text('Society location verified'));
-    expect(store.selectedTab, HomeShell.societyTab);
+    expect(store.selectedTab, OfficerTabs.overview);
+    expect(store.officerRecordTab, RecordTab.overview);
   });
 
   testWidgets('Mark all read clears every unread state', (tester) async {

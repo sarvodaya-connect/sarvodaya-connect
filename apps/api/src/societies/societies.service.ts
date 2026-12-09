@@ -105,6 +105,14 @@ const STAFF_ORDER = [
   'PROGRAMME_COORDINATOR',
   'SOCIETY_OFFICER',
 ];
+/** The signed-in user is a Society Officer assigned to this society. */
+function isOwnSocietyOfficer(principal: Principal, societyId: string) {
+  return (
+    principal.roles.includes('SOCIETY_OFFICER') &&
+    principal.societyIds.includes(societyId)
+  );
+}
+
 function staffOrder(role: string) {
   const index = STAFF_ORDER.indexOf(role);
   return index === -1 ? STAFF_ORDER.length : index;
@@ -649,6 +657,15 @@ export class SocietiesService {
           role: account.role,
           displayName: account.displayName,
           accountStatus: account.status,
+          // Society Officer Home: the society's own officer may contact its
+          // SPC. Nobody else gets staff phone numbers or emails.
+          ...(account.role === 'PROGRAMME_COORDINATOR' &&
+          isOwnSocietyOfficer(principal, record.id)
+            ? {
+                phone: account.phone,
+                ...(account.email ? { email: account.email } : {}),
+              }
+            : {}),
         })),
       annualSummary: toAnnualSummary(
         record.id,
