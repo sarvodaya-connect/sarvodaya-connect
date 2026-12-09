@@ -272,7 +272,8 @@ describe("D24 log helpers", () => {
         approvedBy: null,
       },
     ]);
-    const row = csv.split("\r\n")[1]!;
+    const [header, row] = csv.split("\r\n");
+    expect(header).toBe('"When","Who","Role","What","Society or scope","Details","Approved by"');
     expect(row).toContain(`"'=HYPERLINK(""x"")"`);
     expect(row).toContain('"Pahala, Kosgama"');
     expect(row).toContain('"Society Edit"');

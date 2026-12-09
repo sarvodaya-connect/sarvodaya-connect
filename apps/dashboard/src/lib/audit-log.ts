@@ -112,7 +112,7 @@ export function roleLabel(role: UserRole | null) {
 export function auditCsv(entries: AuditLogEntry[]) {
   // Every cell is text, so any formula start (including a tab or carriage return) gets a leading '.
   const cell = (value: string) => `"${(FORMULA_START.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
-  const header = ["When", "Who", "Role", "What", "Society or Scope", "Details", "Approved By"];
+  const header = ["When", "Who", "Role", "What", "Society or scope", "Details", "Approved by"];
   const rows = entries.map((entry) =>
     [
       entry.createdAt,
