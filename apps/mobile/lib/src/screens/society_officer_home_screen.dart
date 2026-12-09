@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../motion/app_motion.dart';
 
@@ -14,17 +15,61 @@ import '../theme/app_theme.dart';
 import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
 import '../incidents/incident_screens.dart';
+import '../membership/monthly_membership_screens.dart';
+import '../models/user.dart';
+import '../society_record/activity_screens.dart';
+import '../society_record/document_upload_screen.dart';
 
 /// Number of Exco seats a society fills.
 const _excoSeats = 25;
 
-/// Bottom-bar tabs of the Society Officer shell in API mode (Prototype v4).
+/// The Society Officer's bottom-bar tabs, left to right, with Settings at
+/// the far right. Members, Economic Profile and Work Plan are tabs of the
+/// society record; Society Overview (opened from the Home card) is the same
+/// record with no tab of its own.
 abstract final class OfficerTabs {
-  static const society = 1;
-  // V5 Nav: the red Incident button sits in the middle (PR 8).
-  static const incident = 2;
-  static const exco = 3;
-  static const workPlan = 4;
+  static const home = 0;
+  static const members = 1;
+  static const economy = 2;
+  static const workPlan = 3;
+  static const disaster = 4;
+  static const settings = 5;
+  static const overview = 6;
+
+  /// The record tab behind a bottom-bar tab, or null for one with none.
+  static int? recordTabOf(int tab) => switch (tab) {
+    members => RecordTab.membersExco,
+    economy => RecordTab.economy,
+    workPlan => RecordTab.workPlan,
+    overview => RecordTab.overview,
+    _ => null,
+  };
+
+  /// The bottom-bar tab that shows a record tab; Overview, Documents and
+  /// History have none.
+  static int ofRecordTab(int recordTab) => switch (recordTab) {
+    RecordTab.membersExco => members,
+    RecordTab.economy => economy,
+    RecordTab.workPlan => workPlan,
+    _ => overview,
+  };
+
+  /// Opens a bottom-bar tab (and its record tab).
+  static void open(DemoStore store, int tab) =>
+      store.selectTab(tab, recordTab: recordTabOf(tab));
+
+  /// Opens the society record on [recordTab], highlighting its bottom tab.
+  static void openRecord(DemoStore store, int recordTab) =>
+      store.selectTab(ofRecordTab(recordTab), recordTab: recordTab);
+}
+
+/// One colour per Society Officer tab and Home action, so each is easy to
+/// find again.
+abstract final class OfficerColours {
+  static const members = Color(0xFF2C64A8);
+  static const economy = Color(0xFFB35C00);
+  static const workPlan = Color(0xFF6A47B0);
+  static const settings = Color(0xFF51606A);
 }
 
 /// M05 · Home: Society Officer (Prototype v4). Their one society at a glance —
@@ -79,15 +124,34 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
     }
   }
 
-  /// Opens a record tab that has no bottom-bar entry, then refreshes.
-  Future<void> _openRecordTab(int tab) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) =>
-            SocietyRecordScreen(societyId: widget.societyId, initialTab: tab),
-      ),
+  /// Opens a workflow screen, then refreshes the home when it closes.
+  /// Opens a workflow screen. When it closes, Home and the society record
+  /// behind the bottom tabs both reload, so neither shows stale data.
+  Future<void> _push(Widget screen) async {
+    final store = DemoScope.read(context);
+    await Navigator.of(context)
+        .push<Object?>(MaterialPageRoute(builder: (_) => screen));
+    if (!mounted) return;
+    store.officerRecordChanged();
+    await _load();
+  }
+
+  /// Reloads the incident card too (it keeps its own data).
+  int _incidentVersion = 0;
+
+  Future<void> _refresh() {
+    setState(() => _incidentVersion++);
+    return _load();
+  }
+
+  Future<void> _reportDisaster() async {
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const ReportIncidentScreen()),
     );
-    if (mounted) await _load();
+    if (id == null || !mounted) return;
+    // As the Disaster tab does: show the new incident on Home, then open it.
+    setState(() => _incidentVersion++);
+    await openIncident(context, id);
   }
 
   @override
@@ -96,177 +160,198 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
     final store = DemoScope.of(context);
     final user = store.user!;
     final record = _record;
-    return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, constraints) => Column(
+    final header = [
+      MotionEntrance(
+        id: 'officer.header',
+        child: HomeMasthead(
+          name: user.displayName,
+          subtitle: [l.recRoleSocietyOfficer, ?record?.nameEn].join(' · '),
+        ),
+      ),
+      if (record != null)
+        MotionEntrance(
+          id: 'officer.access',
+          order: 1,
+          child: _AccessStrip(record: record),
+        ),
+    ];
+    if (record == null) {
+      // Nothing to scroll yet: the header above the loading or error state.
+      return Scaffold(
+        body: Column(
           children: [
-            // Match HQ: keep the header readable and scrollable even in
-            // landscape or at large text sizes without hiding the body.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: constraints.maxHeight * 0.6,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    MotionEntrance(
-                      id: 'officer.header',
-                      child: HomeMasthead(
-                        name: user.displayName,
-                        subtitle: [
-                          l.recRoleSocietyOfficer,
-                          ?record?.nameEn,
-                        ].join(' · '),
-                      ),
-                    ),
-                    if (record != null)
-                      MotionEntrance(
-                        id: 'officer.access',
-                        order: 1,
-                        child: _AccessStrip(record: record),
-                      ),
-                  ],
-                ),
+            ...header,
+            Expanded(child: _state()),
+          ],
+        ),
+      );
+    }
+    // The header is the first part of the page, so it scrolls away with it.
+    return Scaffold(
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 20),
+          children: [
+            ...header,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _body(record),
               ),
             ),
-            Expanded(child: _body(record)),
           ],
         ),
       ),
     );
   }
 
-  Widget _body(SocietyRecord? record) {
+  Widget _state() {
     final l = context.l10n;
-    if (record == null) {
-      if (_error != null) {
-        return StateMessage(
-          icon: Icons.cloud_off_outlined,
-          title: l.officerLoadError,
-          message: l.recordError(_error!),
-          primaryLabel: l.commonTryAgain,
-          onPrimary: _load,
-        );
-      }
-      return Center(
-        child: Semantics(
-          label: l.officerLoading,
-          child: const CircularProgressIndicator(),
-        ),
+    if (_error != null) {
+      return StateMessage(
+        icon: Icons.cloud_off_outlined,
+        title: l.officerLoadError,
+        message: l.recordError(_error!),
+        primaryLabel: l.commonTryAgain,
+        onPrimary: _load,
       );
     }
-    final store = DemoScope.of(context);
-    final plan = _plan;
-    final exco = record.exco.length;
-    final summary = record.annualSummary;
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        children: [
-          if (_loading)
-            Row(
-              children: [
-                const SizedBox.square(
-                  dimension: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: 8),
-                Text(l.officerRefreshing),
-              ],
-            ),
-          // V5 M40: the live incident and what HQ has arranged for this society.
-          IncidentHomeSection(societyId: widget.societyId),
-          MotionEntrance(
-            id: 'officer.summary',
-            order: 2,
-            child: _SocietySummaryCard(
-              record: record,
-              plan: plan,
-              syncedAt: _syncedAt,
-              onRequest: () => store.selectTab(OfficerTabs.society),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 8),
-            child: Text(l.officerUpdate, style: _HomeStyle.section),
-          ),
-          MotionEntrance(
-            id: 'officer.tiles',
-            order: 3,
-            child: _TileGrid(
-              tiles: [
-                _UpdateTile(
-                  icon: Icons.apartment_outlined,
-                  title: l.officerInfo,
-                  subtitle: l.officerInfoSub,
-                  onTap: () => store.selectTab(OfficerTabs.society),
-                ),
-                _UpdateTile(
-                  icon: Icons.people_outline,
-                  title: l.officerExco,
-                  subtitle: exco == _excoSeats
-                      ? l.officerExcoComplete(exco)
-                      : exco == 0
-                      ? l.officerExcoNone
-                      : l.officerExcoOf(exco),
-                  onTap: () => store.selectTab(OfficerTabs.exco),
-                ),
-                _UpdateTile(
-                  icon: Icons.calendar_today_outlined,
-                  title: l.officerPlan,
-                  subtitle: plan == null
-                      ? l.officerPlanSub
-                      : l.officerPlanLine(
-                          '${plan.year}',
-                          plan.activities.length,
-                        ),
-                  onTap: () => store.selectTab(OfficerTabs.workPlan),
-                ),
-                _UpdateTile(
-                  icon: Icons.history,
-                  title: l.officerHistory,
-                  subtitle: record.lastChangeAt == null
-                      ? l.recNoChanges
-                      : l.officerLastChange(
-                          l.recordWhen(record.lastChangeAt!, DateTime.now()),
-                        ),
-                  onTap: () => _openRecordTab(RecordTab.history),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          MotionEntrance(
-            id: 'officer.audit',
-            order: 4,
-            child: _LinkCard(
-              title: l.officerSummaryAudit(summary.financialYear.label),
-              subtitle: [
-                summary.totalProfit != null && summary.totalExpenses != null
-                    ? l.officerFiguresAdded
-                    : l.officerFiguresMissing,
-                summary.auditReport != null
-                    ? l.officerAuditUploaded
-                    : l.officerAuditMissing,
-              ].join(' · '),
-              attention:
-                  summary.totalProfit == null ||
-                  summary.totalExpenses == null ||
-                  summary.auditReport == null,
-              onTap: () => store.selectTab(OfficerTabs.society),
-            ),
-          ),
-          // Issue #276 (V6 M44n): incidents in the district, to offer help.
-          const MotionEntrance(
-            id: 'officer.nearby',
-            order: 5,
-            child: NearbyIncidentsLink(),
-          ),
-        ],
+    return Center(
+      child: Semantics(
+        label: l.officerLoading,
+        child: const CircularProgressIndicator(),
       ),
     );
+  }
+
+  List<Widget> _body(SocietyRecord record) {
+    final l = context.l10n;
+    final store = DemoScope.of(context);
+    final plan = _plan;
+    final summary = record.annualSummary;
+    final permissions = record.permissions;
+    final spc = record.staffWithRole(UserRole.programmeCoordinator);
+    void overview() => OfficerTabs.openRecord(store, RecordTab.overview);
+    return [
+      if (_loading)
+        Row(
+          children: [
+            const SizedBox.square(
+              dimension: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 8),
+            Text(l.officerRefreshing),
+          ],
+        ),
+      // V5 M40: the live incident and what HQ has arranged for this society.
+      IncidentHomeSection(
+        key: ValueKey(_incidentVersion),
+        societyId: widget.societyId,
+      ),
+      MotionEntrance(
+        id: 'officer.summary',
+        order: 2,
+        child: _SocietySummaryCard(
+          record: record,
+          plan: plan,
+          syncedAt: _syncedAt,
+          onOpen: overview,
+          onRequest: overview,
+        ),
+      ),
+      const SizedBox(height: 14),
+      MotionEntrance(
+        id: 'officer.actions',
+        order: 3,
+        child: Semantics(
+          container: true,
+          label: l.officerQuickActions,
+          child: _QuickActions(
+            actions: [
+              _QuickAction(
+                icon: Icons.add_rounded,
+                label: l.officerAddActivity,
+                colour: AppColors.leaf,
+                filled: true,
+                // Without the plan the year is unknown: open Work Plan.
+                onTap: plan == null
+                    ? () => OfficerTabs.open(store, OfficerTabs.workPlan)
+                    : plan.canAddActivities
+                    ? () => _push(
+                        ActivityWizardScreen(
+                          societyId: record.id,
+                          societyName: record.nameEn,
+                          year: plan.year,
+                          spcName: spc?.displayName,
+                        ),
+                      )
+                    : null,
+              ),
+              _QuickAction(
+                icon: Icons.groups_rounded,
+                label: l.officerUpdateMembers,
+                colour: OfficerColours.members,
+                onTap: () => _push(
+                  MonthlyMembershipScreen(
+                    api: store.monthlyMembership,
+                    societyId: record.id,
+                  ),
+                ),
+              ),
+              _QuickAction(
+                icon: Icons.upload_file_rounded,
+                label: l.officerAddAudit,
+                colour: OfficerColours.economy,
+                onTap: permissions.canUploadAuditReport
+                    ? () => _push(
+                        DocumentUploadScreen(
+                          record: record,
+                          documentType: 'AUDIT_REPORT',
+                        ),
+                      )
+                    : null,
+              ),
+              _QuickAction(
+                icon: Icons.warning_amber_rounded,
+                label: l.officerReportDisaster,
+                colour: AppColors.danger,
+                onTap: _reportDisaster,
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      MotionEntrance(
+        id: 'officer.audit',
+        order: 4,
+        child: _LinkCard(
+          title: l.officerSummaryAudit(summary.financialYear.label),
+          subtitle: [
+            summary.totalProfit != null && summary.totalExpenses != null
+                ? l.officerFiguresAdded
+                : l.officerFiguresMissing,
+            summary.auditReport != null
+                ? l.officerAuditUploaded
+                : l.officerAuditMissing,
+          ].join(' · '),
+          attention:
+              summary.totalProfit == null ||
+              summary.totalExpenses == null ||
+              summary.auditReport == null,
+          onTap: overview,
+        ),
+      ),
+      // Issue #276 (V6 M44n): incidents in the district, to offer help.
+      const MotionEntrance(
+        id: 'officer.nearby',
+        order: 5,
+        child: NearbyIncidentsLink(),
+      ),
+    ];
   }
 }
 
@@ -284,12 +369,6 @@ abstract final class _HomeStyle {
     fontWeight: FontWeight.w800,
     color: AppColors.pine,
     height: 1.15,
-  );
-  static const section = TextStyle(
-    fontSize: 11,
-    fontWeight: FontWeight.w800,
-    color: AppColors.muted,
-    letterSpacing: 1.1,
   );
   static const tileTitle = TextStyle(
     fontSize: 13.5,
@@ -349,124 +428,316 @@ class _SocietySummaryCard extends StatelessWidget {
     required this.record,
     required this.plan,
     required this.syncedAt,
+    required this.onOpen,
     required this.onRequest,
   });
 
   final SocietyRecord record;
   final WorkPlan? plan;
   final DateTime? syncedAt;
+
+  /// Opens Society Overview; the grade request and call links keep their own.
+  final VoidCallback onOpen;
   final VoidCallback onRequest;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final request = record.openGradeRequest;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
+        side: const BorderSide(color: AppColors.line),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onOpen,
+        child: Semantics(
+          hint: l.officerOpenOverview,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Semantics(
-                      header: true,
-                      child: Text(record.nameEn, style: _HomeStyle.name),
-                    ),
-                    if (record.nameLocal != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        record.nameLocal!,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.inkSoft,
-                        ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(record.nameEn, style: _HomeStyle.name),
+                          ),
+                          if (record.nameLocal != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              record.nameLocal!,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.inkSoft,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 2),
+                          Text(
+                            '${record.societyCode} · ${record.districtName}',
+                            style: _HomeStyle.meta,
+                          ),
+                        ],
                       ),
-                    ],
-                    const SizedBox(height: 2),
-                    Text(
-                      '${record.societyCode} · ${record.districtName}',
-                      style: _HomeStyle.meta,
+                    ),
+                    const SizedBox(width: 8),
+                    GradeBadge(record.grade, size: 30),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _Stat(
+                        label: l.recMembers,
+                        value: record.memberCount == null
+                            ? '—'
+                            : l.localeName == 'en'
+                            ? record.memberCount.toString()
+                            : l.number(record.memberCount!),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _Stat(
+                        label: 'Exco',
+                        value: '${record.exco.length}/$_excoSeats',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _Stat(
+                        label: plan == null
+                            ? l.recTabWorkPlan
+                            : l.officerPlanYear('${plan!.year}'),
+                        value: plan?.activities.length.toString() ?? '—',
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              GradeBadge(record.grade, size: 30),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _Stat(
-                  label: l.recMembers,
-                  value: record.memberCount == null
-                      ? '—'
-                      : l.localeName == 'en'
-                      ? record.memberCount.toString()
-                      : l.number(record.memberCount!),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Stat(
-                  label: 'Exco',
-                  value: '${record.exco.length}/$_excoSeats',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Stat(
-                  label: plan == null
-                      ? l.recTabWorkPlan
-                      : l.officerPlanYear('${plan!.year}'),
-                  value: plan?.activities.length.toString() ?? '—',
-                ),
-              ),
-            ],
-          ),
-          if (request != null) ...[
-            const SizedBox(height: 12),
-            _GradeRequestBanner(request: request, onTap: onRequest),
-          ],
-          if (syncedAt != null) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const Icon(
-                  Icons.cloud_done_outlined,
-                  size: 15,
-                  color: AppColors.leaf,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l.officerSynced(l.recordWhen(syncedAt!, DateTime.now())),
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.leaf,
-                    ),
+                const SizedBox(height: 12),
+                _StaffRows(record: record),
+                if (request != null) ...[
+                  const SizedBox(height: 12),
+                  _GradeRequestBanner(request: request, onTap: onRequest),
+                ],
+                if (syncedAt != null) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.cloud_done_outlined,
+                        size: 15,
+                        color: AppColors.leaf,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l.officerSynced(
+                            l.recordWhen(syncedAt!, DateTime.now()),
+                          ),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.leaf,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                ],
               ],
             ),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Who looks after the society: the assigned SPC and how to reach them, the
+/// DM and the DDM. The API sends the SPC's phone and email only to this
+/// society's own officer; anything missing says so.
+class _StaffRows extends StatelessWidget {
+  const _StaffRows({required this.record});
+
+  final SocietyRecord record;
+
+  Future<void> _launch(BuildContext context, Uri uri, String fallback) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(uri);
+    } on Exception {
+      opened = false;
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(fallback)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final spc = record.staffWithRole(UserRole.programmeCoordinator);
+    final dm = record.staffWithRole(UserRole.districtManager);
+    final ddm = record.staffWithRole(UserRole.deputyDistrictManager);
+    final phone = spc?.phone;
+    final email = spc?.email;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F8F4),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          _StaffRow(
+            icon: Icons.support_agent_rounded,
+            colour: OfficerColours.members,
+            label: l.officerSpc,
+            value: spc?.displayName,
+            empty: l.recNotAssigned,
+          ),
+          _StaffRow(
+            icon: Icons.call_rounded,
+            colour: AppColors.leaf,
+            label: l.officerSpcContact,
+            value: [?phone, ?email].join(' · ').ifEmpty,
+            empty: spc == null ? l.recNotAssigned : l.officerNoContact,
+            actions: [
+              if (phone != null)
+                _ContactButton(
+                  icon: Icons.call_rounded,
+                  tooltip: l.officerCallSpc(spc!.displayName),
+                  onPressed: () => _launch(
+                    context,
+                    Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
+                    l.officerCallFailed(phone),
+                  ),
+                ),
+              if (email != null)
+                _ContactButton(
+                  icon: Icons.mail_outline_rounded,
+                  tooltip: l.officerEmailSpc(spc!.displayName),
+                  onPressed: () => _launch(
+                    context,
+                    Uri(scheme: 'mailto', path: email),
+                    email,
+                  ),
+                ),
+            ],
+          ),
+          _StaffRow(
+            icon: Icons.badge_outlined,
+            colour: OfficerColours.workPlan,
+            label: l.officerDm,
+            value: dm?.displayName,
+            empty: l.recNotAssigned,
+          ),
+          _StaffRow(
+            icon: Icons.badge_outlined,
+            colour: OfficerColours.economy,
+            label: l.officerDdm,
+            value: ddm?.displayName,
+            empty: l.recNotAssigned,
+          ),
         ],
       ),
     );
   }
+}
+
+extension on String {
+  String? get ifEmpty => isEmpty ? null : this;
+}
+
+class _StaffRow extends StatelessWidget {
+  const _StaffRow({
+    required this.icon,
+    required this.colour,
+    required this.label,
+    required this.value,
+    required this.empty,
+    this.actions = const [],
+  });
+
+  final IconData icon;
+  final Color colour;
+  final String label;
+  final String? value;
+
+  /// Shown, in grey, when [value] is unavailable.
+  final String empty;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Icon(icon, size: 16, color: colour),
+        const SizedBox(width: 8),
+        Expanded(
+          child: MergeSemantics(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$label  ',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.inkSoft,
+                    ),
+                  ),
+                  TextSpan(
+                    text: value ?? empty,
+                    style: TextStyle(
+                      color: value == null ? AppColors.muted : AppColors.ink,
+                      fontStyle: value == null ? FontStyle.italic : null,
+                    ),
+                  ),
+                ],
+              ),
+              style: const TextStyle(fontSize: 12.5, height: 1.3),
+            ),
+          ),
+        ),
+        ...actions,
+      ],
+    ),
+  );
+}
+
+class _ContactButton extends StatelessWidget {
+  const _ContactButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+    padding: EdgeInsets.zero,
+    icon: Icon(icon, size: 18, color: AppColors.leaf),
+    onPressed: onPressed,
+  );
 }
 
 class _Stat extends StatelessWidget {
@@ -560,84 +831,121 @@ class _GradeRequestBanner extends StatelessWidget {
   );
 }
 
-/// Two tiles per row with equal heights, whatever the text length.
-class _TileGrid extends StatelessWidget {
-  const _TileGrid({required this.tiles});
+/// Home's four actions in one row, or two rows of two when the labels need
+/// the room (small phones, larger text).
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.actions});
 
-  final List<Widget> tiles;
+  final List<_QuickAction> actions;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < tiles.length; i += 2) ...[
-        if (i > 0) const SizedBox(height: 10),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: tiles[i]),
-              const SizedBox(width: 10),
-              Expanded(
-                child: i + 1 < tiles.length
-                    ? tiles[i + 1]
-                    : const SizedBox.shrink(),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final scale = MediaQuery.textScalerOf(context).scale(1);
+      final perRow = box.maxWidth / actions.length >= 76 * scale
+          ? actions.length
+          : 2;
+      return Column(
+        children: [
+          for (var i = 0; i < actions.length; i += perRow) ...[
+            if (i > 0) const SizedBox(height: 8),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = i; j < i + perRow; j++) ...[
+                    if (j > i) const SizedBox(width: 8),
+                    Expanded(
+                      child: j < actions.length
+                          ? actions[j]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ),
-        ),
-      ],
-    ],
+            ),
+          ],
+        ],
+      );
+    },
   );
 }
 
-class _UpdateTile extends StatelessWidget {
-  const _UpdateTile({
+/// A Home action: a coloured tile with a familiar icon and a short label.
+/// Without [onTap] it is shown dimmed, for people who may not do it.
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
     required this.icon,
-    required this.title,
-    required this.subtitle,
+    required this.label,
+    required this.colour,
     required this.onTap,
+    this.filled = false,
   });
 
   final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+  final String label;
+  final Color colour;
+  final VoidCallback? onTap;
+
+  /// The main action (Add Activity) is filled, as in M05.
+  final bool filled;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: AppColors.line),
-    ),
-    child: MotionPress(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: AppColors.mint,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, size: 17, color: AppColors.leaf),
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final background = filled
+        ? colour
+        : Color.alphaBlend(colour.withValues(alpha: 0.10), AppColors.surface);
+    final foreground = filled ? Colors.white : colour;
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: Material(
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: filled ? colour : colour.withValues(alpha: 0.35),
+          ),
+        ),
+        child: MotionPress(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: filled
+                          ? Colors.white.withValues(alpha: 0.18)
+                          : AppColors.surface,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, size: 20, color: foreground),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: filled ? Colors.white : AppColors.ink,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-              Text(title, style: _HomeStyle.tileTitle),
-              const SizedBox(height: 4),
-              Text(subtitle, style: _HomeStyle.tileSubtitle),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Full-width card row that opens another screen.

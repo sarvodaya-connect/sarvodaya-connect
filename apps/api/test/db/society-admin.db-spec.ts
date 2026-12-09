@@ -298,8 +298,36 @@ describe('V5 society admin and grade queue (PostgreSQL)', () => {
       'SOCIETY_OFFICER',
     ]);
     expect(JSON.stringify(record.body.staff)).not.toMatch(
-      /phone|password|username/,
+      /password|username/,
     );
+  });
+
+  it('Society Officer Home: only the society\'s own officer gets the SPC contact', async () => {
+    type Row = { role: string; phone?: string; email?: string };
+    const spcRow = (body: { staff: Row[] }) =>
+      body.staff.find((row) => row.role === 'PROGRAMME_COORDINATOR');
+    const own = await call('get', `/societies/${societyId}`, tokens.so).expect(
+      200,
+    );
+    const spc = await db.platformAccount.findUniqueOrThrow({
+      where: { id: ids.spc },
+    });
+    expect(spcRow(own.body)).toMatchObject({ phone: spc.phone });
+    // DM, DDM and the officer's own row stay name-only.
+    for (const row of own.body.staff as Row[]) {
+      if (row.role === 'PROGRAMME_COORDINATOR') continue;
+      expect(row).not.toHaveProperty('phone');
+      expect(row).not.toHaveProperty('email');
+    }
+    // Everyone else who may view the record sees names only.
+    for (const viewer of ['hq', 'dm', 'ddm', 'spc'] as const) {
+      const other = await call(
+        'get',
+        `/societies/${societyId}`,
+        tokens[viewer],
+      ).expect(200);
+      expect(JSON.stringify(other.body.staff)).not.toMatch(/phone|email/);
+    }
   });
 
   it('D05a: HQ assigns staff from the same district; changes sign people out', async () => {

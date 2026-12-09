@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sarvodaya_connect_mobile/src/widgets/officer_nav_bar.dart';
 import 'package:sarvodaya_connect_mobile/src/app.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/l10n.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/language_preference.dart';
@@ -168,12 +169,20 @@ void main() {
             ..chooseLanguage(language)
             ..switchDemoRole(role);
           await _pump(tester, store);
-          final labels = tester
-              .widgetList<NavigationDestination>(
-                find.byType(NavigationDestination),
-              )
-              .map((destination) => destination.label);
-          expect(labels, contains(more));
+          final officer = find.byType(OfficerNavBar);
+          final labels = officer.evaluate().isNotEmpty
+              ? tester
+                    .widget<OfficerNavBar>(officer)
+                    .items
+                    .map((item) => item.label)
+              : tester
+                    .widgetList<NavigationDestination>(
+                      find.byType(NavigationDestination),
+                    )
+                    .map((destination) => destination.label);
+          // The Society Officer bar has Settings, still in English until the
+          // #108 pass (awaiting translation); every other role has More.
+          if (officer.evaluate().isEmpty) expect(labels, contains(more));
           for (final english in [
             'Home',
             'Society',

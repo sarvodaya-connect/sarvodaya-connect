@@ -396,9 +396,52 @@ class DemoStore extends ChangeNotifier {
   int _selectedTab = 0;
   int get selectedTab => _selectedTab;
 
-  void selectTab(int tab) {
-    _selectedTab = tab;
+  /// Society Officer shell: the society record tab showing behind Members,
+  /// Economic Profile, Work Plan and Society Overview (0 is Overview).
+  int _officerRecordTab = 0;
+  int get officerRecordTab => _officerRecordTab;
+
+  /// Bumped when Home changes the officer's society (a workflow it opened
+  /// has closed), so the society record behind the bottom tabs reloads.
+  int _officerRecordVersion = 0;
+  int get officerRecordVersion => _officerRecordVersion;
+
+  void officerRecordChanged() {
+    _officerRecordVersion++;
     notifyListeners();
+  }
+
+  /// Where the system back button returns to, most recent last.
+  final List<(int, int)> _tabTrail = [];
+  bool get canGoBackTab => _tabTrail.isNotEmpty;
+
+  /// Opens a bottom-bar tab; [recordTab] also moves the officer's society
+  /// record to that tab, so the bar and the record's own tabs agree.
+  void selectTab(int tab, {int? recordTab}) {
+    final record = recordTab ?? _officerRecordTab;
+    if (tab == _selectedTab && record == _officerRecordTab) return;
+    _tabTrail.add((_selectedTab, _officerRecordTab));
+    if (_tabTrail.length > 30) _tabTrail.removeAt(0);
+    _selectedTab = tab;
+    _officerRecordTab = record;
+    notifyListeners();
+  }
+
+  /// Back to the tab shown before, as the system back button does. False
+  /// when there is nowhere to go back to.
+  bool backTab() {
+    if (_tabTrail.isEmpty) return false;
+    final (tab, record) = _tabTrail.removeLast();
+    _selectedTab = tab;
+    _officerRecordTab = record;
+    notifyListeners();
+    return true;
+  }
+
+  void _resetTabs() {
+    _selectedTab = 0;
+    _officerRecordTab = 0;
+    _tabTrail.clear();
   }
 
   AuthenticatedUser? _user;
@@ -417,7 +460,7 @@ class DemoStore extends ChangeNotifier {
       UserRole.districtManager => demoDistrictManager,
       UserRole.hqAdmin => demoHqAdmin,
     };
-    _selectedTab = 0;
+    _resetTabs();
     notifyListeners();
   }
 
@@ -560,7 +603,7 @@ class DemoStore extends ChangeNotifier {
     _user = user.withSocietySetupPending(false);
     // The demo remembers it too, as the API does: the next sign-in skips setup.
     firstSignInSetup = false;
-    _selectedTab = 0;
+    _resetTabs();
     notifyListeners();
   }
 
@@ -597,7 +640,7 @@ class DemoStore extends ChangeNotifier {
     // The saved assessments stay encrypted on the phone for this account;
     // nothing of them is kept in memory for the next person to sign in.
     assessments.forget();
-    _selectedTab = 0;
+    _resetTabs();
     _startNotificationSession();
     notifyListeners();
   }

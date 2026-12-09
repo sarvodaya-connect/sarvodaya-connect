@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../society_record/society_record_screen.dart' show RecordTab;
 import '../format.dart';
 import '../l10n/l10n.dart';
 import '../models/notification.dart';
@@ -357,8 +358,9 @@ void openNotification(BuildContext context, AppNotification notification) {
       return;
     // V5 M13: documents live in the society record, under the Society tab.
     case NotificationTarget.documents:
+      HomeShell.openSocietyRecord(context, RecordTab.documents);
     case NotificationTarget.societyProfile:
-      HomeShell.openTab(context, HomeShell.societyTab);
+      HomeShell.openSocietyRecord(context, RecordTab.overview);
     case NotificationTarget.audit:
       navigator.push(
         MaterialPageRoute<void>(builder: (_) => const AuditScreen()),

@@ -224,7 +224,7 @@ void main() {
 
     // Home, with the society's full name.
     expect(find.byType(SocietySetupScreen), findsNothing);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(bottomBar, findsOneWidget);
     expect(_api(store).savedLocation?.accuracyMeters, 11.6);
     expect(store.societySetupPending, isFalse);
 
@@ -233,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
     await _signIn(tester);
     expect(find.byType(SocietySetupScreen), findsNothing);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(bottomBar, findsOneWidget);
   });
 
   testWidgets('the wrong society: a way out, then back', (tester) async {
@@ -261,7 +261,7 @@ void main() {
     await _tap(tester, find.text('Try Again'));
     expect(location.requests, 2);
     await _tap(tester, find.text('Continue Without Location'));
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(bottomBar, findsOneWidget);
     expect(_api(store).savedLocation, isNull);
   });
 
@@ -343,7 +343,7 @@ void main() {
     );
     expect(find.text('Accurate to about 12 m'), findsOneWidget);
     await _tap(tester, find.text('Use This Location'));
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(bottomBar, findsOneWidget);
 
     // Finished: nothing is left on the phone.
     expect(
@@ -369,7 +369,7 @@ void main() {
     expect(find.textContaining('does not match'), findsNothing);
     expect(find.text('Record Where Your Society Is'), findsOneWidget);
     await _tap(tester, find.text('Continue Without Location'));
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(bottomBar, findsOneWidget);
     expect(store.societySetupPending, isFalse);
   });
 

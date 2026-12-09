@@ -244,11 +244,26 @@ class GradeRequest {
 }
 
 class StaffMember {
-  const StaffMember(this.role, this.displayName, this.accountStatus);
+  const StaffMember(
+    this.role,
+    this.displayName,
+    this.accountStatus, {
+    this.phone,
+    this.email,
+  });
 
   final UserRole? role;
   final String displayName;
   final String accountStatus;
+
+  /// The SPC's contact details. The API sends them only to a Society Officer
+  /// of this society; null for every other viewer and role.
+  final String? phone;
+  final String? email;
+
+  /// The same person without contact details, as other viewers see them.
+  StaffMember get withoutContact =>
+      StaffMember(role, displayName, accountStatus);
 }
 
 enum ViewOnlyReason { districtManager, temporaryDistrictAccess }
@@ -669,6 +684,8 @@ class SocietyRecord {
               roleFromApi(row['role']),
               row['displayName'] as String,
               row['accountStatus'] as String,
+              phone: row['phone'] as String?,
+              email: row['email'] as String?,
             ),
           )
           .toList(),

@@ -13,11 +13,20 @@ void main() {
       await pumpApp(tester, store: store);
 
       expect(find.textContaining('Good '), findsOneWidget);
-      expect(find.text('Update Your Society'), findsOneWidget);
-      for (final tab in ['Home', 'Society', 'Exco', 'Work Plan', 'More']) {
-        expect(navTab(tab), findsOneWidget);
-      }
-      expect(find.text('Incident'), findsOneWidget);
+      expect(find.text('Add Activity'), findsOneWidget);
+      // Changes to the make: Settings at the far right, no Society tab.
+      final tabs = [
+        'Home',
+        'Members',
+        'Economic Profile',
+        'Work Plan',
+        'Disaster',
+        'Settings',
+      ];
+      final xs = [for (final tab in tabs) tester.getCenter(navTab(tab)).dx];
+      expect(xs, [...xs]..sort());
+      expect(navTab('Society'), findsNothing);
+      expect(navTab('Exco'), findsNothing);
       // V5 PR 10: the V3 Submit and Requests tabs are gone.
       expect(find.text('Submit'), findsNothing);
       expect(find.text('Requests'), findsNothing);
@@ -33,8 +42,8 @@ void main() {
     await pumpApp(tester, store: store);
 
     expect(navTab('முகப்பு'), findsOneWidget);
-    expect(navTab('சங்கம்'), findsOneWidget);
-    expect(navTab('மேலும்'), findsOneWidget);
+    expect(navTab('உறுப்பினர்கள்'), findsOneWidget);
+    expect(navTab('பணித் திட்டம்'), findsOneWidget);
   });
 
   for (final (role, tabs) in [
@@ -91,7 +100,7 @@ void main() {
     store.switchDemoRole(UserRole.societyOfficer);
     await pumpApp(tester, store: store);
 
-    await tester.tap(find.text('More'));
+    await tester.tap(navTab('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Waiting to send (0)'), findsNothing);
     expect(find.text('Language'), findsOneWidget);

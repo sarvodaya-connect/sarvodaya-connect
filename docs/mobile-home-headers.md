@@ -24,8 +24,9 @@ layer, so there is one asset.
   to its ground line, runs behind the status bar and is excluded from pointer
   and accessibility handling. On a header wider than the drawing (tablet,
   landscape) it keeps its full height at the right and fades out at its left.
-- Field-role homes scroll the header with their content. Society Officer and
-  HQ headers have a scrollable height limit to leave space for their content.
+- Society Officer, SPC, DDM and DM homes scroll the header away with their
+  content. The HQ header has a scrollable height limit to leave space for its
+  content.
 - Existing access rules remain in force. Temporary DDM district access remains
   view-only; assigned societies retain their existing edit rights.
 - HQ keeps its search and SarvoAI actions. Its national access banner has

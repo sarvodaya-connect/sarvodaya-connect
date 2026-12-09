@@ -1,6 +1,7 @@
 import 'motion/app_motion.dart';
 import 'national/national_screens.dart';
-import 'society_record/society_record_screen.dart' show RecordTab;
+import 'society_record/society_record_screen.dart';
+import 'widgets/officer_nav_bar.dart';
 import 'screens/live_societies_screen.dart';
 import 'home/home_screens.dart';
 import 'screens/notifications_screen.dart';
@@ -157,6 +158,22 @@ class HomeShell extends StatelessWidget {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  /// Returns to the shell and opens the signed-in user's society record on
+  /// [recordTab]. A Society Officer's record sits behind its bottom-bar
+  /// tabs; other roles open their Society tab, as before.
+  static void openSocietyRecord(BuildContext context, int recordTab) {
+    final store = DemoScope.read(context);
+    final user = store.user;
+    if (store.activeRole == UserRole.societyOfficer &&
+        user != null &&
+        user.societyIds.length == 1) {
+      OfficerTabs.openRecord(store, recordTab);
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else {
+      openTab(context, societyTab);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = DemoScope.of(context);
@@ -171,6 +188,12 @@ class HomeShell extends StatelessWidget {
             user.societyIds.length == 1
         ? user.societyIds.single
         : null;
+    if (officerSocietyId != null) {
+      return _OfficerShell(
+        key: ValueKey((user?.id, role)),
+        societyId: officerSocietyId,
+      );
+    }
     final configuration = _configuration(
       context.l10n,
       role,
@@ -211,56 +234,6 @@ class HomeShell extends StatelessWidget {
     int selectedTab,
     String? officerSocietyId,
   ) => switch (role) {
-    // V5 Nav for the Society Officer (Home, Society, the red Incident
-    // button, Exco, Work plan, More), in API and demo mode.
-    UserRole.societyOfficer when officerSocietyId != null =>
-      _ShellConfiguration(
-        pages: [
-          SocietyOfficerHomeScreen(societyId: officerSocietyId),
-          const LiveSocietiesScreen(),
-          selectedTab == OfficerTabs.incident
-              ? const IncidentsScreen()
-              : const SizedBox.shrink(),
-          selectedTab == OfficerTabs.exco
-              ? const LiveSocietiesScreen(initialTab: RecordTab.membersExco)
-              : const SizedBox.shrink(),
-          selectedTab == OfficerTabs.workPlan
-              ? const LiveSocietiesScreen(initialTab: RecordTab.workPlan)
-              : const SizedBox.shrink(),
-          const MoreScreen(),
-        ],
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            label: l10n.navHome,
-            tooltip: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.apartment_outlined),
-            selectedIcon: const Icon(Icons.apartment),
-            label: l10n.navSociety,
-            tooltip: l10n.navSociety,
-          ),
-          _incidentDestination(l10n),
-          NavigationDestination(
-            icon: const Icon(Icons.people_outline),
-            selectedIcon: const Icon(Icons.people),
-            label: l10n.navExco,
-            tooltip: l10n.navExco,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.calendar_today_outlined),
-            selectedIcon: const Icon(Icons.calendar_today),
-            label: l10n.navWorkPlan,
-            tooltip: l10n.navWorkPlan,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu),
-            label: l10n.navMore,
-            tooltip: l10n.navMore,
-          ),
-        ],
-      ),
     // A Society Officer with no society, or several, has no V5 frame (To
     // Confirm): their society list, the Incident button and More.
     UserRole.societyOfficer => _ShellConfiguration(
@@ -419,3 +392,106 @@ NavigationDestination _moreDestination(AppLocalizations l10n) =>
       selectedIcon: const Icon(Icons.menu_open),
       label: l10n.navMore,
     );
+
+/// The Society Officer's shell: Home, Members, Economic Profile, Work Plan,
+/// Disaster and Settings, with Settings at the far right. Members, Economic
+/// Profile and Work Plan are tabs of the one society record, as is Society
+/// Overview (opened from the Home card), so the bottom bar follows the
+/// record's own tabs. The system back button retraces the tabs.
+class _OfficerShell extends StatelessWidget {
+  const _OfficerShell({super.key, required this.societyId});
+
+  final String societyId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final store = DemoScope.of(context);
+    final tab = store.selectedTab.clamp(0, OfficerTabs.overview);
+    final page = switch (tab) {
+      OfficerTabs.home => 0,
+      OfficerTabs.disaster => 2,
+      OfficerTabs.settings => 3,
+      _ => 1,
+    };
+    return PopScope(
+      canPop: tab == OfficerTabs.home || !store.canGoBackTab,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) store.backTab();
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: page,
+          children: [
+            TickerMode(
+              enabled: page == 0,
+              child: SocietyOfficerHomeScreen(societyId: societyId),
+            ),
+            TickerMode(
+              enabled: page == 1,
+              child: SocietyRecordScreen(
+                // A new version reloads the record and its tabs' data.
+                key: ValueKey(store.officerRecordVersion),
+                societyId: societyId,
+                showBack: false,
+                tab: store.officerRecordTab,
+                onTabChanged: (recordTab) =>
+                    OfficerTabs.openRecord(store, recordTab),
+              ),
+            ),
+            TickerMode(
+              enabled: page == 2,
+              child: page == 2
+                  ? const IncidentsScreen()
+                  : const SizedBox.shrink(),
+            ),
+            TickerMode(enabled: page == 3, child: const MoreScreen()),
+          ],
+        ),
+        bottomNavigationBar: OfficerNavBar(
+          selectedIndex: tab == OfficerTabs.overview ? null : tab,
+          onSelected: (index) => OfficerTabs.open(store, index),
+          items: [
+            OfficerNavItem(
+              icon: Icons.home_outlined,
+              selectedIcon: Icons.home_rounded,
+              label: l10n.navHome,
+              colour: AppColors.leaf,
+            ),
+            OfficerNavItem(
+              icon: Icons.groups_outlined,
+              selectedIcon: Icons.groups_rounded,
+              label: l10n.recMembers,
+              colour: OfficerColours.members,
+            ),
+            OfficerNavItem(
+              icon: Icons.storefront_outlined,
+              selectedIcon: Icons.storefront_rounded,
+              label: l10n.navEconomy,
+              colour: OfficerColours.economy,
+            ),
+            OfficerNavItem(
+              icon: Icons.event_note_outlined,
+              selectedIcon: Icons.event_note_rounded,
+              label: l10n.navWorkPlan,
+              colour: OfficerColours.workPlan,
+            ),
+            OfficerNavItem(
+              icon: Icons.warning_amber_rounded,
+              selectedIcon: Icons.warning_rounded,
+              label: l10n.navDisaster,
+              colour: AppColors.danger,
+              alert: true,
+            ),
+            OfficerNavItem(
+              icon: Icons.settings_outlined,
+              selectedIcon: Icons.settings_rounded,
+              label: l10n.navSettings,
+              colour: OfficerColours.settings,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

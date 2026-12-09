@@ -863,7 +863,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(WorkPlanView), findsOneWidget);
       expect(find.text('Kosgama Dairy Collective'), findsNothing);
-      await tester.tap(navTab('Exco'));
+      await tester.tap(navTab('Members'));
       await tester.pumpAndSettle();
       expect(find.text('Exco · 25 Seats'), findsOneWidget);
       expect(find.byType(WorkPlanView), findsNothing);
