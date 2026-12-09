@@ -91,6 +91,29 @@ void main() {
       expect(c.secondarySdgs, [3, 11]);
     });
 
+    testWidgets('an unknown older sector stays, with the generic icon', (
+      tester,
+    ) async {
+      const item = ActivityQueueItem(
+        id: 'a2',
+        name: 'Fish drying',
+        status: ActivityStatus.approved,
+        year: 2026,
+        month: 3,
+        societyId: 's1',
+        societyName: 'Pahala Kosgama SSS',
+        totalParticipants: 4,
+        categories: ['Fisheries', 'Community education'],
+      );
+      final c = ShownClassification.ofQueueItem(item);
+      expect(c.sectors, ['Fisheries', 'COMMUNITY_EDUCATION']);
+      expect(sectorStyle('Fisheries').icon, Icons.category_outlined);
+      await _pump(tester, Scaffold(body: ClassificationSummary(c)));
+      // Shown exactly as recorded, next to the known sector.
+      expect(find.text('Fisheries'), findsOneWidget);
+      expect(find.text('Community Education'), findsOneWidget);
+    });
+
     testWidgets('the summary shows primary large and secondary small', (
       tester,
     ) async {

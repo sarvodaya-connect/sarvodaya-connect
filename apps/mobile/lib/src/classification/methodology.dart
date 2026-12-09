@@ -79,6 +79,11 @@ String? sectorCodeOf(String value) {
   return index < 0 ? null : sectorCodes[index];
 }
 
+/// A sector's code, or the recorded text as it is when the app does not
+/// know it (an older free-text sector): shown with the generic icon, never
+/// dropped.
+String _sectorKey(String value) => sectorCodeOf(value) ?? value;
+
 /// What an activity is classified as, for showing. The first sector and SDG
 /// are primary only when the methodology says so: a catalogue activity's
 /// first applied entry, or the only one. Otherwise none is marked primary.
@@ -103,7 +108,7 @@ class ShownClassification {
               : activity.appliedCategories.isNotEmpty
               ? activity.appliedCategories
               : [?activity.sector])
-        ?sectorCodeOf(code),
+        _sectorKey(code),
     ],
     sdgs: activity.sdgs.isNotEmpty ? activity.sdgs : activity.appliedSdgs,
   );
@@ -112,7 +117,7 @@ class ShownClassification {
   factory ShownClassification.ofQueueItem(ActivityQueueItem item) => _resolve(
     catalogueRef: item.catalogueRef,
     dimension: item.dimension,
-    sectors: [for (final code in item.categories) ?sectorCodeOf(code)],
+    sectors: [for (final code in item.categories) _sectorKey(code)],
     sdgs: item.sdgs,
   );
 
