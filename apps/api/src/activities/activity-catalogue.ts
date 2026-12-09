@@ -68,7 +68,7 @@ const ACTIVITIES = `
 7.2|GOVERNANCE|GOVERNANCE|5,16|Promoting Women's Participation In Community Decision-Making
 7.3|ECONOMIC|ECONOMY|5,8,1|Supporting Women's Self-Help Groups And Entrepreneurship
 7.4|SOCIAL|COMMUNITY_EDUCATION,ECONOMY|5,4|Conducting Skills Development And Awareness Programmes For Women
-8.1|SOCIAL|SPIRITUAL_DEVELOPMENT,CULTURE|3,11|Organising Sil Observance Programmes, Pilgrimages, Dansal And Bodhi Pooja Ceremonies
+8.1|SOCIAL|SPIRITUAL_DEVELOPMENT,CULTURE|3,11|Organising Sil Observance Programmes, Pilgrimages, Dansal, Dana (Almsgiving) And Bodhi Pooja Ceremonies
 8.2|SOCIAL|CULTURE,SPIRITUAL_DEVELOPMENT|11,16|Celebrating The Sinhala And Tamil New Year, Vesak And Other Religious And Cultural Occasions
 8.3|SOCIAL|CULTURE,SPIRITUAL_DEVELOPMENT|11|Organising Cultural Events, Including Bakthi Gee Programmes And Traditional Festivals
 8.4|SOCIAL|SPIRITUAL_DEVELOPMENT,CULTURE|16,10|Promoting Religious Harmony And Mutual Understanding Among Communities

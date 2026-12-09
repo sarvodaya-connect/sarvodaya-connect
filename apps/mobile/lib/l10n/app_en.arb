@@ -2928,14 +2928,14 @@
     "description": "Society record tab (issue #143): society membership plus the 25 Exco seats."
   },
   "memTitle": "Members",
-  "memUnder18": "Under 18s",
+  "memUnder18": "Members 0–17",
   "@memUnder18": {
     "description": "Members younger than 18. Not the Youth (15–25) category."
   },
   "memNotEntered": "Not Entered",
-  "memSplitMissing": "Female, male and under 18 figures have not been entered yet.",
-  "memUnder18Missing": "The under 18 figure has not been entered yet.",
-  "memUnder18Part": "Under 18s are counted in the total, not added to it.",
+  "memSplitMissing": "Female, male and 0–17 figures have not been entered yet.",
+  "memUnder18Missing": "The 0–17 figure has not been entered yet.",
+  "memUnder18Part": "Members 0–17 are counted in the total, not added to it.",
   "memEditLabel": "Edit Members",
   "memLastUpdated": "Last updated {when}",
   "@memLastUpdated": {
@@ -2950,8 +2950,8 @@
   "memExcoSection": "Exco · 25 Seats",
   "memEditTitle": "Edit Members",
   "memEditIntro": "The society's members, not the 25 Exco seats. The total is worked out from the female and male members.",
-  "memUnder18Help": "Members younger than 18. They are already counted as female or male, so they are a part of the total, not added to it.",
-  "memUnder18TooMany": "Under 18s cannot be more than the total members ({total}).",
+  "memUnder18Help": "Members aged 0–17. Anyone who has turned 18 is an adult. They are already counted as female or male, so they are a part of the total, not added to it.",
+  "memUnder18TooMany": "Members 0–17 cannot be more than the total members ({total}).",
   "@memUnder18TooMany": {
     "placeholders": {
       "total": {
@@ -2960,7 +2960,7 @@
       }
     }
   },
-  "memUnder18Required": "Enter the under 18s, or 0 if there are none.",
+  "memUnder18Required": "Enter the members aged 0–17, or 0 if there are none.",
   "memSaved": "Members saved. The change is in the society history.",
   "editFieldMembers": "number of members",
   "editMembersRequired": "Enter the number of members.",

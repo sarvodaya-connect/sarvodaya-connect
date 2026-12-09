@@ -412,6 +412,7 @@ export function describeProfileChange(
     femaleMembers?: number | null;
     maleMembers?: number | null;
     under18Members?: number | null;
+    familyCount?: number | null;
     landline?: string | null;
     addressLine?: string | null;
     dsDivision?: string | null;
@@ -465,6 +466,7 @@ export function describeProfileChange(
   split('Female members', before.femaleMembers, input.femaleMembers);
   split('Male members', before.maleMembers, input.maleMembers);
   split('Under 18s', before.under18Members, input.under18Members);
+  split('Families', before.familyCount, input.familyCount);
   text('Landline', before.landline, input.landline);
   text('Address', before.addressLine, input.addressLine);
   text('DS division', before.dsDivision, input.dsDivision);
@@ -627,6 +629,7 @@ export class SocietiesService {
       femaleMembers: record.femaleMembers ?? null,
       maleMembers: record.maleMembers ?? null,
       under18Members: record.under18Members ?? null,
+      familyCount: record.familyCount ?? null,
       membershipUpdatedAt: record.membershipUpdatedAt?.toISOString() ?? null,
       landline: record.landline ?? null,
       businessDescription: record.businessDescription ?? null,
