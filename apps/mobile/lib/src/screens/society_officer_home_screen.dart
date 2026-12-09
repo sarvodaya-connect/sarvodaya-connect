@@ -120,27 +120,15 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
       } on SocietyRecordException {
         // The plan tile shows a dash; the rest of the home still works.
       }
-      // The business actions follow the same permissions as their tabs.
-      EconomicProfile? economy;
-      MemberBusinessList? members;
-      try {
-        economy = await store.economy.fetchProfile(widget.societyId);
-      } on Exception {
-        // Add Society Business then opens the Economic Profile tab.
-      }
-      try {
-        members = await store.memberBusinesses.list(widget.societyId);
-      } on Exception {
-        // Add Member Business then opens the Economic Profile tab.
-      }
       if (!mounted) return;
       setState(() {
         _record = record;
         _plan = plan;
-        _economy = economy;
-        _memberBusinesses = members;
         _syncedAt = DateTime.now();
       });
+      // Not awaited: Home shows now, and the business actions use their
+      // fallback (the Economic Profile tab) until these arrive.
+      _loadBusinessPermissions(store);
     } on SocietyRecordException catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
@@ -160,23 +148,68 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
     await _load();
   }
 
+  /// Whether the business actions are allowed, loaded apart from the rest of
+  /// Home so a slow economy service never holds Home back.
+  Future<void> _loadBusinessPermissions(DemoStore store) async {
+    EconomicProfile? economy;
+    MemberBusinessList? members;
+    await Future.wait([
+      () async {
+        try {
+          economy = await store.economy.fetchProfile(widget.societyId);
+        } on Exception {
+          // Add Society Business then opens the Economic Profile tab.
+        }
+      }(),
+      () async {
+        try {
+          members = await store.memberBusinesses.list(widget.societyId);
+        } on Exception {
+          // Add Member Business then opens the Economic Profile tab.
+        }
+      }(),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _economy = economy;
+      _memberBusinesses = members;
+    });
+  }
+
+  static bool _canAddSocietyBusiness(EconomicProfile profile) =>
+      profile.canManage && profile.businesses.length < maxSocietyBusinesses;
+
   /// Add Society Business, with the Economic Profile tab's own rules: only
   /// someone who manages the profile, and only below the business limit.
-  /// Without the profile (it could not load), open the tab instead.
+  /// Without the profile (not loaded yet, or failed), open the tab instead.
   VoidCallback? _addSocietyBusiness(DemoStore store) {
     final profile = _economy;
     if (profile == null) {
       return () => OfficerTabs.open(store, OfficerTabs.economy);
     }
-    final businesses = profile.businesses;
-    if (!profile.canManage || businesses.length >= maxSocietyBusinesses) {
-      return null;
+    if (!_canAddSocietyBusiness(profile)) return null;
+    return () => _openSocietyBusinessForm(store);
+  }
+
+  /// Reads the profile again first: a business added on the Economic
+  /// Profile tab since Home loaded must be among the form's known
+  /// businesses, or a retried save could take it for the new one.
+  Future<void> _openSocietyBusinessForm(DemoStore store) async {
+    EconomicProfile profile;
+    try {
+      profile = await store.economy.fetchProfile(widget.societyId);
+    } on Exception {
+      if (mounted) OfficerTabs.open(store, OfficerTabs.economy);
+      return;
     }
-    return () => _push(
+    if (!mounted) return;
+    setState(() => _economy = profile);
+    if (!_canAddSocietyBusiness(profile)) return;
+    await _push(
       BusinessFormScreen(
         societyId: widget.societyId,
         societyName: profile.societyName,
-        existingIds: {for (final b in businesses) b.id},
+        existingIds: {for (final b in profile.businesses) b.id},
       ),
     );
   }

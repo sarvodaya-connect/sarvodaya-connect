@@ -427,6 +427,24 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
     return current;
   }
 
+  /// Monthly Membership: the newest month's figures become the society's,
+  /// as the API does (it updates the society in the same transaction).
+  void applyMonthlyFigures(
+    String societyId, {
+    required int female,
+    required int male,
+    required int under18,
+  }) {
+    final society = _societies[societyId];
+    if (society == null) return;
+    society
+      ..memberCount = female + male
+      ..femaleMembers = female
+      ..maleMembers = male
+      ..under18Members = under18
+      ..membershipUpdatedAt = clock();
+  }
+
   _DemoSociety _visible(String id) {
     final society = _societies[id];
     if (society == null ||

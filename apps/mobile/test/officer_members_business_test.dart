@@ -1,8 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sarvodaya_connect_mobile/src/economy/business_screens.dart';
+import 'package:sarvodaya_connect_mobile/src/economy/demo_economy_api.dart';
+import 'package:sarvodaya_connect_mobile/src/economy/economy_api.dart';
+import 'package:sarvodaya_connect_mobile/src/economy/economy_models.dart';
 import 'package:sarvodaya_connect_mobile/src/economy/economy_widgets.dart';
+import 'package:sarvodaya_connect_mobile/src/economy/member_business_api.dart';
+import 'package:sarvodaya_connect_mobile/src/membership/monthly_membership_api.dart';
 import 'package:sarvodaya_connect_mobile/src/membership/monthly_membership_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
+import 'package:sarvodaya_connect_mobile/src/screens/society_officer_home_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/membership_widgets.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/record_widgets.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/society_record_screen.dart';
@@ -38,6 +47,67 @@ Future<void> _record(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Never answers, like an economy service that has stalled.
+class _StalledEconomyApi extends DemoEconomyApi {
+  _StalledEconomyApi({required super.user, required super.clock})
+    : super(delay: Duration.zero);
+
+  @override
+  Future<EconomicProfile> fetchProfile(String societyId) =>
+      Completer<EconomicProfile>().future;
+}
+
+class _StalledMemberBusinessApi extends DemoMemberBusinessApi {
+  _StalledMemberBusinessApi({required super.user, required super.clock});
+
+  @override
+  Future<MemberBusinessList> list(String societyId) =>
+      Completer<MemberBusinessList>().future;
+}
+
+/// Counts profile reads, so a test can see the shortcut read it again.
+class _CountingEconomyApi extends DemoEconomyApi {
+  _CountingEconomyApi({required super.user, required super.clock})
+    : super(delay: Duration.zero);
+
+  int reads = 0;
+
+  @override
+  Future<EconomicProfile> fetchProfile(String societyId) {
+    reads++;
+    return super.fetchProfile(societyId);
+  }
+}
+
+Future<DemoStore> _home(
+  WidgetTester tester, {
+  EconomyApi Function(AuthenticatedUser? Function() user)? economy,
+  MemberBusinessApi Function(AuthenticatedUser? Function() user)? members,
+}) async {
+  tester.view.physicalSize = const Size(390, 2400) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  DemoStore? holder;
+  final store = DemoStore(
+    loadDelay: Duration.zero,
+    clock: () => demoNow,
+    economyApi: economy?.call(() => holder?.user),
+    memberBusinessApi: members?.call(() => holder?.user),
+  )..switchDemoRole(UserRole.societyOfficer);
+  holder = store;
+  await tester.pumpWidget(
+    DemoScope(
+      store: store,
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        home: const SocietyOfficerHomeScreen(societyId: _pahala),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return store;
 }
 
 Finder get _card => find.ancestor(
@@ -162,4 +232,76 @@ void main() {
     expect(find.textContaining('Your access'), findsNothing);
     expect(find.byType(MembershipCard), findsOneWidget);
   });
+
+  testWidgets('Home shows while the business services have not answered', (
+    tester,
+  ) async {
+    final store = await _home(
+      tester,
+      economy: (user) => _StalledEconomyApi(user: user, clock: () => demoNow),
+      members: (user) =>
+          _StalledMemberBusinessApi(user: user, clock: () => demoNow),
+    );
+    // The record and every other action are there straight away.
+    expect(find.text('Manage Your Society'), findsOneWidget);
+    expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
+    // Until permissions arrive, the business actions open the tab.
+    await tester.tap(find.byKey(const ValueKey('officer.addSocietyBusiness')));
+    await tester.pumpAndSettle();
+    expect(store.selectedTab, OfficerTabs.economy);
+  });
+
+  testWidgets('Add Society Business reads the businesses again first', (
+    tester,
+  ) async {
+    late _CountingEconomyApi api;
+    await _home(
+      tester,
+      economy: (user) =>
+          api = _CountingEconomyApi(user: user, clock: () => demoNow),
+    );
+    final before = api.reads;
+    // A business added elsewhere (the Economic Profile tab) after Home loaded.
+    final added = await api.createBusiness(
+      _pahala,
+      const BusinessInput(name: 'Kosgama Coir Mats', industry: 'HANDICRAFTS'),
+    );
+    final shortcut = find.byKey(const ValueKey('officer.addSocietyBusiness'));
+    await tester.ensureVisible(shortcut);
+    await tester.pumpAndSettle();
+    await tester.tap(shortcut);
+    await tester.pumpAndSettle();
+    expect(api.reads, before + 1);
+    final form = tester.widget<BusinessFormScreen>(
+      find.byType(BusinessFormScreen),
+    );
+    expect(form.existingIds, contains(added.id));
+  });
+
+  test(
+    'a demo monthly submission becomes the society record figures',
+    () async {
+      final store = DemoStore(loadDelay: Duration.zero, clock: () => demoNow)
+        ..switchDemoRole(UserRole.societyOfficer);
+      final view = await store.monthlyMembership.view(_pahala);
+      final month = view.monthsOpen.last;
+      await store.monthlyMembership.submit(
+        _pahala,
+        month: month,
+        counts: const MembershipCounts(
+          male18Plus: 100,
+          female18Plus: 120,
+          maleUnder18: 10,
+          femaleUnder18: 12,
+        ),
+        clientMutationId: 'test-1',
+      );
+      final record = await store.societyRecords.fetchRecord(_pahala);
+      expect(record.memberCount, 242);
+      expect(record.femaleMembers, 132);
+      expect(record.maleMembers, 110);
+      expect(record.under18Members, 22);
+      expect(record.membershipUpdatedAt, demoNow);
+    },
+  );
 }

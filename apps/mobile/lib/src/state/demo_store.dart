@@ -241,7 +241,21 @@ class DemoStore extends ChangeNotifier {
     monthlyMembership =
         monthlyMembershipApi ??
         (isDemo
-            ? DemoMonthlyMembershipApi(user: () => _user, clock: _clock)
+            ? DemoMonthlyMembershipApi(
+                user: () => _user,
+                clock: _clock,
+                onNewestFigures: (societyId, counts) {
+                  final records = societyRecords;
+                  if (records is DemoSocietyRecordApi) {
+                    records.applyMonthlyFigures(
+                      societyId,
+                      female: counts.female,
+                      male: counts.male,
+                      under18: counts.under18,
+                    );
+                  }
+                },
+              )
             : HttpMonthlyMembershipApi(this.identityApi));
     this.documentPicker =
         documentPicker ??
