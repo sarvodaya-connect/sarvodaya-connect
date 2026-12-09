@@ -505,3 +505,82 @@ describe('members under 18 and the membership Last updated (issue #143)', () => 
     });
   });
 });
+
+describe('the society family total (Society Officer change request)', () => {
+  const repository = {
+    findById: vi.fn(),
+    findRecordContext: vi.fn(),
+    updateProfile: vi.fn(),
+  };
+  const lotus = findDemoPrincipal('demo-officer-lotus')!;
+  let service: SocietiesService;
+  const withSplit = {
+    ...record,
+    memberCount: 42,
+    femaleMembers: 25,
+    maleMembers: 17,
+    under18Members: 10 as number | null,
+    familyCount: null as number | null,
+  };
+  const saved = () => repository.updateProfile.mock.calls[0];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    repository.findById.mockResolvedValue(withSplit);
+    repository.findRecordContext.mockResolvedValue({
+      staff: [],
+      summary: null,
+      auditReport: null,
+      lastChange: null,
+    });
+    service = new SocietiesService(
+      repository as unknown as SocietiesRepository,
+    );
+  });
+
+  it('saves an entered 0, keeps it apart from the members and the membership time', async () => {
+    await service.updateProfile(SUNRISE_ID, { familyCount: 0 }, officer);
+    expect(saved()[1]).toEqual({ familyCount: 0 });
+    expect(saved()[3]).toEqual({
+      summary: 'Families entered: 0',
+      membershipChanged: false,
+    });
+  });
+
+  it('is not checked against the member counts', async () => {
+    // More families than members is allowed: the figures are separate.
+    await service.updateProfile(SUNRISE_ID, { familyCount: 120 }, officer);
+    expect(saved()[1]).toEqual({ familyCount: 120 });
+  });
+
+  it('records a change, and saves nothing when the total is the same', async () => {
+    repository.findById.mockResolvedValue({ ...withSplit, familyCount: 12 });
+    await service.updateProfile(SUNRISE_ID, { familyCount: 15 }, officer);
+    expect(saved()[3]).toMatchObject({ summary: 'Families 12 → 15' });
+    vi.clearAllMocks();
+    repository.findById.mockResolvedValue({ ...withSplit, familyCount: 12 });
+    await service.updateProfile(SUNRISE_ID, { familyCount: 12 }, officer);
+    expect(repository.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('lets no one outside the society change it', async () => {
+    for (const outsider of [lotus, dm]) {
+      await expect(
+        service.updateProfile(SUNRISE_ID, { familyCount: 3 }, outsider),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    }
+    expect(repository.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('returns null until entered, then the saved total, including 0', async () => {
+    repository.findById.mockResolvedValue(record);
+    await expect(service.getById(SUNRISE_ID, officer)).resolves.toMatchObject({
+      familyCount: null,
+    });
+    repository.findById.mockResolvedValue({ ...withSplit, familyCount: 0 });
+    await expect(service.getById(SUNRISE_ID, officer)).resolves.toMatchObject({
+      familyCount: 0,
+      memberCount: 42,
+    });
+  });
+});

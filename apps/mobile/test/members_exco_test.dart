@@ -118,9 +118,15 @@ String _formTotal(WidgetTester tester) => tester
 String _text(WidgetTester tester, String key) =>
     tester.widget<Text>(find.byKey(ValueKey('membership.$key'))).data!;
 
-/// The value shown under a card label such as "Female members".
+/// The value shown under a card label such as "Female members": the
+/// Society Officer's coloured figure, or the plain grid other roles see.
 Finder _cell(String label, String value) => find.descendant(
-  of: find.widgetWithText(KeyValue, label),
+  of: find.ancestor(
+    of: find.text(label),
+    matching: find.byWidgetPredicate(
+      (widget) => widget is KeyValue || widget is MembershipFigure,
+    ),
+  ),
   matching: find.text(value),
 );
 
@@ -166,11 +172,11 @@ void main() {
     await _openTab(tester);
     // The society's 412 members, not the Exco seat count.
     expect(_text(tester, 'total'), '412');
-    for (final label in ['Female Members', 'Male Members', 'Under 18s']) {
+    for (final label in ['Female Members', 'Male Members', 'Members 0–17']) {
       expect(_cell(label, 'Not Entered'), findsOneWidget);
     }
     expect(
-      find.text('Female, male and under 18 figures have not been entered yet.'),
+      find.text('Female, male and 0–17 figures have not been entered yet.'),
       findsOneWidget,
     );
     expect(_text(tester, 'updated'), 'Last updated: not recorded yet');
@@ -201,7 +207,7 @@ void main() {
       expect(_text(tester, 'total'), '42');
       expect(_cell('Female Members', '25'), findsOneWidget);
       expect(_cell('Male Members', '17'), findsOneWidget);
-      expect(_cell('Under 18s', '10'), findsOneWidget);
+      expect(_cell('Members 0–17', '10'), findsOneWidget);
       expect(_text(tester, 'updated'), 'Last updated ${l.savedAt(demoNow)}');
 
       // Leaving and reopening the record keeps every figure and the time.
@@ -218,7 +224,7 @@ void main() {
       await tester.pumpAndSettle();
       await _openTab(tester);
       expect(_text(tester, 'total'), '42');
-      expect(_cell('Under 18s', '10'), findsOneWidget);
+      expect(_cell('Members 0–17', '10'), findsOneWidget);
       expect(_text(tester, 'updated'), 'Last updated ${l.savedAt(demoNow)}');
       // The Overview says the same total.
       await _openTab(tester, 'Overview');
@@ -242,7 +248,7 @@ void main() {
 
       await _type(tester, 'under18', '43');
       expect(
-        find.text('Under 18s cannot be more than the total members (42).'),
+        find.text('Members 0–17 cannot be more than the total members (42).'),
         findsOneWidget,
       );
       await _save(tester);
@@ -271,7 +277,7 @@ void main() {
       await _type(tester, 'under18', '0');
       await _save(tester);
       expect(api.saves, 1);
-      expect(_cell('Under 18s', '0'), findsOneWidget);
+      expect(_cell('Members 0–17', '0'), findsOneWidget);
     },
   );
 

@@ -10,6 +10,7 @@ import '../society_record/record_widgets.dart';
 import '../theme/app_theme.dart';
 import '../widgets/count_field.dart' show parseCount;
 import '../widgets/state_views.dart';
+import 'membership_palette.dart';
 import 'monthly_membership_api.dart';
 
 /// Issue #273 copy (V6 M06mm, M06mc, M06ms, M06mr, M06mrs, M06mrv), in
@@ -20,17 +21,17 @@ abstract final class MembershipText {
   static const linkSubtitle = 'Members by age and gender, each month';
   static const reportingMonth = 'Reporting Month';
   static const thisMonth = 'This Month';
-  static const male18 = 'Male, 18 and Over';
-  static const female18 = 'Female, 18 and Over';
-  static const maleUnder18 = 'Male, Under 18';
-  static const femaleUnder18 = 'Female, Under 18';
-  static const male18Short = 'Male, 18+';
-  static const female18Short = 'Female, 18+';
+  // Sarvodaya's approved labels: Male and Female are members aged 18 and
+  // over (anyone who has turned 18), then the 0–17 groups.
+  static const male18 = 'Male';
+  static const female18 = 'Female';
+  static const maleUnder18 = 'Male 0–17';
+  static const femaleUnder18 = 'Female 0–17';
+  static const male18Short = 'Male';
+  static const female18Short = 'Female';
   static const totalMembers = 'Total Members';
   static const totalCaps = 'Total Members';
   static const total = 'Total';
-  static const countIntro =
-      'Count every member once. The total is worked out for you.';
   static const countError = 'Enter a whole number from 0 to 100,000';
   static const excoTitle = 'Executive Committee Is Separate';
   static const excoBody =
@@ -130,23 +131,32 @@ abstract final class MembershipText {
   };
 }
 
-/// The four groups in the order the V6 frames list them, with their colours.
+/// The four groups: Male and Female first, the 0–17 groups below, each with
+/// its colour and icon (see [MembershipPalette]).
 const membershipGroups = [
-  (key: 'male18Plus', label: MembershipText.male18, color: Color(0xFF2F6B45)),
+  (
+    key: 'male18Plus',
+    label: MembershipText.male18,
+    color: MembershipPalette.male,
+    icon: MembershipPalette.maleIcon,
+  ),
   (
     key: 'female18Plus',
     label: MembershipText.female18,
-    color: Color(0xFF8FC48A),
+    color: MembershipPalette.female,
+    icon: MembershipPalette.femaleIcon,
   ),
   (
     key: 'maleUnder18',
     label: MembershipText.maleUnder18,
-    color: Color(0xFFD0582A),
+    color: MembershipPalette.maleYoung,
+    icon: MembershipPalette.maleYoungIcon,
   ),
   (
     key: 'femaleUnder18',
     label: MembershipText.femaleUnder18,
-    color: Color(0xFFF2B07A),
+    color: MembershipPalette.femaleYoung,
+    icon: MembershipPalette.femaleYoungIcon,
   ),
 ];
 
@@ -288,9 +298,13 @@ class _LegendRow extends StatelessWidget {
     required this.label,
     required this.color,
     required this.value,
+    this.icon,
   });
   final String label;
   final Color color;
+
+  /// Null for a total row, which keeps the space so the numbers line up.
+  final IconData? icon;
   final String value;
 
   @override
@@ -298,11 +312,10 @@ class _LegendRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 3),
     child: Row(
       children: [
-        Container(
-          width: 9,
-          height: 9,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
+        if (icon case final icon?)
+          MembershipBadge(icon: icon, color: color, size: 20)
+        else
+          const SizedBox(width: 20),
         const SizedBox(width: 8),
         Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
         Text(
@@ -330,6 +343,7 @@ List<Widget> membershipLegend(
       _LegendRow(
         label: g.label,
         color: g.color,
+        icon: g.icon,
         value: percent
             ? '${l.number(countOf(counts, g.key))} · ${percentOf(countOf(counts, g.key), counts.total)}%'
             : l.number(countOf(counts, g.key)),
@@ -737,8 +751,6 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
             color: AppColors.ink,
           ),
         ),
-        const SizedBox(height: 4),
-        const Text(MembershipText.countIntro, style: RecordStyle.body),
         const SizedBox(height: 14),
         for (var row = 0; row < 2; row++) ...[
           Row(
@@ -820,11 +832,7 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
       children: [
         Row(
           children: [
-            Container(
-              width: 9,
-              height: 9,
-              decoration: BoxDecoration(color: g.color, shape: BoxShape.circle),
-            ),
+            MembershipBadge(icon: g.icon, color: g.color),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -845,6 +853,9 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             hintText: '0',
+            // A light wash of the group's colour, matching the chart.
+            filled: true,
+            fillColor: g.color.withValues(alpha: 0.10),
             errorText: invalid ? MembershipText.countError : null,
             errorMaxLines: 2,
           ),
@@ -1749,18 +1760,78 @@ class _LinkCard extends StatelessWidget {
 }
 
 /// The way in from Members & Exco, under the society's members.
+///
+/// [compact] is the Society Officer's version: one line with the members
+/// icon, still a 48 px touch target. Other roles keep the two-line card.
 class MonthlyMembershipLink extends StatelessWidget {
-  const MonthlyMembershipLink({super.key, required this.onTap});
+  const MonthlyMembershipLink({
+    super.key,
+    required this.onTap,
+    this.compact = false,
+  });
   final VoidCallback onTap;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) => _LinkCard(
-    tileKey: const ValueKey('membership.monthly'),
-    icon: Icons.calendar_month_outlined,
-    title: MembershipText.title,
-    subtitle: MembershipText.linkSubtitle,
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    if (!compact) {
+      return _LinkCard(
+        tileKey: const ValueKey('membership.monthly'),
+        icon: Icons.calendar_month_outlined,
+        title: MembershipText.title,
+        subtitle: MembershipText.linkSubtitle,
+        onTap: onTap,
+      );
+    }
+    return Semantics(
+      button: true,
+      label: '${MembershipText.title}. ${MembershipText.linkSubtitle}',
+      excludeSemantics: true,
+      child: Material(
+        color: AppColors.mintSoft,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: AppColors.line),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('membership.monthly'),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.groups_outlined,
+                    size: 20,
+                    color: AppColors.action,
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      MembershipText.title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: AppColors.muted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The SPC's way in from their home: corrections waiting for review.

@@ -20,6 +20,7 @@ import {
   Min,
   MinLength,
   ValidateNested,
+  ValidateIf,
 } from 'class-validator';
 import { MembershipCategory } from '../../generated/prisma/client.js';
 
@@ -79,6 +80,16 @@ export class SocietyProfileUpdateDto {
   @Min(0, { message: 'under18Members cannot be negative' })
   @Max(MAX_MEMBERS, { message: 'under18Members cannot be more than 1,000,000' })
   under18Members?: number;
+  /**
+   * The society's total number of families. One figure, separate from the
+   * member counts and not checked against them. Once entered it can be
+   * changed (0 is a figure) but not cleared, so null is refused.
+   */
+  @ValidateIf((_, value: unknown) => value !== undefined)
+  @IsInt({ message: 'familyCount must be a whole number' })
+  @Min(0, { message: 'familyCount cannot be negative' })
+  @Max(MAX_MEMBERS, { message: 'familyCount cannot be more than 1,000,000' })
+  familyCount?: number;
   /** A 10-digit number such as 037 000 0000, or +94 and 9 digits. Empty removes it. */
   @IsOptional()
   @Transform(trim)

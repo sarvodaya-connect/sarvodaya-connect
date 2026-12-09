@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../l10n/l10n_format.dart';
 import '../l10n/record_l10n.dart';
+import '../membership/membership_palette.dart';
 import '../motion/app_motion.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
@@ -17,12 +18,21 @@ import 'society_record_models.dart';
 ///
 /// A figure that has not been entered says so; it is never shown as 0.
 class MembershipCard extends StatelessWidget {
-  const MembershipCard({super.key, required this.record, this.onEdit});
+  const MembershipCard({
+    super.key,
+    required this.record,
+    this.onEdit,
+    this.officerView = false,
+  });
 
   final SocietyRecord record;
 
   /// Null for people who may only view the society.
   final VoidCallback? onEdit;
+
+  /// The Society Officer's version: each figure with its colour and icon.
+  /// Other roles keep the plain grid.
+  final bool officerView;
 
   @override
   Widget build(BuildContext context) {
@@ -72,23 +82,62 @@ class MembershipCard extends StatelessWidget {
                     ),
             ),
             const SizedBox(height: 12),
-            KeyValueGrid([
-              KeyValue(
-                l.editFemale,
-                count(record.femaleMembers),
-                missing: record.femaleMembers == null,
-              ),
-              KeyValue(
-                l.editMale,
-                count(record.maleMembers),
-                missing: record.maleMembers == null,
-              ),
-              KeyValue(
-                l.memUnder18,
-                count(record.under18Members),
-                missing: record.under18Members == null,
-              ),
-            ]),
+            if (officerView)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: MembershipFigure(
+                      key: const ValueKey('membership.figure.female'),
+                      icon: MembershipPalette.femaleIcon,
+                      color: MembershipPalette.female,
+                      label: l.editFemale,
+                      value: count(record.femaleMembers),
+                      missing: record.femaleMembers == null,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: MembershipFigure(
+                      key: const ValueKey('membership.figure.male'),
+                      icon: MembershipPalette.maleIcon,
+                      color: MembershipPalette.male,
+                      label: l.editMale,
+                      value: count(record.maleMembers),
+                      missing: record.maleMembers == null,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: MembershipFigure(
+                      key: const ValueKey('membership.figure.young'),
+                      icon: MembershipPalette.youngIcon,
+                      color: MembershipPalette.young,
+                      label: l.memUnder18,
+                      value: count(record.under18Members),
+                      missing: record.under18Members == null,
+                    ),
+                  ),
+                ],
+              )
+            else
+              KeyValueGrid([
+                KeyValue(
+                  l.editFemale,
+                  count(record.femaleMembers),
+                  missing: record.femaleMembers == null,
+                ),
+                KeyValue(
+                  l.editMale,
+                  count(record.maleMembers),
+                  missing: record.maleMembers == null,
+                ),
+                KeyValue(
+                  l.memUnder18,
+                  count(record.under18Members),
+                  missing: record.under18Members == null,
+                ),
+              ]),
             const SizedBox(height: 10),
             Text(
               !record.hasMemberSplit
@@ -111,6 +160,61 @@ class MembershipCard extends StatelessWidget {
       ],
     );
   }
+}
+
+/// One membership figure on the Society Officer's card: the group's icon in
+/// its colour, the label and the number, on a light wash of that colour.
+class MembershipFigure extends StatelessWidget {
+  const MembershipFigure({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.value,
+    required this.missing,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String value;
+  final bool missing;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$label, $value',
+    excludeSemantics: true,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MembershipBadge(icon: icon, color: color, size: 26),
+          const SizedBox(height: 6),
+          Text(label, style: RecordStyle.label, maxLines: 2),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: missing
+                ? RecordStyle.value.copyWith(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w500,
+                  )
+                : const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Issue #143: female, male and under 18s, typed straight in. The total is

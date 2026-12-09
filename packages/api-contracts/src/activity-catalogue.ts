@@ -79,7 +79,7 @@ export const ACTIVITY_CATALOGUE: readonly CatalogueActivity[] = [
   { ref: "7.2", area: 7, name: "Promoting Women's Participation In Community Decision-Making", dimension: "GOVERNANCE", sectors: ["GOVERNANCE"], sdgs: [5, 16] },
   { ref: "7.3", area: 7, name: "Supporting Women's Self-Help Groups And Entrepreneurship", dimension: "ECONOMIC", sectors: ["ECONOMY"], sdgs: [5, 8, 1] },
   { ref: "7.4", area: 7, name: "Conducting Skills Development And Awareness Programmes For Women", dimension: "SOCIAL", sectors: ["COMMUNITY_EDUCATION", "ECONOMY"], sdgs: [5, 4] },
-  { ref: "8.1", area: 8, name: "Organising Sil Observance Programmes, Pilgrimages, Dansal And Bodhi Pooja Ceremonies", dimension: "SOCIAL", sectors: ["SPIRITUAL_DEVELOPMENT", "CULTURE"], sdgs: [3, 11] },
+  { ref: "8.1", area: 8, name: "Organising Sil Observance Programmes, Pilgrimages, Dansal, Dana (Almsgiving) And Bodhi Pooja Ceremonies", dimension: "SOCIAL", sectors: ["SPIRITUAL_DEVELOPMENT", "CULTURE"], sdgs: [3, 11] },
   { ref: "8.2", area: 8, name: "Celebrating The Sinhala And Tamil New Year, Vesak And Other Religious And Cultural Occasions", dimension: "SOCIAL", sectors: ["CULTURE", "SPIRITUAL_DEVELOPMENT"], sdgs: [11, 16] },
   { ref: "8.3", area: 8, name: "Organising Cultural Events, Including Bakthi Gee Programmes And Traditional Festivals", dimension: "SOCIAL", sectors: ["CULTURE", "SPIRITUAL_DEVELOPMENT"], sdgs: [11] },
   { ref: "8.4", area: 8, name: "Promoting Religious Harmony And Mutual Understanding Among Communities", dimension: "SOCIAL", sectors: ["SPIRITUAL_DEVELOPMENT", "CULTURE"], sdgs: [16, 10] },
