@@ -36,7 +36,7 @@ void main() {
 
     expect(find.text("You Don't Have Access to This"), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
-    await tester.tap(find.text('Back to my societies'));
+    await tester.tap(find.text('Back to My Societies'));
     expect(backs, 1);
   });
 

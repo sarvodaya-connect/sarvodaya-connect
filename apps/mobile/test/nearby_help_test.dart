@@ -183,9 +183,9 @@ void main() {
         find.textContaining('Active incidents in Fictional District'),
         findsOneWidget,
       );
-      expect(find.text('● HQ asked for 2 items'), findsOneWidget);
-      expect(find.text('● You offered help'), findsOneWidget);
-      expect(find.text('● No HQ requests yet'), findsOneWidget);
+      expect(find.text('● HQ Asked for 2 Items'), findsOneWidget);
+      expect(find.text('● You Offered Help'), findsOneWidget);
+      expect(find.text('● No HQ Requests Yet'), findsOneWidget);
       expect(
         find.text('Fictional hill road · Not pinned on the map'),
         findsOneWidget,
@@ -229,7 +229,7 @@ void main() {
       expect(find.text('Drinking water for 40 families'), findsOneWidget);
       expect(
         find.textContaining(
-          'Drinking water · 200 litres · for Fictional Affected Society',
+          'Drinking Water · 200 litres · for Fictional Affected Society',
         ),
         findsOneWidget,
       );
@@ -249,7 +249,7 @@ void main() {
       // A request fixes the kind of help, so there is nothing to choose.
       expect(find.byType(ChoiceChip), findsNothing);
       await tester.enterText(
-        find.widgetWithText(TextField, 'How many? (optional)'),
+        find.widgetWithText(TextField, 'How Many? (Optional)'),
         '80',
       );
       await _tap(tester, find.text('Send Offer'));
@@ -264,8 +264,8 @@ void main() {
       expect(api.sent.single.need, isNull);
 
       await _tap(tester, find.text('Done'));
-      expect(find.text('YOUR OFFERS'), findsOneWidget);
-      expect(find.text('● Offered by your society'), findsOneWidget);
+      expect(find.text('Your Offers'), findsOneWidget);
+      expect(find.text('● Offered by Your Society'), findsOneWidget);
       expect(find.textContaining('Answers HQ’s request'), findsOneWidget);
     },
   );
@@ -291,11 +291,11 @@ void main() {
 
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Volunteers'));
     await tester.enterText(
-      find.widgetWithText(TextField, 'How many? (optional)'),
+      find.widgetWithText(TextField, 'How Many? (Optional)'),
       '6',
     );
     await tester.enterText(
-      find.widgetWithText(TextField, 'Unit (optional)'),
+      find.widgetWithText(TextField, 'Unit (Optional)'),
       'people',
     );
     await _tap(tester, find.text('Send Offer'));
@@ -344,7 +344,7 @@ void main() {
   ) async {
     final api = _FakeNearby()..loseOfferResponse = true;
     await _pump(tester, const HowCanIHelpScreen(incidentId: '01'), api);
-    expect(find.text('YOUR OFFERS'), findsNothing);
+    expect(find.text('Your Offers'), findsNothing);
 
     await _tap(tester, find.text('Offer This'));
     await _tap(tester, find.text('Send Offer'));
@@ -352,7 +352,7 @@ void main() {
     await _tap(tester, find.byTooltip('Close'));
 
     expect(api.sentIds, hasLength(1));
-    expect(find.text('YOUR OFFERS'), findsOneWidget);
+    expect(find.text('Your Offers'), findsOneWidget);
     expect(find.textContaining('Answers HQ’s request'), findsOneWidget);
   });
 
@@ -362,7 +362,7 @@ void main() {
     final api = _FakeNearby();
     await _pump(tester, const HowCanIHelpScreen(incidentId: '01'), api);
     await _tap(tester, find.text('Offer This'));
-    final field = find.widgetWithText(TextField, 'How many? (optional)');
+    final field = find.widgetWithText(TextField, 'How Many? (Optional)');
 
     for (final value in ['0', '1.5', '-2', '1000001']) {
       await tester.enterText(field, value);

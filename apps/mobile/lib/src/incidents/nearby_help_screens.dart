@@ -190,10 +190,10 @@ class _NearbyCard extends StatelessWidget {
             children: [
               StatusBadge(
                 label: row.requestedItems == 0
-                    ? 'No HQ requests yet'
+                    ? 'No HQ Requests Yet'
                     : row.requestedItems == 1
-                    ? 'HQ asked for 1 item'
-                    : 'HQ asked for ${row.requestedItems} items',
+                    ? 'HQ Asked for 1 Item'
+                    : 'HQ Asked for ${row.requestedItems} Items',
                 tone: row.requestedItems == 0
                     ? StatusBadge.amber
                     : StatusBadge.amber,
@@ -201,8 +201,8 @@ class _NearbyCard extends StatelessWidget {
               if (row.yourOffers > 0)
                 StatusBadge(
                   label: row.yourOffers == 1
-                      ? 'You offered help'
-                      : 'You offered help ${row.yourOffers} times',
+                      ? 'You Offered Help'
+                      : 'You Offered Help ${row.yourOffers} Times',
                   tone: StatusBadge.green,
                 ),
             ],
@@ -366,9 +366,9 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
                     location: view.location,
                     hasCoordinates: view.hasCoordinates,
                   ),
-                  _SectionLabel('Contact'.toUpperCase()),
+                  _SectionLabel('Contact'),
                   _ContactCard(contact: view.contact),
-                  _SectionLabel('Requested by HQ'.toUpperCase()),
+                  _SectionLabel('Requested by HQ'),
                   if (view.requested.isEmpty)
                     const _Card(
                       child: Text(
@@ -406,7 +406,7 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
                     ),
                   ],
                   if (view.yourOffers.isNotEmpty) ...[
-                    _SectionLabel('Your offers'.toUpperCase()),
+                    _SectionLabel('Your Offers'),
                     _Card(
                       padding: 4,
                       child: Column(
@@ -540,7 +540,7 @@ class _RequestRow extends StatelessWidget {
             children: [
               if (item.assignedToYourSociety)
                 const StatusBadge(
-                  label: 'HQ asked your society',
+                  label: 'HQ Asked Your Society',
                   tone: StatusBadge.blue,
                 ),
               if (onOffer != null)
@@ -581,7 +581,7 @@ class _OfferRow extends StatelessWidget {
           const SizedBox(height: 6),
           // Kept apart from help HQ assigned: this is the society's own offer.
           const StatusBadge(
-            label: 'Offered by your society',
+            label: 'Offered by Your Society',
             tone: StatusBadge.green,
           ),
         ],
@@ -691,7 +691,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
     return Scaffold(
       appBar: _TitledBar(
         title: 'Offer Help',
-        subtitle: request?.title ?? 'General offer',
+        subtitle: request?.title ?? 'General Offer',
         close: true,
       ),
       body: ListView(
@@ -709,7 +709,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
             )
           else ...[
             const Text(
-              'What kind of help?',
+              'What Kind of Help?',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -754,7 +754,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
                     }
                   },
                   decoration: InputDecoration(
-                    labelText: 'How many? (optional)',
+                    labelText: 'How Many? (Optional)',
                     errorText: _quantityError,
                     errorMaxLines: 2,
                     suffixText: request?.unit,
@@ -769,7 +769,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
                     enabled: canEdit,
                     maxLength: 30,
                     decoration: const InputDecoration(
-                      labelText: 'Unit (optional)',
+                      labelText: 'Unit (Optional)',
                       hintText: 'packs, people',
                       counterText: '',
                     ),
@@ -786,7 +786,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
             minLines: 2,
             maxLines: 5,
             decoration: const InputDecoration(
-              labelText: 'Note (optional)',
+              labelText: 'Note (Optional)',
               hintText: 'When and how you can bring it',
             ),
           ),

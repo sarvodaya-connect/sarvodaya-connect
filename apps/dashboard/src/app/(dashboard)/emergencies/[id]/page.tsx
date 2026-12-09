@@ -133,7 +133,7 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
 
   return (
     <div className="flex flex-col gap-4">
-      <Breadcrumb incident={incident} page={tab === "actions" ? "Response Actions" : tab === "reports" ? "Situation reports" : tab === "assessments" ? "Assessments" : undefined} />
+      <Breadcrumb incident={incident} page={tab === "actions" ? "Response Actions" : tab === "reports" ? "Situation Reports" : tab === "assessments" ? "Assessments" : undefined} />
       <IncidentHeader actions={headerActions} incident={incident} now={now} />
       {!isHq && <RulesBanner />}
 
@@ -357,7 +357,7 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
             <p className="flex gap-2.5 rounded-xl border border-[var(--warn-ring)] bg-warn-bg px-3.5 py-2.5 text-[12px] text-warn-text">
               <Icon className="mt-0.5 size-4 shrink-0" name="alert" />
               <span>
-                <strong className="block">After closing</strong>
+                <strong className="block">After Closing</strong>
                 The people covering the area are told the incident is closed. New assessments, needs and delivery updates are no longer accepted.
               </span>
             </p>

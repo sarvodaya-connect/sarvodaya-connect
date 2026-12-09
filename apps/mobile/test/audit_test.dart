@@ -36,12 +36,12 @@ void main() {
     expect(_rowStatus('Auditor appointed', 'Complete'), findsOne);
     expect(_rowStatus('Records given to the auditor', 'Complete'), findsOne);
     expect(
-      _rowStatus('Audit report signed by the auditor', 'In progress'),
+      _rowStatus('Audit report signed by the auditor', 'In Progress'),
       findsOne,
     );
     expect(_rowStatus('Audit report uploaded', 'Overdue'), findsOne);
     expect(
-      _rowStatus('Checked by the District Centre', 'Not started'),
+      _rowStatus('Checked by the District Centre', 'Not Started'),
       findsOne,
     );
 
@@ -67,7 +67,7 @@ void main() {
     final store = await pumpApp(tester);
     await _openAudit(tester);
 
-    await tapVisible(tester, find.text('Upload audit report'));
+    await tapVisible(tester, find.text('Upload Audit Report'));
     // The sheet opens with the audit report type already chosen.
     expect(
       find.descendant(
@@ -93,7 +93,7 @@ void main() {
       findsOne,
     );
     expect(
-      _rowStatus('Checked by the District Centre', 'In progress'),
+      _rowStatus('Checked by the District Centre', 'In Progress'),
       findsOne,
     );
 
@@ -115,7 +115,7 @@ void main() {
     expect(find.text('Something Went Wrong'), findsOneWidget);
 
     store.failLoads = false;
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
     expect(find.text('3 of 6 complete'), findsOneWidget);
 

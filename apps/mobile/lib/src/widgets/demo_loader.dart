@@ -60,7 +60,7 @@ class _DemoLoaderState extends State<DemoLoader> {
             tone: StateTone.offline,
             title: 'You Are Offline',
             message: 'We could not reach Sarvodaya Connect. Anything you have entered is saved on this phone.',
-            primaryLabel: 'Try again',
+            primaryLabel: 'Try Again',
             onPrimary: _retry,
             isAlert: true,
           );
@@ -71,7 +71,7 @@ class _DemoLoaderState extends State<DemoLoader> {
             tone: StateTone.error,
             title: 'Something Went Wrong',
             message: 'This information could not be loaded. Your saved work has not been changed.',
-            primaryLabel: 'Try again',
+            primaryLabel: 'Try Again',
             onPrimary: _retry,
             isAlert: true,
           );

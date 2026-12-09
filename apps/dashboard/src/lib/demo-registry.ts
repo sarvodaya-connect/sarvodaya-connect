@@ -101,15 +101,15 @@ export function getProfileCompleteness(society: SocietyDetails) {
 export function getMissingProfileInformation(society: SocietyDetails) {
   const primaryContact = society.contacts.find((contact) => contact.isPrimary);
   const missing: string[] = [];
-  if (!society.establishedOn) missing.push("Date established");
-  if (!society.address.addressLine) missing.push("Street address");
-  if (!society.address.village) missing.push("Village or town");
+  if (!society.establishedOn) missing.push("Date Established");
+  if (!society.address.addressLine) missing.push("Street Address");
+  if (!society.address.village) missing.push("Village or Town");
   if (!society.address.gnDivision) missing.push("GN Division");
   if (!society.address.dsDivision) missing.push("DS Division");
-  if (!primaryContact?.fullName) missing.push("Primary contact name");
-  if (!primaryContact?.phone) missing.push("Primary contact telephone");
+  if (!primaryContact?.fullName) missing.push("Primary Contact Name");
+  if (!primaryContact?.phone) missing.push("Primary Contact Telephone");
   if (!society.location || !Number.isFinite(society.location.latitude) || !Number.isFinite(society.location.longitude)) {
-    missing.push("GPS location");
+    missing.push("GPS Location");
   }
   return missing;
 }
@@ -143,7 +143,7 @@ export type ReviewQueueItem = {
   societyId: string;
   societyName: string;
   societyCode: string;
-  type: "Committee update" | "Activity report";
+  type: "Committee Update" | "Activity Report";
   submittedAt: string;
   status: SubmissionStatus;
   waitingLabel: string;
@@ -151,6 +151,6 @@ export type ReviewQueueItem = {
 };
 
 export const reviewQueue: ReviewQueueItem[] = [
-  { id: "review-1", reference: "SUB-2026-0142", societyId: "society-pahala-kosgama", societyName: "Pahala Kosgama Sarvodaya Shramadana Society", societyCode: "SSS-KG-001", type: "Committee update", submittedAt: "12 Nov 2026, 10:15 a.m.", status: "SUBMITTED", waitingLabel: "42 min", submittedBy: "N. Wijesinghe" },
-  { id: "review-2", reference: "SUB-2026-0141", societyId: "society-pahala-kosgama", societyName: "Pahala Kosgama Sarvodaya Shramadana Society", societyCode: "SSS-KG-001", type: "Activity report", submittedAt: "12 Nov 2026, 9:48 a.m.", status: "SUBMITTED", waitingLabel: "1 hr 9 min", submittedBy: "N. Wijesinghe" },
+  { id: "review-1", reference: "SUB-2026-0142", societyId: "society-pahala-kosgama", societyName: "Pahala Kosgama Sarvodaya Shramadana Society", societyCode: "SSS-KG-001", type: "Committee Update", submittedAt: "12 Nov 2026, 10:15 a.m.", status: "SUBMITTED", waitingLabel: "42 min", submittedBy: "N. Wijesinghe" },
+  { id: "review-2", reference: "SUB-2026-0141", societyId: "society-pahala-kosgama", societyName: "Pahala Kosgama Sarvodaya Shramadana Society", societyCode: "SSS-KG-001", type: "Activity Report", submittedAt: "12 Nov 2026, 9:48 a.m.", status: "SUBMITTED", waitingLabel: "1 hr 9 min", submittedBy: "N. Wijesinghe" },
 ];

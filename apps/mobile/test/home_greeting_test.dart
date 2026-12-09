@@ -60,11 +60,11 @@ void main() {
   final l = lookupAppLocalizations(const Locale('en'));
 
   test('the greeting follows the existing rule at each boundary', () {
-    expect(l.greeting(_at(11, 59), 'Nimal'), 'Good morning, Nimal');
-    expect(l.greeting(_at(12, 0), 'Nimal'), 'Good afternoon, Nimal');
-    expect(l.greeting(_at(16, 59), 'Nimal'), 'Good afternoon, Nimal');
-    expect(l.greeting(_at(17, 0), 'Nimal'), 'Good evening, Nimal');
-    expect(l.greeting(_at(0, 0)), 'Good morning');
+    expect(l.greeting(_at(11, 59), 'Nimal'), 'Good Morning, Nimal');
+    expect(l.greeting(_at(12, 0), 'Nimal'), 'Good Afternoon, Nimal');
+    expect(l.greeting(_at(16, 59), 'Nimal'), 'Good Afternoon, Nimal');
+    expect(l.greeting(_at(17, 0), 'Nimal'), 'Good Evening, Nimal');
+    expect(l.greeting(_at(0, 0)), 'Good Morning');
   });
 
   test('the next change is 12:00, 17:00 or midnight on the phone clock', () {
@@ -99,15 +99,15 @@ void main() {
         findsOneWidget,
       );
       // The account's own name stays in the greeting.
-      final text = tester.widget<Text>(_greeting('Good morning, ')).data!;
+      final text = tester.widget<Text>(_greeting('Good Morning, ')).data!;
       expect(
         store.user!.displayName,
-        contains(text.substring('Good morning, '.length)),
+        contains(text.substring('Good Morning, '.length)),
       );
       // Screen readers get the greeting as a heading; the drawing is silent.
       final handle = tester.ensureSemantics();
       expect(
-        tester.getSemantics(_greeting('Good morning, ')),
+        tester.getSemantics(_greeting('Good Morning, ')),
         matchesSemantics(label: text, isHeader: true),
       );
       expect(
@@ -127,21 +127,21 @@ void main() {
     ) async {
       var now = _at(11, 59);
       await _pump(tester, home, role, () => now);
-      expect(_greeting('Good morning'), findsOneWidget);
+      expect(_greeting('Good Morning'), findsOneWidget);
 
       // One minute later it is 12:00 and nothing else rebuilt the screen.
       now = _at(12, 0).add(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 61));
-      expect(_greeting('Good afternoon'), findsOneWidget);
-      expect(_greeting('Good morning'), findsNothing);
+      expect(_greeting('Good Afternoon'), findsOneWidget);
+      expect(_greeting('Good Morning'), findsNothing);
 
       now = _at(16, 59);
       await tester.pump(const Duration(hours: 4, minutes: 58));
-      expect(_greeting('Good afternoon'), findsOneWidget);
+      expect(_greeting('Good Afternoon'), findsOneWidget);
 
       now = _at(17, 0).add(const Duration(seconds: 1));
       await tester.pump(const Duration(minutes: 2));
-      expect(_greeting('Good evening'), findsOneWidget);
+      expect(_greeting('Good Evening'), findsOneWidget);
     });
 
     testWidgets('$label home: the greeting is refreshed when the app resumes', (
@@ -149,7 +149,7 @@ void main() {
     ) async {
       var now = _at(16, 59);
       await _pump(tester, home, role, () => now);
-      expect(_greeting('Good afternoon'), findsOneWidget);
+      expect(_greeting('Good Afternoon'), findsOneWidget);
 
       // The phone slept through 17:00; no timer ran in the background.
       for (final state in const [
@@ -168,8 +168,8 @@ void main() {
         tester.binding.handleAppLifecycleStateChanged(state);
       }
       await tester.pump();
-      expect(_greeting('Good evening'), findsOneWidget);
-      expect(_greeting('Good afternoon'), findsNothing);
+      expect(_greeting('Good Evening'), findsOneWidget);
+      expect(_greeting('Good Afternoon'), findsNothing);
     });
 
     for (final (name, size, scale) in const [
@@ -189,7 +189,7 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         final masthead = tester.getRect(find.byType(HomeMasthead));
-        final greeting = tester.getRect(_greeting('Good evening'));
+        final greeting = tester.getRect(_greeting('Good Evening'));
         final art = tester.getRect(
           find.image(const AssetImage(homeArtworkAsset)),
         );

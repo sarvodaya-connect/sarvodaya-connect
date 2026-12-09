@@ -47,7 +47,7 @@ function DistrictPicker({ districts, selected, onChange }: { districts: { id: st
   return (
     <details className="group relative">
       <summary className={`${field} flex cursor-pointer list-none items-center justify-between`}>
-        <span className={names.length ? "" : "text-ink-soft"}>{names.length ? names.join(", ") : "Choose districts"}</span>
+        <span className={names.length ? "" : "text-ink-soft"}>{names.length ? names.join(", ") : "Choose Districts"}</span>
         <Icon className="size-4 text-ink-soft" name="chevron" strokeWidth={2} />
       </summary>
       <fieldset className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-input border border-line bg-surface p-2 shadow-lg">
@@ -128,7 +128,7 @@ export function OpenIncidentForm({
   );
   const areaField = (
     <div className={labelClass}>
-      {variant === "hq" ? "Districts Affected" : "Area affected"} <Required />
+      {variant === "hq" ? "Districts Affected" : "Area Affected"} <Required />
       <DistrictPicker districts={districts} onChange={setAreaIds} selected={areaIds} />
       {variant === "role" && <span className={hint}>Choose all districts you know are affected.</span>}
     </div>
@@ -166,7 +166,7 @@ export function OpenIncidentForm({
             </label>
           </div>
           <div className={labelClass}>
-            Rapid assessment questions
+            Rapid Assessment Questions
             <p className={`${field} flex items-center justify-between bg-surface-muted`}>
               Standard rapid assessment · 10 questions <Icon className="size-3.5 text-ink-soft" name="lock" strokeWidth={2.2} />
             </p>
@@ -524,15 +524,15 @@ export function AssessmentWizard({
           <h3 className="text-[15px] font-bold text-ink">Check Before Sending</h3>
           <dl className="divide-y divide-line-soft rounded-lg border border-line text-[12.5px]">
             {[
-              ["What happened", INCIDENT_TYPE_LABELS[incident.type]],
+              ["What Happened", INCIDENT_TYPE_LABELS[incident.type]],
               ["Society", STATE_LABELS[answers.impact]],
               ["Families Affected", answers.families],
               ["People Affected", answers.people],
-              ["Houses fully / partly damaged", `${answers.housesFully} / ${answers.housesPartly}`],
+              ["Houses Fully / Partly Damaged", `${answers.housesFully} / ${answers.housesPartly}`],
               ["Injured", answers.injured],
               ["In Safety Centres", answers.displaced],
-              ["Road access", ROAD_LABELS[answers.roadAccess]],
-              ["Most urgent needs", answers.needs.map((n) => NEED_LABELS[n]).join(", ") || "None"],
+              ["Road Access", ROAD_LABELS[answers.roadAccess]],
+              ["Most Urgent Needs", answers.needs.map((n) => NEED_LABELS[n]).join(", ") || "None"],
               ["Photos", photos.length],
             ].map(([label, value]) => (
               <div className="flex justify-between gap-3 px-3 py-2.5" key={String(label)}>
@@ -697,7 +697,7 @@ export function AssignHelpersForm({
       <div className="flex gap-2.5">
         <Link className={secondaryButtonClass} href={`/emergencies/${incidentId}?tab=actions`}>Cancel</Link>
         <button className={primaryButtonClass} disabled={pending || !chosen.length} type="submit">
-          {pending ? "Assigning…" : `Assign ${chosen.length || ""} ${chosen.length === 1 ? "society" : "societies"}`.replace("  ", " ")}
+          {pending ? "Assigning…" : `Assign ${chosen.length || ""} ${chosen.length === 1 ? "Society" : "Societies"}`.replace("  ", " ")}
         </button>
       </div>
     </form>
@@ -763,7 +763,7 @@ export function AddNeedForm({
         </label>
       </div>
       <label className={labelClass}>
-        Needed by (Optional)
+        Needed By (Optional)
         <input className={field} name="dueAt" type="datetime-local" />
       </label>
       <FormError message={state.error} />

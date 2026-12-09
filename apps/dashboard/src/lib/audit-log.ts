@@ -45,7 +45,12 @@ const ACTION_LABELS: Record<string, string> = {
 
 export function actionLabel(action: string, t?: Translator) {
   if (Object.hasOwn(ACTION_LABELS, action)) return t ? t(`al.action.${action}` as MessageKey) : ACTION_LABELS[action];
-  return action.toLowerCase().replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+  return action
+    .toLowerCase()
+    .split("_")
+    .filter(Boolean)
+    .map((word) => `${word[0]!.toUpperCase()}${word.slice(1)}`)
+    .join(" ");
 }
 
 /** Actions shown as coloured chips in V5 D24. */
@@ -107,7 +112,7 @@ export function roleLabel(role: UserRole | null) {
 export function auditCsv(entries: AuditLogEntry[]) {
   // Every cell is text, so any formula start (including a tab or carriage return) gets a leading '.
   const cell = (value: string) => `"${(FORMULA_START.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
-  const header = ["When", "Who", "Role", "What", "Society or scope", "Details", "Approved by"];
+  const header = ["When", "Who", "Role", "What", "Society or Scope", "Details", "Approved By"];
   const rows = entries.map((entry) =>
     [
       entry.createdAt,

@@ -144,21 +144,21 @@ describe("Production Overview", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Village Economic Profile" })).toBeInTheDocument();
     expect(screen.getByText("October 2026 · Actual figures")).toBeInTheDocument();
     const milk = within(screen.getByTestId("summary-MILK"));
-    expect(milk.getByText("Reported actual production")).toBeInTheDocument();
+    expect(milk.getByText("Reported Actual Production")).toBeInTheDocument();
     expect(milk.getByText("78,000 litres")).toBeInTheDocument();
     expect(milk.getByText(/from 24 societies · 26 businesses · in litres/)).toBeInTheDocument();
     expect(milk.getByText("24 of 27 eligible societies reported")).toBeInTheDocument();
     expect(milk.getByText("1 reported zero")).toBeInTheDocument();
     expect(milk.getByText("3 have not reported")).toBeInTheDocument();
     expect(screen.getByTestId("economy-scope")).toHaveTextContent("Fictional North · 24 societies");
-    expect(screen.getByText("Self-reported")).toBeInTheDocument();
+    expect(screen.getByText("Self-Reported")).toBeInTheDocument();
     expect(document.body.textContent).toContain("not everything a village or district produces");
   });
 
   it("never shows a missing report as zero", () => {
     overview();
     const coconuts = within(screen.getByTestId("summary-COCONUTS"));
-    expect(coconuts.getByText("No reports yet")).toBeInTheDocument();
+    expect(coconuts.getByText("No Reports Yet")).toBeInTheDocument();
     expect(coconuts.queryByText(/^0 nuts$/)).not.toBeInTheDocument();
     expect(coconuts.getByText("2 have not reported")).toBeInTheDocument();
   });
@@ -168,7 +168,7 @@ describe("Production Overview", () => {
     const note = screen.getByRole("note");
     expect(note).toHaveTextContent("Only figures for exactly October 2026 are counted");
     expect(note).toHaveTextContent("there is no single grand total");
-    const other = within(screen.getByRole("region", { name: "Other products and services" }));
+    const other = within(screen.getByRole("region", { name: "Other Products and Services" }));
     expect(other.getByText("Fictional jaggery")).toBeInTheDocument();
     expect(other.getByText("40 kg")).toBeInTheDocument();
     expect(other.getByText("Listed one by one and never added together.")).toBeInTheDocument();
@@ -180,19 +180,19 @@ describe("Production Overview", () => {
   it("says estimates are never added to actual figures", () => {
     overview({ filters: parseOverviewFilters({ month: "2026-10", measurement: "ESTIMATED" }, NOW), summary: summary({ measurement: "ESTIMATED" }) });
     expect(screen.getByRole("note")).toHaveTextContent("Estimates are shown on their own and never added to actual figures.");
-    expect(within(screen.getByTestId("summary-MILK")).getByText("Reported estimated production")).toBeInTheDocument();
+    expect(within(screen.getByTestId("summary-MILK")).getByText("Reported Estimated Production")).toBeInTheDocument();
   });
 
   it("lists the counted records and drills down to the society, keeping the filters", () => {
     overview({ filters: parseOverviewFilters({ month: "2026-10", product: "MILK" }, NOW) });
-    const table = within(screen.getByRole("region", { name: "Production records" }));
+    const table = within(screen.getByRole("region", { name: "Production Records" }));
     const link = table.getByRole("link", { name: "Fictional Lotus Society" });
     expect(link).toHaveAttribute(
       "href",
       `/societies/${N1}/economy?from=${encodeURIComponent("/economic-profile?basis=MONTHLY&month=2026-10&product=MILK")}`,
     );
     expect(table.getByText("3,400 litres")).toBeInTheDocument();
-    expect(table.getByText("Livestock and dairy · Milk")).toBeInTheDocument();
+    expect(table.getByText("Livestock and Dairy · Milk")).toBeInTheDocument();
     expect(table.getByText("Actual")).toBeInTheDocument();
     expect(table.getByText(/Corrected/)).toBeInTheDocument();
   });
@@ -207,13 +207,13 @@ describe("Production Overview", () => {
     overview({ filters: parseOverviewFilters({ basis: "SEASONAL" }, NOW), periodProblem: "CHOOSE_SEASON", summary: null, records: null });
     expect(screen.getByRole("status")).toHaveTextContent("Choose the first and last day of the season");
     expect(screen.queryByTestId("summary-MILK")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Season starts")).toBeInTheDocument();
+    expect(screen.getByLabelText("Season Starts")).toBeInTheDocument();
   });
 
   it("shows an empty state when nothing is registered", () => {
     overview({ summary: summary({ products: [], otherOutputs: [], lastUpdatedAt: null }), records: page([]) });
-    expect(screen.getByText("Nothing registered yet")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Production records" })).not.toBeInTheDocument();
+    expect(screen.getByText("Nothing Registered Yet")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Production Records" })).not.toBeInTheDocument();
   });
 
   it("offers a district only where the viewer may choose one", () => {
@@ -238,11 +238,11 @@ describe("Production Overview", () => {
     );
     const { rerender } = render(at({ basis: "WEEKLY", week: "2026-11-02", districtId: NORTH }));
     expect(screen.getByLabelText("District")).toHaveValue(NORTH);
-    expect(screen.getByLabelText("Reporting period")).toHaveValue("WEEKLY");
+    expect(screen.getByLabelText("Reporting Period")).toHaveValue("WEEKLY");
     // Reset is a link to the bare overview: the page stays, the address changes.
     rerender(at({}));
     expect(screen.getByLabelText("District")).toHaveValue("");
-    expect(screen.getByLabelText("Reporting period")).toHaveValue("MONTHLY");
+    expect(screen.getByLabelText("Reporting Period")).toHaveValue("MONTHLY");
     expect(screen.getByLabelText("Month")).toHaveValue("2026-10");
     expect(within(screen.getByLabelText("Society")).getAllByRole("option")).toHaveLength(3);
   });
@@ -321,7 +321,7 @@ describe("Society record: Village Economic Profile", () => {
     expect(screen.getByText("Fictional dairy collection")).toBeInTheDocument();
     expect(screen.getByText("Kept as typed. It is not used for any figures.")).toBeInTheDocument();
     const dairy = within(screen.getByTestId("business-b-1"));
-    expect(dairy.getByText("Livestock and dairy")).toBeInTheDocument();
+    expect(dairy.getByText("Livestock and Dairy")).toBeInTheDocument();
     expect(dairy.getByText("Operating")).toBeInTheDocument();
     expect(dairy.getByText("Archived", { exact: false })).toBeInTheDocument();
     const grove = within(screen.getByTestId("business-b-2"));
@@ -340,7 +340,7 @@ describe("Society record: Village Economic Profile", () => {
 
   it("has an empty state before any business is added", () => {
     wrap(<SocietyEconomy profile={{ ...profile, businesses: [], businessDescription: null }} records={page([])} t={t} />);
-    expect(screen.getByText("No businesses recorded yet")).toBeInTheDocument();
+    expect(screen.getByText("No Businesses Recorded Yet")).toBeInTheDocument();
     expect(screen.getByText("No description on the society profile.")).toBeInTheDocument();
   });
 

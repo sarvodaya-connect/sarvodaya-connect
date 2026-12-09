@@ -120,14 +120,14 @@ void main() {
     expect(_unreadDot('note-district-meeting'), findsNothing);
     expect(find.bySemanticsLabel('3 unread'), findsOneWidget);
 
-    await tester.tap(find.text('Mark all read'));
+    await tester.tap(find.text('Mark All Read'));
     await tester.pumpAndSettle();
     expect(store.unreadNotificationCount, 0);
     expect(find.bySemanticsLabel('All caught up'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Unread')), findsNothing);
     expect(
       tester
-          .widget<TextButton>(find.widgetWithText(TextButton, 'Mark all read'))
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Mark All Read'))
           .onPressed,
       isNull,
     );
@@ -186,7 +186,7 @@ void main() {
     expect(find.text('Something Went Wrong'), findsOneWidget);
 
     store.failLoads = false;
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('4 unread'), findsOneWidget);
   });

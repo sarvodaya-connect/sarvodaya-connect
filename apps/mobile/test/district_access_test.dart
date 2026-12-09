@@ -112,12 +112,12 @@ void main() {
       );
 
       // Only an earlier, ended grant: nothing current yet.
-      expect(find.text('Give temporary access'), findsOneWidget);
+      expect(find.text('Give Temporary Access'), findsOneWidget);
       expect(
-        find.text('Ended on its own'),
+        find.text('Ended on Its Own'),
         findsNothing,
       ); // shown is the history of the latest
-      await _tap(tester, find.text('Give temporary access'));
+      await _tap(tester, find.text('Give Temporary Access'));
 
       // M30
       expect(
@@ -133,7 +133,7 @@ void main() {
       await _tap(tester, find.byType(DropdownButtonFormField<String>));
       await _tap(tester, find.text('P. Dissanayake').last);
       await tester.enterText(
-        find.widgetWithText(TextField, 'Reason (optional)'),
+        find.widgetWithText(TextField, 'Reason (Optional)'),
         'Annual leave',
       );
       await _tap(tester, cont);
@@ -141,28 +141,28 @@ void main() {
       // M31
       expect(find.text('Check and Confirm'), findsOneWidget);
       expect(find.text('P. Dissanayake Will Be Able To'), findsOneWidget);
-      expect(find.text('Give access to anyone else'), findsOneWidget);
+      expect(find.text('Give Access to Anyone Else'), findsOneWidget);
       expect(find.text('4 days'), findsOneWidget);
       expect(find.text('Annual leave'), findsOneWidget);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Give access'));
+      await _tap(tester, find.widgetWithText(FilledButton, 'Give Access'));
 
       // M32
       expect(find.text('Temporary view-only access given.'), findsOneWidget);
       expect(find.text('P. Dissanayake · DDM'), findsOneWidget);
       expect(find.text('3 days 23 hours left'), findsNothing);
       expect(find.textContaining('days left'), findsOneWidget);
-      expect(find.text('Access given · view only'), findsOneWidget);
+      expect(find.text('Access Given · View Only'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
 
-      await _tap(tester, find.text('End access now'));
+      await _tap(tester, find.text('End Access Now'));
       expect(find.text("End P. Dissanayake's Access Now?"), findsOneWidget);
-      await _tap(tester, find.widgetWithText(FilledButton, 'End access now'));
+      await _tap(tester, find.widgetWithText(FilledButton, 'End Access Now'));
       expect(
         find.text('Access ended. The DDM no longer sees the district.'),
         findsOneWidget,
       );
-      expect(find.text('Access ended early'), findsOneWidget);
-      expect(find.text('Give temporary access'), findsOneWidget);
+      expect(find.text('Access Ended Early'), findsOneWidget);
+      expect(find.text('Give Temporary Access'), findsOneWidget);
     },
   );
 
@@ -190,6 +190,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('· 4 days left'), findsOneWidget);
-    expect(find.text('Browse district societies'), findsOneWidget);
+    expect(find.text('Browse District Societies'), findsOneWidget);
   });
 }

@@ -107,7 +107,7 @@ class SubmissionDetailScreen extends StatelessWidget {
                         ChangesRequestedScreen(submissionId: submission.id),
                   ),
                 ),
-                child: const Text('Open returned submission'),
+                child: const Text('Open Returned Submission'),
               ),
             ),
             const SizedBox(height: 12),
@@ -127,25 +127,25 @@ class SubmissionDetailScreen extends StatelessWidget {
             SectionCard(
               title: 'Activity Report Details',
               children: [
-                InfoRow(label: 'Activity name', value: report.title),
+                InfoRow(label: 'Activity Name', value: report.title),
                 InfoRow(label: 'Date', value: report.date),
                 InfoRow(label: 'Location', value: report.location),
-                InfoRow(label: 'GPS coordinates', value: report.gpsLocation),
-                InfoRow(label: 'Activity type', value: report.activityType),
+                InfoRow(label: 'GPS Coordinates', value: report.gpsLocation),
+                InfoRow(label: 'Activity Type', value: report.activityType),
                 InfoRow(label: 'Description', value: report.description),
                 InfoRow(label: 'Sector', value: report.sector),
                 InfoRow(label: 'Dimension', value: report.dimension),
                 InfoRow(
-                  label: 'Female participants',
+                  label: 'Female Participants',
                   value: report.femaleParticipants,
                 ),
                 InfoRow(
-                  label: 'Male participants',
+                  label: 'Male Participants',
                   value: report.maleParticipants,
                 ),
                 InfoRow(label: 'Outcomes', value: report.outcomes),
                 InfoRow(
-                  label: 'Supporting information',
+                  label: 'Supporting Information',
                   value: report.supportingInformation.isEmpty
                       ? 'None'
                       : report.supportingInformation,
@@ -167,7 +167,7 @@ class SubmissionDetailScreen extends StatelessWidget {
                     proposed: change.currentValue,
                     note: switch (change.correctionStatus) {
                       CorrectionStatus.required => const Text(
-                        'Correction required',
+                        'Correction Required',
                         style: TextStyle(
                           color: Color(0xFFA2470F),
                           fontWeight: FontWeight.w600,
@@ -298,13 +298,13 @@ class _DemoReviewControls extends StatelessWidget {
           submission.status == SubmissionStatus.resubmitted)
         OutlinedButton(
           onPressed: () => store.demoStartReview(submission.id),
-          child: const Text('Start review'),
+          child: const Text('Start Review'),
         ),
       if (submission.status == SubmissionStatus.underReview &&
           submission.correctionStatus != CorrectionStatus.corrected)
         OutlinedButton(
           onPressed: () => store.demoRequestChanges(submission.id),
-          child: const Text('Return start date'),
+          child: const Text('Return Start Date'),
         ),
       if (submission.status == SubmissionStatus.underReview)
         OutlinedButton(

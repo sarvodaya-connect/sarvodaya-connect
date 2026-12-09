@@ -80,13 +80,13 @@ extension AuditItemStatusStyle on AuditItemStatus {
       Color(0xFFE5F3E8),
     ),
     AuditItemStatus.inProgress => const StatusStyle(
-      'In progress',
+      'In Progress',
       Icons.hourglass_top,
       Color(0xFF7A5A00),
       Color(0xFFFFF2CC),
     ),
     AuditItemStatus.notStarted => const StatusStyle(
-      'Not started',
+      'Not Started',
       Icons.radio_button_unchecked,
       Color(0xFF55605A),
       Color(0xFFEEF0EC),
@@ -103,7 +103,7 @@ extension AuditItemStatusStyle on AuditItemStatus {
 extension AuditStatusStyle on AuditStatus {
   StatusStyle get style => switch (this) {
     AuditStatus.due => const StatusStyle(
-      'Due soon',
+      'Due Soon',
       Icons.schedule,
       Color(0xFF7A5A00),
       Color(0xFFFFF2CC),

@@ -105,7 +105,7 @@ void main() {
     expect(l.monthName(9), 'September');
     expect(l.monthShort(9), 'Sep');
     expect(l.monthYear(9, 2027), 'September 2027');
-    expect(l.sectorOption('Community education'), '1 · Community education');
+    expect(l.sectorOption('Community education'), '1 · Community Education');
     expect(l.dimension(ActivityDimension.social), 'Social');
     expect(l.sdg(4), 'Quality Education');
     expect(l.sdgLabel(4, selected: true), 'SDG 4: Quality Education, selected');
@@ -154,7 +154,7 @@ void main() {
 
         await _tap(tester, find.text(l.wpCalendar));
         expect(find.text(l.wpNothingPlanned), findsWidgets);
-        _noEnglish(tester, ['Nothing planned', 'Allocated in the plan']);
+        _noEnglish(tester, ['Nothing Planned', 'Allocated in the plan']);
       });
 
       testWidgets('adding an activity in four steps (M09a–M09d, M09s)', (
@@ -182,7 +182,7 @@ void main() {
         _noEnglish(tester, [
           'STEP 1',
           // "Activity name" changed for #275 and awaits the #108 pass.
-          'Details and sector',
+          'Details and Sector',
           'One of the 10',
           'January',
           'Social',
@@ -210,7 +210,7 @@ void main() {
           find.byTooltip(l.actMore(l.actFemale).toLowerCase()),
         );
         _noEnglish(tester, [
-          'Female participants',
+          'Female Participants',
           'Members and volunteers',
           'Total participants',
           'Your SPC chooses',
@@ -227,7 +227,7 @@ void main() {
         await _tap(tester, find.text(l.actSendToSpc));
         expect(find.text(l.actSentTitle), findsOneWidget);
         expect(find.textContaining('Coir rope training'), findsOneWidget);
-        _noEnglish(tester, ['Sent to Your SPC', 'Back to work plan']);
+        _noEnglish(tester, ['Sent to Your SPC', 'Back to Work Plan']);
       });
 
       testWidgets('the SPC reviews and approves (M50, M51, M52)', (
@@ -267,16 +267,16 @@ void main() {
         _noEnglish(tester, [
           'Review Activity',
           'Participants and Beneficiaries',
-          'Allocated cost',
+          'Allocated Cost',
           'Tap every goal',
           'Quality Education',
-          'Send back',
+          'Send Back',
         ]);
 
         await _tap(tester, find.widgetWithText(FilledButton, l.actApprove));
         expect(find.text(l.actApprovedTitle), findsOneWidget);
         expect(find.text('SDG 4 · ${l.progSdg4}'), findsOneWidget);
-        _noEnglish(tester, ['Activity approved', 'It now counts', 'Done']);
+        _noEnglish(tester, ['Activity Approved', 'It now counts', 'Done']);
       });
 
       testWidgets('the SPC sends an activity back (M51b)', (tester) async {

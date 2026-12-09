@@ -68,7 +68,7 @@ void main() {
       );
       expect(find.textContaining('All changes synced · today'), findsOneWidget);
       expect(find.text('Update Your Society'), findsOneWidget);
-      expect(find.text('25 of 25 · complete'), findsOneWidget);
+      expect(find.text('25 of 25 · Complete'), findsOneWidget);
       expect(find.text('Details, yearly profit and expenses'), findsOneWidget);
     });
 

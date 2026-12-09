@@ -299,7 +299,7 @@ void main() {
     }
 
     Future<void> save(WidgetTester tester) =>
-        tap(tester, find.widgetWithText(FilledButton, 'Save changes'));
+        tap(tester, find.widgetWithText(FilledButton, 'Save Changes'));
 
     testWidgets('leaving and reopening keeps the draft', (tester) async {
       await pump(tester);
@@ -308,10 +308,10 @@ void main() {
       await tester.enterText(box(1), '25');
       await tester.enterText(box(2), '17');
       await tester.pumpAndSettle();
-      expect(find.text('Saved on this phone'), findsOneWidget);
+      expect(find.text('Saved on This Phone'), findsOneWidget);
 
       await tap(tester, find.widgetWithText(OutlinedButton, 'Cancel'));
-      await tap(tester, find.text('Keep draft and leave'));
+      await tap(tester, find.text('Keep Draft and Leave'));
       expect(find.text('Edit Society Information'), findsNothing);
       expect(api.sent, isEmpty);
 
@@ -319,7 +319,7 @@ void main() {
       expect(text(tester, 0), 'Draft Name SSS');
       expect(text(tester, 1), '25');
       expect(text(tester, 2), '17');
-      expect(find.text('Saved on this phone'), findsOneWidget);
+      expect(find.text('Saved on This Phone'), findsOneWidget);
     });
 
     testWidgets('an app restart keeps the draft', (tester) async {
@@ -346,7 +346,7 @@ void main() {
       await pump(tester, role: UserRole.deputyDistrictManager);
       await openEdit(tester);
       expect(text(tester, 0), isNot('Private Draft SSS'));
-      expect(find.text('Saved on this phone'), findsNothing);
+      expect(find.text('Saved on This Phone'), findsNothing);
     });
 
     testWidgets('offline the draft is kept; Try again sends it once', (
@@ -359,14 +359,14 @@ void main() {
 
       api.offline = true;
       await save(tester);
-      expect(find.text('Connection required'), findsOneWidget);
-      expect(find.text('Saved on this phone'), findsOneWidget);
+      expect(find.text('Connection Required'), findsOneWidget);
+      expect(find.text('Saved on This Phone'), findsOneWidget);
       expect(find.text('Edit Society Information'), findsOneWidget);
       expect(api.sent, isEmpty);
       expect(storage.saved, hasLength(1));
 
       api.offline = false;
-      await tap(tester, find.widgetWithText(OutlinedButton, 'Try again'));
+      await tap(tester, find.widgetWithText(OutlinedButton, 'Try Again'));
       expect(api.sent, [
         {'nameEn': 'Offline Name SSS'},
       ]);
@@ -384,13 +384,13 @@ void main() {
       await tester.pumpAndSettle();
 
       api.offline = true;
-      await tap(tester, find.widgetWithText(OutlinedButton, 'Reload record'));
-      expect(find.text('Connection required'), findsOneWidget);
+      await tap(tester, find.widgetWithText(OutlinedButton, 'Reload Record'));
+      expect(find.text('Connection Required'), findsOneWidget);
 
       api.offline = false;
-      await tap(tester, find.widgetWithText(OutlinedButton, 'Try again'));
+      await tap(tester, find.widgetWithText(OutlinedButton, 'Try Again'));
       expect(api.sent, isEmpty);
-      expect(find.text('Connection required'), findsNothing);
+      expect(find.text('Connection Required'), findsNothing);
       expect(find.text('Edit Society Information'), findsOneWidget);
       expect(text(tester, 0), 'Reload Only SSS');
     });
@@ -408,7 +408,7 @@ void main() {
       });
       await save(tester);
       expect(api.sent, isEmpty);
-      expect(find.text('Someone else changed this society'), findsOneWidget);
+      expect(find.text('Someone Else Changed This Society'), findsOneWidget);
       expect(
         find.text('Also changed by someone else. Now: Their Name SSS'),
         findsOneWidget,
@@ -433,12 +433,12 @@ void main() {
       await tester.enterText(box(0), 'Kept Name SSS');
       await tester.pumpAndSettle();
       await tap(tester, find.widgetWithText(OutlinedButton, 'Cancel'));
-      await tap(tester, find.text('Keep draft and leave'));
+      await tap(tester, find.text('Keep Draft and Leave'));
 
       await api.changedElsewhere({'landline': '037 222 2222'});
       await openEdit(tester);
       expect(text(tester, 0), 'Kept Name SSS');
-      await tap(tester, find.widgetWithText(OutlinedButton, 'Reload record'));
+      await tap(tester, find.widgetWithText(OutlinedButton, 'Reload Record'));
       expect(text(tester, 0), 'Kept Name SSS');
       expect(text(tester, 4), '037 222 2222');
       expect(
@@ -457,7 +457,7 @@ void main() {
 
       api.revoked = true;
       await save(tester);
-      expect(find.text('You can no longer edit this society'), findsOneWidget);
+      expect(find.text('You Can No Longer Edit This Society'), findsOneWidget);
       expect(api.sent, isEmpty);
       expect(storage.saved, hasLength(1));
     });
@@ -471,11 +471,11 @@ void main() {
       await tester.enterText(box(0), 'Discard Me SSS');
       await tester.pumpAndSettle();
 
-      await tap(tester, find.widgetWithText(TextButton, 'Discard draft'));
-      expect(find.text('Discard this draft?'), findsOneWidget);
-      await tap(tester, find.widgetWithText(FilledButton, 'Discard draft'));
+      await tap(tester, find.widgetWithText(TextButton, 'Discard Draft'));
+      expect(find.text('Discard This Draft?'), findsOneWidget);
+      await tap(tester, find.widgetWithText(FilledButton, 'Discard Draft'));
       expect(text(tester, 0), original);
-      expect(find.text('Saved on this phone'), findsNothing);
+      expect(find.text('Saved on This Phone'), findsNothing);
       expect(storage.saved, isEmpty);
     });
   });

@@ -29,9 +29,9 @@ Future<void> _app(WidgetTester tester, DemoStore store) async {
 }
 
 Future<void> _signIn(WidgetTester tester) async {
-  await tester.tap(find.text('Use demo account'));
+  await tester.tap(find.text('Use Demo Account'));
   await tester.pump();
-  await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
   // Long enough for sign-in, short of the welcome's hold.
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
@@ -141,7 +141,7 @@ void main() {
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), DemoAccount.username);
       await tester.enterText(fields.at(1), 'not-the-password');
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
       await tester.pumpAndSettle();
       expect(find.byType(FounderWelcomeScreen), findsNothing);
       expect(store.founderWelcomePending, isFalse);

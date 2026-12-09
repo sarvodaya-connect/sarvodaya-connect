@@ -637,11 +637,11 @@ class FiguresNotAdded {
 }
 
 const membershipCategoryLabels = {
-  'CHILDREN': 'Child members',
-  'YOUTH': 'Youth members',
+  'CHILDREN': 'Child Members',
+  'YOUTH': 'Youth Members',
   'MOTHERS': 'Mothers',
-  'ORDINARY': 'Ordinary members',
-  'ELDERS_COUNCIL': 'Elders’ council',
+  'ORDINARY': 'Ordinary Members',
+  'ELDERS_COUNCIL': 'Elders’ Council',
 };
 
 int sharePercent(int part, int whole) =>

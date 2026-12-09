@@ -245,11 +245,11 @@ void main() {
     expect(find.text('Active Incident · INC-2026-09'), findsOneWidget);
     expect(find.text('Floods — Sample District'), findsOneWidget);
     expect(find.textContaining('1 day 9 hours left'), findsOneWidget);
-    expect(find.text('Start rapid assessment'), findsOneWidget);
+    expect(find.text('Start Rapid Assessment'), findsOneWidget);
     expect(find.text('Response Actions for Your Society'), findsOneWidget);
     expect(find.text('Drinking water · 200 L'), findsOneWidget);
     expect(find.text('● Assigned'), findsOneWidget);
-    expect(find.text('● In progress'), findsOneWidget);
+    expect(find.text('● In Progress'), findsOneWidget);
     _expectNoBars();
   });
 
@@ -266,20 +266,20 @@ void main() {
       ),
       api: api,
     );
-    expect(find.text('QUESTION 1 OF 10'), findsOneWidget);
+    expect(find.text('Question 1 of 10'), findsOneWidget);
     await _tap(tester, find.text('Critical'));
     for (var i = 0; i < 4; i++) {
       await _tap(tester, find.text('Next'));
     }
-    expect(find.text('QUESTION 5 OF 10'), findsOneWidget);
+    expect(find.text('Question 5 of 10'), findsOneWidget);
     expect(find.text('How Many Houses Were Damaged?'), findsOneWidget);
-    await _tap(tester, find.byTooltip('More: Fully damaged'));
-    await _tap(tester, find.byTooltip('More: Fully damaged'));
-    await _tap(tester, find.byTooltip('More: Partly damaged'));
+    await _tap(tester, find.byTooltip('More: Fully Damaged'));
+    await _tap(tester, find.byTooltip('More: Fully Damaged'));
+    await _tap(tester, find.byTooltip('More: Partly Damaged'));
     for (var i = 0; i < 5; i++) {
       await _tap(tester, find.text('Next'));
     }
-    await _tap(tester, find.text('Check answers'));
+    await _tap(tester, find.text('Check Answers'));
     expect(find.text('Check Before Sending'), findsOneWidget);
     expect(find.text('2 / 1'), findsOneWidget);
     expect(find.text('Critical'), findsOneWidget);
@@ -289,7 +289,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await _tap(tester, find.text('Send assessment'));
+    await _tap(tester, find.text('Send Assessment'));
     expect(find.text('Assessment Sent'), findsOneWidget);
     expect(find.text('Update 1 · Flood'), findsOneWidget);
     expect(find.text('● Received'), findsOneWidget);
@@ -313,8 +313,8 @@ void main() {
       for (var i = 0; i < 9; i++) {
         await _tap(tester, find.text('Next'));
       }
-      await _tap(tester, find.text('Check answers'));
-      await _tap(tester, find.text('Send assessment'));
+      await _tap(tester, find.text('Check Answers'));
+      await _tap(tester, find.text('Send Assessment'));
       expect(api.attempts, 1);
       // Issue #125: saved first, and the screen says it has not been sent.
       expect(find.text('Saved on This Phone'), findsOneWidget);
@@ -335,13 +335,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(api.attempts, 2);
-      expect(find.text('1 assessment saved on this phone'), findsOneWidget);
+      expect(find.text('1 Assessment Saved on This Phone'), findsOneWidget);
 
       // Back online: Retry sends it once, with the same id.
       api.online = true;
-      await _tap(tester, find.text('Retry sending'));
+      await _tap(tester, find.text('Retry Sending'));
       expect(find.text('1 saved assessment sent.'), findsOneWidget);
-      expect(find.text('1 assessment saved on this phone'), findsNothing);
+      expect(find.text('1 Assessment Saved on This Phone'), findsNothing);
       expect(store.assessments.items, isEmpty);
       expect(api.ids, [id, id, id]);
       expect(api.received, 1);
@@ -367,8 +367,8 @@ void main() {
       for (var i = 0; i < 9; i++) {
         await _tap(tester, find.text('Next'));
       }
-      await _tap(tester, find.text('Check answers'));
-      await _tap(tester, find.text('Send assessment'));
+      await _tap(tester, find.text('Check Answers'));
+      await _tap(tester, find.text('Send Assessment'));
       expect(find.text('Saved on This Phone'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Assessment Sent'), findsNothing);
@@ -404,8 +404,8 @@ void main() {
     // Still sending, yet the incidents and response actions are there.
     expect(api.sends, 1);
     expect(store.assessments.syncing, isTrue);
-    expect(find.text('Report an incident'), findsOneWidget);
-    expect(find.text('1 assessment saved on this phone'), findsOneWidget);
+    expect(find.text('Report an Incident'), findsOneWidget);
+    expect(find.text('1 Assessment Saved on This Phone'), findsOneWidget);
 
     api.release.complete();
     await tester.pumpAndSettle();
@@ -420,7 +420,7 @@ void main() {
     final detail = await DemoIncidentApi(clock: () => demoNow)
         .detail('incident-demo');
     final store = await _pump(tester, const IncidentsScreen(), api: api);
-    expect(find.text('No incidents saved on this phone'), findsOneWidget);
+    expect(find.text('No Incidents Saved on This Phone'), findsOneWidget);
     await store.assessments.save(
       incident: detail.incident,
       societyId: detail.assessableSocieties.first.id,
@@ -429,10 +429,10 @@ void main() {
       answers: AssessmentAnswers()..impact = 'CRITICAL',
     );
     await tester.pumpAndSettle();
-    expect(find.text('No incidents saved on this phone'), findsOneWidget);
-    expect(find.text('1 assessment saved on this phone'), findsOneWidget);
-    expect(find.text('Remove from this phone'), findsOneWidget);
-    expect(find.text('Retry sending'), findsOneWidget);
+    expect(find.text('No Incidents Saved on This Phone'), findsOneWidget);
+    expect(find.text('1 Assessment Saved on This Phone'), findsOneWidget);
+    expect(find.text('Remove from This Phone'), findsOneWidget);
+    expect(find.text('Retry Sending'), findsOneWidget);
 
     // The incident's own page keeps them in reach too.
     await tester.pumpWidget(
@@ -446,11 +446,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text("This incident isn't saved on this phone"),
+      find.text("This Incident Isn't Saved on This Phone"),
       findsOneWidget,
     );
-    expect(find.text('1 assessment saved on this phone'), findsOneWidget);
-    expect(find.text('Remove from this phone'), findsOneWidget);
+    expect(find.text('1 Assessment Saved on This Phone'), findsOneWidget);
+    expect(find.text('Remove from This Phone'), findsOneWidget);
   });
 
   group('many saved assessments on a small phone with large text', () {
@@ -512,17 +512,17 @@ void main() {
       Finder content,
     ) async {
       expect(tester.takeException(), isNull);
-      expect(find.text('8 assessments saved on this phone'), findsOneWidget);
+      expect(find.text('8 Assessments Saved on This Phone'), findsOneWidget);
       // The card alone is taller than the screen.
       expect(
         tester.getSize(find.byType(PendingAssessmentsCard)).height,
         greaterThan(568),
       );
       await scrollTo(tester, find.textContaining('Fictional Society 8'));
-      await scrollTo(tester, find.text('Remove from this phone').last);
-      await scrollTo(tester, find.text('Retry sending'));
+      await scrollTo(tester, find.text('Remove from This Phone').last);
+      await scrollTo(tester, find.text('Retry Sending'));
       // Retry sending works from there; offline, every item is kept.
-      await tester.tap(find.text('Retry sending'));
+      await tester.tap(find.text('Retry Sending'));
       await tester.pumpAndSettle();
       expect(store.assessments.items, hasLength(8));
       await scrollTo(tester, content);
@@ -537,8 +537,8 @@ void main() {
         const IncidentsScreen(),
         _DownIncidentApi(clock: () => demoNow),
       );
-      await expectAllReachable(tester, store, find.text('Try again'));
-      expect(find.text('No incidents saved on this phone'), findsOneWidget);
+      await expectAllReachable(tester, store, find.text('Try Again'));
+      expect(find.text('No Incidents Saved on This Phone'), findsOneWidget);
     });
 
     testWidgets('Disaster Response, while incidents load', (tester) async {
@@ -556,9 +556,9 @@ void main() {
         const IncidentScreen(incidentId: 'incident-demo'),
         _DownIncidentApi(clock: () => demoNow),
       );
-      await expectAllReachable(tester, store, find.text('Try again'));
+      await expectAllReachable(tester, store, find.text('Try Again'));
       expect(
-        find.text("This incident isn't saved on this phone"),
+        find.text("This Incident Isn't Saved on This Phone"),
         findsOneWidget,
       );
     });
@@ -584,7 +584,7 @@ void main() {
       // Centred in the space below the bar, as before.
       final screen = tester.getSize(find.byType(Scaffold));
       final message = tester.getCenter(
-        find.text('No incidents saved on this phone'),
+        find.text('No Incidents Saved on This Phone'),
       );
       expect((message.dy - screen.height / 2).abs(), lessThan(120));
     });
@@ -606,12 +606,12 @@ void main() {
     await store.assessments.sync();
     await tester.pumpAndSettle();
     expect(store.assessments.items.single.blocked, isFalse);
-    expect(find.text('1 assessment saved on this phone'), findsOneWidget);
+    expect(find.text('1 Assessment Saved on This Phone'), findsOneWidget);
 
-    await _tap(tester, find.text('Remove from this phone'));
+    await _tap(tester, find.text('Remove from This Phone'));
     await _tap(tester, find.widgetWithText(FilledButton, 'Remove'));
     expect(store.assessments.items, isEmpty);
-    expect(find.text('1 assessment saved on this phone'), findsNothing);
+    expect(find.text('1 Assessment Saved on This Phone'), findsNothing);
   });
 
   testWidgets('a closed incident keeps the assessment and explains why', (
@@ -635,8 +635,8 @@ void main() {
     for (var i = 0; i < 9; i++) {
       await _tap(tester, find.text('Next'));
     }
-    await _tap(tester, find.text('Check answers'));
-    await _tap(tester, find.text('Send assessment'));
+    await _tap(tester, find.text('Check Answers'));
+    await _tap(tester, find.text('Send Assessment'));
     expect(find.text("Saved, but It Can't Be Sent Yet"), findsOneWidget);
     expect(
       find.textContaining('The incident was closed before this arrived.'),
@@ -668,8 +668,8 @@ void main() {
       for (var i = 0; i < 9; i++) {
         await _tap(tester, find.text('Next'));
       }
-      await _tap(tester, find.text('Check answers'));
-      await _tap(tester, find.text('Send assessment'));
+      await _tap(tester, find.text('Check Answers'));
+      await _tap(tester, find.text('Send Assessment'));
       expect(find.text('Assessment Sent'), findsNothing);
       expect(find.text('Saved on This Phone'), findsOneWidget);
       expect(find.textContaining('Sign in again to send it.'), findsOneWidget);
@@ -713,15 +713,15 @@ void main() {
     await _pump(tester, const IncidentScreen(incidentId: 'incident-demo'));
     expect(find.text('● Active'), findsOneWidget);
     expect(find.text('96 of 151'), findsOneWidget);
-    await _tap(tester, find.text('Close incident'));
+    await _tap(tester, find.text('Close Incident'));
     expect(find.text('Close This Incident?'), findsOneWidget);
-    await _tap(tester, find.text('Keep open'));
+    await _tap(tester, find.text('Keep Open'));
     expect(find.text('● Active'), findsOneWidget);
-    await _tap(tester, find.text('Close incident'));
-    await _tap(tester, find.widgetWithText(FilledButton, 'Close incident'));
+    await _tap(tester, find.text('Close Incident'));
+    await _tap(tester, find.widgetWithText(FilledButton, 'Close Incident'));
     expect(find.text('● Closed'), findsOneWidget);
-    expect(find.text('Start rapid assessment'), findsNothing);
-    expect(find.text('Close incident'), findsNothing);
+    expect(find.text('Start Rapid Assessment'), findsNothing);
+    expect(find.text('Close Incident'), findsNothing);
   });
 
   testWidgets('M45h / M46: the helping society updates its delivery', (
@@ -734,18 +734,18 @@ void main() {
     await _tap(tester, find.text('Drinking water · 300 L'));
     expect(find.text('Update Delivery'), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextField, 'Delivered so far *'),
+      find.widgetWithText(TextField, 'Delivered So Far *'),
       '301',
     );
-    await _tap(tester, find.text('Save update'));
+    await _tap(tester, find.text('Save Update'));
     expect(find.text('Enter a number from 0 to 300.'), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextField, 'Delivered so far *'),
+      find.widgetWithText(TextField, 'Delivered So Far *'),
       '120',
     );
-    await _tap(tester, find.text('Save update'));
+    await _tap(tester, find.text('Save Update'));
     expect(find.text('Drinking water · 120 of 300 L'), findsOneWidget);
-    expect(find.text('● In progress'), findsOneWidget);
+    expect(find.text('● In Progress'), findsOneWidget);
     _expectNoBars();
   });
 
@@ -780,13 +780,13 @@ void main() {
     (tester) async {
       await _pump(tester, const ReportIncidentScreen());
       expect(find.text('Sample Village Society · S-000001'), findsOneWidget);
-      await _tap(tester, find.text('Open incident'));
+      await _tap(tester, find.text('Open Incident'));
       expect(find.textContaining('Fill in what happened'), findsOneWidget);
       await tester.enterText(
-        find.widgetWithText(TextField, 'Short description *'),
+        find.widgetWithText(TextField, 'Short Description *'),
         'Fictional canal overflow.',
       );
-      await _tap(tester, find.text('Open incident'));
+      await _tap(tester, find.text('Open Incident'));
       expect(find.byType(ReportIncidentScreen), findsNothing);
     },
   );
@@ -805,6 +805,6 @@ void main() {
     );
     expect(find.text('Incident Notifications'), findsOneWidget);
     expect(find.text('New incident: Floods — Sample District'), findsOneWidget);
-    expect(find.text('Report an incident'), findsOneWidget);
+    expect(find.text('Report an Incident'), findsOneWidget);
   });
 }

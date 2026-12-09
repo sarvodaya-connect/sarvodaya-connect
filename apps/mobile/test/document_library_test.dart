@@ -15,7 +15,7 @@ Future<void> _openDocuments(WidgetTester tester) async {
 }
 
 Future<void> _chooseAndUpload(WidgetTester tester) async {
-  await tapVisible(tester, find.text('Upload document'));
+  await tapVisible(tester, find.text('Upload Document'));
   await tester.tap(find.text(_agmFile));
   await tester.tap(find.widgetWithText(FilledButton, 'Upload'));
   await tester.pumpAndSettle();
@@ -52,7 +52,7 @@ void main() {
       expect(
         find.descendant(
           of: _row('Members list 2026 (signed).pdf'),
-          matching: find.textContaining('DM & HQ only'),
+          matching: find.textContaining('DM & HQ Only'),
         ),
         findsOneWidget,
       );
@@ -64,8 +64,8 @@ void main() {
       expect(find.text('Registrar Documents · FY 2025/26'), findsNothing);
 
       await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Other'));
-      expect(find.text('No other supporting document yet'), findsOneWidget);
-      await tapVisible(tester, find.text('Show all'));
+      expect(find.text('No Other Supporting Document Yet'), findsOneWidget);
+      await tapVisible(tester, find.text('Show All'));
       expect(find.text('Office-bearer list 2026.pdf'), findsOneWidget);
     },
   );
@@ -140,7 +140,7 @@ void main() {
       isEmpty,
     );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Retry upload'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Retry Upload'));
     await tester.pumpAndSettle();
 
     expect(find.text('Upload Failed'), findsNothing);
@@ -213,7 +213,7 @@ void main() {
     store.setDemoOptions(emptyRecords: true);
     await _openDocuments(tester);
 
-    expect(find.text('No documents yet'), findsOneWidget);
+    expect(find.text('No Documents Yet'), findsOneWidget);
     expect(find.text('0 of 4\napproved'), findsOneWidget);
     for (final type in [
       'Audit Report',

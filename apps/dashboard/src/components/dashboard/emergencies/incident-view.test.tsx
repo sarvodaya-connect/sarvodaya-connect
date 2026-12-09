@@ -93,7 +93,7 @@ describe("V5 PR 8 incident views", () => {
     render(<IncidentHeader incident={incident} now={now} />);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("Floods — North Western · INC-2026-09");
-    expect(heading).toHaveTextContent("LIVE");
+    expect(heading).toHaveTextContent("Live");
     expect(screen.getByText(/Kurunegala and Puttalam districts · 151 societies in the area/)).toHaveTextContent(
       "opened by N. Wijesinghe (Society Officer, Pahala Kosgama SSS) 25 Oct, 6:10 a.m. · assessments due 27 Oct, 6:00 p.m. · 1 day 9 hours left",
     );

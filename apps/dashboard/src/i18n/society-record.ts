@@ -54,7 +54,13 @@ export const gradeOption = (t: Translator, grade: SocietyGrade) => `${grade} · 
 
 export function statusName(t: Translator, status: string) {
   const known = ["ACTIVE", "INACTIVE", "UNDER_REVIEW", "SUSPENDED"];
-  return known.includes(status) ? t(`sr.status.${status}` as MessageKey) : status.replaceAll("_", " ").toLowerCase();
+  if (known.includes(status)) return t(`sr.status.${status}` as MessageKey);
+  return status
+    .toLowerCase()
+    .split("_")
+    .filter(Boolean)
+    .map((word) => `${word[0]!.toUpperCase()}${word.slice(1)}`)
+    .join(" ");
 }
 
 /** 22 Oct 2026, in the language's month names and Sri Lanka time. */

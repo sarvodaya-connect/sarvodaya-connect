@@ -27,11 +27,11 @@ enum SubmissionType {
 
 extension SubmissionTypeInfo on SubmissionType {
   String get label => switch (this) {
-    SubmissionType.councilUpdate => 'Executive Council update',
-    SubmissionType.activityReport => 'Activity report',
-    SubmissionType.membershipCounts => 'Membership counts',
+    SubmissionType.councilUpdate => 'Executive Council Update',
+    SubmissionType.activityReport => 'Activity Report',
+    SubmissionType.membershipCounts => 'Membership Counts',
     SubmissionType.payment => 'Payment',
-    SubmissionType.profileUpdate => 'Society profile update',
+    SubmissionType.profileUpdate => 'Society Profile Update',
   };
 }
 

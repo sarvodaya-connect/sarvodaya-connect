@@ -38,7 +38,12 @@ export default async function SocietyPage({ params, searchParams }: PageProps<"/
   const society = societiesVisibleTo(societyDetails, demoSocietyAccess).find((item) => item.id === id);
   if (!society) notFound();
   const missingInformation = getMissingProfileInformation(society);
-  const statusLabel = society.status.replaceAll("_", " ").toLowerCase();
+  const statusLabel = society.status
+    .toLowerCase()
+    .split("_")
+    .filter(Boolean)
+    .map((word) => `${word[0]!.toUpperCase()}${word.slice(1)}`)
+    .join(" ");
 
   const president = society.committee.find((member) => member.position === "President");
   const shortName = society.nameEn.replace("Sarvodaya Shramadana Society", "SSS");
@@ -70,7 +75,7 @@ export default async function SocietyPage({ params, searchParams }: PageProps<"/
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[20px] font-bold tracking-[-0.015em] text-ink">{shortName}</h2>
                 <Pill tone={statusTone[society.status as keyof typeof statusTone] ?? "inactive"}>
-                  <span className="capitalize">{statusLabel}</span>
+                  {statusLabel}
                 </Pill>
                 <Pill tone="inactive">Class A · Strong</Pill>
               </div>

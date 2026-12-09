@@ -181,7 +181,7 @@ void main() {
       expect(status.complete, isFalse);
       expect(status.filledSeats, 0);
       expect(status.problems, ['No Exco members have been entered yet.']);
-      expect(status.shortLabel, 'Not entered yet');
+      expect(status.shortLabel, 'Not Entered Yet');
     });
 
     test('a partial Exco says how many seats are left', () {
@@ -312,7 +312,7 @@ void main() {
     await _pump(tester, store, const CreateSocietyScreen());
 
     expect(find.text('The Exco Is Entered Later'), findsOneWidget);
-    await tester.tap(find.text('Save and assign staff'));
+    await tester.tap(find.text('Save and Assign Staff'));
     await tester.pumpAndSettle();
     expect(admin.created, isNull);
     expect(find.text('Choose the district.'), findsWidgets);
@@ -320,11 +320,11 @@ void main() {
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Fictional Wellawa Society');
     await tester.enterText(fields.at(1), 'S-777001');
-    await _choose(tester, 'Choose a district', 'Kurunegala');
+    await _choose(tester, 'Choose a District', 'Kurunegala');
     await tester.enterText(fields.at(3), 'Fictional DS');
     await tester.enterText(fields.at(5), 'Fictional Road');
     await tester.enterText(fields.at(6), '164');
-    await tester.tap(find.text('Save and assign staff'));
+    await tester.tap(find.text('Save and Assign Staff'));
     await tester.pumpAndSettle();
 
     expect(admin.created?.nameEn, 'Fictional Wellawa Society');
@@ -334,12 +334,12 @@ void main() {
     // Step 2: all three roles are needed before saving.
     expect(find.byType(AssignStaffScreen), findsOneWidget);
     expect(find.text('R. Fernando'), findsOneWidget);
-    final save = find.widgetWithText(FilledButton, 'Save assignments');
+    final save = find.widgetWithText(FilledButton, 'Save Assignments');
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    await _choose(tester, 'Choose a person', 'P. Dissanayake');
-    await _choose(tester, 'Choose a person', 'M. Herath');
+    await _choose(tester, 'Choose a Person', 'P. Dissanayake');
+    await _choose(tester, 'Choose a Person', 'M. Herath');
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    await _choose(tester, 'Choose a person', 'N. Wijesinghe');
+    await _choose(tester, 'Choose a Person', 'N. Wijesinghe');
     expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
     await tester.tap(save);
     await tester.pumpAndSettle();
@@ -369,7 +369,7 @@ void main() {
       final admin = _FakeAdmin(options: dmOptions);
       await _pump(tester, dmStore(admin), const CreateSocietyScreen());
 
-      expect(find.text('Choose a district'), findsNothing);
+      expect(find.text('Choose a District'), findsNothing);
       expect(find.text('Kurunegala'), findsOneWidget);
       expect(
         find.text('You create societies in your own district.'),
@@ -389,7 +389,7 @@ void main() {
       await tester.enterText(fields.at(3), 'Fictional DS');
       await tester.enterText(fields.at(5), 'Fictional Road');
       await tester.enterText(fields.at(6), '80');
-      await tester.tap(find.text('Save and assign staff'));
+      await tester.tap(find.text('Save and Assign Staff'));
       await tester.pumpAndSettle();
 
       final sent = admin.created!.toJson();
@@ -409,7 +409,7 @@ void main() {
         ),
       );
       await _pump(tester, dmStore(admin), const CreateSocietyScreen());
-      expect(find.text('No SPC available in Kurunegala'), findsOneWidget);
+      expect(find.text('No SPC Available in Kurunegala'), findsOneWidget);
       expect(
         find.textContaining('Ask HQ to add or reactivate'),
         findsOneWidget,
@@ -424,7 +424,7 @@ void main() {
       // Nothing to type into while it is not known what may be created.
       expect(find.byType(TextField), findsNothing);
       expect(find.text('The districts could not be loaded.'), findsOneWidget);
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Try Again'));
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsWidgets);
       expect(
@@ -463,10 +463,10 @@ void main() {
 
       // Saving returns to the record, which loads again with the new staff.
       final before = records.loads;
-      await _choose(tester, 'Choose a person', 'P. Dissanayake');
-      await _choose(tester, 'Choose a person', 'M. Herath');
-      await _choose(tester, 'Choose a person', 'N. Wijesinghe');
-      await tester.tap(find.widgetWithText(FilledButton, 'Save assignments'));
+      await _choose(tester, 'Choose a Person', 'P. Dissanayake');
+      await _choose(tester, 'Choose a Person', 'M. Herath');
+      await _choose(tester, 'Choose a Person', 'N. Wijesinghe');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save Assignments'));
       await tester.pumpAndSettle();
       expect(find.byType(AssignStaffScreen), findsNothing);
       expect(admin.assigned, (
@@ -492,21 +492,21 @@ void main() {
       final admin = _FakeAdmin(options: dmOptions);
       final store = dmStore(admin);
       await _pump(tester, store, const DistrictSocietiesScreen());
-      expect(find.text('Create society'), findsOneWidget);
-      expect(find.text('New: create and assign societies'), findsOneWidget);
+      expect(find.text('Create Society'), findsOneWidget);
+      expect(find.text('New: Create and Assign Societies'), findsOneWidget);
       expect(
         find.textContaining('You can now create societies in Kurunegala.'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Got it'));
+      await tester.tap(find.text('Got It'));
       await tester.pumpAndSettle();
-      expect(find.text('New: create and assign societies'), findsNothing);
+      expect(find.text('New: Create and Assign Societies'), findsNothing);
       // Opening the screen again does not bring it back for this account,
       // and nothing is loaded for a guide that will not show.
       final loads = admin.optionLoads;
       await tester.pumpWidget(const SizedBox.shrink());
       await _pump(tester, store, const DistrictSocietiesScreen());
-      expect(find.text('New: create and assign societies'), findsNothing);
+      expect(find.text('New: Create and Assign Societies'), findsNothing);
       expect(admin.optionLoads, loads);
 
       // A DDM's societies screen offers neither.
@@ -516,8 +516,8 @@ void main() {
         dmStore(admin, role: UserRole.deputyDistrictManager),
         const DistrictSocietiesScreen(),
       );
-      expect(find.text('Create society'), findsNothing);
-      expect(find.text('New: create and assign societies'), findsNothing);
+      expect(find.text('Create Society'), findsNothing);
+      expect(find.text('New: Create and Assign Societies'), findsNothing);
     });
   });
 
@@ -539,11 +539,11 @@ void main() {
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Fictional Society');
     await tester.enterText(fields.at(1), 'S-777002');
-    await _choose(tester, 'Choose a district', 'Kurunegala');
+    await _choose(tester, 'Choose a District', 'Kurunegala');
     await tester.enterText(fields.at(3), 'Fictional DS');
     await tester.enterText(fields.at(5), 'Fictional Road');
     await tester.enterText(fields.at(6), '90');
-    await tester.tap(find.text('Save and assign staff'));
+    await tester.tap(find.text('Save and Assign Staff'));
     await tester.pumpAndSettle();
     expect(find.text('The Society Was Not Created'), findsOneWidget);
     expect(find.textContaining('Only HQ can do this'), findsOneWidget);

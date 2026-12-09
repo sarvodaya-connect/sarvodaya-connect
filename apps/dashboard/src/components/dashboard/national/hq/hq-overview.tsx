@@ -52,7 +52,7 @@ function Card({
     <section aria-labelledby={id} className={`${styles.card} ${enterClass} flex min-w-0 flex-col p-5 ${className}`} style={style}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
-          {eyebrow && <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand-leaf">{eyebrow}</p>}
+          {eyebrow && <p className="text-[10.5px] font-bold tracking-[0.08em] text-brand-leaf">{eyebrow}</p>}
           <h2 className="break-words text-[15px] font-bold leading-snug text-ink" id={id}>{title}</h2>
         </div>
         {action}
@@ -757,7 +757,7 @@ function IncidentRow({ defaultOpen, incident }: { defaultOpen: boolean; incident
         type="button"
       >
         <Icon className={`size-4 shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-90" : ""}`} name="chevron" />
-        {active && <span className="rounded bg-[#a8312a] px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-white">{t("n.live")}</span>}
+        {active && <span className="rounded bg-[#a8312a] px-1.5 py-0.5 text-[9.5px] font-bold text-white">{t("n.live")}</span>}
         <span className="min-w-0 flex-1">
           <span className="block break-words text-[13px] font-bold text-ink">{incident.title}</span>
           <span className="block text-[11px] text-ink-soft">
@@ -879,7 +879,7 @@ export function HqOverview({ demo, overview, years }: { demo: boolean; overview:
       </div>
       <div className={`${styles.enter} flex flex-wrap items-center justify-between gap-x-4 gap-y-3`} style={{ "--i": 0 } as CSSProperties}>
         <div className="min-w-0">
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand-leaf">{t("n.reportingPeriod")}</p>
+          <p className="text-[10.5px] font-bold tracking-[0.08em] text-brand-leaf">{t("n.reportingPeriod")}</p>
           <p className="text-[13px] font-semibold text-ink">
             {financialYear.label}
             <span className="font-normal text-muted"> · {period(financialYear.startsOn)} – {period(financialYear.endsOn)}</span>

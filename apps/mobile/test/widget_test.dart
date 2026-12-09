@@ -25,7 +25,7 @@ void main() {
   testWidgets('requires both credentials', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
     await tester.pumpAndSettle();
 
     expect(find.text('Enter the username.'), findsOneWidget);
@@ -43,7 +43,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Password'),
       'not-the-password',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
     await tester.pumpAndSettle();
 
     expect(
@@ -84,6 +84,6 @@ void main() {
       find.textContaining('Authentication is temporarily unavailable'),
       findsOneWidget,
     );
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Sign In'), findsOneWidget);
   });
 }

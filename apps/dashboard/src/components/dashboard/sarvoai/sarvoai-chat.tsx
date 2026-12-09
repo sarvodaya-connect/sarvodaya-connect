@@ -43,8 +43,8 @@ function ReplyLanguageSelector({
       ? "inline-flex items-center rounded-full border border-white/25 bg-white/10 p-0.5"
       : "inline-flex items-center rounded-full border border-line bg-[#f4f5f1] p-0.5";
   return (
-    <div aria-label="Reply language" className="inline-flex items-center gap-2" role="group">
-      <span className={`text-[11px] font-medium ${tone === "dark" ? "text-white/80" : "text-muted"}`}>Reply in</span>
+    <div aria-label="Reply Language" className="inline-flex items-center gap-2" role="group">
+      <span className={`text-[11px] font-medium ${tone === "dark" ? "text-white/80" : "text-muted"}`}>Reply In</span>
       <div className={wrapperClass}>
         {REPLY_LANGUAGE_OPTIONS.map((option) => {
           const active = value === option.code;
@@ -149,12 +149,12 @@ function HowAnswered({ answer, onClose, question, sample }: { answer: AssistantA
     ...(scope?.financialYears.length ? [["Year", scope.financialYears.join(", ")] as [string, string]] : []),
     ["District", scope?.district ?? (scope ? "All Districts" : "—")],
     ...(scope?.currency ? [["Currency", "Sri Lankan rupees (LKR), as entered by societies"] as [string, string]] : []),
-    ["Records used", answer.details.recordsUsed.length ? answer.details.recordsUsed.join("; ") : "No society records were needed"],
+    ["Records Used", answer.details.recordsUsed.length ? answer.details.recordsUsed.join("; ") : "No society records were needed"],
     ...(scope?.societiesIncluded !== undefined ? [["Included", `${scope.societiesIncluded.toLocaleString("en-GB")} societies`] as [string, string]] : []),
     ...(scope?.societiesExcluded
       ? [["Excluded", `${scope.societiesExcluded.toLocaleString("en-GB")} societies${scope.excludedReason ? ` (${scope.excludedReason})` : ""}. They are left out, not counted as zero.`] as [string, string]]
       : []),
-    ["Data as of", new Date(answer.dataAsOf).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" })],
+    ["Data as Of", new Date(answer.dataAsOf).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" })],
   ];
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose} role="presentation">
@@ -171,7 +171,7 @@ function HowAnswered({ answer, onClose, question, sample }: { answer: AssistantA
             <p className="mt-0.5 text-[12px] text-muted">{question}</p>
             <p className="mt-2 flex gap-1.5">
               {sample && <Pill tone="preview">Sample Data</Pill>}
-              <Pill tone="inactive">HQ only</Pill>
+              <Pill tone="inactive">HQ Only</Pill>
             </p>
           </div>
           <button aria-label="Close" className="rounded p-1 text-ink-soft hover:bg-[#f0f1ee]" onClick={onClose} ref={closeRef} type="button">
@@ -305,11 +305,11 @@ function AnswerCard({
             <p className={`text-[13px] leading-relaxed ${answer.kind === "INCOMPLETE" ? "font-semibold" : ""} text-ink`} lang={language}>{answer.summary}</p>
             <ScopeChips answer={answer} />
             {sample && <p className="mt-2"><Pill tone="preview">Sample Data</Pill></p>}
-            {optionChips(answer.kind === "NO_MATCH" ? "Try instead" : answer.kind === "UNSUPPORTED" ? "You could ask" : undefined)}
+            {optionChips(answer.kind === "NO_MATCH" ? "Try Instead" : answer.kind === "UNSUPPORTED" ? "You Could Ask" : undefined)}
             {answer.kind !== "UNSUPPORTED" && answer.details.recordsUsed.length > 0 && (
               <button className="mt-3 flex items-center gap-1 text-[12px] font-semibold text-brand-forest" onClick={onDetails} type="button">
                 <Icon className="size-3.5" name="help" />
-                How was this answered?
+                How Was This Answered?
               </button>
             )}
           </div>
@@ -331,7 +331,7 @@ function AnswerCard({
             <span className="text-[10px] text-muted">{answer.scope.financialYears.join(", ")}</span>
           </li>
           <li className={`flex h-full flex-col rounded-tile border px-3 py-2 ${answer.scope.societiesExcluded ? "border-[#ecd9a0] bg-[#fffaf0]" : "border-line bg-surface"}`}>
-            <span className="text-[11px] text-[#8a6100]">Not included</span>
+            <span className="text-[11px] text-[#8a6100]">Not Included</span>
             <strong className="text-[20px] text-ink">{(answer.scope.societiesExcluded ?? 0).toLocaleString("en-GB")} societies</strong>
             <span className="text-[10px] text-muted">{answer.scope.excludedReason ?? "None left out"}</span>
           </li>
@@ -364,7 +364,7 @@ function AnswerCard({
       <div className="mt-3 flex flex-wrap items-center gap-4 text-[12px]">
         <button className="flex items-center gap-1 font-semibold text-brand-forest" onClick={onDetails} type="button">
           <Icon className="size-3.5" name="help" />
-          How was this answered?
+          How Was This Answered?
         </button>
         <button className="text-ink-soft hover:text-ink" onClick={onRefine} type="button">Refine Question</button>
         <button
@@ -641,7 +641,7 @@ export function SarvoAiChat({ demo, initialQuestion, viewerId, viewerInitials }:
             <p className="flex items-center gap-2 text-[14px] font-bold text-ink">
               <Mark />
               Sarvo<span className="-ml-2 text-[#f0a040]">AI</span>
-              <Pill tone="inactive">HQ only</Pill>
+              <Pill tone="inactive">HQ Only</Pill>
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <ReplyLanguageSelector disabled={working} onChange={setOverrideLanguage} tone="light" value={replyLanguage} />

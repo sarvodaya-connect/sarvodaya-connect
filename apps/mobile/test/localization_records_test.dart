@@ -104,7 +104,7 @@ void main() {
         expect(find.text('S-104233'), findsWidgets);
         _noEnglish(tester, [
           'Your access',
-          'Society name',
+          'Society Name',
           'Assigned SPC',
           'Responsible Staff',
           'Office Bearers',
@@ -123,7 +123,7 @@ void main() {
         );
         expect(find.text(l.recViewOnlyDm), findsOneWidget);
         expect(find.text(l.recViewOnly), findsWidgets);
-        _noEnglish(tester, ['View only', 'District Managers view']);
+        _noEnglish(tester, ['View Only', 'District Managers view']);
       });
 
       testWidgets('M06e and M06u: validation and the unsaved-changes warning', (
@@ -151,8 +151,8 @@ void main() {
         _noEnglish(tester, [
           'Leave Without Saving',
           'You changed',
-          'Keep editing',
-          'Discard changes',
+          'Keep Editing',
+          'Discard Changes',
         ]);
         await _tap(tester, find.text(l.editDiscard));
         // The stored value is unchanged.
@@ -195,7 +195,7 @@ void main() {
         expect(find.text(l.excoNicRequired), findsOneWidget);
         expect(find.text(l.valFullName), findsOneWidget);
         expect(find.text(l.valAddressRequired), findsOneWidget);
-        _noEnglish(tester, ['Enter the', 'Save member', 'Role in the Exco']);
+        _noEnglish(tester, ['Enter the', 'Save Member', 'Role in the Exco']);
       });
 
       testWidgets('M07o: choosing an office bearer', (tester) async {
@@ -309,7 +309,7 @@ void main() {
           'Society Summary',
           'Records Complete',
           'Registrar Documents',
-          'Open society record',
+          'Open Society Record',
           'Activities this year',
         ]);
       });

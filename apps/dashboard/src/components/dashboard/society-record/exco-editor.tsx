@@ -25,7 +25,7 @@ export const SEAT_GROUP_LABELS: Record<MembershipCategory, string> = {
   YOUTH: "Youth (15–25)",
   MOTHERS: "Mothers",
   ORDINARY: "Ordinary",
-  ELDERS_COUNCIL: "Elders' council",
+  ELDERS_COUNCIL: "Elders' Council",
 };
 
 /** Seat groups for a new society, in seat order: office bearers sit in ordinary seats. */

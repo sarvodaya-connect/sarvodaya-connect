@@ -220,11 +220,11 @@ void main() {
         // Names and S numbers stay as stored.
         expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
         _noEnglish(tester, [
-          'Good morning',
+          'Good Morning',
           'Your access',
           'Activities to Approve',
           'My Societies',
-          'Grade request',
+          'Grade Request',
           'members',
           'updated',
           'Search name or S number',
@@ -245,10 +245,10 @@ void main() {
         expect(find.text(l.homeFilterHasRequest), findsOneWidget);
         _noEnglish(tester, [
           'Filter Societies',
-          'Clear all',
+          'Clear All',
           'Grade',
           'Not Updated in 90 Days',
-          'Show societies',
+          'Show Societies',
         ]);
       });
 
@@ -353,7 +353,7 @@ void main() {
         expect(find.text(l.accessCannotShare), findsOneWidget);
         expect(find.text(l.accessLengthDays(4)), findsOneWidget);
         expect(find.text(l.accessReasonNone), findsOneWidget);
-        _noEnglish(tester, ['Will Be Able To', 'days', 'Not given', 'Back']);
+        _noEnglish(tester, ['Will Be Able To', 'days', 'Not Given', 'Back']);
         await _tap(
           tester,
           find.widgetWithText(FilledButton, l.accessGiveButton),
@@ -363,7 +363,7 @@ void main() {
         expect(find.text(l.accessGivenSnack), findsOneWidget);
         expect(find.text('P. Dissanayake · DDM'), findsOneWidget);
         expect(find.text(l.accessEventGiven), findsOneWidget);
-        _noEnglish(tester, ['days left', 'View only', 'Access History']);
+        _noEnglish(tester, ['days left', 'View Only', 'Access History']);
 
         // M33
         await _tap(tester, find.text(l.accessEndNow));
@@ -401,8 +401,8 @@ void main() {
           'Audit Reports',
           'Profit for the Year',
           'planned completed',
-          'Demonstration data',
-          'HQ only',
+          'Demonstration Data',
+          'HQ Only',
         ]);
       });
 
@@ -437,7 +437,7 @@ void main() {
         expect(find.text(l.membershipYouth), findsOneWidget);
         _noEnglish(tester, [
           'Total Members',
-          'Youth members',
+          'Youth Members',
           ' female ·',
           'Counts Only',
         ]);

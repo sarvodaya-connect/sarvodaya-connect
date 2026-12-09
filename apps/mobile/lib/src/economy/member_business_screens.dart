@@ -19,77 +19,77 @@ import 'member_business_api.dart';
 /// which moves these strings into the catalogs. Industry, product, unit and
 /// status names already come from the translated catalogue.
 abstract final class MemberBusinessText {
-  static const societyTab = 'Society businesses';
-  static const memberTab = 'Member businesses';
+  static const societyTab = 'Society Businesses';
+  static const memberTab = 'Member Businesses';
   static const intro = 'Businesses run by individual members.';
-  static const add = 'Add a member business';
-  static const emptyTitle = 'No member businesses yet';
+  static const add = 'Add a Member Business';
+  static const emptyTitle = 'No Member Businesses Yet';
   static const emptyManage =
       'Add a business run by an individual member, like coir mats or sweets.';
   static const emptyView = 'No member businesses have been added yet.';
   static const viewOnly =
       'Only the society’s Society Officer adds and changes member businesses.';
-  static const loadFailed = 'Member businesses could not load';
-  static const detailTitle = 'Business details';
-  static const detailSubtitle = 'Member business';
+  static const loadFailed = 'Member Businesses Could Not Load';
+  static const detailTitle = 'Business Details';
+  static const detailSubtitle = 'Member Business';
   static const member = 'Member';
   static const industry = 'Industry';
   static const products = 'Products';
   static const status = 'Status';
   static const description = 'Description';
-  static const infoOnlyTitle = 'INFORMATION ONLY';
+  static const infoOnlyTitle = 'Information Only';
   static const infoOnlyBody = 'No sales, stock or accounts are kept.';
   static const back = 'Back';
   static const edit = 'Edit';
   static const formSubtitle = 'Village Economic Profile';
-  static const addTitle = 'Add a member business';
-  static const editTitle = 'Edit member business';
-  static const businessName = 'Business name';
-  static const memberWho = 'Member who runs it';
-  static const memberName = 'Member’s name';
+  static const addTitle = 'Add a Member Business';
+  static const editTitle = 'Edit Member Business';
+  static const businessName = 'Business Name';
+  static const memberWho = 'Member Who Runs It';
+  static const memberName = 'Member’s Name';
   static const memberNic = 'Member’s NIC';
   static const nicHint = '9 digits and V or X, or 12 digits';
   static const memberNote =
       'Only eligible members. Elders’ and children’s groups are not included in the Village Economic Profile.';
-  static const productsOrItems = 'Products or items';
+  static const productsOrItems = 'Products or Items';
   static const productsHelp = 'Choose one or more under the industry.';
-  static const chooseIndustryFirst = 'Choose an industry first';
-  static const shortDescription = 'Short description';
-  static const optional = '(optional)';
-  static const operatingStatus = 'Operating status';
+  static const chooseIndustryFirst = 'Choose an Industry First';
+  static const shortDescription = 'Short Description';
+  static const optional = '(Optional)';
+  static const operatingStatus = 'Operating Status';
   static const cancel = 'Cancel';
-  static const saveBusiness = 'Save business';
-  static const saveChanges = 'Save changes';
+  static const saveBusiness = 'Save Business';
+  static const saveChanges = 'Save Changes';
   static const eligibilityTitle =
-      'ELIGIBILITY RULE · PENDING CLIENT CONFIRMATION';
+      'Eligibility Rule · Pending Client Confirmation';
   static const eligibilityBody =
       'Elders’ and children’s groups are left out of the member choice here only. They stay in society records and activity reporting.';
-  static const describeIndustry = 'Describe the industry';
-  static const newKindTitle = 'Is this a new kind of business?';
+  static const describeIndustry = 'Describe the Industry';
+  static const newKindTitle = 'Is This a New Kind of Business?';
   static const newKindBody =
       'If several societies have it, HQ can add it to the list. Your business stays under Other until HQ decides.';
-  static const askHq = 'Ask HQ to add this industry';
-  static const askHqTitle = 'Ask HQ to add an industry';
+  static const askHq = 'Ask HQ to Add This Industry';
+  static const askHqTitle = 'Ask HQ to Add an Industry';
   static const askHqBody =
       'Asking HQ to add an industry opens once HQ’s review process is agreed. For now, choose Other and describe the industry.';
   static const chooseOther = 'Choose Other';
   static const ok = 'OK';
   // M06bi
-  static const chooseIndustry = 'Choose an industry';
+  static const chooseIndustry = 'Choose an Industry';
   static const searchIndustries = 'Search industries, for example “fish”';
-  static const otherIndustry = 'Other (describe it)';
-  static const cantFind = 'Can’t find the industry? Ask HQ to add it';
+  static const otherIndustry = 'Other (Describe It)';
+  static const cantFind = 'Can’t Find the Industry? Ask HQ to Add It';
   static const searchNote =
-      'Search also finds products, for example “curd” finds Livestock and dairy.';
+      'Search also finds products, for example “curd” finds Livestock and Dairy.';
   static const noMatch = 'No industry matches. Choose Other and describe it.';
   // M06bp
   static const productsSubtitle =
       'Choose all that this business makes or sells.';
   static const searchProducts = 'Search products';
-  static const otherProduct = 'Other product (describe it)';
-  static const describeProduct = 'Describe the product';
+  static const otherProduct = 'Other Product (Describe It)';
+  static const describeProduct = 'Describe the Product';
   static const describeProductError = 'Describe the other product';
-  static const addProducts = 'Add products';
+  static const addProducts = 'Add Products';
   // Validation
   static const nameError = 'Enter the business name';
   static const memberNameError = 'Enter the member’s name';
@@ -106,7 +106,7 @@ abstract final class MemberBusinessText {
   static String productsFor(String industry) => 'Products for $industry';
   static String chosen(int count) => '$count chosen';
   static String addCount(int count) =>
-      count == 1 ? 'Add 1 product' : 'Add $count products';
+      count == 1 ? 'Add 1 Product' : 'Add $count Products';
   static String countedIn(String unit) => 'counted in $unit';
   static String nicLine(String masked) => 'NIC $masked';
   static String keepNic(String masked) =>

@@ -87,7 +87,7 @@ Future<void> showDemoOptions(BuildContext context) {
                 onChanged: (value) => store.setDemoOptions(emptyTracker: value),
               ),
               SwitchListTile(
-                title: const Text('New Society With No Records'),
+                title: const Text('New Society with No Records'),
                 subtitle: const Text(
                   'Documents, Audit and Notifications show their empty states',
                 ),
@@ -104,7 +104,7 @@ Future<void> showDemoOptions(BuildContext context) {
                     store.setDemoOptions(failNextUpload: value),
               ),
               SwitchListTile(
-                title: const Text('First Sign-in Setup'),
+                title: const Text('First Sign-In Setup'),
                 subtitle: const Text(
                   'The demo account signs in as a Society Officer who still has to confirm the society, its S number and location',
                 ),
@@ -115,7 +115,7 @@ Future<void> showDemoOptions(BuildContext context) {
               SwitchListTile(
                 title: const Text('Location Permission Denied'),
                 subtitle: const Text(
-                  '"Use my location" shows Open Settings and Place Pin Manually',
+                  '"Use My Location" shows Open Settings and Place Pin Manually',
                 ),
                 value: store.locationPermissionDenied,
                 onChanged: (value) =>
@@ -134,7 +134,7 @@ Future<void> showDemoOptions(BuildContext context) {
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.logout),
-                title: const Text('Sign out'),
+                title: const Text('Sign Out'),
                 onTap: () {
                   Navigator.of(context).pop();
                   store.signOut();

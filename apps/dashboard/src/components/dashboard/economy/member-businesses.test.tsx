@@ -33,8 +33,8 @@ describe("member businesses on the society record", () => {
     const card = screen.getByTestId("member-business-mb-1");
     expect(within(card).getByRole("heading", { name: "Hema’s sweets" })).toBeInTheDocument();
     expect(within(card).getByText("H. Fictional · NIC ••••567V")).toBeInTheDocument();
-    expect(within(card).getByText("Food processing")).toBeInTheDocument();
-    expect(within(card).getByText("Snack packets, Kokis")).toBeInTheDocument();
+    expect(within(card).getByText("Food Processing")).toBeInTheDocument();
+    expect(within(card).getByText("Snack Packets, Kokis")).toBeInTheDocument();
     expect(within(card).getByText("Seasonal")).toBeInTheDocument();
     expect(within(card).getByText(/Updated .* by Fictional Officer/)).toBeInTheDocument();
     expect(screen.getByText("Information only: no sales, stock or accounts are kept.")).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe("member businesses on the society record", () => {
 
   it("shows an empty state", () => {
     render(<MemberBusinesses businesses={[]} t={ENGLISH} />);
-    expect(screen.getByRole("heading", { name: "Member businesses" })).toBeInTheDocument();
-    expect(screen.getByText("No member businesses yet")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Member Businesses" })).toBeInTheDocument();
+    expect(screen.getByText("No Member Businesses Yet")).toBeInTheDocument();
   });
 });

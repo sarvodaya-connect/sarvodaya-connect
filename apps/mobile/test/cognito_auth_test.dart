@@ -269,7 +269,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'fictional.new');
     await tester.enterText(find.byType(TextFormField).last, 'fictional-pass-1');
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
     await tester.pumpAndSettle();
     expect(
       find.text('This account cannot sign in yet. Ask HQ to check it.'),

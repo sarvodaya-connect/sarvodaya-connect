@@ -13,7 +13,7 @@ describe("society profile completeness", () => {
   it("reports missing GPS and keeps the calculated percentage in sync", () => {
     const society = societyDetails.find((item) => item.id === "society-galewela")!;
 
-    expect(getMissingProfileInformation(society)).toContain("GPS location");
+    expect(getMissingProfileInformation(society)).toContain("GPS Location");
     expect(society.profileCompleteness).toBe(getProfileCompleteness(society));
   });
 });

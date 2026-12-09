@@ -88,7 +88,6 @@ extension ActivityL10n on AppLocalizations {
   /// "4 · Economy", for sector choices and summaries.
   String sectorOption(String stored) {
     final index = sarvodayaSectors.indexOf(stored);
-    if (_english) return '${index + 1} · $stored';
     return index < 0 ? stored : '${index + 1} · ${sector(stored)}';
   }
 

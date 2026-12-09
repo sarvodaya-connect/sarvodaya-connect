@@ -225,7 +225,7 @@ void main() {
     expect(store.unreadNotificationCount, 7);
     for (final label in [
       'All',
-      'Grade requests',
+      'Grade Requests',
       'Incidents',
       'Access',
       'Records',
@@ -301,7 +301,7 @@ void main() {
     await _tap(tester, find.text('New incident: Fictional flood'));
     expect(find.text('You’re Offline'), findsOneWidget);
     final before = server.requests.length;
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, find.text('Try Again'));
     expect(server.requests.length, greaterThan(before));
     expect(find.text('You’re Offline'), findsOneWidget);
     await _tap(tester, find.text('Back to Notifications'));
@@ -328,7 +328,7 @@ void main() {
     tester,
   ) async {
     final (store, server) = await _signedIn(tester);
-    await _tap(tester, find.text('Mark all read'));
+    await _tap(tester, find.text('Mark All Read'));
     expect(store.unreadNotificationCount, 0);
     expect(
       server.requests.where((r) => r == 'POST /notifications/read-all'),

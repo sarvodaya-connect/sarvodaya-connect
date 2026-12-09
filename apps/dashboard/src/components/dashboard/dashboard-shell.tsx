@@ -269,7 +269,7 @@ function PreviewSwitch({ id, preview }: { id: string; preview: ShellPreview }) {
   const { t } = useI18n();
   return (
     <form action={preview.action} className="rounded-[10px] border border-dashed border-white/25 p-2.5">
-      <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#f3c44e]" htmlFor={id}>
+      <label className="block text-[10px] font-bold tracking-[0.08em] text-[#f3c44e]" htmlFor={id}>
         {t("shell.previewAs")}
       </label>
       <select

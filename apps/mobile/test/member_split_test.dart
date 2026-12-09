@@ -96,7 +96,7 @@ String _total(WidgetTester tester) =>
     tester.widget<ReadOnlyField>(find.byType(ReadOnlyField).last).value;
 
 Future<void> _save(WidgetTester tester) async {
-  final save = find.widgetWithText(FilledButton, 'Save changes');
+  final save = find.widgetWithText(FilledButton, 'Save Changes');
   await tester.ensureVisible(save);
   await tester.tap(save);
   await tester.pumpAndSettle();
@@ -110,8 +110,8 @@ void main() {
       expectOverviewMembers(
         tester,
         '412',
-        female: 'Not entered',
-        male: 'Not entered',
+        female: 'Not Entered',
+        male: 'Not Entered',
       );
       await _openEdit(tester);
 
@@ -183,7 +183,7 @@ void main() {
       role: UserRole.programmeCoordinator,
     );
     await _openEdit(tester);
-    final save = find.widgetWithText(FilledButton, 'Save changes');
+    final save = find.widgetWithText(FilledButton, 'Save Changes');
     for (final typed in ['2.5', '-1', '8o', '1,000,001']) {
       await tester.enterText(_box(1), typed);
       await tester.pump();
@@ -227,8 +227,8 @@ void main() {
     expect(api.attempts, 1);
     expect(find.text('Edit Society Information'), findsOneWidget);
     // Issue #127: offline, the changes stay on the phone as a draft.
-    expect(find.text('Connection required'), findsOneWidget);
-    expect(find.text('Saved on this phone'), findsOneWidget);
+    expect(find.text('Connection Required'), findsOneWidget);
+    expect(find.text('Saved on This Phone'), findsOneWidget);
     expect(find.widgetWithText(TextField, '25'), findsOneWidget);
     expect(find.widgetWithText(TextField, '17'), findsOneWidget);
     expect(_total(tester), '42');
@@ -269,7 +269,7 @@ void main() {
       role: UserRole.districtManager,
     );
     expect(find.text('Members on Society Profiles'), findsOneWidget);
-    expect(find.text('Total members · 106 society profiles'), findsOneWidget);
+    expect(find.text('Total Members · 106 Society Profiles'), findsOneWidget);
     expect(
       find.text(
         '79 of 106 societies have entered their female and male members',

@@ -84,7 +84,7 @@ describe("V5 SP07 activity review", () => {
     const { sendBack } = renderReview();
     await userEvent.click(screen.getByRole("button", { name: "Send Back" }));
     const dialog = screen.getByRole("dialog", { name: "Send Back to N. Wijesinghe?" });
-    await userEvent.type(within(dialog).getByLabelText("What should change? (optional)"), "Split by ward");
+    await userEvent.type(within(dialog).getByLabelText("What Should Change? (Optional)"), "Split by ward");
     await userEvent.click(within(dialog).getByRole("button", { name: "Send Back" }));
     expect(sendBack).toHaveBeenCalledWith("Split by ward");
   });
@@ -128,10 +128,10 @@ describe("V5 M13 / D05 Registrar documents", () => {
     ],
   };
 
-  it("counts uploaded documents and says Not submitted for the missing ones", () => {
+  it("counts uploaded documents and says Not Submitted for the missing ones", () => {
     render(<RegistrarDocumentsList registrar={registrar} societyId="s1" />);
     expect(screen.getByText("2 of 4")).toBeInTheDocument();
-    expect(screen.getAllByText("Not submitted")).toHaveLength(2);
+    expect(screen.getAllByText("Not Submitted")).toHaveLength(2);
     expect(screen.getAllByText("Uploaded")).toHaveLength(2);
     expect(screen.getByText(/Audit_Report_FY2025-26.pdf · 1.8 MB · uploaded 22 Oct 2026 by N. Wijesinghe \(Society Officer\)/)).toBeInTheDocument();
   });
@@ -146,7 +146,7 @@ describe("V5 M13 / D05 Registrar documents", () => {
 
   it("does not offer the signed members list to roles that cannot open it", () => {
     render(<RegistrarDocumentsList registrar={registrar} societyId="s1" />);
-    expect(screen.getByText("DM and HQ only")).toBeInTheDocument();
+    expect(screen.getByText("DM and HQ Only")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Open" })).toHaveLength(1);
   });
 });

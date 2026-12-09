@@ -76,26 +76,26 @@ void main() {
 
     expect(find.text('All 25 positions filled'), findsOneWidget);
     expect(find.text('● Complete'), findsOneWidget);
-    expect(find.text('Show all 22 members'), findsOneWidget);
+    expect(find.text('Show All 22 Members'), findsOneWidget);
 
     await _tap(tester, find.text('N. Wijesinghe'));
     expect(find.text('Exco Member'), findsOneWidget);
     expect(find.text('Exco Member 2 of 25'), findsOneWidget);
     expect(find.text('NIC Number'), findsOneWidget);
-    expect(find.text('Replace this member'), findsOneWidget);
+    expect(find.text('Replace This Member'), findsOneWidget);
     expect(find.text('Edit'), findsOneWidget);
   });
 
   testWidgets('M07x then M07e replaces a member and keeps 25', (tester) async {
     await _openExco(tester, UserRole.societyOfficer);
-    await _tap(tester, find.text('Show all 22 members'));
+    await _tap(tester, find.text('Show All 22 Members'));
     await _tap(tester, find.text('Exco member 4'));
-    await _tap(tester, find.text('Replace this member'));
+    await _tap(tester, find.text('Replace This Member'));
     expect(find.text('Replace Exco member 4?'), findsOneWidget);
-    await _tap(tester, find.text('Enter the new member'));
+    await _tap(tester, find.text('Enter the New Member'));
 
     // Nothing entered yet: every required field says what is missing.
-    await _tap(tester, find.text('Save member'));
+    await _tap(tester, find.text('Save Member'));
     expect(find.text('Enter the NIC number.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).at(0), '199500000077');
@@ -106,13 +106,13 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(3), 'Nurse');
     await tester.enterText(find.byType(TextFormField).at(4), '+94 77 123 4567');
-    await _tap(tester, find.text('Save member'));
+    await _tap(tester, find.text('Save Member'));
     // Date of birth is still missing.
     expect(find.text('Enter the date of birth.'), findsOneWidget);
 
-    await _tap(tester, find.text('Choose a date'));
+    await _tap(tester, find.text('Choose a Date'));
     await _tap(tester, find.text('OK'));
-    await _tap(tester, find.text('Save member'));
+    await _tap(tester, find.text('Save Member'));
 
     expect(find.text('W. M. Pathirana'), findsOneWidget);
     expect(find.text('Exco member 4'), findsNothing);
@@ -144,7 +144,7 @@ void main() {
     expect(find.text('Change'), findsNothing);
     await _tap(tester, find.text('N. Wijesinghe'));
     expect(find.text('View Only'), findsOneWidget);
-    expect(find.text('Replace this member'), findsNothing);
+    expect(find.text('Replace This Member'), findsNothing);
     expect(find.text('Edit'), findsNothing);
   });
 }

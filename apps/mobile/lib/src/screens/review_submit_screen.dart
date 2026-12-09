@@ -44,7 +44,7 @@ class _ReviewSubmitScreenState extends State<ReviewSubmitScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Yes, submit'),
+            child: const Text('Yes, Submit'),
           ),
         ],
       ),
@@ -170,14 +170,14 @@ class _ReviewSubmitScreenState extends State<ReviewSubmitScreen> {
                       alignment: Alignment.centerLeft,
                       child: TextButton(
                         onPressed: _sending ? null : _submit,
-                        child: const Text('Try again'),
+                        child: const Text('Try Again'),
                       ),
                     ),
                   ),
                 ],
                 const SizedBox(height: 12),
                 _HeaderCard(
-                  title: '${outgoing?.position ?? 'Member'} replaced',
+                  title: '${outgoing?.position ?? 'Member'} Replaced',
                   trailing: TextButton(
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -253,7 +253,7 @@ class _ReviewSubmitScreenState extends State<ReviewSubmitScreen> {
                 ],
                 if (documents.isEmpty) ...[
                   const SectionCard(
-                    children: [InfoRow(label: 'AGM minutes', value: null)],
+                    children: [InfoRow(label: 'AGM Minutes', value: null)],
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -285,7 +285,7 @@ class _ReviewSubmitScreenState extends State<ReviewSubmitScreen> {
       bottomNavigationBar: BottomActionBar(
         secondary: OutlinedButton(
           onPressed: _sending ? null : _saveDraft,
-          child: const Text('Save as draft'),
+          child: const Text('Save as Draft'),
         ),
         primary: FilledButton.icon(
           onPressed: _sending ? null : _submit,

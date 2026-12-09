@@ -82,7 +82,7 @@ export function demoAnswer(
         : "Pahala Kosgama SSS (S-104233) has 2 recent approved activities recorded: Shramadana Road Clearing (2026-01) and Youth Leadership Workshop (2025-10). Approval does not establish completion.",
       options: [],
       table: {
-        columns: ["Society", "Activity", "Plan date"],
+        columns: ["Society", "Activity", "Plan Date"],
         rows: [
           ["Pahala Kosgama SSS (S-104233)", "Shramadana Road Clearing", "2026-01"],
           ["Pahala Kosgama SSS (S-104233)", "Youth Leadership Workshop", "2025-10"],
@@ -140,7 +140,7 @@ export function demoAnswer(
         : "Pahala Kosgama SSS had the highest total profit: LKR 612,400.",
       options: [],
       scope: KURUNEGALA,
-      table: { columns: ["Society", "DS division", "Total profit FY 2025/26 (LKR)"], rows: PROFIT_ROWS.slice(0, 5).map(([name, ds, profit]) => [name, ds, profit]), totalRows: 88 },
+      table: { columns: ["Society", "DS Division", "Total Profit FY 2025/26 (LKR)"], rows: PROFIT_ROWS.slice(0, 5).map(([name, ds, profit]) => [name, ds, profit]), totalRows: 88 },
       details: { recordsUsed: ["Annual summary · total profit for the year, FY 2025/26 · the same 88 Kurunegala societies"], calculation: "Societies ordered by total profit for FY 2025/26, highest first." },
       dataAsOf: asOf(),
     };
@@ -153,7 +153,7 @@ export function demoAnswer(
         : "The average total profit for the year was LKR 298,400 per society across 88 Kurunegala societies in FY 2025/26.",
       options: [],
       scope: KURUNEGALA,
-      table: { columns: ["Society", "DS division", "Total profit FY 2025/26 (LKR)", "Total expenses FY 2025/26 (LKR)"], rows: PROFIT_ROWS, totalRows: 88 },
+      table: { columns: ["Society", "DS Division", "Total Profit FY 2025/26 (LKR)", "Total Expenses FY 2025/26 (LKR)"], rows: PROFIT_ROWS, totalRows: 88 },
       details: {
         recordsUsed: ["Annual summary · total profit for the year, entered by the Society Officer or SPC", "Society profile · district and status (98 active in Kurunegala)"],
         calculation: "LKR 26,259,200 combined profit ÷ 88 societies = LKR 298,400. Rounded to the nearest LKR 100. A society with a loss counts as a negative profit.",

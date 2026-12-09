@@ -66,7 +66,7 @@ void main() {
     expect(find.text('Choose the Activity'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'tree');
     await tester.pumpAndSettle();
-    expect(find.text('Other: not in the list'), findsOneWidget);
+    expect(find.text('Other: Not in the List'), findsOneWidget);
     await _tap(
       tester,
       find.text('Organising Tree-Planting And Reforestation Campaigns'),
@@ -76,13 +76,13 @@ void main() {
       find.text('10.1 · Organising Tree-Planting And Reforestation Campaigns'),
       findsOneWidget,
     );
-    expect(find.text('Applied automatically'), findsOneWidget);
+    expect(find.text('Applied Automatically'), findsOneWidget);
     expect(
-      find.text('Programme area 10 · Environmental Conservation'),
+      find.text('Programme Area 10 · Environmental Conservation'),
       findsOneWidget,
     );
     expect(find.text('Social · Environment · SDG 13, SDG 15'), findsOneWidget);
-    expect(find.textContaining('Description (optional)'), findsOneWidget);
+    expect(find.textContaining('Description (Optional)'), findsOneWidget);
 
     await _finish(tester);
     expect(find.text('10.1'), findsOneWidget);
@@ -119,8 +119,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    await _tap(tester, find.text('Other: not in the list'));
-    expect(find.textContaining('Activity title'), findsOneWidget);
+    await _tap(tester, find.text('Other: Not in the List'));
+    expect(find.textContaining('Activity Title'), findsOneWidget);
     await _tap(tester, find.text('Next: Participants'));
     expect(
       find.text('Enter the activity title (at least 3 characters).'),
@@ -144,7 +144,7 @@ void main() {
       'Fictional survey of the village pond.',
     );
     await _finish(tester);
-    expect(find.text('Other: not in the activity list'), findsOneWidget);
+    expect(find.text('Other: Not in the Activity List'), findsOneWidget);
     await _tap(tester, find.text('Send to SPC'));
     final plan = await store.societyRecords.fetchWorkPlan(_pahala, year: 2027);
     final saved = plan.activities.firstWhere((a) => a.isOther);
@@ -184,9 +184,9 @@ void main() {
     expect(fixed.onSelected, isNull);
     expect(find.bySemanticsLabel(RegExp(r'^SDG 15.*Fixed$')), findsOneWidget);
 
-    await _tap(tester, find.widgetWithText(FilterChip, 'Community education'));
+    await _tap(tester, find.widgetWithText(FilterChip, 'Community Education'));
     expect(
-      find.widgetWithText(FilterChip, 'Community education · Added by you'),
+      find.widgetWithText(FilterChip, 'Community Education · Added by You'),
       findsOneWidget,
     );
     await _tap(tester, find.bySemanticsLabel(RegExp(r'^SDG 4\b')));

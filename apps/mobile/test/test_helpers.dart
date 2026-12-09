@@ -25,9 +25,9 @@ Future<DemoStore> pumpApp(WidgetTester tester, {DemoStore? store}) async {
 }
 
 Future<void> signInWithDemoAccount(WidgetTester tester) async {
-  await tester.tap(find.text('Use demo account'));
+  await tester.tap(find.text('Use Demo Account'));
   await tester.pump();
-  await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
   await tester.pumpAndSettle();
 }
 

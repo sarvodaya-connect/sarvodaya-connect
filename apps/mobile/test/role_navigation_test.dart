@@ -58,7 +58,7 @@ void main() {
         expect(find.text('District Overview'), findsOneWidget);
         await tester.tap(navTab('Societies'));
         await tester.pumpAndSettle();
-        expect(find.text('Your district · view only'), findsOneWidget);
+        expect(find.text('Your District · View Only'), findsOneWidget);
       } else {
         expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
       }
@@ -122,6 +122,6 @@ void main() {
     await pumpApp(tester, store: store);
 
     expect(find.text('Something Went Wrong'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
   });
 }

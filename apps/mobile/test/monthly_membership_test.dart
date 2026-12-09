@@ -219,12 +219,12 @@ void main() {
       );
       await _pump(tester, _month(api));
       expect(find.text('November 2026'), findsOneWidget);
-      expect(find.text('This month'), findsOneWidget);
+      expect(find.text('This Month'), findsOneWidget);
       expect(
-        find.text('How many members at the end of November?'),
+        find.text('How Many Members at the End of November?'),
         findsOneWidget,
       );
-      expect(find.text('TOTAL MEMBERS'), findsOneWidget);
+      expect(find.text('Total Members'), findsOneWidget);
       expect(_text(tester, 'membershipForm.total'), '—');
 
       await _enter(tester, ['172', '196', '24', '26']);
@@ -241,7 +241,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       expect(
         find.bySemanticsLabel(
-          RegExp(r'Male, 18 and over 172 \(41%\).*Total 418'),
+          RegExp(r'Male, 18 and Over 172 \(41%\).*Total 418'),
         ),
         findsOneWidget,
       );
@@ -250,8 +250,8 @@ void main() {
         find.textContaining('After you submit, November is locked'),
         findsOneWidget,
       );
-      expect(find.text('EXECUTIVE COMMITTEE IS SEPARATE'), findsOneWidget);
-      expect(find.text('Submit November count'), findsOneWidget);
+      expect(find.text('Executive Committee Is Separate'), findsOneWidget);
+      expect(find.text('Submit November Count'), findsOneWidget);
     },
   );
 
@@ -280,7 +280,7 @@ void main() {
         tester,
         find.byKey(const ValueKey('membershipMonthly.submit')),
       );
-      expect(find.text('Submit the November count?'), findsOneWidget);
+      expect(find.text('Submit the November Count?'), findsOneWidget);
       expect(
         find.text('Fictional Village Society · 418 members'),
         findsOneWidget,
@@ -292,7 +292,7 @@ void main() {
         findsOneWidget,
       );
       // Check again closes the sheet without sending.
-      await _tap(tester, find.text('Check again'));
+      await _tap(tester, find.text('Check Again'));
       expect(api.sentIds, isEmpty);
 
       await _tap(
@@ -301,17 +301,17 @@ void main() {
       );
       await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
       expect(api.sentCounts!.sameAs(_counts), isTrue);
-      expect(find.text('Membership sent'), findsOneWidget);
-      expect(find.text('November membership sent'), findsOneWidget);
+      expect(find.text('Membership Sent'), findsOneWidget);
+      expect(find.text('November Membership Sent'), findsOneWidget);
       expect(find.text('Submitted'), findsOneWidget);
       expect(_text(tester, 'membership.monthlyTotal'), '418');
       expect(find.text('Locked. Ask your SPC to correct it.'), findsOneWidget);
-      expect(find.text('Request a correction'), findsOneWidget);
+      expect(find.text('Request a Correction'), findsOneWidget);
       expect(
         find.text('One update per month. December opens on 1 December.'),
         findsOneWidget,
       );
-      expect(find.text('Back to my society'), findsOneWidget);
+      expect(find.text('Back to My Society'), findsOneWidget);
     },
   );
 
@@ -333,7 +333,7 @@ void main() {
 
     await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
     await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-    expect(find.text('November membership sent'), findsOneWidget);
+    expect(find.text('November Membership Sent'), findsOneWidget);
     expect(api.sentIds, hasLength(2));
     expect(api.sentIds.toSet(), hasLength(1));
   });
@@ -343,8 +343,8 @@ void main() {
     (tester) async {
       final api = _FakeApi(_view(submissions: [_submission('2026-11')]));
       await _pump(tester, _month(api));
-      await _tap(tester, find.text('Request a correction'));
-      expect(find.text('Which count is wrong?'), findsOneWidget);
+      await _tap(tester, find.text('Request a Correction'));
+      expect(find.text('Which Count Is Wrong?'), findsOneWidget);
 
       await _tap(
         tester,
@@ -408,9 +408,9 @@ void main() {
       // Only the chosen count changed.
       expect(api.sentCounts!.femaleUnder18, 28);
       expect(api.sentCounts!.male18Plus, 172);
-      expect(find.text('Correction sent to your SPC'), findsOneWidget);
+      expect(find.text('Correction Sent to Your SPC'), findsOneWidget);
       expect(find.text('Waiting for SPC'), findsOneWidget);
-      expect(find.text('Female, under 18: 26 → 28'), findsOneWidget);
+      expect(find.text('Female, Under 18: 26 → 28'), findsOneWidget);
 
       await _tap(
         tester,
@@ -420,7 +420,7 @@ void main() {
         find.byKey(const ValueKey('membershipMonthly.pending')),
         findsOneWidget,
       );
-      expect(find.text('Request a correction'), findsNothing);
+      expect(find.text('Request a Correction'), findsNothing);
     },
   );
 
@@ -499,15 +499,15 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Before monthly reporting'), findsOneWidget);
+    expect(find.text('Before Monthly Reporting'), findsOneWidget);
     expect(
       find.text(
         'Recorded without an age-by-gender split. No figures are guessed.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Not submitted yet'), findsOneWidget);
-    expect(find.text('Male, 18 and over'), findsNothing);
+    expect(find.text('Not Submitted Yet'), findsOneWidget);
+    expect(find.text('Male, 18 and Over'), findsNothing);
   });
 
   testWidgets('someone who only views sees the count but no actions', (
@@ -526,7 +526,7 @@ void main() {
       ),
     );
     expect(find.text('Submitted'), findsOneWidget);
-    expect(find.text('Request a correction'), findsNothing);
+    expect(find.text('Request a Correction'), findsNothing);
     expect(
       find.byKey(const ValueKey('membershipMonthly.submit')),
       findsNothing,
@@ -546,8 +546,8 @@ void main() {
         find.text('N. Fictional asks to change the November count'),
         findsOneWidget,
       );
-      expect(find.text('SENT'), findsOneWidget);
-      expect(find.text('CORRECTED'), findsOneWidget);
+      expect(find.text('Sent'), findsOneWidget);
+      expect(find.text('Corrected'), findsOneWidget);
       expect(find.text('28'), findsOneWidget);
       expect(find.text('420'), findsOneWidget);
       expect(
@@ -563,7 +563,7 @@ void main() {
       );
       expect(api.decisions, ['approve:c9']);
       // Back on the list, which is now empty.
-      expect(find.text('Nothing to review'), findsOneWidget);
+      expect(find.text('Nothing to Review'), findsOneWidget);
     },
   );
 
@@ -706,7 +706,7 @@ void main() {
       await tester.pumpAndSettle();
       await _tap(tester, find.byKey(const ValueKey('membership.monthly')));
       expect(
-        find.text('How many members at the end of November?'),
+        find.text('How Many Members at the End of November?'),
         findsOneWidget,
       );
       // The demo society sent October, so the total is compared with it.
@@ -720,7 +720,7 @@ void main() {
         find.byKey(const ValueKey('membershipMonthly.submit')),
       );
       await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-      expect(find.text('November membership sent'), findsOneWidget);
+      expect(find.text('November Membership Sent'), findsOneWidget);
       expect(find.text('Submitted'), findsOneWidget);
     },
   );
@@ -805,7 +805,7 @@ void main() {
     await _enter(tester, ['172', '196', '24', '26']);
     await _tap(tester, find.byKey(const ValueKey('membershipMonthly.submit')));
     await _tap(tester, find.byKey(const ValueKey('membershipForm.send')));
-    expect(find.text('November membership sent'), findsOneWidget);
+    expect(find.text('November Membership Sent'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(result, isTrue);

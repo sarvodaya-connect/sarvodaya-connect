@@ -75,8 +75,8 @@ void main() {
     expect(find.text('2 Activities to Approve'), findsOneWidget);
     expect(find.text('My Societies'), findsOneWidget);
     expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
-    expect(find.text('Grade request'), findsOneWidget);
-    expect(find.text('90+ days'), findsOneWidget);
+    expect(find.text('Grade Request'), findsOneWidget);
+    expect(find.text('90+ Days'), findsOneWidget);
     // Not a district list: other societies are not shown.
     expect(find.text('Thalawa SSS'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
@@ -99,7 +99,7 @@ void main() {
     expect(find.text('Filter Societies'), findsOneWidget);
     await tester.tap(find.text('Not Updated in 90 Days'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Show societies'));
+    await tester.tap(find.text('Show Societies'));
     await tester.pumpAndSettle();
     expect(find.text('Hettipola SSS'), findsOneWidget);
     expect(find.text('Pahala Kosgama SSS'), findsNothing);
@@ -108,7 +108,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(find.text('No Societies Match'), findsOneWidget);
-    await tester.tap(find.text('Clear all filters'));
+    await tester.tap(find.text('Clear All Filters'));
     await tester.pumpAndSettle();
     expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
   });
@@ -128,8 +128,8 @@ void main() {
       expect(find.text('District Overview'), findsOneWidget);
       expect(find.text('9,412'), findsOneWidget);
       expect(find.text('Temporary Access for Your DDM'), findsOneWidget);
-      expect(find.text('None active'), findsOneWidget);
-      expect(find.text('Give temporary access'), findsOneWidget);
+      expect(find.text('None Active'), findsOneWidget);
+      expect(find.text('Give Temporary Access'), findsOneWidget);
       expect(find.text('Needs Attention'), findsOneWidget);
       expect(find.text('Not updated for 234 days'), findsOneWidget);
     },
@@ -141,7 +141,7 @@ void main() {
       const DistrictSocietiesScreen(),
       role: UserRole.districtManager,
     );
-    expect(find.text('Your district · view only'), findsOneWidget);
+    expect(find.text('Your District · View Only'), findsOneWidget);
     expect(find.text('Thalawa SSS'), findsOneWidget);
     expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
   });

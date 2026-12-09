@@ -2,7 +2,7 @@
 export const count = (value: number) => value.toLocaleString("en-GB");
 
 /** "LKR 312.4 m" for totals of a million or more, "LKR 412,500" below. */
-export function lkrShort(value: string | number | null, notAdded = "Not added") {
+export function lkrShort(value: string | number | null, notAdded = "Not Added") {
   if (value === null) return notAdded;
   const amount = Number(value);
   if (Math.abs(amount) >= 1_000_000) return `LKR ${(amount / 1_000_000).toLocaleString("en-GB", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} m`;

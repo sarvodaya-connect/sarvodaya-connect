@@ -58,7 +58,7 @@ describe("issue #275: choosing the activity", () => {
       expect.stringContaining(
         "10.1Organising Tree-Planting And Reforestation Campaigns",
       ),
-      "Other: not in the list",
+      "Other: Not in the List",
     ]);
     await userEvent.click(options[0]!);
     expect(picker).toHaveValue(
@@ -66,7 +66,7 @@ describe("issue #275: choosing the activity", () => {
     );
     const applied = screen.getByRole("status");
     expect(applied).toHaveTextContent(
-      "Programme area 10 · Environmental Conservation",
+      "Programme Area 10 · Environmental Conservation",
     );
     expect(applied).toHaveTextContent("Social · Environment · SDG 13 and 15");
     expect(screen.getByLabelText("Description (Optional)")).not.toBeRequired();
@@ -126,7 +126,7 @@ describe("issue #275: choosing the activity", () => {
       ),
     ).toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole("option", { name: "Other: not in the list" }),
+      screen.getByRole("option", { name: "Other: Not in the List" }),
     );
     expect(
       screen.getByText(
@@ -205,7 +205,7 @@ describe("issue #275: the SPC's review", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "SDG 4: Quality Education" }),
     );
-    expect(screen.getAllByText(/Added by you/)).toHaveLength(2);
+    expect(screen.getAllByText(/Added by You/)).toHaveLength(2);
     await userEvent.click(
       screen.getByRole("button", { name: /Approve with 3 SDGs/ }),
     );

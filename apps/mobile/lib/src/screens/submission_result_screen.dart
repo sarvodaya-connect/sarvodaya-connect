@@ -31,7 +31,7 @@ class SubmissionResultScreen extends StatelessWidget {
                   '$demoReviewerOffice will review it, usually within 3 days. '
                   'We will tell you when it is approved.\n'
                   'Reference ${submission.reference}',
-              primaryLabel: 'Track it',
+              primaryLabel: 'Track It',
               onPrimary: () => Navigator.of(context).pushReplacement(
                 MaterialPageRoute<void>(
                   builder: (_) =>

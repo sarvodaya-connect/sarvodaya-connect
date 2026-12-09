@@ -98,7 +98,7 @@ void main() {
         expect(find.text('Request: B → A · Waiting for HQ'), findsOneWidget);
         expect(find.widgetWithText(OutlinedButton, 'Edit'), findsOneWidget);
         // A request is already waiting, so a second one is not offered.
-        expect(find.text('Request a grade change'), findsNothing);
+        expect(find.text('Request a Grade Change'), findsNothing);
         expect(find.text('Business Run by the Society'), findsOneWidget);
         expect(find.text('A. Jayasekara'), findsOneWidget);
       },
@@ -107,14 +107,14 @@ void main() {
     testWidgets('M06v keeps the District Manager view only', (tester) async {
       await _openRecord(tester, role: UserRole.districtManager);
 
-      expect(find.text('View only'), findsOneWidget);
+      expect(find.text('View Only'), findsOneWidget);
       expect(
         find.text('District Manager · Kurunegala · view only'),
         findsOneWidget,
       );
       expect(find.widgetWithText(OutlinedButton, 'Edit'), findsNothing);
-      expect(find.text('Request a grade change'), findsNothing);
-      expect(find.text('Add figures'), findsNothing);
+      expect(find.text('Request a Grade Change'), findsNothing);
+      expect(find.text('Add Figures'), findsNothing);
       expect(
         find.textContaining('You cannot edit this society'),
         findsOneWidget,
@@ -128,11 +128,11 @@ void main() {
         societyId: 'society-wariyapola',
       );
       expect(
-        find.text("You don't have access to this society"),
+        find.text("You Don't Have Access to This Society"),
         findsOneWidget,
       );
       expect(find.text('Wariyapola SSS'), findsNothing);
-      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Try Again'), findsNothing);
     });
 
     testWidgets('M06fx says the summary is missing and the SPC can add it', (
@@ -144,11 +144,11 @@ void main() {
         societyId: _wellawa,
       );
 
-      expect(find.text('● Not added'), findsOneWidget);
-      expect(find.text('Not added yet'), findsNWidgets(2));
+      expect(find.text('● Not Added'), findsOneWidget);
+      expect(find.text('Not Added Yet'), findsNWidgets(2));
       expect(find.text('● Missing'), findsOneWidget);
-      expect(find.text('Add figures'), findsOneWidget);
-      expect(find.text('Upload audit report'), findsOneWidget);
+      expect(find.text('Add Figures'), findsOneWidget);
+      expect(find.text('Upload Audit Report'), findsOneWidget);
       expect(
         find.text(
           'The SPC can add the figures while this society has no Society Officer.',
@@ -167,7 +167,7 @@ void main() {
           role: UserRole.programmeCoordinator,
           societyId: _wellawa,
         );
-        await _tapText(tester, 'Add figures');
+        await _tapText(tester, 'Add Figures');
         expect(find.text('Yearly Summary'), findsOneWidget);
         expect(
           find.text('FY 2025/26 · 1 Apr 2025 – 31 Mar 2026'),
@@ -182,7 +182,7 @@ void main() {
           find.text('Use numbers only, for example 1286000.'),
           findsOneWidget,
         );
-        expect(find.text('● Unsaved changes'), findsOneWidget);
+        expect(find.text('● Unsaved Changes'), findsOneWidget);
         expect(
           tester
               .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
@@ -210,8 +210,8 @@ void main() {
       (tester) async {
         await _openRecord(tester, role: UserRole.deputyDistrictManager);
         expect(find.widgetWithText(OutlinedButton, 'Edit'), findsOneWidget);
-        expect(find.bySemanticsLabel('Edit the yearly figures'), findsNothing);
-        expect(find.text('Add figures'), findsNothing);
+        expect(find.bySemanticsLabel('Edit the Yearly Figures'), findsNothing);
+        expect(find.text('Add Figures'), findsNothing);
       },
     );
   });
@@ -227,7 +227,7 @@ void main() {
       expect(find.text('Edit Society Information'), findsOneWidget);
       expect(find.text('S-104233'), findsOneWidget);
       // The S number, the grade and (issue #141) the total members.
-      expect(find.text('Read only'), findsNWidgets(3));
+      expect(find.text('Read Only'), findsNWidgets(3));
 
       await tester.enterText(find.byType(TextField).at(1), '25');
       await tester.enterText(find.byType(TextField).at(2), '17');
@@ -239,7 +239,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('● Unsaved changes'), findsOneWidget);
+      expect(find.text('● Unsaved Changes'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
@@ -248,12 +248,12 @@ void main() {
         find.textContaining('female members, male members and landline'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Keep editing'));
+      await tester.tap(find.text('Keep Editing'));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField).at(4), '037 000 0123');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save Changes'));
       await tester.pumpAndSettle();
 
       expect(find.text('Edit Society Information'), findsNothing);
@@ -270,13 +270,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Discard changes'));
+      await tester.tap(find.text('Discard Changes'));
       await tester.pumpAndSettle();
       expectOverviewMembers(
         tester,
         '412',
-        female: 'Not entered',
-        male: 'Not entered',
+        female: 'Not Entered',
+        male: 'Not Entered',
       );
       expect(find.textContaining('501'), findsNothing);
     });
@@ -291,7 +291,7 @@ void main() {
           role: UserRole.programmeCoordinator,
           societyId: _wellawa,
         );
-        await _tapText(tester, 'Request a grade change');
+        await _tapText(tester, 'Request a Grade Change');
         expect(find.text('C · Needs Strengthening'), findsOneWidget);
         expect(find.text('Current'), findsOneWidget);
 
@@ -348,7 +348,7 @@ void main() {
         findsWidgets,
       );
       // The members list was not uploaded for the year.
-      expect(find.text('Not submitted'), findsWidgets);
+      expect(find.text('Not Submitted'), findsWidgets);
       // The District Manager views documents but cannot upload.
       expect(find.widgetWithText(FilledButton, 'Upload'), findsNothing);
     });
@@ -362,22 +362,22 @@ void main() {
         societyId: _wellawa,
         picker: const DemoDocumentPicker(name: 'Audit_Report_Wellawa.pdf'),
       );
-      await _tapText(tester, 'Upload audit report');
-      expect(find.text('Upload audit report'), findsOneWidget);
+      await _tapText(tester, 'Upload Audit Report');
+      expect(find.text('Upload Audit Report'), findsOneWidget);
       expect(find.text('S. Karunaratne'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Upload'));
       await tester.pumpAndSettle();
       expect(find.text('Choose the file to upload.'), findsOneWidget);
 
-      await tester.tap(find.text('Choose a PDF or photo'));
+      await tester.tap(find.text('Choose a PDF or Photo'));
       await tester.pumpAndSettle();
       expect(find.text('Audit_Report_Wellawa.pdf'), findsOneWidget);
       expect(find.text('PDF · 1.8 MB'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Upload'));
       await tester.pumpAndSettle();
-      expect(find.text('Upload audit report'), findsNothing);
+      expect(find.text('Upload Audit Report'), findsNothing);
 
       await _tapText(tester, 'Overview');
       expect(find.text('● Uploaded'), findsOneWidget);
@@ -399,8 +399,8 @@ void main() {
           ),
         ),
       );
-      await _tapText(tester, 'Upload audit report');
-      await tester.tap(find.text('Choose a PDF or photo'));
+      await _tapText(tester, 'Upload Audit Report');
+      await tester.tap(find.text('Choose a PDF or Photo'));
       await tester.pumpAndSettle();
       expect(
         find.text('This file is 10.0 MB. Choose a file up to 10 MB.'),
