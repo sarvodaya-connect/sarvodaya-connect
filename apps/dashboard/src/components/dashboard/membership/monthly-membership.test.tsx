@@ -80,32 +80,32 @@ describe("membership corrections for the SPC (M06mrv)", () => {
     expect(within(card).getByText("“Two members were counted twice”")).toBeInTheDocument();
     expect(within(card).getByText("Requested by Fictional Officer on 4 Dec 2026")).toBeInTheDocument();
     expect(within(card).getByText("Fictional Officer asks to change the November count")).toBeInTheDocument();
-    const male = within(card).getByRole("row", { name: /Male, 18 and over/ });
+    const male = within(card).getByRole("row", { name: /Male, 18 and Over/ });
     expect(within(male).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["40", "39"]);
     // Changed rows are highlighted; unchanged ones are not.
     expect(male).toHaveAttribute("data-changed", "true");
-    expect(within(card).getByRole("row", { name: /Male, under 18/ })).not.toHaveAttribute("data-changed");
+    expect(within(card).getByRole("row", { name: /Male, Under 18/ })).not.toHaveAttribute("data-changed");
     const total = within(card).getByRole("row", { name: /^Total/ });
     expect(within(total).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["130", "128"]);
     expect(within(card).getByText(/Declining keeps 130/)).toBeInTheDocument();
     // The chart is labelled and every bar has its number.
-    expect(within(card).getByRole("figure", { name: "Members by age and gender" })).toHaveTextContent("Female, 18 and over51");
+    expect(within(card).getByRole("figure", { name: "Members by Age and Gender" })).toHaveTextContent("Female, 18 and Over51");
     expect(screen.getByText(/Executive Committee seats are counted separately/)).toBeInTheDocument();
   });
 
   it("lists recent decisions with the reason given and a persistent heading label", () => {
     render(<CorrectionQueueView queue={queue} review={() => null} />);
-    const table = screen.getByRole("table", { name: "DECIDED RECENTLY" });
+    const table = screen.getByRole("table", { name: "Decided Recently" });
     const row = within(table).getByRole("row", { name: /Fictional Hill Society/ });
     expect(row).toHaveTextContent("Declined · 1 Dec 2026 · “These do not match the register”");
-    expect(document.getElementById("corrections-decided")).toHaveTextContent("DECIDED RECENTLY");
+    expect(document.getElementById("corrections-decided")).toHaveTextContent("Decided Recently");
   });
 
   it("says so when nothing is waiting", () => {
     render(<CorrectionQueueView queue={{ waiting: [], decidedRecently: [] }} review={() => null} />);
-    expect(screen.getByText("Nothing to review")).toBeInTheDocument();
+    expect(screen.getByText("Nothing to Review")).toBeInTheDocument();
     expect(screen.getByText("No corrections decided yet.")).toBeInTheDocument();
-    expect(document.getElementById("corrections-decided")).toHaveTextContent("DECIDED RECENTLY");
+    expect(document.getElementById("corrections-decided")).toHaveTextContent("Decided Recently");
   });
 
   it("confirms a decision only when the saved queue agrees with it", () => {
@@ -144,7 +144,7 @@ describe("the SPC's decision", () => {
     let finish: (value: undefined) => void = () => {};
     const approve = vi.fn(() => new Promise<undefined>((resolve) => (finish = resolve)));
     render(<CorrectionReview approve={approve} label="Fictional Village Society, 2026-11" reject={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: /Approve correction/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Approve Correction/ }));
     expect(approve).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: /Approving/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Decline/ })).toBeDisabled();
@@ -155,12 +155,12 @@ describe("the SPC's decision", () => {
     const reject = vi.fn(async () => undefined);
     render(<CorrectionReview approve={vi.fn()} label="Fictional Village Society, 2026-11" reject={reject} />);
     await userEvent.click(screen.getByRole("button", { name: /^Decline/ }));
-    const dialog = screen.getByRole("dialog", { name: "Decline this correction?" });
+    const dialog = screen.getByRole("dialog", { name: "Decline This Correction?" });
     expect(dialog.tagName).toBe("DIALOG");
     await userEvent.click(within(dialog).getByRole("button", { name: "Decline" }));
     expect(within(dialog).getByRole("alert")).toHaveTextContent("Say why the correction is declined");
     expect(reject).not.toHaveBeenCalled();
-    await userEvent.type(within(dialog).getByRole("textbox", { name: "Tell the Society Officer why" }), "Does not match the register");
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Tell the Society Officer Why" }), "Does not match the register");
     await userEvent.click(within(dialog).getByRole("button", { name: "Decline" }));
     expect(reject).toHaveBeenCalledWith("Does not match the register");
   });
@@ -171,8 +171,8 @@ describe("the SPC's decision", () => {
     const rejectTrigger = screen.getByRole("button", { name: /^Decline/ });
     rejectTrigger.focus();
     await userEvent.keyboard("{Enter}");
-    const dialog = screen.getByRole("dialog", { name: "Decline this correction?" });
-    const textarea = within(dialog).getByRole("textbox", { name: "Tell the Society Officer why" });
+    const dialog = screen.getByRole("dialog", { name: "Decline This Correction?" });
+    const textarea = within(dialog).getByRole("textbox", { name: "Tell the Society Officer Why" });
     const cancelButton = within(dialog).getByRole("button", { name: "Cancel" });
     const submitReject = within(dialog).getByRole("button", { name: "Decline" });
     expect(textarea).toHaveFocus();
@@ -193,8 +193,8 @@ describe("the SPC's decision", () => {
   it("shows the API's answer when the decision is refused", async () => {
     const approve = vi.fn(async () => ({ error: "This correction was already reviewed" }));
     render(<CorrectionReview approve={approve} label="x" reject={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: /Approve correction/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Approve Correction/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("This correction was already reviewed");
-    expect(screen.getByRole("button", { name: /Approve correction/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Approve Correction/ })).toBeEnabled();
   });
 });

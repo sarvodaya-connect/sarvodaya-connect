@@ -19,11 +19,11 @@
   "signInSubtitle": "Use the username and password for your Sarvodaya Connect account.",
   "signInUsername": "Username",
   "signInPassword": "Password",
-  "signInShowPassword": "Show password",
-  "signInHidePassword": "Hide password",
-  "signInButton": "Sign in",
-  "signInSigningIn": "Signing in",
-  "signInPrivacyPolicy": "Privacy policy",
+  "signInShowPassword": "Show Password",
+  "signInHidePassword": "Hide Password",
+  "signInButton": "Sign In",
+  "signInSigningIn": "Signing In",
+  "signInPrivacyPolicy": "Privacy Policy",
   "signInPrivacyOpenFailed": "The privacy policy could not be opened.",
   "signInForgot": "Forgot your password? Ask HQ to set a new one.",
   "signInEnterUsername": "Enter the username.",
@@ -81,7 +81,7 @@
       }
     }
   },
-  "commonTryAgain": "Try again",
+  "commonTryAgain": "Try Again",
   "commonCancel": "Cancel",
   "commonContinue": "Continue",
   "commonBack": "Back",
@@ -97,10 +97,10 @@
   "errorOffline": "The server did not answer. Check your connection and try again.",
   "errorServer": "Something went wrong on the server. Try again.",
   "errorUnreachable": "Couldn't reach Sarvodaya Connect. Check your connection and try again.",
-  "greetingMorning": "Good morning",
-  "greetingAfternoon": "Good afternoon",
-  "greetingEvening": "Good evening",
-  "greetingMorningName": "Good morning, {name}",
+  "greetingMorning": "Good Morning",
+  "greetingAfternoon": "Good Afternoon",
+  "greetingEvening": "Good Evening",
+  "greetingMorningName": "Good Morning, {name}",
   "@greetingMorningName": {
     "placeholders": {
       "name": {
@@ -108,7 +108,7 @@
       }
     }
   },
-  "greetingAfternoonName": "Good afternoon, {name}",
+  "greetingAfternoonName": "Good Afternoon, {name}",
   "@greetingAfternoonName": {
     "placeholders": {
       "name": {
@@ -116,7 +116,7 @@
       }
     }
   },
-  "greetingEveningName": "Good evening, {name}",
+  "greetingEveningName": "Good Evening, {name}",
   "@greetingEveningName": {
     "placeholders": {
       "name": {
@@ -125,7 +125,7 @@
     }
   },
   "roleDm": "District Manager (DM)",
-  "gradeNone": "No grade",
+  "gradeNone": "No Grade",
   "gradeOf": "Grade {grade}",
   "@gradeOf": {
     "placeholders": {
@@ -137,7 +137,7 @@
   "stateLoading": "Loading",
   "stateNoAccessTitle": "You Don't Have Access to This",
   "stateNoAccessMessage": "It is outside your assigned access, so it cannot be opened. Ask your DM or HQ if you need it.",
-  "stateNoAccessBack": "Back to my societies",
+  "stateNoAccessBack": "Back to My Societies",
   "stateOfflineDraft": "Offline · your draft is saved on this phone",
   "accessEnded": "Ended",
   "accessDaysLeft": "{days, plural, =1{1 day left} other{{days} days left}}",
@@ -195,8 +195,8 @@
       }
     }
   },
-  "homeLoading": "Loading your home",
-  "homeLoadingSocieties": "Loading societies",
+  "homeLoading": "Loading Your Home",
+  "homeLoadingSocieties": "Loading Societies",
   "homeErrorTitle": "Something Went Wrong",
   "homeErrorOverview": "Could not load your overview.",
   "homeErrorSocieties": "Could not load the societies.",
@@ -221,7 +221,7 @@
       }
     }
   },
-  "homeTempViewBrowse": "Browse district societies",
+  "homeTempViewBrowse": "Browse District Societies",
   "homeSocietyLine": "{code} · {members, plural, =1{1 member} other{{members} members}} · updated {date}",
   "@homeSocietyLine": {
     "placeholders": {
@@ -248,16 +248,16 @@
       }
     }
   },
-  "homeYoursEdit": "Yours · edit",
-  "homeViewOnly": "View only",
-  "homeGradeRequest": "Grade request",
-  "homeStale": "90+ days",
+  "homeYoursEdit": "Yours · Edit",
+  "homeViewOnly": "View Only",
+  "homeGradeRequest": "Grade Request",
+  "homeStale": "90+ Days",
   "homeSearchHint": "Search name or S number",
   "homeFilterTitle": "Filter Societies",
   "homeNoMatchTitle": "No Societies Match",
   "homeNoMatchFiltered": "Try fewer filters.",
   "homeNoMatchEmpty": "No society is in your view yet.",
-  "homeClearAllFilters": "Clear all filters",
+  "homeClearAllFilters": "Clear All Filters",
   "homeShowingOf": "Showing {shown} of {total} · search to narrow the list",
   "@homeShowingOf": {
     "placeholders": {
@@ -271,15 +271,15 @@
       }
     }
   },
-  "homeFilterClearAll": "Clear all",
+  "homeFilterClearAll": "Clear All",
   "homeFilterGrade": "Grade",
   "homeFilterSpc": "Assigned SPC",
   "homeFilterAnySpc": "Any SPC",
-  "homeFilterDs": "DS division",
-  "homeFilterAnyDs": "Any DS division",
+  "homeFilterDs": "DS Division",
+  "homeFilterAnyDs": "Any DS Division",
   "homeFilterNotUpdated": "Not Updated in 90 Days",
   "homeFilterHasRequest": "Has a Grade-Change Request",
-  "homeFilterShow": "Show societies",
+  "homeFilterShow": "Show Societies",
   "homeAccessAllDistrict": "Your access: all {count} {district} societies · view only",
   "@homeAccessAllDistrict": {
     "placeholders": {
@@ -347,8 +347,8 @@
     }
   },
   "homeTempAccessTitle": "Temporary Access for Your DDM",
-  "homeNoneActive": "None active",
-  "homeActiveCount": "{count} active",
+  "homeNoneActive": "None Active",
+  "homeActiveCount": "{count} Active",
   "@homeActiveCount": {
     "placeholders": {
       "count": {
@@ -369,8 +369,8 @@
       }
     }
   },
-  "homeGiveAccess": "Give temporary access",
-  "homeManageAccess": "Manage temporary access",
+  "homeGiveAccess": "Give Temporary Access",
+  "homeManageAccess": "Manage Temporary Access",
   "homeNeedsAttention": "Needs Attention",
   "homeMyEdit": "My {count} · Edit",
   "@homeMyEdit": {
@@ -381,7 +381,7 @@
       }
     }
   },
-  "homeDistrictCountViewOnly": "District {count} · view only",
+  "homeDistrictCountViewOnly": "District {count} · View Only",
   "@homeDistrictCountViewOnly": {
     "placeholders": {
       "count": {
@@ -390,7 +390,7 @@
       }
     }
   },
-  "homeDistrictViewOnly": "District · view only",
+  "homeDistrictViewOnly": "District · View Only",
   "homeSearchDistrict": "Search {district} societies",
   "@homeSearchDistrict": {
     "placeholders": {
@@ -450,7 +450,7 @@
       }
     }
   },
-  "nationalLoading": "Loading national figures",
+  "nationalLoading": "Loading National Figures",
   "nationalHqOnlyTitle": "This Page Is for HQ Only",
   "nationalHqOnlyMessage": "You are signed in as {name}. Your own societies and figures are on your home page.",
   "@nationalHqOnlyMessage": {
@@ -461,10 +461,10 @@
     }
   },
   "nationalHqOnlyMessageAnother": "You are signed in as another role. Your own societies and figures are on your home page.",
-  "nationalGoHome": "Go to my home",
+  "nationalGoHome": "Go to My Home",
   "nationalErrorTitle": "We Couldn’t Load the National Figures",
   "nationalErrorCheck": "Check the connection and try again.",
-  "nationalDemoData": "Demonstration data · {period}",
+  "nationalDemoData": "Demonstration Data · {period}",
   "@nationalDemoData": {
     "placeholders": {
       "period": {
@@ -472,11 +472,11 @@
       }
     }
   },
-  "nationalDemoDataPlain": "Demonstration data",
-  "nationalDemoPositions": "Demonstration data · sample positions",
+  "nationalDemoDataPlain": "Demonstration Data",
+  "nationalDemoPositions": "Demonstration Data · Sample Positions",
   "nationalSearchSocieties": "Search societies",
   "nationalTitle": "National Dashboard",
-  "nationalHqOnly": "HQ only",
+  "nationalHqOnly": "HQ Only",
   "nationalLinkMap": "Map",
   "nationalLinkMembership": "Membership",
   "nationalLinkAudit": "Audit & AGM",
@@ -546,7 +546,7 @@
       }
     }
   },
-  "nationalNotAdded": "Not added",
+  "nationalNotAdded": "Not Added",
   "nationalSectionActivities": "6 · Activities Completed",
   "nationalCompletedOf": "{completed} of {planned} planned completed — {percent}%",
   "@nationalCompletedOf": {
@@ -591,7 +591,7 @@
       }
     }
   },
-  "nationalDistrictsLoading": "Loading districts",
+  "nationalDistrictsLoading": "Loading Districts",
   "nationalDistrictsFind": "Find a district",
   "nationalDistrictsNoMatch": "No Districts Match",
   "nationalDistrictsTryAnother": "Try another name.",
@@ -627,8 +627,8 @@
   "nationalDistrictsSubtitle": "Alphabetical, never ranked",
   "nationalMapTitle": "Map",
   "nationalMapSubtitle": "Active societies by class",
-  "nationalMapLoading": "Loading the map",
-  "nationalMapNotActive": "Not active {count}",
+  "nationalMapLoading": "Loading the Map",
+  "nationalMapNotActive": "Not Active {count}",
   "@nationalMapNotActive": {
     "placeholders": {
       "count": {
@@ -681,11 +681,11 @@
   },
   "nationalCountsOnlyTitle": "Counts Only",
   "nationalCountsOnlyMessage": "Members’ names are kept in the signed members list, which only DMs and HQ can open.",
-  "membershipChildren": "Child members",
-  "membershipYouth": "Youth members",
+  "membershipChildren": "Child Members",
+  "membershipYouth": "Youth Members",
   "membershipMothers": "Mothers",
-  "membershipOrdinary": "Ordinary members",
-  "membershipElders": "Elders’ council",
+  "membershipOrdinary": "Ordinary Members",
+  "membershipElders": "Elders’ Council",
   "accessTitle": "Temporary Access",
   "accessDistrict": "{district} District",
   "@accessDistrict": {
@@ -695,10 +695,10 @@
       }
     }
   },
-  "accessLoadError": "Couldn't load temporary access",
-  "accessLoading": "Loading temporary access",
+  "accessLoadError": "Couldn't Load Temporary Access",
+  "accessLoading": "Loading Temporary Access",
   "accessNoneNow": "No DDM has temporary access now. Give it when you are going to be away.",
-  "accessGive": "Give temporary access",
+  "accessGive": "Give Temporary Access",
   "accessEndConfirmTitle": "End {name}'s Access Now?",
   "@accessEndConfirmTitle": {
     "placeholders": {
@@ -708,15 +708,15 @@
     }
   },
   "accessEndConfirmBody": "They lose the district-wide view straight away. Their own assigned societies are not affected.",
-  "accessKeep": "Keep access",
-  "accessEndNow": "End access now",
+  "accessKeep": "Keep Access",
+  "accessEndNow": "End Access Now",
   "accessEnding": "Ending…",
   "accessEndedSnack": "Access ended. The DDM no longer sees the district.",
   "accessGivenSnack": "Temporary view-only access given.",
-  "accessStartsLater": "Starts later",
+  "accessStartsLater": "Starts Later",
   "accessActive": "Active",
   "accessStarts": "Starts",
-  "accessViewOnlySince": "View only since",
+  "accessViewOnlySince": "View Only Since",
   "accessEnds": "Ends",
   "accessStartsAt": "Starts {when}",
   "@accessStartsAt": {
@@ -742,8 +742,8 @@
       }
     }
   },
-  "accessEventGiven": "Access given · view only",
-  "accessEventStarted": "Access started",
+  "accessEventGiven": "Access Given · View Only",
+  "accessEventStarted": "Access Started",
   "accessEventOpened": "Opened {society}",
   "@accessEventOpened": {
     "placeholders": {
@@ -752,15 +752,15 @@
       }
     }
   },
-  "accessEventOpenedUnnamed": "Opened a society",
-  "accessEventEnded": "Access ended on its own",
-  "accessEventEndedEarly": "Access ended early",
+  "accessEventOpenedUnnamed": "Opened a Society",
+  "accessEventEnded": "Access Ended on Its Own",
+  "accessEventEndedEarly": "Access Ended Early",
   "accessHistory": "Access History",
   "accessRecorded": "Recorded",
   "accessNothingRecorded": "Nothing recorded yet.",
   "accessEarlier": "Earlier Grants",
-  "accessEndedEarly": "Ended early",
-  "accessEndedEarlyBy": "Ended early by {name}",
+  "accessEndedEarly": "Ended Early",
+  "accessEndedEarlyBy": "Ended Early by {name}",
   "@accessEndedEarlyBy": {
     "placeholders": {
       "name": {
@@ -768,7 +768,7 @@
       }
     }
   },
-  "accessEndedOnItsOwn": "Ended on its own",
+  "accessEndedOnItsOwn": "Ended on Its Own",
   "accessErrorEndBeforeStart": "The end time must be after the start time.",
   "accessErrorTooLong": "{days, plural, =1{Temporary access can last at most 1 day.} other{Temporary access can last at most {days} days.}}",
   "@accessErrorTooLong": {
@@ -788,13 +788,13 @@
   "accessStartsField": "Starts *",
   "accessEndsField": "Ends *",
   "accessEndsHelp": "Access ends on its own at this time. You can end it earlier.",
-  "accessReasonField": "Reason (optional)",
+  "accessReasonField": "Reason (Optional)",
   "accessNoDistrict": "Your account has no district. Ask HQ to check it.",
   "accessConfirmTitle": "Check and Confirm",
   "accessDeputyRole": "Deputy District Manager",
   "accessLength": "Length",
   "accessReason": "Reason",
-  "accessReasonNone": "Not given",
+  "accessReasonNone": "Not Given",
   "accessWillBeAbleTo": "{name} Will Be Able To",
   "@accessWillBeAbleTo": {
     "placeholders": {
@@ -803,14 +803,14 @@
       }
     }
   },
-  "accessCanView": "View all societies in your district",
+  "accessCanView": "View All Societies in Your District",
   "accessWillNotBeAbleTo": "They Will Not Be Able To",
-  "accessCannotEdit": "Edit societies outside their own",
-  "accessCannotRequest": "Request grade changes for those societies",
-  "accessCannotShare": "Give access to anyone else",
+  "accessCannotEdit": "Edit Societies Outside Their Own",
+  "accessCannotRequest": "Request Grade Changes for Those Societies",
+  "accessCannotShare": "Give Access to Anyone Else",
   "accessRecordedNote": "The grant, any early end and the societies opened are recorded in the access history. HQ can see it too.",
-  "accessGiving": "Giving access…",
-  "accessGiveButton": "Give access",
+  "accessGiving": "Giving Access…",
+  "accessGiveButton": "Give Access",
   "recToday": "today {time}",
   "@recToday": {
     "placeholders": {
@@ -819,15 +819,15 @@
       }
     }
   },
-  "recNotRecorded": "Not recorded",
-  "recNotAssigned": "Not assigned",
-  "recNotSet": "Not set",
-  "recNotChosen": "Not chosen",
-  "recReadOnly": "Read only",
-  "recUnsaved": "Unsaved changes",
+  "recNotRecorded": "Not Recorded",
+  "recNotAssigned": "Not Assigned",
+  "recNotSet": "Not Set",
+  "recNotChosen": "Not Chosen",
+  "recReadOnly": "Read Only",
+  "recUnsaved": "Unsaved Changes",
   "recSaving": "Saving…",
   "recEdit": "Edit",
-  "recViewOnly": "View only",
+  "recViewOnly": "View Only",
   "recViewOnlyTitle": "View Only",
   "recRoleSocietyOfficer": "Society Officer",
   "recRoleDistrictManager": "District Manager",
@@ -839,7 +839,7 @@
   "recSeatYouth": "Youth (15–25)",
   "recSeatMothers": "Mothers",
   "recSeatOrdinary": "Ordinary",
-  "recSeatElders": "Elders’ council",
+  "recSeatElders": "Elders’ Council",
   "recGradeA": "Strong",
   "recGradeB": "Developing",
   "recGradeC": "Needs Strengthening",
@@ -854,8 +854,8 @@
       }
     }
   },
-  "recGradeNotSet": "Grade not set",
-  "recNoAccessSociety": "You don't have access to this society",
+  "recGradeNotSet": "Grade Not Set",
+  "recNoAccessSociety": "You Don't Have Access to This Society",
   "recNothingLost": "{message} Nothing you entered has been lost.",
   "@recNothingLost": {
     "placeholders": {
@@ -880,26 +880,26 @@
       }
     }
   },
-  "recTitle": "Society record",
+  "recTitle": "Society Record",
   "recTabOverview": "Overview",
   "recTabWorkPlan": "Work Plan",
   "recTabDocuments": "Documents",
   "recTabHistory": "History",
-  "recLoading": "Loading the society record",
-  "recLoadError": "Couldn't load the society record",
+  "recLoading": "Loading the Society Record",
+  "recLoadError": "Couldn't Load the Society Record",
   "recMembers": "Members",
   "recGrade": "Grade",
-  "recLastUpdate": "Last update",
-  "recNoChanges": "No changes yet",
+  "recLastUpdate": "Last Update",
+  "recNoChanges": "No Changes Yet",
   "recSpcAddsFigures": "The SPC can add the figures while this society has no Society Officer.",
-  "recSocietyName": "Society name",
-  "recSNumber": "S number",
+  "recSocietyName": "Society Name",
+  "recSNumber": "S Number",
   "recAssignedSpc": "Assigned SPC",
   "recLandline": "Landline",
-  "recNoLandline": "No landline",
+  "recNoLandline": "No Landline",
   "recAddress": "Address",
   "recAddressLocation": "Address and Location",
-  "recAddressNotRecorded": "Address not recorded",
+  "recAddressNotRecorded": "Address Not Recorded",
   "recBusiness": "Business Run by the Society",
   "recNoneRecorded": "None recorded.",
   "recBusinessNote": "Information only — the app keeps no sales, stock or business accounts.",
@@ -947,8 +947,8 @@
       }
     }
   },
-  "recRequestChange": "Request a grade change",
-  "recEarlierRequests": "Earlier requests",
+  "recRequestChange": "Request a Grade Change",
+  "recEarlierRequests": "Earlier Requests",
   "recOfficeBearers": "Exco · Office Bearers",
   "recAllMembers": "{count, plural, =1{1 Member} other{All {count} Members}}",
   "@recAllMembers": {
@@ -959,9 +959,9 @@
       }
     }
   },
-  "recExcoComplete": "25 of 25 · complete",
+  "recExcoComplete": "25 of 25 · Complete",
   "recExcoShortComplete": "Complete",
-  "recExcoShortNone": "Not entered yet",
+  "recExcoShortNone": "Not Entered Yet",
   "recExcoShortSeats": "{filled} of 25",
   "@recExcoShortSeats": {
     "placeholders": {
@@ -979,12 +979,12 @@
       }
     }
   },
-  "recExcoShortCheck": "Needs checking",
+  "recExcoShortCheck": "Needs Checking",
   "recHistoryAll": "All",
   "recHistorySociety": "Society",
   "recHistoryAnnual": "Annual Summary",
-  "recHistoryLoading": "Loading the change history",
-  "recHistoryError": "Couldn't load the change history",
+  "recHistoryLoading": "Loading the Change History",
+  "recHistoryError": "Couldn't Load the Change History",
   "recHistoryNone": "No changes recorded here yet.",
   "recHistoryFooter": "Every change shows who made it and when.",
   "recScopeTemporary": "Temporary District-Wide View",
@@ -1054,7 +1054,7 @@
       }
     }
   },
-  "excoIncompleteToFill": "Incomplete · {count} to fill",
+  "excoIncompleteToFill": "Incomplete · {count} to Fill",
   "@excoIncompleteToFill": {
     "placeholders": {
       "count": {
@@ -1065,8 +1065,8 @@
   },
   "excoIncomplete": "Incomplete",
   "excoIncompleteTitle": "Exco Incomplete",
-  "excoAddUnderEmpty": "Add members under \"Empty seats\". Each one is saved as you go, so you can finish later.",
-  "excoChooseUnderOffices": "Choose them under \"Office bearers\".",
+  "excoAddUnderEmpty": "Add members under \"Empty Seats\". Each one is saved as you go, so you can finish later.",
+  "excoChooseUnderOffices": "Choose them under \"Office Bearers\".",
   "excoOfficerCompletes": "The Society Officer completes the Exco.",
   "excoPersonal": "Personal details · {society} · {note}",
   "@excoPersonal": {
@@ -1092,7 +1092,7 @@
   "excoNoteYours": "you can see them because this is your society",
   "excoNoteAccess": "you can see them because of your access",
   "excoSearch": "Search name or profession",
-  "excoOfficeBearersSection": "Office Bearers · Chosen From the 25",
+  "excoOfficeBearersSection": "Office Bearers · Chosen from the 25",
   "excoMembersSection": "Members · {count}",
   "@excoMembersSection": {
     "placeholders": {
@@ -1103,7 +1103,7 @@
     }
   },
   "excoNoMatch": "No members match.",
-  "excoShowAll": "Show all {count} members",
+  "excoShowAll": "Show All {count} Members",
   "@excoShowAll": {
     "placeholders": {
       "count": {
@@ -1112,7 +1112,7 @@
       }
     }
   },
-  "excoEmptySeats": "EMPTY SEATS · {count}",
+  "excoEmptySeats": "Empty Seats · {count}",
   "@excoEmptySeats": {
     "placeholders": {
       "count": {
@@ -1155,7 +1155,7 @@
       }
     }
   },
-  "excoEnterNew": "Enter the new member",
+  "excoEnterNew": "Enter the New Member",
   "excoCancel": "Cancel",
   "excoMemberTitle": "Exco Member",
   "excoMemberOf": "Exco Member {seat} of 25",
@@ -1168,7 +1168,7 @@
   },
   "excoNicTitle": "NIC Number",
   "excoNicHidden": "Hidden by default. Anyone who can open this society can show it when they need to check it.",
-  "excoDob": "Date of birth",
+  "excoDob": "Date of Birth",
   "excoAge": "Age",
   "excoAgeCalculated": "{age} · calculated",
   "@excoAgeCalculated": {
@@ -1180,7 +1180,7 @@
   },
   "excoProfession": "Profession",
   "excoPhone": "Phone",
-  "excoReplaceMember": "Replace this member",
+  "excoReplaceMember": "Replace This Member",
   "excoDmNicOnly": "You can show NIC numbers for {district} societies only. You cannot edit or replace members.",
   "@excoDmNicOnly": {
     "placeholders": {
@@ -1192,9 +1192,9 @@
   "excoNicRequired": "Enter the NIC number.",
   "excoNicFormat": "Use 12 digits, or 9 digits and V.",
   "excoDobRequired": "Enter the date of birth.",
-  "excoAddTitle": "Add Exco member",
-  "excoReplaceFormTitle": "Replace Exco member",
-  "excoEditTitle": "Edit Exco member",
+  "excoAddTitle": "Add Exco Member",
+  "excoReplaceFormTitle": "Replace Exco Member",
+  "excoEditTitle": "Edit Exco Member",
   "excoSeatOfGroup": "Seat {seat} of 25 · {group}",
   "@excoSeatOfGroup": {
     "placeholders": {
@@ -1225,7 +1225,7 @@
       }
     }
   },
-  "excoNicField": "NIC number",
+  "excoNicField": "NIC Number",
   "excoNicHintNew": "12 digits, or 9 digits and V. Masked after saving; anyone with access to this society can show it.",
   "excoNicHintKeep": "Leave empty to keep {masked}. 12 digits, or 9 digits and V.",
   "@excoNicHintKeep": {
@@ -1235,10 +1235,10 @@
       }
     }
   },
-  "excoFullName": "Full name",
-  "excoChooseDate": "Choose a date",
+  "excoFullName": "Full Name",
+  "excoChooseDate": "Choose a Date",
   "excoAgeWorkedOut": "Age is worked out from the date of birth.",
-  "excoPhoneNumber": "Phone number",
+  "excoPhoneNumber": "Phone Number",
   "excoRole": "Role in the Exco",
   "excoStaysMember": "The current {office} will stay an Exco member, without an office.",
   "@excoStaysMember": {
@@ -1248,7 +1248,7 @@
       }
     }
   },
-  "excoSaveMember": "Save member",
+  "excoSaveMember": "Save Member",
   "excoChooseOfficeTitle": "Choose the {office}",
   "@excoChooseOfficeTitle": {
     "placeholders": {
@@ -1340,9 +1340,9 @@
       }
     }
   },
-  "editKeepEditing": "Keep editing",
-  "editSaveLeave": "Save and leave",
-  "editDiscard": "Discard changes",
+  "editKeepEditing": "Keep Editing",
+  "editSaveLeave": "Save and Leave",
+  "editDiscard": "Discard Changes",
   "editWas": "Was {value}",
   "@editWas": {
     "placeholders": {
@@ -1351,14 +1351,14 @@
       }
     }
   },
-  "editRequestLink": "Request a grade change →",
-  "editMembers": "Number of members",
-  "editLandline": "Landline (if the society has one)",
+  "editRequestLink": "Request a Grade Change →",
+  "editMembers": "Number of Members",
+  "editLandline": "Landline (If the Society Has One)",
   "editLandlineHint": "For example 037 000 0000. Leave empty if none.",
-  "editBusiness": "Business run by the society",
+  "editBusiness": "Business Run by the Society",
   "editBusinessHint": "Information only — no sales, stock or accounts.",
-  "editMapLocation": "Map location",
-  "editNoLocation": "No map location set",
+  "editMapLocation": "Map Location",
+  "editNoLocation": "No Map Location Set",
   "editLocationAt": "Map location {lat}, {lng}",
   "@editLocationAt": {
     "placeholders": {
@@ -1370,8 +1370,8 @@
       }
     }
   },
-  "editMovePin": "Move pin",
-  "editSetPin": "Set pin",
+  "editMovePin": "Move Pin",
+  "editSetPin": "Set Pin",
   "editNoLocationYet": "No location set yet.",
   "editCoordinates": "{lat}° N, {lng}° E",
   "@editCoordinates": {
@@ -1397,10 +1397,10 @@
   },
   "editNotSaved": "Not Saved",
   "editCancel": "Cancel",
-  "editSave": "Save changes",
+  "editSave": "Save Changes",
   "gradeReqTitle": "Grade-Change Requests",
-  "gradeReqLoadError": "Couldn't load grade-change requests",
-  "gradeReqLoading": "Loading grade-change requests",
+  "gradeReqLoadError": "Couldn't Load Grade-Change Requests",
+  "gradeReqLoading": "Loading Grade-Change Requests",
   "gradeReqNoneTitle": "No Grade-Change Requests Yet",
   "gradeReqNoneBody": "Requests sent to HQ for this society will appear here.",
   "gradeReqEarlier": "Earlier Requests",
@@ -1445,9 +1445,9 @@
   },
   "gradeReqSent": "Request sent to HQ. You will get a notification with HQ's decision.",
   "gradeReqFormTitle": "Request a Grade Change",
-  "gradeReqCurrent": "Current grade",
-  "gradeReqRequested": "Requested grade",
-  "gradeReqWhy": "Why should the grade change?",
+  "gradeReqCurrent": "Current Grade",
+  "gradeReqRequested": "Requested Grade",
+  "gradeReqWhy": "Why Should the Grade Change?",
   "gradeReqHqReads": "HQ reads this before deciding. {count} of {max} characters.",
   "@gradeReqHqReads": {
     "placeholders": {
@@ -1498,13 +1498,13 @@
     }
   },
   "officerLoadError": "Your Society Could Not Be Loaded",
-  "officerLoading": "Loading your society",
+  "officerLoading": "Loading Your Society",
   "officerRefreshing": "Refreshing…",
   "officerUpdate": "Update Your Society",
   "officerInfo": "Society Information",
   "officerInfoSub": "Details, yearly profit and expenses",
   "officerExco": "Exco Members",
-  "officerExcoComplete": "{count} of 25 · complete",
+  "officerExcoComplete": "{count} of 25 · Complete",
   "@officerExcoComplete": {
     "placeholders": {
       "count": {
@@ -1513,7 +1513,7 @@
       }
     }
   },
-  "officerExcoNone": "Not entered yet",
+  "officerExcoNone": "Not Entered Yet",
   "officerExcoOf": "{count} of 25",
   "@officerExcoOf": {
     "placeholders": {
@@ -1606,8 +1606,8 @@
   },
   "officerWaitingHq": "Waiting for HQ.",
   "listTitle": "Societies",
-  "listDistrictViewOnly": "Your district · view only",
-  "listYours": "Your societies",
+  "listDistrictViewOnly": "Your District · View Only",
+  "listYours": "Your Societies",
   "listTempEnded": "Your temporary district-wide view has ended. You are back to your own societies.",
   "listMine": "My {count} · Edit",
   "@listMine": {
@@ -1620,10 +1620,10 @@
   },
   "listDistrict": "District · View Only",
   "listSearch": "Search",
-  "listLoadError": "Couldn't load your societies",
-  "listLoading": "Loading your societies",
-  "listNoneAssigned": "No societies assigned yet",
-  "listNoMatchSearch": "No societies match “{search}”",
+  "listLoadError": "Couldn't Load Your Societies",
+  "listLoading": "Loading Your Societies",
+  "listNoneAssigned": "No Societies Assigned Yet",
+  "listNoMatchSearch": "No Societies Match “{search}”",
   "@listNoMatchSearch": {
     "placeholders": {
       "search": {
@@ -1632,9 +1632,9 @@
     }
   },
   "listHqManages": "HQ manages the societies assigned to you.",
-  "listLoadingDistrict": "Loading district societies",
+  "listLoadingDistrict": "Loading District Societies",
   "listTryAnother": "Try another name or S number.",
-  "dirLoading": "Loading societies",
+  "dirLoading": "Loading Societies",
   "dirActiveCount": "{count, plural, =1{1 active society} other{{count} active societies}}",
   "@dirActiveCount": {
     "placeholders": {
@@ -1668,7 +1668,7 @@
     }
   },
   "dirFiguresNotAdded": "figures not added",
-  "dirExcoNone": "Exco not entered",
+  "dirExcoNone": "Exco Not Entered",
   "dirExcoSeats": "Exco {filled} of 25",
   "@dirExcoSeats": {
     "placeholders": {
@@ -1678,7 +1678,7 @@
       }
     }
   },
-  "dirExcoOffices": "Exco: no {offices}",
+  "dirExcoOffices": "Exco: No {offices}",
   "@dirExcoOffices": {
     "placeholders": {
       "offices": {
@@ -1686,9 +1686,9 @@
       }
     }
   },
-  "dirExcoCheck": "Exco needs checking",
-  "dir90Days": "90+ days",
-  "dirNotAdded": "Not added",
+  "dirExcoCheck": "Exco Needs Checking",
+  "dir90Days": "90+ Days",
+  "dirNotAdded": "Not Added",
   "dirSearchHint": "Name or S number",
   "dirDistrictChip": "District: {district}",
   "@dirDistrictChip": {
@@ -1698,10 +1698,10 @@
       }
     }
   },
-  "dirDistrictChosen": "District: chosen",
+  "dirDistrictChosen": "District: Chosen",
   "dirRemoveDistrict": "Remove the district filter",
   "dirClass": "Class",
-  "dirAllClasses": "All classes",
+  "dirAllClasses": "All Classes",
   "dirClassOf": "Class {grade}",
   "@dirClassOf": {
     "placeholders": {
@@ -1720,7 +1720,7 @@
   },
   "dirClassAll": "Class: All",
   "dir90DaysChip": "90+ Days",
-  "dirActive": "Active societies",
+  "dirActive": "Active Societies",
   "dirFiltered": "Filtered to {district}",
   "@dirFiltered": {
     "placeholders": {
@@ -1729,10 +1729,10 @@
       }
     }
   },
-  "dirCreate": "Create society",
+  "dirCreate": "Create Society",
   "summTitle": "Society Summary",
   "summSubtitle": "Counts and yearly totals",
-  "summLoading": "Loading the society",
+  "summLoading": "Loading the Society",
   "summLine": "{code} · {district} · updated {date}",
   "@summLine": {
     "placeholders": {
@@ -1758,8 +1758,8 @@
       }
     }
   },
-  "summNotEntered": "Not entered",
-  "summNoCounts": "No counts yet",
+  "summNotEntered": "Not Entered",
+  "summNoCounts": "No Counts Yet",
   "summComplete": "Records Complete",
   "summEveryField": "Every field entered",
   "summFieldsMissing": "{count, plural, =1{1 field missing} other{{count} fields missing}}",
@@ -1773,7 +1773,7 @@
   },
   "summProfit": "Profit for the Year",
   "summExpenses": "Expenses for the Year",
-  "summWaiting": "Waiting for the society",
+  "summWaiting": "Waiting for the Society",
   "summRegistrar": "Registrar Documents · {count} of {total}",
   "@summRegistrar": {
     "placeholders": {
@@ -1790,9 +1790,9 @@
   "summDocAudit": "Audit Report",
   "summDocAgm": "AGM Minutes",
   "summDocOfficeBearers": "Office-Bearer List",
-  "summDocMembers": "Signed members list",
+  "summDocMembers": "Signed Members List",
   "summUploaded": "Uploaded",
-  "summPastDue": "Past due",
+  "summPastDue": "Past Due",
   "summMissing": "Missing",
   "summNoOfficerTitle": "{name} Has No Society Officer",
   "@summNoOfficerTitle": {
@@ -1811,8 +1811,8 @@
       }
     }
   },
-  "summExcoNone": "Exco not entered yet",
-  "summExcoSeats": "Exco incomplete · {filled} of 25",
+  "summExcoNone": "Exco Not Entered Yet",
+  "summExcoSeats": "Exco Incomplete · {filled} of 25",
   "@summExcoSeats": {
     "placeholders": {
       "filled": {
@@ -1821,7 +1821,7 @@
       }
     }
   },
-  "summExcoOffices": "Exco incomplete · no {offices} chosen",
+  "summExcoOffices": "Exco Incomplete · No {offices} Chosen",
   "@summExcoOffices": {
     "placeholders": {
       "offices": {
@@ -1829,9 +1829,9 @@
       }
     }
   },
-  "summExcoCheck": "Exco incomplete · needs checking",
+  "summExcoCheck": "Exco Incomplete · Needs Checking",
   "summExcoBody": "The Society Officer enters the Exco and can save it as they go. HQ can also add members from the society record.",
-  "summGradeChange": "Grade change {change}",
+  "summGradeChange": "Grade Change {change}",
   "@summGradeChange": {
     "placeholders": {
       "change": {
@@ -1871,9 +1871,9 @@
       }
     }
   },
-  "summOpenRecord": "Open society record",
-  "summChangeStaff": "Change assigned staff",
-  "summAssignStaff": "Assign staff",
+  "summOpenRecord": "Open Society Record",
+  "summChangeStaff": "Change Assigned Staff",
+  "summAssignStaff": "Assign Staff",
   "adminGradeA": "A · Strong",
   "adminGradeB": "B · Developing",
   "adminGradeC": "C · Needs Strengthening",
@@ -1885,26 +1885,26 @@
   "adminLeaveBody": "The society has not been created. What you typed will be lost.",
   "adminLeave": "Leave",
   "adminCreateTitle": "Create a Society Record",
-  "adminStep1": "Step 1 of 2 · Society details",
+  "adminStep1": "Step 1 of 2 · Society Details",
   "adminExcoLaterTitle": "The Exco Is Entered Later",
   "adminExcoLaterBody": "Next, assign a Society Officer. They add the 25 Exco members and can save as they go. The record shows the Exco as incomplete until all 25 seats are filled.",
-  "adminNameEn": "Society name (English)",
+  "adminNameEn": "Society Name (English)",
   "adminCodeHint": "For example S-104233.",
   "adminNameLocal": "Name in Sinhala or Tamil",
   "adminDistrict": "District",
   "adminDistrictsError": "The districts could not be loaded.",
-  "adminChooseDistrict": "Choose a district",
-  "adminLoadingDistricts": "Loading districts…",
-  "adminDs": "DS division",
-  "adminGn": "GN division",
-  "adminStartingGrade": "Starting grade",
+  "adminChooseDistrict": "Choose a District",
+  "adminLoadingDistricts": "Loading Districts…",
+  "adminDs": "DS Division",
+  "adminGn": "GN Division",
+  "adminStartingGrade": "Starting Grade",
   "adminGradeHint": "Only HQ sets or changes the grade.",
   "adminDistrictFixedHint": "You create societies in your own district.",
   "@adminDistrictFixedHint": {
     "description": "Issue #272: District Managers create and assign societies."
   },
   "adminGradeStartHint": "New societies start at grade C. HQ confirms or changes the grade.",
-  "adminNoSpcTitle": "No SPC available in {district}",
+  "adminNoSpcTitle": "No SPC Available in {district}",
   "@adminNoSpcTitle": {
     "placeholders": {
       "district": {
@@ -1920,9 +1920,9 @@
       }
     }
   },
-  "guideCreateTitle": "New: create and assign societies",
-  "guideCreateBodyHq": "Choose Create society and enter the details, then assign the society's DDM, SPC and Society Officer. The Society Officer enters the Exco. District Managers can now create societies in their own district too.",
-  "guideCreateBodyDm": "You can now create societies in {district}. Choose Create society and enter the details, then assign the DDM, SPC and Society Officer. New societies start at grade C, and HQ confirms the grade.",
+  "guideCreateTitle": "New: Create and Assign Societies",
+  "guideCreateBodyHq": "Choose Create Society and enter the details, then assign the society's DDM, SPC and Society Officer. The Society Officer enters the Exco. District Managers can now create societies in their own district too.",
+  "guideCreateBodyDm": "You can now create societies in {district}. Choose Create Society and enter the details, then assign the DDM, SPC and Society Officer. New societies start at grade C, and HQ confirms the grade.",
   "@guideCreateBodyDm": {
     "placeholders": {
       "district": {
@@ -1930,12 +1930,12 @@
       }
     }
   },
-  "guideDismiss": "Got it",
-  "adminBusiness": "Business run by the society (optional)",
+  "guideDismiss": "Got It",
+  "adminBusiness": "Business Run by the Society (Optional)",
   "adminLocationOptional": "Optional. It can be set later by HQ or the society's staff.",
   "adminNotCreated": "The Society Was Not Created",
   "adminCheckFields": "Check the Highlighted Fields",
-  "adminSaveAssign": "Save and assign staff",
+  "adminSaveAssign": "Save and Assign Staff",
   "adminDeputy": "Deputy District Manager (DDM)",
   "adminCoordinator": "Society Program Coordinator (SPC)",
   "adminViewEdit": "Can view and edit this society.",
@@ -1950,7 +1950,7 @@
       }
     }
   },
-  "adminLoadingStaff": "Loading staff",
+  "adminLoadingStaff": "Loading Staff",
   "adminStaffError": "We Couldn’t Load the Staff",
   "adminCheckConnection": "Check the connection and try again.",
   "adminExcoNotEntered": "Its Exco is not entered yet. Choose the Society Officer who will add the 25 members.",
@@ -1958,7 +1958,7 @@
   "adminNoDm": "No DM has this district yet",
   "adminDmViews": "Views all societies in the district. View only.",
   "adminNobody": "Nobody with this role works in the district yet. Create the account on the dashboard first.",
-  "adminChoosePerson": "Choose a person",
+  "adminChoosePerson": "Choose a Person",
   "adminChangingFrom": "Changing from {name}.",
   "@adminChangingFrom": {
     "placeholders": {
@@ -1978,7 +1978,7 @@
   "adminRecordedTitle": "Recorded in the Society History",
   "adminRecordedBody": "The change is saved with your name and the time. Anyone whose access changes is signed out.",
   "adminLater": "Later",
-  "adminSaveAssignments": "Save assignments",
+  "adminSaveAssignments": "Save Assignments",
   "adminLocationAt": "Map location {location}",
   "@adminLocationAt": {
     "placeholders": {
@@ -1997,7 +1997,7 @@
   },
   "progTitle": "Programmes & Activities",
   "progSubtitle": "Done vs planned · SPC-approved only",
-  "progDemo": "Demonstration data · {year}",
+  "progDemo": "Demonstration Data · {year}",
   "@progDemo": {
     "placeholders": {
       "year": {
@@ -2064,8 +2064,8 @@
       }
     }
   },
-  "progFinancialYear": "Financial year",
-  "progCountedOver": "Counted over",
+  "progFinancialYear": "Financial Year",
+  "progCountedOver": "Counted Over",
   "progScopeDistrict": "{district} · {count, plural, =1{1 society} other{{count} societies}}",
   "@progScopeDistrict": {
     "placeholders": {
@@ -2112,21 +2112,21 @@
     }
   },
   "progErrorTitle": "Programme Figures Are Unavailable",
-  "progLoading": "Loading programme figures",
+  "progLoading": "Loading Programme Figures",
   "progHomeLink": "Programmes & Activities",
   "progHomeLinkDistrict": "Done vs planned and UN SDGs in your district",
   "progHomeLinkAssigned": "Done vs planned and UN SDGs for your societies",
   "progDimSocial": "Social",
   "progDimEconomic": "Economic",
   "progDimGovernance": "Governance",
-  "progSector1": "Community education",
-  "progSector2": "Child wellbeing",
+  "progSector1": "Community Education",
+  "progSector2": "Child Wellbeing",
   "progSector3": "Culture",
   "progSector4": "Economy",
   "progSector5": "Governance",
-  "progSector6": "Health and nutrition",
-  "progSector7": "Housing and infrastructure",
-  "progSector8": "Spiritual development",
+  "progSector6": "Health and Nutrition",
+  "progSector7": "Housing and Infrastructure",
+  "progSector8": "Spiritual Development",
   "progSector9": "Agriculture",
   "progSector10": "Environment",
   "progSdg1": "No Poverty",
@@ -2173,7 +2173,7 @@
     }
   },
   "wpEmptyBody": "Add the activities the society plans for the year, with a short description and the cost allocated to each.",
-  "wpAddFirst": "Add first activity",
+  "wpAddFirst": "Add First Activity",
   "wpList": "List",
   "wpCalendar": "Calendar",
   "wpPlanned": "Activities Planned",
@@ -2212,7 +2212,7 @@
     }
   },
   "wpNothingPlannedDot": "Nothing planned.",
-  "wpNothingPlanned": "Nothing planned",
+  "wpNothingPlanned": "Nothing Planned",
   "wpCalendarNote": "Allocated in the plan: {amount} across {count} activities. Planning figures only.",
   "@wpCalendarNote": {
     "placeholders": {
@@ -2246,8 +2246,8 @@
       }
     }
   },
-  "wpLoading": "Loading the work plan",
-  "wpLoadFailed": "Couldn't load the work plan",
+  "wpLoading": "Loading the Work Plan",
+  "wpLoadFailed": "Couldn't Load the Work Plan",
   "actStatusApproved": "Approved",
   "actStatusApprovedSdgs": "Approved · {sdgs}",
   "@actStatusApprovedSdgs": {
@@ -2258,7 +2258,7 @@
     }
   },
   "actStatusWaiting": "Waiting for SPC",
-  "actStatusSentBack": "Sent back",
+  "actStatusSentBack": "Sent Back",
   "actSdgSelected": "{label}, selected",
   "@actSdgSelected": {
     "placeholders": {
@@ -2267,14 +2267,14 @@
       }
     }
   },
-  "actStepDetails": "Details and sector",
+  "actStepDetails": "Details and Sector",
   "actStepPeople": "Participants and Beneficiaries",
-  "actStepResources": "Resources and partners",
-  "actStepCheck": "Check and send",
+  "actStepResources": "Resources and Partners",
+  "actStepCheck": "Check and Send",
   "actNextPeople": "Next: Participants",
   "actNextResources": "Next: Resources",
   "actNextCheck": "Next: Check",
-  "actStepOf": "STEP {step} OF 4",
+  "actStepOf": "Step {step} of 4",
   "@actStepOf": {
     "placeholders": {
       "step": {
@@ -2295,7 +2295,7 @@
   },
   "actNewTitle": "New Activity",
   "actChangeTitle": "Change Activity",
-  "actWizardSubtitle": "{society} · Work plan {year}",
+  "actWizardSubtitle": "{society} · Work Plan {year}",
   "@actWizardSubtitle": {
     "placeholders": {
       "society": {
@@ -2331,20 +2331,20 @@
   "actNotSent": "Not Sent",
   "actSending": "Sending…",
   "actSendToSpc": "Send to SPC",
-  "actFieldName": "Activity name",
+  "actFieldName": "Activity Name",
   "actFieldDescription": "Description",
   "actFieldMonth": "Month",
-  "actFieldDates": "Dates (optional)",
+  "actFieldDates": "Dates (Optional)",
   "actDatesHint": "12–14 Sep",
   "actFieldSector": "Sector",
   "actSectorHelp": "One of the 10 Sarvodaya sectors.",
   "actFieldDimension": "Dimension",
   "actPeopleIntro": "How many people take part, and who benefits? Use your best count — you can change it until the SPC approves.",
-  "actFemale": "Female participants",
-  "actMale": "Male participants",
+  "actFemale": "Female Participants",
+  "actMale": "Male Participants",
   "actYouth": "Youth (15–25)",
-  "actHouseholds": "Households benefited",
-  "actWomenHeaded": "Women-headed households",
+  "actHouseholds": "Households Benefited",
+  "actWomenHeaded": "Women-Headed Households",
   "actNoteMembers": "Members and volunteers",
   "actNoteIncluded": "Included above",
   "actNoteFamilies": "Families using the result",
@@ -2365,7 +2365,7 @@
       }
     }
   },
-  "actTotalParticipants": "Total participants {count}",
+  "actTotalParticipants": "Total Participants {count}",
   "@actTotalParticipants": {
     "placeholders": {
       "count": {
@@ -2385,15 +2385,15 @@
     }
   },
   "actSpcChoosesNote": "Your SPC chooses the UN SDGs when they approve the activity.",
-  "actFieldCost": "Allocated cost (LKR)",
+  "actFieldCost": "Allocated Cost (LKR)",
   "actCostHelp": "Planning amount only — not a payment or spending record.",
-  "actFieldPartners": "Partners (optional)",
-  "actFieldResources": "Resources needed (optional)",
-  "actFieldHours": "Volunteer hours (optional)",
+  "actFieldPartners": "Partners (Optional)",
+  "actFieldResources": "Resources Needed (Optional)",
+  "actFieldHours": "Volunteer Hours (Optional)",
   "actChange": "Change",
   "actKvActivity": "Activity",
   "actKvWhen": "When",
-  "actKvCost": "Allocated cost",
+  "actKvCost": "Allocated Cost",
   "actCostPlanning": "{amount} (planning)",
   "@actCostPlanning": {
     "placeholders": {
@@ -2403,7 +2403,7 @@
     }
   },
   "actKvPartners": "Partners",
-  "actKvHours": "Volunteer hours",
+  "actKvHours": "Volunteer Hours",
   "actGoesTo": "This goes to {spc}. They choose the UN SDGs and approve it. Until then it shows as \"Waiting for SPC\" in your work plan.",
   "@actGoesTo": {
     "placeholders": {
@@ -2425,10 +2425,10 @@
       }
     }
   },
-  "actBackToPlan": "Back to work plan",
-  "actNoAccessTitle": "You can't open this activity",
+  "actBackToPlan": "Back to Work Plan",
+  "actNoAccessTitle": "You Can't Open This Activity",
   "actNoAccessBody": "It belongs to a society outside your assigned access. Ask your DM or HQ if you need it.",
-  "actLoadFailed": "Couldn't load the activity",
+  "actLoadFailed": "Couldn't Load the Activity",
   "actNothingChanged": "{message} Nothing has been changed.",
   "@actNothingChanged": {
     "placeholders": {
@@ -2437,7 +2437,7 @@
       }
     }
   },
-  "actLoading": "Loading the activity",
+  "actLoading": "Loading the Activity",
   "actSentBy": "sent by {name}",
   "@actSentBy": {
     "placeholders": {
@@ -2457,7 +2457,7 @@
   "actTheSpc": "the SPC",
   "actChangeAndResend": "Change the activity and send it again.",
   "actSdgsChosen": "UN SDGs Chosen by the SPC",
-  "actChangeSendAgain": "Change and send again",
+  "actChangeSendAgain": "Change and Send Again",
   "actQueueTitle": "Activities to Approve",
   "actQueueSubtitle": "{count, plural, =1{{waiting} waiting · your {count} society} other{{waiting} waiting · your {count} societies}}",
   "@actQueueSubtitle": {
@@ -2472,8 +2472,8 @@
   },
   "actOnlySpcTitle": "Only SPCs Approve Activities",
   "actOnlySpcBody": "Activities are approved by the SPC assigned to each society.",
-  "actQueueLoadFailed": "Couldn't load activities",
-  "actQueueLoading": "Loading activities to approve",
+  "actQueueLoadFailed": "Couldn't Load Activities",
+  "actQueueLoading": "Loading Activities to Approve",
   "actQueueScope": "SPC · you approve activities for your {count} assigned societies",
   "@actQueueScope": {
     "placeholders": {
@@ -2535,7 +2535,7 @@
       }
     }
   },
-  "actSendBack": "Send back",
+  "actSendBack": "Send Back",
   "actSaving": "Saving…",
   "actApprove": "Approve",
   "actSendBackTitle": "Send Back to {name}?",
@@ -2547,8 +2547,8 @@
     }
   },
   "actSendBackBody": "The activity goes back to the Society Officer to change. It stays out of the dashboards until you approve it.",
-  "actWhatChange": "What should change? (optional)",
-  "actApprovedTitle": "Activity approved",
+  "actWhatChange": "What Should Change? (Optional)",
+  "actApprovedTitle": "Activity Approved",
   "actApprovedBody": "{activity} · {society}. It now counts in the activity figures for your societies, the district and HQ.",
   "@actApprovedBody": {
     "placeholders": {
@@ -2574,7 +2574,7 @@
       }
     }
   },
-  "actNextActivity": "Next activity ({count} left)",
+  "actNextActivity": "Next Activity ({count} Left)",
   "@actNextActivity": {
     "placeholders": {
       "count": {
@@ -2609,8 +2609,8 @@
       }
     }
   },
-  "roleMembershipMine": "My societies",
-  "roleMembershipDistrict": "District · view only",
+  "roleMembershipMine": "My Societies",
+  "roleMembershipDistrict": "District · View Only",
   "roleMembershipReported": "Societies Reported",
   "roleMembershipReportedValue": "{reported} of {active}",
   "@roleMembershipReportedValue": {
@@ -2673,11 +2673,11 @@
       }
     }
   },
-  "roleMembershipLoading": "Loading membership",
+  "roleMembershipLoading": "Loading Membership",
   "roleAuditsTitle": "Audits & AGM",
   "roleAuditsSubtitle": "Audit report and the other Registrar documents",
   "roleAuditsTileSubtitle": "Audit reports and Registrar documents in your societies",
-  "roleAuditsLoading": "Loading audits",
+  "roleAuditsLoading": "Loading Audits",
   "roleAuditsScopeDm": "All societies in your district",
   "roleAuditsScopeMine": "{count, plural, =1{Your 1 assigned society} other{Your {count} assigned societies}}",
   "@roleAuditsScopeMine": {
@@ -2706,8 +2706,8 @@
     }
   },
   "roleAuditsUploaded": "Uploaded",
-  "roleAuditsPastDue": "Past due date",
-  "roleAuditsNotYet": "Not uploaded yet",
+  "roleAuditsPastDue": "Past Due Date",
+  "roleAuditsNotYet": "Not Uploaded Yet",
   "roleAuditsDue": "Due {date}",
   "@roleAuditsDue": {
     "placeholders": {
@@ -2716,7 +2716,7 @@
       }
     }
   },
-  "roleAuditsDueNotPassed": "Due date {date} not passed",
+  "roleAuditsDueNotPassed": "Due Date {date} Not Passed",
   "@roleAuditsDueNotPassed": {
     "placeholders": {
       "date": {
@@ -2767,8 +2767,8 @@
   },
   "roleAuditsMembersNote": "The signed members list opens only for DMs and HQ.",
   "roleAuditsFollowUp": "Needs Follow-Up",
-  "roleAuditsFollowPast": "Audit report past the due date",
-  "roleAuditsFollowNotYet": "Audit report not uploaded yet",
+  "roleAuditsFollowPast": "Audit Report Past the Due Date",
+  "roleAuditsFollowNotYet": "Audit Report Not Uploaded Yet",
   "roleAuditsNothingTitle": "Nothing to Follow Up",
   "roleAuditsNothing": "Every active society has uploaded its {year} audit report.",
   "@roleAuditsNothing": {
@@ -2791,8 +2791,8 @@
       }
     }
   },
-  "roleAuditsMore": "Show more",
-  "roleAuditsMoreError": "More societies could not be loaded",
+  "roleAuditsMore": "Show More",
+  "roleAuditsMoreError": "More Societies Could Not Be Loaded",
   "roleAuditsMoreErrorCheck": "The societies above are still shown. Check your connection and try again.",
   "roleAuditsEmptyTitle": "No Active Societies",
   "roleAuditsEmptyMessage": "There are no active societies in your scope yet, so there are no Registrar documents to follow up.",
@@ -2828,9 +2828,9 @@
   "homeAccessNational": "Your access: all societies nationally · view and edit",
   "editFieldFemale": "female members",
   "editFieldMale": "male members",
-  "editFemale": "Female members",
-  "editMale": "Male members",
-  "editTotal": "Total members",
+  "editFemale": "Female Members",
+  "editMale": "Male Members",
+  "editTotal": "Total Members",
   "editTotalHelp": "Female plus male, worked out for you. It cannot be typed.",
   "editMembersOldTotal": "Only a total of {count} members is on record. Enter the female and male members to replace it. Until then the total stays as it is.",
   "@editMembersOldTotal": {
@@ -2871,7 +2871,7 @@
   },
   "memberProfileEyebrow": "Society Profiles · Current",
   "memberProfileHeading": "Members on Society Profiles",
-  "memberProfileTotal": "{count, plural, =1{Total members · 1 society profile} other{Total members · {count} society profiles}}",
+  "memberProfileTotal": "{count, plural, =1{Total Members · 1 Society Profile} other{Total Members · {count} Society Profiles}}",
   "@memberProfileTotal": {
     "placeholders": {
       "count": {
@@ -2932,11 +2932,11 @@
   "@memUnder18": {
     "description": "Members younger than 18. Not the Youth (15–25) category."
   },
-  "memNotEntered": "Not entered",
+  "memNotEntered": "Not Entered",
   "memSplitMissing": "Female, male and under 18 figures have not been entered yet.",
   "memUnder18Missing": "The under 18 figure has not been entered yet.",
   "memUnder18Part": "Under 18s are counted in the total, not added to it.",
-  "memEditLabel": "Edit members",
+  "memEditLabel": "Edit Members",
   "memLastUpdated": "Last updated {when}",
   "@memLastUpdated": {
     "description": "Below the Members card. {when} is a date and time such as 12 Nov 2026, 9:58 p.m.",
@@ -2964,7 +2964,7 @@
   "memSaved": "Members saved. The change is in the society history.",
   "editFieldMembers": "number of members",
   "editMembersRequired": "Enter the number of members.",
-  "aqPendingTitle": "{count, plural, =1{1 assessment saved on this phone} other{{count} assessments saved on this phone}}",
+  "aqPendingTitle": "{count, plural, =1{1 Assessment Saved on This Phone} other{{count} Assessments Saved on This Phone}}",
   "@aqPendingTitle": {
     "placeholders": {
       "count": {
@@ -2973,7 +2973,7 @@
       }
     }
   },
-  "aqPendingNote": "Not sent yet. They are sent while the app is open: when you open Disaster Response, refresh, or tap Retry sending. Nothing is sent after the app is closed.",
+  "aqPendingNote": "Not sent yet. They are sent while the app is open: when you open Disaster Response, refresh, or tap Retry Sending. Nothing is sent after the app is closed.",
   "aqItemLine": "{society} · {reference} · saved {date}, {time}",
   "@aqItemLine": {
     "placeholders": {
@@ -3016,11 +3016,11 @@
     }
   },
   "aqSyncing": "Sending…",
-  "aqRetry": "Retry sending",
-  "aqRemove": "Remove from this phone",
+  "aqRetry": "Retry Sending",
+  "aqRemove": "Remove from This Phone",
   "aqRemoveTitle": "Remove This Saved Assessment?",
   "aqRemoveMessage": "It has not been sent in full. Removing it deletes its answers and photos from this phone. This cannot be undone.",
-  "aqKeep": "Keep it",
+  "aqKeep": "Keep It",
   "aqRemoveConfirm": "Remove",
   "aqSent": "{count, plural, =1{1 saved assessment sent.} other{{count} saved assessments sent.}}",
   "@aqSent": {
@@ -3031,10 +3031,10 @@
       }
     }
   },
-  "aqSaving": "Saving on this phone…",
+  "aqSaving": "Saving on This Phone…",
   "aqSavedTitle": "Saved on This Phone",
-  "aqSavedNext": "It has not reached the server yet. Keep the app open when you are back online and open Disaster Response, or tap Retry sending there.",
-  "aqPhotosNext": "The photos have not reached the server yet. Keep the app open when you are back online and open Disaster Response, or tap Retry sending there.",
+  "aqSavedNext": "It has not reached the server yet. Keep the app open when you are back online and open Disaster Response, or tap Retry Sending there.",
+  "aqPhotosNext": "The photos have not reached the server yet. Keep the app open when you are back online and open Disaster Response, or tap Retry Sending there.",
   "aqBlockedTitle": "Saved, but It Can't Be Sent Yet",
   "aqBlockedNext": "It stays on this phone until you retry or remove it from Disaster Response.",
   "aqSaveFailed": "The assessment could not be saved on this phone: {reason}",
@@ -3053,7 +3053,7 @@
   "@vepIndustryAgriculture": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepIndustryLivestockDairy": "Livestock and dairy",
+  "vepIndustryLivestockDairy": "Livestock and Dairy",
   "@vepIndustryLivestockDairy": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3061,11 +3061,11 @@
   "@vepIndustryFisheries": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepIndustryFoodProcessing": "Food processing",
+  "vepIndustryFoodProcessing": "Food Processing",
   "@vepIndustryFoodProcessing": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepIndustryTextilesGarments": "Textiles and garments",
+  "vepIndustryTextilesGarments": "Textiles and Garments",
   "@vepIndustryTextilesGarments": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3089,7 +3089,7 @@
   "@vepStatusSeasonal": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepStatusTemporarilyStopped": "Temporarily stopped",
+  "vepStatusTemporarilyStopped": "Temporarily Stopped",
   "@vepStatusTemporarilyStopped": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3125,7 +3125,7 @@
   "@vepProductCoconuts": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductTeaLeaf": "Tea leaf",
+  "vepProductTeaLeaf": "Tea Leaf",
   "@vepProductTeaLeaf": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3133,15 +3133,15 @@
   "@vepProductFish": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductDriedFish": "Dried fish",
+  "vepProductDriedFish": "Dried Fish",
   "@vepProductDriedFish": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductRiceFlour": "Rice flour",
+  "vepProductRiceFlour": "Rice Flour",
   "@vepProductRiceFlour": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductSnackPackets": "Snack packets",
+  "vepProductSnackPackets": "Snack Packets",
   "@vepProductSnackPackets": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3149,19 +3149,19 @@
   "@vepProductGarments": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductHandloomFabric": "Handloom fabric",
+  "vepProductHandloomFabric": "Handloom Fabric",
   "@vepProductHandloomFabric": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductHandicraftItems": "Handicraft items",
+  "vepProductHandicraftItems": "Handicraft Items",
   "@vepProductHandicraftItems": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductTailoringJobs": "Tailoring jobs",
+  "vepProductTailoringJobs": "Tailoring Jobs",
   "@vepProductTailoringJobs": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepProductRepairJobs": "Repair jobs",
+  "vepProductRepairJobs": "Repair Jobs",
   "@vepProductRepairJobs": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3349,23 +3349,23 @@
   "@vepSummaryBusinesses": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepSummaryOperating": "Operating now",
+  "vepSummaryOperating": "Operating Now",
   "@vepSummaryOperating": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepSummaryOutputs": "Products and services",
+  "vepSummaryOutputs": "Products and Services",
   "@vepSummaryOutputs": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepSummaryUpdated": "Last updated",
+  "vepSummaryUpdated": "Last Updated",
   "@vepSummaryUpdated": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepAddBusiness": "Add business",
+  "vepAddBusiness": "Add Business",
   "@vepAddBusiness": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepEmptyTitle": "No businesses recorded yet",
+  "vepEmptyTitle": "No Businesses Recorded Yet",
   "@vepEmptyTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3377,11 +3377,11 @@
   "@vepEmptyView": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepLoading": "Loading the economic profile",
+  "vepLoading": "Loading the Economic Profile",
   "@vepLoading": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepLoadError": "Couldn't load the economic profile",
+  "vepLoadError": "Couldn't Load the Economic Profile",
   "@vepLoadError": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3394,7 +3394,7 @@
       }
     }
   },
-  "vepNoAccessTitle": "Economic profile not available",
+  "vepNoAccessTitle": "Economic Profile Not Available",
   "@vepNoAccessTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3414,15 +3414,15 @@
   "@vepSelfReported": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepLatestActual": "Latest actual",
+  "vepLatestActual": "Latest Actual",
   "@vepLatestActual": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepLatestEstimated": "Latest estimate",
+  "vepLatestEstimated": "Latest Estimate",
   "@vepLatestEstimated": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepNotReported": "Not reported",
+  "vepNotReported": "Not Reported",
   "@vepNotReported": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3450,7 +3450,7 @@
   "@vepDetailsTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepOutputsTitle": "Products and services",
+  "vepOutputsTitle": "Products and Services",
   "@vepOutputsTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3463,7 +3463,7 @@
       }
     }
   },
-  "vepHistoryTitle": "Production history",
+  "vepHistoryTitle": "Production History",
   "@vepHistoryTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3471,7 +3471,7 @@
   "@vepHistoryEmpty": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepShowMore": "Show more",
+  "vepShowMore": "Show More",
   "@vepShowMore": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3488,7 +3488,7 @@
   "@vepCorrected": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepRecordProduction": "Record production",
+  "vepRecordProduction": "Record Production",
   "@vepRecordProduction": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3496,7 +3496,7 @@
   "@vepRecordShort": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepAddOutput": "Add product or service",
+  "vepAddOutput": "Add Product or Service",
   "@vepAddOutput": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3504,15 +3504,15 @@
   "@vepOutputAdded": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepCloseBusiness": "Close business",
+  "vepCloseBusiness": "Close Business",
   "@vepCloseBusiness": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepReopenBusiness": "Reopen business",
+  "vepReopenBusiness": "Reopen Business",
   "@vepReopenBusiness": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepCloseTitle": "Close this business?",
+  "vepCloseTitle": "Close This Business?",
   "@vepCloseTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3559,7 +3559,7 @@
   "@vepArchive": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepRestore": "Bring back",
+  "vepRestore": "Bring Back",
   "@vepRestore": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3604,7 +3604,7 @@
   "@vepBusinessFormIntro": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldName": "Business name",
+  "vepFieldName": "Business Name",
   "@vepFieldName": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3612,11 +3612,11 @@
   "@vepFieldIndustry": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldOtherIndustry": "Describe the industry",
+  "vepFieldOtherIndustry": "Describe the Industry",
   "@vepFieldOtherIndustry": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldDescription": "Short description",
+  "vepFieldDescription": "Short Description",
   "@vepFieldDescription": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3624,7 +3624,7 @@
   "@vepFieldDescriptionHint": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldStatus": "Operating status",
+  "vepFieldStatus": "Operating Status",
   "@vepFieldStatus": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3661,7 +3661,7 @@
   "@vepOtherIndustryError": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepSaveBusiness": "Save business",
+  "vepSaveBusiness": "Save Business",
   "@vepSaveBusiness": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3702,7 +3702,7 @@
   "@vepOutputSheetTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldOutput": "Product or service",
+  "vepFieldOutput": "Product or Service",
   "@vepFieldOutput": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3715,7 +3715,7 @@
       }
     }
   },
-  "vepOutputOtherDescription": "Describe the product or service",
+  "vepOutputOtherDescription": "Describe the Product or Service",
   "@vepOutputOtherDescription": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3759,7 +3759,7 @@
   "@vepEstimatedHelp": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldBasis": "Reporting period",
+  "vepFieldBasis": "Reporting Period",
   "@vepFieldBasis": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3767,11 +3767,11 @@
   "@vepFieldMonth": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldWeek": "A day in the week (Monday to Sunday)",
+  "vepFieldWeek": "A Day in the Week (Monday to Sunday)",
   "@vepFieldWeek": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldSeasonLabel": "Season name",
+  "vepFieldSeasonLabel": "Season Name",
   "@vepFieldSeasonLabel": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3779,15 +3779,15 @@
   "@vepSeasonHint": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldStart": "First day",
+  "vepFieldStart": "First Day",
   "@vepFieldStart": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldEnd": "Last day",
+  "vepFieldEnd": "Last Day",
   "@vepFieldEnd": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepPickDate": "Choose date",
+  "vepPickDate": "Choose Date",
   "@vepPickDate": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3886,11 +3886,11 @@
   "@vepEstimateTooFar": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldNote": "Note (optional)",
+  "vepFieldNote": "Note (Optional)",
   "@vepFieldNote": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepFieldSource": "Source (optional)",
+  "vepFieldSource": "Source (Optional)",
   "@vepFieldSource": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3914,7 +3914,7 @@
   "@vepSaveFigure": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepSaveCorrection": "Save correction",
+  "vepSaveCorrection": "Save Correction",
   "@vepSaveCorrection": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3934,7 +3934,7 @@
   "@vepNoChange": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepExistingTitle": "This period already has a figure",
+  "vepExistingTitle": "This Period Already Has a Figure",
   "@vepExistingTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3953,11 +3953,11 @@
       }
     }
   },
-  "vepCorrectInstead": "Correct that figure",
+  "vepCorrectInstead": "Correct That Figure",
   "@vepCorrectInstead": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepOverlapTitle": "These days already have a figure",
+  "vepOverlapTitle": "These Days Already Have a Figure",
   "@vepOverlapTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -3992,7 +3992,7 @@
       }
     }
   },
-  "vepConflictTitle": "Changed by someone else",
+  "vepConflictTitle": "Changed by Someone Else",
   "@vepConflictTitle": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -4000,7 +4000,7 @@
   "@vepConflictBody": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepReload": "Reload latest",
+  "vepReload": "Reload Latest",
   "@vepReload": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -4016,7 +4016,7 @@
       }
     }
   },
-  "vepRecordPeriod": "Period covered",
+  "vepRecordPeriod": "Period Covered",
   "@vepRecordPeriod": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -4028,7 +4028,7 @@
   "@vepRecordSource": {
     "description": "Issue #146 Village Economic Profile."
   },
-  "vepCorrect": "Correct figure",
+  "vepCorrect": "Correct Figure",
   "@vepCorrect": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -4054,7 +4054,7 @@
       }
     }
   },
-  "vepLatestUnknown": "Not available",
+  "vepLatestUnknown": "Not Available",
   "@vepLatestUnknown": {
     "description": "Issue #146 Village Economic Profile."
   },
@@ -4066,7 +4066,7 @@
   "@ovOpenMembers": {
     "description": "Issue #163 society Overview."
   },
-  "ovOpenEconomy": "View profile",
+  "ovOpenEconomy": "View Profile",
   "@ovOpenEconomy": {
     "description": "Issue #163 society Overview."
   },
@@ -4107,8 +4107,8 @@
   },
   "rdLeave": "Leave Without Saving?",
   "rdLeaveFigures": "You changed the yearly figures. If you leave now, these changes are lost.",
-  "rdKeepEditing": "Keep editing",
-  "rdDiscard": "Discard changes",
+  "rdKeepEditing": "Keep Editing",
+  "rdDiscard": "Discard Changes",
   "rdWas": "Was {amount}",
   "@rdWas": {
     "placeholders": {
@@ -4128,14 +4128,14 @@
       }
     }
   },
-  "rdSummaryError": "Couldn't load the yearly summary",
-  "rdRetry": "Try again",
-  "rdLoadingSummary": "Loading the yearly summary",
-  "rdFinancialYear": "Financial year",
-  "rdProfitField": "Total profit for the year (LKR)",
-  "rdExpensesField": "Total expenses for the year (LKR)",
-  "rdAuditThisYear": "Audit report for this year",
-  "rdNotUploadedYet": "Not uploaded yet",
+  "rdSummaryError": "Couldn't Load the Yearly Summary",
+  "rdRetry": "Try Again",
+  "rdLoadingSummary": "Loading the Yearly Summary",
+  "rdFinancialYear": "Financial Year",
+  "rdProfitField": "Total Profit for the Year (LKR)",
+  "rdExpensesField": "Total Expenses for the Year (LKR)",
+  "rdAuditThisYear": "Audit Report for This Year",
+  "rdNotUploadedYet": "Not Uploaded Yet",
   "rdMissing": "Missing",
   "rdAnnualOnly": "Only two yearly totals are kept, with the audit report. The app records no transactions, loans, savings, payments, sales or accounts.",
   "rdSavingHistory": "Saving adds the old and new values to the society history, with your name and the time.",
@@ -4151,9 +4151,9 @@
       }
     }
   },
-  "rdNotAddedYet": "Not added yet",
-  "rdNotAddedBadge": "Not added",
-  "rdEditFigures": "Edit the yearly figures",
+  "rdNotAddedYet": "Not Added Yet",
+  "rdNotAddedBadge": "Not Added",
+  "rdEditFigures": "Edit the Yearly Figures",
   "rdAuditCard": "Audit Report {year}",
   "@rdAuditCard": {
     "placeholders": {
@@ -4163,8 +4163,8 @@
     }
   },
   "rdPhoto": "Photo",
-  "rdAddFigures": "Add figures",
-  "rdUploadAudit": "Upload audit report",
+  "rdAddFigures": "Add Figures",
+  "rdUploadAudit": "Upload Audit Report",
   "rdLastUpdated": "Updated by {actor} · {date} · two yearly totals only",
   "@rdLastUpdated": {
     "placeholders": {
@@ -4176,8 +4176,8 @@
       }
     }
   },
-  "rdLoadingDocs": "Loading documents",
-  "rdDocumentsError": "Couldn't load documents",
+  "rdLoadingDocs": "Loading Documents",
+  "rdDocumentsError": "Couldn't Load Documents",
   "rdAnnualDocs": "Annual Documents · {year}",
   "@rdAnnualDocs": {
     "placeholders": {
@@ -4227,7 +4227,7 @@
       }
     }
   },
-  "rdUploadDocument": "Upload document",
+  "rdUploadDocument": "Upload Document",
   "rdDocumentsCaption": "{society} · Documents",
   "@rdDocumentsCaption": {
     "placeholders": {
@@ -4236,17 +4236,17 @@
       }
     }
   },
-  "rdDocumentType": "Document type",
+  "rdDocumentType": "Document Type",
   "rdTitleHint": "For example Registration certificate",
   "rdEnterName": "Give the document a name.",
-  "rdChooseFile": "Choose a PDF or photo",
-  "rdChangeFile": "Change the file",
+  "rdChooseFile": "Choose a PDF or Photo",
+  "rdChangeFile": "Change the File",
   "rdChoose": "Choose",
   "rdChange": "Change",
   "rdFileRequired": "Choose the file to upload.",
   "rdUploadHint": "PDF or photo, up to 10 MB. You need a connection to upload.",
-  "rdUploader": "Uploaded by",
-  "rdUploadDate": "Upload date",
+  "rdUploader": "Uploaded By",
+  "rdUploadDate": "Upload Date",
   "rdHqAccess": "HQ can open and download this report from the society record.",
   "rdAuditSubtitle": "Audit report and Registrar documents",
   "rdAuditShortDue": "Due 30 Sep",
@@ -4264,7 +4264,7 @@
   },
   "rdProfitTitle": "Profit & Expenses",
   "rdProfitSubtitle": "The only two yearly figures societies enter",
-  "rdSampleYear": "Demonstration data · {year}",
+  "rdSampleYear": "Demonstration Data · {year}",
   "@rdSampleYear": {
     "placeholders": {
       "year": {
@@ -4324,7 +4324,7 @@
     }
   },
   "rdAll": "All Documents",
-  "rdSubmitted": "Not submitted",
+  "rdSubmitted": "Not Submitted",
   "rdDocument": "Document",
   "rdFile": "File",
   "rdName": "Name",
@@ -4335,7 +4335,7 @@
   "rdFinance": "Finance Document",
   "rdOther": "Other Document",
   "rdNotUploaded": "Not Uploaded",
-  "icSavedTitle": "Showing a saved copy",
+  "icSavedTitle": "Showing a Saved Copy",
   "icSavedListMessage": "You're offline or the server did not answer. These incidents were saved {date} and may be out of date.",
   "@icSavedListMessage": {
     "placeholders": {
@@ -4352,11 +4352,11 @@
       }
     }
   },
-  "icNoSavedTitle": "No incidents saved on this phone",
+  "icNoSavedTitle": "No Incidents Saved on This Phone",
   "icNoSavedMessage": "You're offline or the server did not answer. Incidents load here once you're connected, and then stay readable offline.",
-  "icNoSavedIncidentTitle": "This incident isn't saved on this phone",
+  "icNoSavedIncidentTitle": "This Incident Isn't Saved on This Phone",
   "icNoSavedIncidentMessage": "You're offline or the server did not answer. Connect to open it. Incidents you have opened stay readable offline.",
-  "draftSavedTitle": "Saved on this phone",
+  "draftSavedTitle": "Saved on This Phone",
   "draftSavedMessage": "Last saved {time}. Your changes stay here until you save them to the record or discard them.",
   "@draftSavedMessage": {
     "placeholders": {
@@ -4365,13 +4365,13 @@
       }
     }
   },
-  "draftReload": "Reload record",
-  "draftDiscard": "Discard draft",
-  "draftKeep": "Keep draft",
-  "draftDiscardTitle": "Discard this draft?",
+  "draftReload": "Reload Record",
+  "draftDiscard": "Discard Draft",
+  "draftKeep": "Keep Draft",
+  "draftDiscardTitle": "Discard This Draft?",
   "draftDiscardBody": "Your unsaved changes to this society will be deleted from this phone.",
-  "draftKeepLeave": "Keep draft and leave",
-  "draftChangedTitle": "Someone else changed this society",
+  "draftKeepLeave": "Keep Draft and Leave",
+  "draftChangedTitle": "Someone Else Changed This Society",
   "draftConflictMessage": "Your changes are kept. {count, plural, =1{1 field you edited was also changed. Check the marked field, then save again.} other{{count} fields you edited were also changed. Check the marked fields, then save again.}}",
   "@draftConflictMessage": {
     "placeholders": {
@@ -4389,9 +4389,9 @@
       }
     }
   },
-  "draftConnectionTitle": "Connection required",
+  "draftConnectionTitle": "Connection Required",
   "draftConnectionMessage": "Your changes are saved on this phone, not yet in the record. Try again when you're online.",
-  "draftNoAccessTitle": "You can no longer edit this society",
+  "draftNoAccessTitle": "You Can No Longer Edit This Society",
   "draftNoAccessMessage": "Nothing was sent. Your draft is kept on this phone until you discard it. Ask your DM or HQ if this is wrong.",
   "draftDiscardFailed": "The draft could not be deleted from this phone. Your changes are still here. Try again.",
   "draftKeepFailed": "Your latest changes could not be saved on this phone. Stay here and try again, or discard them.",
@@ -4403,7 +4403,7 @@
       }
     }
   },
-  "actFieldActivity": "Activity name",
+  "actFieldActivity": "Activity Name",
   "actPickHint": "Search the activity list",
   "actPickTitle": "Choose the Activity",
   "actPickSearch": "Name, reference or programme area",
@@ -4415,15 +4415,15 @@
       }
     }
   },
-  "actPickOther": "Other: not in the list",
+  "actPickOther": "Other: Not in the List",
   "actPickOtherNote": "The SPC classifies an activity that isn’t in the list when they approve it.",
   "actChooseActivity": "Choose an activity from the list, or choose Other.",
-  "actFieldOtherTitle": "Activity title",
+  "actFieldOtherTitle": "Activity Title",
   "actOtherTitleShort": "Enter the activity title (at least 3 characters).",
-  "actFieldDescriptionOptional": "Description (optional)",
-  "actAppliedTitle": "Applied automatically",
+  "actFieldDescriptionOptional": "Description (Optional)",
+  "actAppliedTitle": "Applied Automatically",
   "actAppliedNote": "From the activity list. The SPC can add sectors and UN SDGs.",
-  "actProgrammeArea": "Programme area {number} · {name}",
+  "actProgrammeArea": "Programme Area {number} · {name}",
   "@actProgrammeArea": {
     "placeholders": {
       "number": {
@@ -4434,8 +4434,8 @@
       }
     }
   },
-  "actKvReference": "Activity reference",
-  "actNotListed": "Other: not in the activity list",
+  "actKvReference": "Activity Reference",
+  "actNotListed": "Other: Not in the Activity List",
   "actGoesToReview": "This goes to {spc}. They review its classification and approve it. Until then it shows as \"Waiting for SPC\" in your work plan.",
   "@actGoesToReview": {
     "placeholders": {
@@ -4445,7 +4445,7 @@
     }
   },
   "actSpcReviewsNote": "Your SPC reviews the classification when they approve the activity.",
-  "actReviewClassification": "Dimension, sectors and UN SDGs",
+  "actReviewClassification": "Dimension, Sectors and UN SDGs",
   "actReviewAppliedHint": "Applied automatically from activity {ref}. These stay as they are. You can add sectors and UN SDGs before approving.",
   "@actReviewAppliedHint": {
     "placeholders": {
@@ -4456,12 +4456,12 @@
   },
   "actReviewOtherHint": "This activity isn’t in the activity list, so nothing was applied. Choose its dimension, sectors and UN SDGs.",
   "actFixed": "Fixed",
-  "actAddedByYou": "Added by you",
-  "actReviewSectors": "Sarvodaya sectors",
+  "actAddedByYou": "Added by You",
+  "actReviewSectors": "Sarvodaya Sectors",
   "actChooseDimension": "Choose one dimension.",
   "actChooseSector": "Choose at least one sector.",
   "setupTitle": "Set Up Your Society",
-  "setupStepOf": "STEP {step} OF {total}",
+  "setupStepOf": "Step {step} of {total}",
   "@setupStepOf": {
     "placeholders": {
       "step": {
@@ -4499,7 +4499,7 @@
       }
     }
   },
-  "setupCodeLabel": "S number",
+  "setupCodeLabel": "S Number",
   "setupCodeCheck": "Check S Number",
   "setupChecking": "Checking…",
   "setupCodeEmpty": "Enter the S number.",
@@ -4511,7 +4511,7 @@
   "setupLocationWhere": "Stand at the society’s office or usual meeting place before you allow location.",
   "setupLocationAllow": "Allow Location",
   "setupLocationSkip": "Continue Without Location",
-  "setupCapturing": "Finding your location…",
+  "setupCapturing": "Finding Your Location…",
   "setupCapturedTitle": "Location Found",
   "setupAccuracy": "Accurate to about {meters} m",
   "@setupAccuracy": {
@@ -4535,9 +4535,9 @@
   "setupFailedTitle": "Couldn’t Find Your Location",
   "setupFailedBody": "Move to an open place, away from tall buildings, and try again. Or continue without it.",
   "setupLocationRejected": "This location couldn’t be saved because it isn’t accurate enough. Find it again in an open place, or continue without it.",
-  "ntfFilterLabel": "Notification types",
+  "ntfFilterLabel": "Notification Types",
   "ntfFilterAll": "All",
-  "ntfFilterGrades": "Grade requests",
+  "ntfFilterGrades": "Grade Requests",
   "ntfFilterIncidents": "Incidents",
   "ntfFilterAccess": "Access",
   "ntfFilterRecords": "Records",

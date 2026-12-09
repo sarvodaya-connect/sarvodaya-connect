@@ -16,92 +16,92 @@ import 'monthly_membership_api.dart';
 /// English for now. Sinhala and Tamil follow in #108, which moves these
 /// strings into the catalogs; numbers and dates already follow the language.
 abstract final class MembershipText {
-  static const title = 'Monthly membership';
+  static const title = 'Monthly Membership';
   static const linkSubtitle = 'Members by age and gender, each month';
-  static const reportingMonth = 'Reporting month';
-  static const thisMonth = 'This month';
-  static const male18 = 'Male, 18 and over';
-  static const female18 = 'Female, 18 and over';
-  static const maleUnder18 = 'Male, under 18';
-  static const femaleUnder18 = 'Female, under 18';
+  static const reportingMonth = 'Reporting Month';
+  static const thisMonth = 'This Month';
+  static const male18 = 'Male, 18 and Over';
+  static const female18 = 'Female, 18 and Over';
+  static const maleUnder18 = 'Male, Under 18';
+  static const femaleUnder18 = 'Female, Under 18';
   static const male18Short = 'Male, 18+';
   static const female18Short = 'Female, 18+';
-  static const totalMembers = 'Total members';
-  static const totalCaps = 'TOTAL MEMBERS';
+  static const totalMembers = 'Total Members';
+  static const totalCaps = 'Total Members';
   static const total = 'Total';
   static const countIntro =
       'Count every member once. The total is worked out for you.';
   static const countError = 'Enter a whole number from 0 to 100,000';
-  static const excoTitle = 'EXECUTIVE COMMITTEE IS SEPARATE';
+  static const excoTitle = 'Executive Committee Is Separate';
   static const excoBody =
       'The 25 Executive Committee seats are recorded in Exco members. They are not added to these membership totals.';
   static const cancel = 'Cancel';
-  static const checkAgain = 'Check again';
+  static const checkAgain = 'Check Again';
   static const submit = 'Submit';
   static const lockedAfterSend =
       'Once sent, the count is locked. Your SPC sees it straight away.';
   static const submitted = 'Submitted';
   static const corrected = 'Corrected';
   static const lockedNote = 'Locked. Ask your SPC to correct it.';
-  static const requestCorrection = 'Request a correction';
-  static const backToSociety = 'Back to my society';
-  static const membershipSent = 'Membership sent';
-  static const notSubmittedTitle = 'Not submitted yet';
+  static const requestCorrection = 'Request a Correction';
+  static const backToSociety = 'Back to My Society';
+  static const membershipSent = 'Membership Sent';
+  static const notSubmittedTitle = 'Not Submitted Yet';
   static const notSubmittedBody =
       'The Society Officer has not sent this month’s count.';
-  static const history = 'EARLIER MONTHS';
-  static const firstSent = 'AS FIRST SENT';
-  static const viewDetails = 'View details and history';
-  static const profileTitle = 'Before monthly reporting';
+  static const history = 'Earlier Months';
+  static const firstSent = 'As First Sent';
+  static const viewDetails = 'View Details and History';
+  static const profileTitle = 'Before Monthly Reporting';
   static const profileNote =
       'Recorded without an age-by-gender split. No figures are guessed.';
-  static const loadFailed = "Couldn't load monthly membership";
-  static const retry = 'Try again';
+  static const loadFailed = "Couldn't Load Monthly Membership";
+  static const retry = 'Try Again';
   static const somethingWrong = 'Something went wrong. Try again.';
   // M06mr / M06mrs
-  static const correctionTitle = 'Request a correction';
-  static const whichCount = 'Which count is wrong?';
+  static const correctionTitle = 'Request a Correction';
+  static const whichCount = 'Which Count Is Wrong?';
   static const chooseCount = 'Choose the count that is wrong';
   static const sentLabel = 'Sent';
-  static const correctNumber = 'Correct number';
+  static const correctNumber = 'Correct Number';
   static const sameNumber = 'Enter a different number from the one sent';
-  static const whyChange = 'Why does it need changing?';
-  static const newTotal = 'NEW TOTAL';
-  static const whoApproves = 'Who approves this';
+  static const whyChange = 'Why Does It Need Changing?';
+  static const newTotal = 'New Total';
+  static const whoApproves = 'Who Approves This';
   static const sendToSpc = 'Send to SPC';
-  static const correctionSentTitle = 'Correction sent';
-  static const correctionSentHeading = 'Correction sent to your SPC';
+  static const correctionSentTitle = 'Correction Sent';
+  static const correctionSentHeading = 'Correction Sent to Your SPC';
   static const correctionSentBody =
       'Your SPC will approve or decline it. You will get a notification either way.';
-  static const correctionRequest = 'CORRECTION REQUEST';
+  static const correctionRequest = 'Correction Request';
   static const waitingForSpc = 'Waiting for SPC';
   static const done = 'Done';
   // M06mrv
-  static const correctionsTitle = 'Membership corrections';
+  static const correctionsTitle = 'Membership Corrections';
   static const correctionsSubtitle = 'Counts your societies asked to change';
-  static const noCorrections = 'Nothing to review';
+  static const noCorrections = 'Nothing to Review';
   static const noCorrectionsBody = 'Corrections from your societies show here.';
-  static const reviewTitle = 'Membership correction';
+  static const reviewTitle = 'Membership Correction';
   static const countCol = 'Count';
-  static const sentCol = 'SENT';
-  static const correctedCol = 'CORRECTED';
-  static const reason = 'REASON';
-  static const onlyYou = 'Only you can approve this';
+  static const sentCol = 'Sent';
+  static const correctedCol = 'Corrected';
+  static const reason = 'Reason';
+  static const onlyYou = 'Only You Can Approve This';
   static const decline = 'Decline';
-  static const approve = 'Approve correction';
-  static const declineTitle = 'Decline this correction?';
-  static const declineReason = 'Tell the Society Officer why';
+  static const approve = 'Approve Correction';
+  static const declineTitle = 'Decline This Correction?';
+  static const declineReason = 'Tell the Society Officer Why';
   static const declineNeedsReason = 'Say why the correction is declined';
   static const approved = 'Correction approved';
   static const declined = 'Correction declined';
 
   static String countHeading(String month) =>
-      'How many members at the end of $month?';
-  static String submitCount(String month) => 'Submit $month count';
-  static String submitQuestion(String month) => 'Submit the $month count?';
+      'How Many Members at the End of $month?';
+  static String submitCount(String month) => 'Submit $month Count';
+  static String submitQuestion(String month) => 'Submit the $month Count?';
   static String lockNote(String month) =>
       'One update per month. After you submit, $month is locked. To change it, ask your SPC for a correction.';
-  static String sentHeading(String month) => '$month membership sent';
+  static String sentHeading(String month) => '$month Membership Sent';
   static String sentAt(String at) => 'Sent $at. Your SPC can see it now.';
   static String nextOpens(String next) =>
       'One update per month. $next opens on 1 $next.';
@@ -1101,7 +1101,7 @@ class _SubmissionCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                membershipMonthLabel(context, submission.month).toUpperCase(),
+                membershipMonthLabel(context, submission.month),
                 style: _caps,
               ),
             ),

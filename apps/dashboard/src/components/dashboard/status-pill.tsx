@@ -9,11 +9,29 @@ const styles: Record<string, string> = {
   VERIFIED: "bg-[#e5f3e8] text-[#25643f] ring-[#c6e2cd]",
 };
 
+const labels: Record<string, string> = {
+  ACTIVE: "Active",
+  APPROVED: "Approved",
+  INACTIVE: "Inactive",
+  PENDING: "Pending",
+  SUBMITTED: "Submitted",
+  UNDER_REVIEW: "Under Review",
+  UNVERIFIED: "Unverified",
+  VERIFIED: "Verified",
+};
+
 export function StatusPill({ value }: { value: string }) {
-  const label = value.replaceAll("_", " ").toLowerCase();
+  const label =
+    labels[value] ??
+    value
+      .toLowerCase()
+      .split("_")
+      .filter(Boolean)
+      .map((word) => `${word[0]!.toUpperCase()}${word.slice(1)}`)
+      .join(" ");
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ring-1 ring-inset ${
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset ${
         styles[value] ?? "bg-[#f0f1ee] text-[#667168] ring-[#dde1dc]"
       }`}
     >

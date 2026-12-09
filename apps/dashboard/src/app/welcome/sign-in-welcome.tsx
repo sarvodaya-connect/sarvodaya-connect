@@ -72,7 +72,7 @@ export function SignInWelcome() {
           router.replace(DASHBOARD_URL);
         }}
       >
-        Skip to the dashboard
+        Skip to the Dashboard
       </a>
 
       <div className="founder-entry-stage relative mx-auto grid min-h-dvh max-w-[1400px] items-center px-5 md:px-10">

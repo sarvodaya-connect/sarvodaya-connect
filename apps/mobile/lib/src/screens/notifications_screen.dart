@@ -30,7 +30,7 @@ class NotificationsScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: unread == 0 ? null : store.markAllNotificationsRead,
-            child: const Text('Mark all read'),
+            child: const Text('Mark All Read'),
           ),
         ],
       ),
@@ -42,7 +42,7 @@ class NotificationsScreen extends StatelessWidget {
           Expanded(
             child: store.isDemo
                 ? DemoLoader(
-                    loadingLabel: 'Loading notifications',
+                    loadingLabel: 'Loading Notifications',
                     skeletonCards: 2,
                     builder: (context) => const _NotificationsContent(),
                   )
@@ -76,7 +76,7 @@ class _ApiNotificationsState extends State<_ApiNotifications> {
     future: _load,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const LoadingSkeleton(cards: 2, label: 'Loading notifications');
+        return const LoadingSkeleton(cards: 2, label: 'Loading Notifications');
       }
       final error = DemoScope.of(context).notificationsError;
       if (error != null) {
@@ -86,7 +86,7 @@ class _ApiNotificationsState extends State<_ApiNotifications> {
           message: error,
           tone: StateTone.error,
           isAlert: true,
-          primaryLabel: 'Try again',
+          primaryLabel: 'Try Again',
           onPrimary: () => setState(
             () => _load = DemoScope.read(context).loadNotifications(),
           ),

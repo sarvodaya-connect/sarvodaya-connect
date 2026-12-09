@@ -82,7 +82,7 @@ void main() {
         findsOneWidget,
       );
       // The test clock is 13 Oct 2026, after the FY 2025/26 due date of 30 September.
-      expect(find.text('Past due date'), findsWidgets);
+      expect(find.text('Past Due Date'), findsWidgets);
       expect(find.text('Due 30 Sep 2026'), findsOneWidget);
       expect(find.text('4 Registrar Documents · FY 2025/26'), findsOneWidget);
       expect(
@@ -130,7 +130,7 @@ void main() {
       ),
     );
     expect(find.text('Your 18 assigned societies'), findsOneWidget);
-    await tester.tap(find.text('District · view only'));
+    await tester.tap(find.text('District · View Only'));
     await tester.pumpAndSettle();
     expect(find.text('All district societies · view only'), findsOneWidget);
   });
@@ -152,7 +152,7 @@ void main() {
     await tester.tap(find.text('FY 2023/24'));
     await tester.pumpAndSettle();
     expect(find.text('4 Registrar Documents · FY 2023/24'), findsOneWidget);
-    expect(find.text('Past due date'), findsWidgets);
+    expect(find.text('Past Due Date'), findsWidgets);
   });
 
   testWidgets('opens a society on its Documents tab', (tester) async {

@@ -26,7 +26,7 @@ class AuditScreen extends StatelessWidget {
           if (store.offline) const OfflineBanner(),
           Expanded(
             child: DemoLoader(
-              loadingLabel: 'Loading audits',
+              loadingLabel: 'Loading Audits',
               skeletonCards: 2,
               builder: (context) => const _AuditContent(),
             ),
@@ -128,7 +128,7 @@ class _CurrentAuditCard extends StatelessWidget {
           FilledButton(
             onPressed: () =>
                 showUploadSheet(context, initialType: DocumentType.auditReport),
-            child: const Text('Upload audit report'),
+            child: const Text('Upload Audit Report'),
           )
         else
           OutlinedButton(
@@ -206,7 +206,7 @@ class _PastAuditCard extends StatelessWidget {
         OutlinedButton(
           onPressed: () => _openReports(context),
           child: Text(
-            'View report',
+            'View Report',
             semanticsLabel: 'View audit report ${audit.financialYear}',
           ),
         ),

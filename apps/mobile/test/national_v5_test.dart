@@ -64,7 +64,7 @@ void main() {
       expect(find.text('98,640'), findsOneWidget);
       expect(find.text('LKR 312.4 m'), findsOneWidget);
       expect(find.text('LKR 1,026.8 m'), findsOneWidget);
-      expect(find.text('Demonstration data · FY 2025/26'), findsOneWidget);
+      expect(find.text('Demonstration Data · FY 2025/26'), findsOneWidget);
       expect(
         find.bySemanticsLabel(
           'Number 1, SDG 4: Quality Education, 980 completed',
@@ -98,7 +98,7 @@ void main() {
         find.text('We Couldn’t Load the National Figures'),
         findsOneWidget,
       );
-      expect(find.widgetWithText(FilledButton, 'Try again'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Try Again'), findsOneWidget);
     });
   });
 
@@ -121,7 +121,7 @@ void main() {
       expect(find.text('Society Summary'), findsOneWidget);
       expect(find.text('96%'), findsOneWidget);
       expect(find.text('LKR 412,500'), findsOneWidget);
-      expect(find.text('Grade change B → A'), findsOneWidget);
+      expect(find.text('Grade Change B → A'), findsOneWidget);
     });
 
     testWidgets('shows who adds the figures when there is no Society Officer', (
@@ -131,8 +131,8 @@ void main() {
         tester,
         const SocietySummaryScreen(societyId: 'society-kobeigane'),
       );
-      expect(find.text('Not added'), findsNWidgets(2));
-      expect(find.text('Past due'), findsOneWidget);
+      expect(find.text('Not Added'), findsNWidgets(2));
+      expect(find.text('Past Due'), findsOneWidget);
       expect(
         find.textContaining('Its SPC, S. Karunaratne, adds the yearly figures'),
         findsOneWidget,
@@ -148,7 +148,7 @@ void main() {
       await _tap(tester, find.text('Class: All'));
       await _tap(tester, find.text('Class A').last);
       expect(find.text('No Societies Match'), findsOneWidget);
-      await _tap(tester, find.text('Clear all filters'));
+      await _tap(tester, find.text('Clear All Filters'));
       expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
     });
   });
@@ -156,7 +156,7 @@ void main() {
   group('M61–M64 membership, audits, yearly totals, activities and map', () {
     testWidgets('membership shows counts only', (tester) async {
       await _pump(tester, const NationalMembershipScreen());
-      expect(find.text('Youth members'), findsOneWidget);
+      expect(find.text('Youth Members'), findsOneWidget);
       expect(find.text('18,350'), findsOneWidget);
       expect(find.text('Counts Only'), findsOneWidget);
     });
@@ -178,7 +178,7 @@ void main() {
 
     testWidgets('activities by sector, dimension and UN SDG', (tester) async {
       await _pump(tester, const NationalActivitiesScreen());
-      expect(find.text('Community education'), findsOneWidget);
+      expect(find.text('Community Education'), findsOneWidget);
       await _tap(tester, find.text('Dimensions'));
       expect(find.text('Social'), findsOneWidget);
       expect(
@@ -192,7 +192,7 @@ void main() {
     testWidgets('the map counts societies by class', (tester) async {
       await _pump(tester, const SocietyMapScreen());
       expect(find.text('A 144'), findsOneWidget);
-      expect(find.text('Not active 4,264'), findsOneWidget);
+      expect(find.text('Not Active 4,264'), findsOneWidget);
     });
   });
 
@@ -216,7 +216,7 @@ void main() {
     expect(count(5), '5');
     expect(lkr(312400000), 'LKR 312.4 m');
     expect(lkr(412500), 'LKR 412,500');
-    expect(lkr(null), 'Not added');
+    expect(lkr(null), 'Not Added');
     expect(sharePercent(1, 3), 33);
     expect(sharePercent(1, 0), 0);
   });

@@ -74,7 +74,7 @@ class _ReplaceMemberScreenState extends State<ReplaceMemberScreen> {
       initialDate: _startDate ?? today,
       firstDate: DateTime(2000),
       lastDate: today,
-      helpText: 'Start date in the Council',
+      helpText: 'Start Date in the Council',
     );
     if (picked != null) setState(() => _setStartDate(picked));
   }
@@ -144,7 +144,7 @@ class _ReplaceMemberScreenState extends State<ReplaceMemberScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Replace ${outgoing.isOfficeBearer ? outgoing.position : 'member'}',
+          'Replace ${outgoing.isOfficeBearer ? outgoing.position : 'Member'}',
         ),
       ),
       body: Form(
@@ -157,7 +157,7 @@ class _ReplaceMemberScreenState extends State<ReplaceMemberScreen> {
             // (a shift would rebuild them and drop their inline error messages).
             _ErrorSummary(
               count: _attempted ? _errorCount : 0,
-              label: 'before saving',
+              label: 'Before Saving',
             ),
             SectionCard(
               title: 'Replacing',
@@ -182,7 +182,7 @@ class _ReplaceMemberScreenState extends State<ReplaceMemberScreen> {
                 TextFormField(
                   controller: _name,
                   decoration: const InputDecoration(
-                    labelText: 'Full name *',
+                    labelText: 'Full Name *',
                     hintText: 'For example S. Tharmalingam',
                   ),
                   textCapitalization: TextCapitalization.words,
@@ -208,7 +208,7 @@ class _ReplaceMemberScreenState extends State<ReplaceMemberScreen> {
                 DropdownButtonFormField<CouncilSeatType>(
                   isExpanded: true,
                   initialValue: _seatType,
-                  decoration: const InputDecoration(labelText: 'Seat type *'),
+                  decoration: const InputDecoration(labelText: 'Seat Type *'),
                   items: [
                     for (final type in CouncilSeatType.values)
                       DropdownMenuItem(
@@ -246,11 +246,11 @@ class _ReplaceMemberScreenState extends State<ReplaceMemberScreen> {
                   readOnly: true,
                   onTap: _pickDate,
                   decoration: InputDecoration(
-                    labelText: 'Start date *',
+                    labelText: 'Start Date *',
                     hintText: 'Choose a date',
                     helperText: 'The date agreed at the AGM',
                     suffixIcon: IconButton(
-                      tooltip: 'Choose start date',
+                      tooltip: 'Choose Start Date',
                       icon: const Icon(Icons.calendar_today_outlined),
                       onPressed: _pickDate,
                     ),
@@ -270,7 +270,7 @@ class _ReplaceMemberScreenState extends State<ReplaceMemberScreen> {
         ),
         primary: FilledButton(
           onPressed: _save,
-          child: const Text('Save as draft'),
+          child: const Text('Save as Draft'),
         ),
       ),
     );
@@ -292,7 +292,7 @@ class _ErrorSummary extends StatelessWidget {
       child: NoticeBanner(
         icon: Icons.error_outline,
         tone: NoticeTone.error,
-        title: count == 1 ? 'Fix 1 field $label' : 'Fix $count fields $label',
+        title: count == 1 ? 'Fix 1 Field $label' : 'Fix $count Fields $label',
         message: 'Your other answers have been kept.',
       ),
     );

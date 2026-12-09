@@ -202,7 +202,7 @@ void main() {
     expect(
       find.descendant(
         of: card,
-        matching: find.text('Latest actual · 3,100 litres · September 2026'),
+        matching: find.text('Latest Actual · 3,100 litres · September 2026'),
       ),
       findsOneWidget,
     );
@@ -227,17 +227,17 @@ void main() {
     expect(find.text('Pahala Kosgama SSS'), findsWidgets);
     expect(find.byKey(const ValueKey('overview.grade')), findsOneWidget);
     expect(
-      find.textContaining("Couldn't load the economic profile"),
+      find.textContaining("Couldn't Load the Economic Profile"),
       findsOneWidget,
     );
     await _tap(tester, find.byKey(const ValueKey('overview.economyRetry')));
     expect(economy.profileRequests, 2);
     expect(
-      find.textContaining("Couldn't load the economic profile"),
+      find.textContaining("Couldn't Load the Economic Profile"),
       findsNothing,
     );
     expect(
-      find.text('Latest actual · 3,100 litres · September 2026'),
+      find.text('Latest Actual · 3,100 litres · September 2026'),
       findsOneWidget,
     );
   });
@@ -276,7 +276,7 @@ void main() {
       tester,
     ) async {
       final (_, economy) = await _pump(tester);
-      const figure = 'Latest actual · 3,100 litres · September 2026';
+      const figure = 'Latest Actual · 3,100 litres · September 2026';
       await _tap(tester, find.byKey(const ValueKey('overview.openEconomy')));
       economy.deniedStatus = status;
       final indicator = find.ancestor(
@@ -286,7 +286,7 @@ void main() {
       final done = tester.state<RefreshIndicatorState>(indicator.first).show();
       await tester.pumpAndSettle();
       await done;
-      expect(find.text('Economic profile not available'), findsOneWidget);
+      expect(find.text('Economic Profile Not Available'), findsOneWidget);
       await _tap(tester, find.text('Overview'));
       final card = find.byKey(const ValueKey('overview.economy'));
       expect(
@@ -313,7 +313,7 @@ void main() {
       tester,
     ) async {
       final (_, economy) = await _pump(tester);
-      const figure = 'Latest actual · 3,100 litres · September 2026';
+      const figure = 'Latest Actual · 3,100 litres · September 2026';
       expect(find.text(figure), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('overview.openEconomy')));
       expect(find.byKey(const ValueKey('vep.addBusiness')), findsOneWidget);
@@ -340,7 +340,7 @@ void main() {
       // The rest of the record stays.
       expect(find.byKey(const ValueKey('overview.grade')), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('overview.openEconomy')));
-      expect(find.text('Economic profile not available'), findsOneWidget);
+      expect(find.text('Economic Profile Not Available'), findsOneWidget);
       expect(find.byKey(const ValueKey('vep.addBusiness')), findsNothing);
       expect(find.text(figure), findsNothing);
     });

@@ -305,19 +305,19 @@ void main() {
       expect(find.byKey(const ValueKey('vep.addBusiness')), findsOneWidget);
       expect(find.text('Kosgama Dairy Collective'), findsOneWidget);
       expect(find.text('● Operating'), findsWidgets);
-      expect(find.text('● Temporarily stopped'), findsOneWidget);
+      expect(find.text('● Temporarily Stopped'), findsOneWidget);
       // The latest actual says its period; the estimate stays separate.
       expect(
-        find.text('Latest actual · 3,100 litres · September 2026'),
+        find.text('Latest Actual · 3,100 litres · September 2026'),
         findsOneWidget,
       );
       expect(
-        find.text('Latest estimate · 3,300 litres · November 2026'),
+        find.text('Latest Estimate · 3,300 litres · November 2026'),
         findsOneWidget,
       );
       // A reported zero is shown as 0, never as Not reported.
       expect(
-        find.text('Latest actual · 0 kg · September 2026'),
+        find.text('Latest Actual · 0 kg · September 2026'),
         findsOneWidget,
       );
       expect(find.textContaining('3,100 + 3,300'), findsNothing);
@@ -337,7 +337,7 @@ void main() {
     await _choose(
       tester,
       const ValueKey('vep.form.industry'),
-      'Livestock and dairy',
+      'Livestock and Dairy',
     );
     await tester.enterText(
       find.byKey(const ValueKey('vep.form.description')),
@@ -363,7 +363,7 @@ void main() {
     await _choose(tester, const ValueKey('vep.picker.unit'), 'Kilograms (kg)');
     await _tap(tester, find.byKey(const ValueKey('vep.picker.add')));
     expect(find.text('Fictional ghee'), findsOneWidget);
-    expect(find.text('● Unsaved changes'), findsOneWidget);
+    expect(find.text('● Unsaved Changes'), findsOneWidget);
     await _tap(tester, find.byKey(const ValueKey('vep.form.save')));
     expect(find.text('Business saved'), findsOneWidget);
     expect(find.text('Fictional Test Dairy'), findsOneWidget);
@@ -379,7 +379,7 @@ void main() {
 
     // Record 3,200 litres, actual, October 2026.
     await _openBusiness(tester, 'Fictional Test Dairy');
-    expect(find.text('Latest actual · Not reported'), findsWidgets);
+    expect(find.text('Latest Actual · Not Reported'), findsWidgets);
     await _tap(tester, find.byKey(const ValueKey('vep.recordProduction')));
     await _choose(
       tester,
@@ -446,7 +446,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(
-      find.text('Latest actual · 3,400 litres · October 2026'),
+      find.text('Latest Actual · 3,400 litres · October 2026'),
       findsOneWidget,
     );
   });
@@ -464,7 +464,7 @@ void main() {
     );
     await tester.enterText(_quantity(), '3150');
     await tester.pump();
-    expect(find.text('This period already has a figure'), findsOneWidget);
+    expect(find.text('This Period Already Has a Figure'), findsOneWidget);
     await _tap(tester, find.byKey(const ValueKey('vep.production.save')));
     expect(await _count(store, 'MILK'), before);
     await _tap(
@@ -486,7 +486,7 @@ void main() {
     final before = await _count(store, 'TAILORING_JOBS');
     await _openBusiness(tester, 'Kosgama Tailoring Centre');
     await _tap(tester, find.byKey(const ValueKey('vep.recordProduction')));
-    expect(find.text('Tailoring jobs · Jobs'), findsOneWidget);
+    expect(find.text('Tailoring Jobs · Jobs'), findsOneWidget);
     await _tap(tester, find.byKey(const ValueKey('vep.production.save')));
     expect(
       find.text('Enter the quantity. Enter 0 if nothing was produced.'),
@@ -571,7 +571,7 @@ void main() {
       await tester.enterText(_quantity(), '3200');
       _api(store).changeElsewhere(september.id, 3120);
       await _tap(tester, find.byKey(const ValueKey('vep.production.save')));
-      expect(find.text('Changed by someone else'), findsOneWidget);
+      expect(find.text('Changed by Someone Else'), findsOneWidget);
       expect(tester.widget<TextField>(_quantity()).controller!.text, '3200');
       expect(
         (await store.economy.fetchHistory(september.id)).record.quantity,
@@ -598,11 +598,11 @@ void main() {
     await tester.pump();
     await _tap(tester, find.text('Cancel'));
     expect(find.text('Leave Without Saving?'), findsOneWidget);
-    await _tap(tester, find.text('Keep editing'));
+    await _tap(tester, find.text('Keep Editing'));
     expect(tester.widget<TextField>(_quantity()).controller!.text, '3200');
     await _tap(tester, find.text('Cancel'));
-    await _tap(tester, find.text('Discard changes'));
-    expect(find.text('Record Production'), findsNothing);
+    await _tap(tester, find.text('Discard Changes'));
+    expect(find.widgetWithText(AppBar, 'Record Production'), findsNothing);
     expect(find.text('Kosgama Dairy Collective'), findsWidgets);
     expect(await _count(store, 'MILK'), before);
   });
@@ -625,7 +625,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Latest actual · 3,100 litres · September 2026'),
+        find.text('Latest Actual · 3,100 litres · September 2026'),
         findsOneWidget,
       );
       await _openBusiness(tester, 'Kosgama Dairy Collective');
@@ -718,7 +718,7 @@ void main() {
     // The future ends only once frames run, so it is not awaited here.
     tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show();
     await tester.pumpAndSettle();
-    expect(find.text('Economic profile not available'), findsOneWidget);
+    expect(find.text('Economic Profile Not Available'), findsOneWidget);
     expect(find.text('Kosgama Dairy Collective'), findsNothing);
   });
 
@@ -733,7 +733,7 @@ void main() {
         initialTab: RecordTab.economy,
       ),
     );
-    expect(find.text('No businesses recorded yet'), findsOneWidget);
+    expect(find.text('No Businesses Recorded Yet'), findsOneWidget);
     expect(
       find.text(
         'The Society Officer has not added any society businesses yet.',
@@ -901,7 +901,7 @@ void main() {
           ),
         );
         await _openBusiness(tester, 'Kosgama Dairy Collective');
-        final latest = find.text('Latest actual · 68 kg · June 2025');
+        final latest = find.text('Latest Actual · 68 kg · June 2025');
         await tester.scrollUntilVisible(
           latest,
           200,
@@ -914,7 +914,7 @@ void main() {
         );
         expect(latest, findsOneWidget);
         expect(
-          find.text('Latest estimate · 75 kg · October 2026'),
+          find.text('Latest Estimate · 75 kg · October 2026'),
           findsOneWidget,
         );
         // The first page of history holds only the ten estimates.
@@ -929,8 +929,8 @@ void main() {
         tester,
         store: _storeWith((user) => _NoLatest(user: user, clock: () => _now)),
       );
-      expect(find.text('Latest actual · Not available'), findsWidgets);
-      expect(find.text('Latest actual · Not reported'), findsNothing);
+      expect(find.text('Latest Actual · Not Available'), findsWidgets);
+      expect(find.text('Latest Actual · Not Reported'), findsNothing);
       expect(find.textContaining('3,100 litres'), findsNothing);
     });
 
@@ -990,7 +990,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Eggs'), findsOneWidget);
-        expect(find.text('● Unsaved changes'), findsOneWidget);
+        expect(find.text('● Unsaved Changes'), findsOneWidget);
 
         await _tap(tester, find.byKey(const ValueKey('vep.form.save')));
         expect(find.text('Business saved'), findsOneWidget);
@@ -1023,7 +1023,7 @@ void main() {
         await _choose(
           tester,
           const ValueKey('vep.form.industry'),
-          'Livestock and dairy',
+          'Livestock and Dairy',
         );
         await tester.enterText(description, 'First description.');
         await _tap(tester, find.byKey(const ValueKey('vep.form.save')));
@@ -1080,7 +1080,7 @@ void main() {
           find.text('This figure was already saved. Nothing was added twice.'),
           findsNothing,
         );
-        expect(find.text('This period already has a figure'), findsOneWidget);
+        expect(find.text('This Period Already Has a Figure'), findsOneWidget);
         await _tap(
           tester,
           find.byKey(const ValueKey('vep.production.correctInstead')),

@@ -95,7 +95,7 @@ void main() {
       await tester.tap(find.byTooltip('Ask'));
       await tester.pump();
 
-      expect(find.text('Working on it…'), findsOneWidget);
+      expect(find.text('Working on It…'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.text('Stop'), findsOneWidget);
@@ -106,9 +106,9 @@ void main() {
       expect(find.text('88 societies included'), findsOneWidget);
       expect(find.text('10 excluded · figures not added'), findsOneWidget);
       expect(find.text('612,400'), findsOneWidget);
-      expect(find.text('Sample data'), findsOneWidget);
+      expect(find.text('Sample Data'), findsOneWidget);
 
-      await tester.tap(find.text('View details'));
+      await tester.tap(find.text('View Details'));
       await tester.pumpAndSettle();
       expect(find.text('How Was This Answered?'), findsOneWidget);
       expect(
@@ -202,7 +202,7 @@ void main() {
     await _pump(tester, const SarvoAiScreen(), api: api);
     await _ask(tester, 'Who is the president of Pahala Kosgama SSS?');
     expect(find.text('SarvoAI Isn’t Available Right Now'), findsOneWidget);
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
     expect(find.textContaining('is A. Jayasekara'), findsOneWidget);
     expect(calls, 2);
@@ -223,7 +223,7 @@ void main() {
     await _ask(tester, 'Average profit in Kurunegala?');
     expect(find.text('SarvoAI Has Reached This Month’s Limit'), findsOneWidget);
     expect(find.text(message), findsOneWidget);
-    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Try Again'), findsNothing);
   });
 
   testWidgets('explains a spending review pause and offers no retry', (
@@ -239,9 +239,9 @@ void main() {
       ),
     );
     await _ask(tester, 'Average profit in Kurunegala?');
-    expect(find.text('SarvoAI is paused'), findsOneWidget);
+    expect(find.text('SarvoAI Is Paused'), findsOneWidget);
     expect(find.text(message), findsOneWidget);
-    expect(find.text('Try again'), findsNothing);
+    expect(find.text('Try Again'), findsNothing);
   });
 
   testWidgets('stops waiting and lets HQ ask again', (tester) async {

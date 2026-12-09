@@ -107,9 +107,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Not Updated in 90 Days'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Show societies'));
+      await tester.ensureVisible(find.text('Show Societies'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Show societies'));
+      await tester.tap(find.text('Show Societies'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
@@ -119,11 +119,11 @@ void main() {
       await tester.pumpAndSettle();
       await _scrollToEnd(tester);
       expect(find.text('No Societies Match'), findsOneWidget);
-      expect(find.text('Clear all filters'), findsOneWidget);
+      expect(find.text('Clear All Filters'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Clear all filters'));
+      await tester.ensureVisible(find.text('Clear All Filters'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Clear all filters'));
+      await tester.tap(find.text('Clear All Filters'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
@@ -155,7 +155,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       _expectNoSidewaysPage(tester);
-      expect(find.text('Your district · view only'), findsOneWidget);
+      expect(find.text('Your District · View Only'), findsOneWidget);
     });
   }
 }

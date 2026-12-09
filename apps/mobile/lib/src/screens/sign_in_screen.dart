@@ -255,7 +255,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         child: TextButton(
                           onPressed: _useDemoAccount,
                           style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                          child: const Text('Use demo account'),
+                          child: const Text('Use Demo Account'),
                         ),
                       ),
                     ),

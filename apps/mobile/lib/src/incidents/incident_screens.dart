@@ -313,7 +313,7 @@ class ActiveIncidentCard extends StatelessWidget {
                   ),
                   onPressed: onStart,
                   icon: const Icon(Icons.checklist, size: 18),
-                  label: const Text('Start rapid assessment'),
+                  label: const Text('Start Rapid Assessment'),
                 ),
               ],
             ],
@@ -675,9 +675,9 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                 icon: Icons.error_outline,
                 tone: StateTone.error,
                 isAlert: true,
-                title: "Couldn't load incidents",
+                title: "Couldn't Load Incidents",
                 message: _error!,
-                primaryLabel: 'Try again',
+                primaryLabel: 'Try Again',
                 onPrimary: _load,
               ),
               () => _load(send: false),
@@ -694,7 +694,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
             )
           : incidents == null
           ? _withSavedAssessments(
-              const LoadingSkeleton(label: 'Loading incidents'),
+              const LoadingSkeleton(label: 'Loading Incidents'),
               () => _load(send: false),
             )
           : RefreshIndicator(
@@ -736,7 +736,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                     ),
                     onPressed: _report,
                     icon: const Icon(Icons.add),
-                    label: const Text('Report an incident'),
+                    label: const Text('Report an Incident'),
                   ),
                   if (_alerts.isNotEmpty) ...[
                     const _SectionLabel('Incident Notifications'),
@@ -899,7 +899,7 @@ class _IncidentScreenState extends State<IncidentScreen> {
                 children: [
                   Expanded(
                     child: _Fact(
-                      label: 'Closed by',
+                      label: 'Closed By',
                       value: user?.displayName ?? 'You',
                     ),
                   ),
@@ -923,14 +923,14 @@ class _IncidentScreenState extends State<IncidentScreen> {
               minimumSize: const Size.fromHeight(46),
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Close incident'),
+            child: const Text('Close Incident'),
           ),
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(46),
             ),
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep open'),
+            child: const Text('Keep Open'),
           ),
         ],
       ),
@@ -1013,9 +1013,9 @@ class _IncidentScreenState extends State<IncidentScreen> {
               StateMessage(
                 icon: Icons.lock_outline,
                 tone: StateTone.noAccess,
-                title: "Can't open this incident",
+                title: "Can't Open This Incident",
                 message: _error!,
-                primaryLabel: 'Try again',
+                primaryLabel: 'Try Again',
                 onPrimary: _load,
               ),
               () => _load(send: false),
@@ -1032,7 +1032,7 @@ class _IncidentScreenState extends State<IncidentScreen> {
             )
           : detail == null
           ? _withSavedAssessments(
-              const LoadingSkeleton(label: 'Loading the incident'),
+              const LoadingSkeleton(label: 'Loading the Incident'),
               () => _load(send: false),
             )
           : RefreshIndicator(
@@ -1057,7 +1057,7 @@ class _IncidentScreenState extends State<IncidentScreen> {
                           children: [
                             Expanded(
                               child: _Fact(
-                                label: 'Opened by',
+                                label: 'Opened By',
                                 value: detail.incident.openedByName ?? '—',
                               ),
                             ),
@@ -1113,7 +1113,7 @@ class _IncidentScreenState extends State<IncidentScreen> {
                         if (sent == true) await _load();
                       },
                       icon: const Icon(Icons.checklist),
-                      label: const Text('Start rapid assessment'),
+                      label: const Text('Start Rapid Assessment'),
                     ),
                   for (final society in ownSocieties)
                     _LinkTile(
@@ -1170,7 +1170,7 @@ class _IncidentScreenState extends State<IncidentScreen> {
                         minimumSize: const Size.fromHeight(46),
                       ),
                       onPressed: _closing ? null : () => _close(detail),
-                      child: Text(_closing ? 'Closing…' : 'Close incident'),
+                      child: Text(_closing ? 'Closing…' : 'Close Incident'),
                     ),
                   ],
                 ],
@@ -1549,12 +1549,12 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
         ],
       ),
       1 => _Stepper(
-        label: 'Families affected',
+        label: 'Families Affected',
         value: a.families,
         onChanged: (v) => _count('families', v, (n) => a.families = n),
       ),
       2 => _Stepper(
-        label: 'People affected',
+        label: 'People Affected',
         value: a.people,
         onChanged: (v) => _count('people', v, (n) => a.people = n),
       ),
@@ -1570,7 +1570,7 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: _Stepper(
-                label: 'Fully damaged',
+                label: 'Fully Damaged',
                 detail: 'Cannot be lived in',
                 value: a.housesFully,
                 onChanged: (v) =>
@@ -1581,7 +1581,7 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: _Stepper(
-                label: 'Partly damaged',
+                label: 'Partly Damaged',
                 detail: 'Can be lived in after repair',
                 value: a.housesPartly,
                 onChanged: (v) =>
@@ -1592,7 +1592,7 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
         ),
       ),
       5 => _Stepper(
-        label: 'In safety centres',
+        label: 'In Safety Centres',
         value: a.displaced,
         onChanged: (v) => _count('displaced', v, (n) => a.displaced = n),
       ),
@@ -1637,7 +1637,7 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
                 OutlinedButton.icon(
                   onPressed: _addPhoto,
                   icon: const Icon(Icons.add_a_photo_outlined),
-                  label: const Text('Add a photo'),
+                  label: const Text('Add a Photo'),
                 ),
             ],
           ),
@@ -1682,7 +1682,7 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
   Widget build(BuildContext context) {
     final society = _society;
     final subtitle =
-        '${society?.name ?? 'Choose a society'} · ${widget.incident.reference}';
+        '${society?.name ?? 'Choose a Society'} · ${widget.incident.reference}';
     if (_sent != null) return _sentView(subtitle);
     if (_saved != null) return _savedView(subtitle);
     final reviewing = _step == _questions;
@@ -1715,7 +1715,7 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
             ..._review()
           else ...[
             Text(
-              'QUESTION ${_step + 1} OF $_questions',
+              'Question ${_step + 1} of $_questions',
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -1739,7 +1739,7 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
             TextField(
               controller: _note,
               maxLength: 1000,
-              decoration: const InputDecoration(labelText: 'Note (optional)'),
+              decoration: const InputDecoration(labelText: 'Note (Optional)'),
             ),
             const NoticeBanner(
               icon: Icons.info_outline,
@@ -1778,9 +1778,9 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
               : () => _move(1),
           child: Text(
             reviewing
-                ? (_sending ? 'Sending…' : 'Send assessment')
+                ? (_sending ? 'Sending…' : 'Send Assessment')
                 : _step == _questions - 1
-                ? 'Check answers'
+                ? 'Check Answers'
                 : 'Next',
           ),
         ),
@@ -1791,16 +1791,16 @@ class _RapidAssessmentScreenState extends State<RapidAssessmentScreen> {
   List<Widget> _review() {
     final a = _answers;
     final rows = [
-      ('What happened', incidentTypeLabels[widget.incident.type] ?? 'Incident'),
+      ('What Happened', incidentTypeLabels[widget.incident.type] ?? 'Incident'),
       ('Society', impactLabels[a.impact]!),
-      ('Families affected', '${a.families}'),
-      ('People affected', '${a.people}'),
-      ('Houses fully / partly damaged', '${a.housesFully} / ${a.housesPartly}'),
+      ('Families Affected', '${a.families}'),
+      ('People Affected', '${a.people}'),
+      ('Houses Fully / Partly Damaged', '${a.housesFully} / ${a.housesPartly}'),
       ('Injured', '${a.injured}'),
-      ('In safety centres', '${a.displaced}'),
-      ('Road access', roadLabels[a.roadAccess]!),
+      ('In Safety Centres', '${a.displaced}'),
+      ('Road Access', roadLabels[a.roadAccess]!),
       (
-        'Most urgent needs',
+        'Most Urgent Needs',
         a.needs.isEmpty ? 'None' : a.needs.map((n) => needLabels[n]).join(', '),
       ),
       ('Photos', '${a.photos.length}'),
@@ -2308,7 +2308,7 @@ class _DeliveryUpdateScreenState extends State<DeliveryUpdateScreen> {
                   controller: _delivered,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Delivered so far *',
+                    labelText: 'Delivered So Far *',
                     helperText: 'Was ${widget.helper.deliveredQuantity}',
                   ),
                 ),
@@ -2320,7 +2320,7 @@ class _DeliveryUpdateScreenState extends State<DeliveryUpdateScreen> {
               Expanded(
                 child: InputDecorator(
                   decoration: const InputDecoration(
-                    labelText: 'Read only',
+                    labelText: 'Read Only',
                     enabled: false,
                   ),
                   child: Text(
@@ -2359,7 +2359,7 @@ class _DeliveryUpdateScreenState extends State<DeliveryUpdateScreen> {
             controller: _note,
             maxLength: 1000,
             maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Note (optional)'),
+            decoration: const InputDecoration(labelText: 'Note (Optional)'),
           ),
           Row(
             children: [
@@ -2379,7 +2379,7 @@ class _DeliveryUpdateScreenState extends State<DeliveryUpdateScreen> {
                     }
                   },
                   icon: const Icon(Icons.add_a_photo_outlined),
-                  label: const Text('Photo (optional)'),
+                  label: const Text('Photo (Optional)'),
                 ),
             ],
           ),
@@ -2400,7 +2400,7 @@ class _DeliveryUpdateScreenState extends State<DeliveryUpdateScreen> {
         ),
         primary: FilledButton(
           onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'Saving…' : 'Save update'),
+          child: Text(_saving ? 'Saving…' : 'Save Update'),
         ),
       ),
     );
@@ -2478,13 +2478,13 @@ class _SituationReportScreenState extends State<SituationReportScreen> {
               icon: Icons.error_outline,
               tone: StateTone.error,
               isAlert: true,
-              title: "Couldn't load the report",
+              title: "Couldn't Load the Report",
               message: _error!,
-              primaryLabel: 'Try again',
+              primaryLabel: 'Try Again',
               onPrimary: _load,
             )
           : report == null
-          ? const LoadingSkeleton(label: 'Loading the situation report')
+          ? const LoadingSkeleton(label: 'Loading the Situation Report')
           : ListView(
               padding: EdgeInsets.zero,
               children: [
@@ -2506,7 +2506,7 @@ class _SituationReportScreenState extends State<SituationReportScreen> {
                             ),
                             const SizedBox(width: 10),
                             tile(
-                              'People affected',
+                              'People Affected',
                               grouped(report.totals.people),
                             ),
                           ],
@@ -2518,7 +2518,7 @@ class _SituationReportScreenState extends State<SituationReportScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             tile(
-                              'Houses fully / partly',
+                              'Houses Fully / Partly',
                               '${report.totals.housesFully} / ${report.totals.housesPartly}',
                             ),
                             const SizedBox(width: 10),
@@ -2721,7 +2721,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
         close: true,
       ),
       body: options == null && _error == null
-          ? const LoadingSkeleton(label: 'Loading your societies')
+          ? const LoadingSkeleton(label: 'Loading Your Societies')
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -2735,7 +2735,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                   isExpanded: true,
                   initialValue: _type,
                   decoration: const InputDecoration(
-                    labelText: 'What happened *',
+                    labelText: 'What Happened *',
                   ),
                   items: [
                     for (final type in incidentTypeLabels.keys)
@@ -2758,7 +2758,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                     isExpanded: true,
                     initialValue: _societyId,
                     decoration: const InputDecoration(
-                      labelText: 'Society reporting *',
+                      labelText: 'Society Reporting *',
                     ),
                     items: [
                       for (final s in options.societies)
@@ -2808,7 +2808,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                   maxLength: 1000,
                   maxLines: 3,
                   decoration: const InputDecoration(
-                    labelText: 'Short description *',
+                    labelText: 'Short Description *',
                   ),
                 ),
                 OutlinedButton.icon(
@@ -2873,7 +2873,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
           onPressed: _opening || options == null || options.societies.isEmpty
               ? null
               : _open,
-          child: Text(_opening ? 'Opening…' : 'Open incident'),
+          child: Text(_opening ? 'Opening…' : 'Open Incident'),
         ),
       ),
     );

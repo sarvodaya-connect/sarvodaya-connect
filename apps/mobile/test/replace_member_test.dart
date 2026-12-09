@@ -47,17 +47,17 @@ void main() {
     await _pumpForm(tester);
 
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Full name *'),
+      find.widgetWithText(TextFormField, 'Full Name *'),
       'S. Tharmalingam',
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Phone *'),
       '12345',
     );
-    await tester.tap(find.text('Save as draft'));
+    await tester.tap(find.text('Save as Draft'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Fix 2 fields before saving'), findsOneWidget);
+    expect(find.text('Fix 2 Fields Before Saving'), findsOneWidget);
     expect(
       find.text('Use a Sri Lankan number, for example +94 00 000 0001.'),
       findsOneWidget,
@@ -76,7 +76,7 @@ void main() {
     await tester.tap(find.text('Youth (15–25)').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Age *'), '30');
-    await tester.tap(find.text('Save as draft'));
+    await tester.tap(find.text('Save as Draft'));
     await tester.pumpAndSettle();
 
     expect(find.text('A Youth seat needs someone aged 15–25.'), findsOneWidget);
@@ -88,18 +88,18 @@ void main() {
       final store = await _pumpForm(tester);
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Full name *'),
+        find.widgetWithText(TextFormField, 'Full Name *'),
         'S. Tharmalingam',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Phone *'),
         '+94 00 000 0040',
       );
-      await tester.tap(find.widgetWithText(TextFormField, 'Start date *'));
+      await tester.tap(find.widgetWithText(TextFormField, 'Start Date *'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save as draft'));
+      await tester.tap(find.text('Save as Draft'));
       await tester.pumpAndSettle();
 
       expect(store.draft?.fullName, 'S. Tharmalingam');

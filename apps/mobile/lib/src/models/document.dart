@@ -16,7 +16,7 @@ extension DocumentTypeInfo on DocumentType {
     DocumentType.agmMinutes => 'AGM Minutes',
     DocumentType.officeBearerList => 'Office-Bearer List',
     DocumentType.membersList => 'Members List',
-    DocumentType.other => 'Other supporting document',
+    DocumentType.other => 'Other Supporting Document',
   };
 
   /// The four annual documents sent to the Registrar (Screen Catalogue v2, M13).

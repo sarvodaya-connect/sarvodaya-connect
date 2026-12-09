@@ -75,7 +75,7 @@ class _ManualPinScreenState extends State<ManualPinScreen> {
           children: [
             NoticeBanner(
               icon: Icons.touch_app_outlined,
-              title: 'Tap the map where the society meets',
+              title: 'Tap the Map Where the Society Meets',
               message: MapboxConfig.usable(MapboxConfig.token)
                   ? 'Or type the coordinates below.'
                   : 'Or type the coordinates below. This is a demonstration map around the fictional society.',
@@ -135,7 +135,7 @@ class _ManualPinScreenState extends State<ManualPinScreen> {
         ),
         primary: FilledButton(
           onPressed: _confirm,
-          child: const Text('Use this location'),
+          child: const Text('Use This Location'),
         ),
       ),
     );

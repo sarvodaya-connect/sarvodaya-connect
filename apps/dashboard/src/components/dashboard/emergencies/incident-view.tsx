@@ -125,7 +125,7 @@ export function IncidentHeader({ incident, actions, now }: { incident: Emergency
       <div className="min-w-0 flex-1">
         <h1 className="flex flex-wrap items-center gap-2 text-[20px] font-bold text-ink" id="incident-heading">
           {incident.title} · {incident.reference}
-          {live ? <Badge tone="red">LIVE</Badge> : <Badge tone="grey">Closed</Badge>}
+          {live ? <Badge tone="red">Live</Badge> : <Badge tone="grey">Closed</Badge>}
         </h1>
         <p className="mt-0.5 text-[12px] text-ink-soft">
           {areaLine(incident)} · {number(incident.societiesInArea)} societies in the area · opened by {openedByLine(incident)} {shortDateTime(incident.openedAt)}
@@ -144,7 +144,7 @@ export function IncidentTabs({ incidentId, current, counts }: { incidentId: stri
     ["overview", "Overview", null],
     ["assessments", "Assessments", counts.assessments],
     ["actions", "Response Actions", counts.actions],
-    ["reports", "Situation reports", counts.reports],
+    ["reports", "Situation Reports", counts.reports],
   ];
   return (
     <nav aria-label="Incident Sections" className="flex gap-6 overflow-x-auto border-b border-line">
@@ -485,10 +485,10 @@ export function SituationReportDocument({ report }: { report: EmergencySituation
       <h3 className="text-[13px] font-bold text-ink">1. Summary</h3>
       <div className="grid items-stretch gap-3 sm:grid-cols-4">
         {[
-          [number(t.affected), "societies affected"],
-          [number(t.people), "people affected"],
-          [`${number(t.housesFully)} / ${number(t.housesPartly)}`, "houses full / part"],
-          [number(t.notAssessed), "not yet assessed"],
+          [number(t.affected), "Societies Affected"],
+          [number(t.people), "People Affected"],
+          [`${number(t.housesFully)} / ${number(t.housesPartly)}`, "Houses Full / Part"],
+          [number(t.notAssessed), "Not Yet Assessed"],
         ].map(([value, label]) => (
           <div className="rounded-lg border border-line px-3 py-2.5" key={label}>
             <strong className="block text-[16px] text-ink">{value}</strong>
@@ -539,7 +539,7 @@ export function SituationReportDocument({ report }: { report: EmergencySituation
           <table className="w-full border-collapse text-left">
             <thead className="bg-surface-muted">
               <tr>
-                {["Item", "Needed", "Delivered", "Helping societies"].map((h) => (
+                {["Item", "Needed", "Delivered", "Helping Societies"].map((h) => (
                   <th className={th} key={h} scope="col">{h}</th>
                 ))}
               </tr>

@@ -8,15 +8,15 @@ const incidentTypeLabels = {
   'CYCLONE': 'Cyclone',
   'DROUGHT': 'Drought',
   'FIRE': 'Fire',
-  'PUBLIC_HEALTH': 'Public health',
+  'PUBLIC_HEALTH': 'Public Health',
   'OTHER': 'Other',
 };
 
 const needLabels = {
-  'DRINKING_WATER': 'Drinking water',
-  'DRY_RATIONS': 'Dry rations',
-  'TEMPORARY_SHELTER': 'Temporary shelter',
-  'MEDICAL_HELP': 'Medical help',
+  'DRINKING_WATER': 'Drinking Water',
+  'DRY_RATIONS': 'Dry Rations',
+  'TEMPORARY_SHELTER': 'Temporary Shelter',
+  'MEDICAL_HELP': 'Medical Help',
   'CLOTHING': 'Clothing',
   'VOLUNTEERS': 'Volunteers',
   'OTHER': 'Other',
@@ -24,8 +24,8 @@ const needLabels = {
 
 const roadLabels = {
   'OPEN': 'Open',
-  'PARTLY_BLOCKED': 'Partly blocked',
-  'CUT_OFF': 'Cut off',
+  'PARTLY_BLOCKED': 'Partly Blocked',
+  'CUT_OFF': 'Cut Off',
   'UNKNOWN': 'Unknown',
 };
 
@@ -45,14 +45,14 @@ const roleLabels = {
 
 const helperStatusLabels = {
   HelperStatus.assigned: 'Assigned',
-  HelperStatus.inProgress: 'In progress',
+  HelperStatus.inProgress: 'In Progress',
   HelperStatus.delivered: 'Delivered',
 };
 
 const actionStateLabels = {
   ActionState.needed: 'Needed',
   ActionState.assigned: 'Assigned',
-  ActionState.inProgress: 'In progress',
+  ActionState.inProgress: 'In Progress',
   ActionState.delivered: 'Delivered',
 };
 

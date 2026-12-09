@@ -132,7 +132,7 @@ export default async function AccountsPage({ searchParams }: PageProps<"/account
               <caption className="sr-only">Accounts</caption>
               <thead className="bg-surface-muted text-[11.5px] font-semibold text-ink-soft">
                 <tr>
-                  {["Name and username", "Role", "Scope", "Status", "Password"].map((heading) => (
+                  {["Name and Username", "Role", "Scope", "Status", "Password"].map((heading) => (
                     <th className="px-3 py-3 font-semibold first:pl-4" key={heading} scope="col">{heading}</th>
                   ))}
                   <th className="px-3 py-3" scope="col"><span className="sr-only">Actions</span></th>

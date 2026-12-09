@@ -282,7 +282,7 @@ describe("SP02 / DM02 society lists", () => {
     expect(table.getByText("02 Jun")).toHaveClass("text-danger-text");
     expect(table.getAllByText("Editable")).toHaveLength(2);
     expect(screen.getByText("Showing 1–2 of 2 assigned societies")).toBeInTheDocument();
-    expect(screen.getByText("Why can't I see other societies?")).toBeInTheDocument();
+    expect(screen.getByText("Why Can't I See Other Societies?")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Clear Filters" })).not.toBeInTheDocument();
   });
 

@@ -36,7 +36,7 @@ class ActorRef {
   const ActorRef(this.displayName, [this.role]);
 
   factory ActorRef.fromJson(Map<String, dynamic> json) => ActorRef(
-    json['displayName'] as String? ?? 'Unknown user',
+    json['displayName'] as String? ?? 'Unknown User',
     roleFromApi(json['role']),
   );
 
@@ -301,7 +301,7 @@ const seatGroupLabels = {
   'YOUTH': 'Youth (15–25)',
   'MOTHERS': 'Mothers',
   'ORDINARY': 'Ordinary',
-  'ELDERS_COUNCIL': "Elders' council",
+  'ELDERS_COUNCIL': "Elders' Council",
 };
 
 /// How many seats each group has.
@@ -406,12 +406,12 @@ class ExcoStatus {
   String get shortLabel => complete
       ? 'Complete'
       : filledSeats == 0
-      ? 'Not entered yet'
+      ? 'Not Entered Yet'
       : toFill > 0
       ? '$filledSeats of $excoSeats'
       : missingOffices.isNotEmpty
       ? 'No ${missingOffices.join(', ')}'
-      : 'Needs checking';
+      : 'Needs Checking';
 }
 
 /// Why the API would refuse to save these seats, or null when it would
@@ -857,7 +857,7 @@ String sdgAsset(int sdg) =>
 /// approved activities count in the dashboards.
 enum ActivityStatus {
   waitingForSpc('WAITING_FOR_SPC', 'Waiting for SPC'),
-  sentBack('SENT_BACK', 'Sent back'),
+  sentBack('SENT_BACK', 'Sent Back'),
   approved('APPROVED', 'Approved');
 
   const ActivityStatus(this.api, this.label);
@@ -1327,11 +1327,11 @@ const documentTypeLabels = {
   'AUDIT_REPORT': 'Audit Report',
   'AGM_MINUTES': 'AGM Minutes',
   'OFFICE_BEARER_LIST': 'Office-Bearer List',
-  'MEMBERS_LIST': 'Signed members list',
+  'MEMBERS_LIST': 'Signed Members List',
   'REGISTRATION': 'Registration',
   'ACTIVITY_EVIDENCE': 'Activity Evidence',
-  'FINANCE': 'Finance document',
-  'OTHER': 'Other document',
+  'FINANCE': 'Finance Document',
+  'OTHER': 'Other Document',
 };
 
 class RegistrarDocument {

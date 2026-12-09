@@ -10,7 +10,7 @@ import surface from "@/components/dashboard/ui/surface.module.css";
 
 const tabs = [
   "Overview",
-  "Village profile",
+  "Village Profile",
   "Executive Council",
   "Membership",
   "Activities",
@@ -22,8 +22,19 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number];
 
+const documentTypeLabels: Record<string, string> = {
+  AUDIT_REPORT: "Audit Report",
+  AGM_MINUTES: "AGM Minutes",
+  OFFICE_BEARER_LIST: "Office-Bearer List",
+  MEMBERS_LIST: "Members List",
+  REGISTRATION: "Registration",
+  FINANCE: "Finance",
+  ACTIVITY_EVIDENCE: "Activity Evidence",
+  OTHER: "Other Document",
+};
+
 function formatDate(value?: string) {
-  if (!value) return "Not recorded";
+  if (!value) return "Not Recorded";
   return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
 }
 
@@ -94,7 +105,7 @@ export function SocietyProfileTabs({
 
           <div className="grid gap-4 xl:grid-cols-2">
             <Card
-              action={<SmallButton onClick={() => setActiveTab("Village profile")}>Village profile</SmallButton>}
+              action={<SmallButton onClick={() => setActiveTab("Village Profile")}>Village Profile</SmallButton>}
               title="Village at a Glance"
             >
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -111,7 +122,7 @@ export function SocietyProfileTabs({
               </p>
             </Card>
             <Card
-              action={<SmallButton onClick={() => setActiveTab("Activities")}>All activities</SmallButton>}
+              action={<SmallButton onClick={() => setActiveTab("Activities")}>All Activities</SmallButton>}
               title="Activity Status · FY 2025/26"
             >
               <ActivityStatus />
@@ -154,7 +165,7 @@ export function SocietyProfileTabs({
         </div>
       )}
 
-      {activeTab === "Village profile" && (
+      {activeTab === "Village Profile" && (
         <div className="mt-4">
           <Card title="Village Profile 2026 · Approved">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -255,7 +266,7 @@ export function SocietyProfileTabs({
                   <td className="py-3 text-[13px] text-ink-soft">{formatDate(member.appointedOn)}</td>
                   <td className="py-3">
                     {primaryContact?.fullName === member.fullName ? (
-                      <Pill dot={false} tone="approved">Primary contact</Pill>
+                      <Pill dot={false} tone="approved">Primary Contact</Pill>
                     ) : (
                       <span className="text-xs text-muted">—</span>
                     )}
@@ -283,7 +294,7 @@ export function SocietyProfileTabs({
               {society.documents.map((document) => (
                 <tr key={document.id}>
                   <td className="py-3 text-[13px] font-semibold text-ink">{document.fileName}</td>
-                  <td className="py-3 text-[12px] text-ink-soft">{document.documentType.replaceAll("_", " ")}</td>
+                  <td className="py-3 text-[12px] text-ink-soft">{documentTypeLabels[document.documentType] ?? document.documentType.replaceAll("_", " ")}</td>
                   <td className="py-3 text-[13px] text-ink-soft">{document.uploadedBy}</td>
                   <td className="py-3 text-[13px] text-ink-soft">{formatDate(document.uploadedAt)}</td>
                   <td className="py-3"><StatusPill value={document.status} /></td>

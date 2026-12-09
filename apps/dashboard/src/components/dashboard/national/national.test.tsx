@@ -254,7 +254,7 @@ describe("V5 D02 National Dashboard", () => {
 
   it("formats yearly totals", () => {
     expect(lkrShort("412500")).toBe("LKR 412,500");
-    expect(lkrShort(null)).toBe("Not added");
+    expect(lkrShort(null)).toBe("Not Added");
   });
 });
 

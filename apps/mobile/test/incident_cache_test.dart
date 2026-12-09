@@ -576,21 +576,21 @@ void main() {
     ) async {
       api = _SwitchableApi(clock: () => demoNow);
       await pump(tester, const IncidentsScreen());
-      expect(find.text('Showing a saved copy'), findsNothing);
-      expect(find.text('Report an incident'), findsOneWidget);
+      expect(find.text('Showing a Saved Copy'), findsNothing);
+      expect(find.text('Report an Incident'), findsOneWidget);
 
       // Refresh by pulling down, now offline.
       api.failure = _offline;
       await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
       await tester.pumpAndSettle();
-      expect(find.text('Showing a saved copy'), findsOneWidget);
+      expect(find.text('Showing a Saved Copy'), findsOneWidget);
       expect(find.textContaining('were saved 13 Oct'), findsOneWidget);
       expect(find.byType(ActiveIncidentCard), findsOneWidget);
 
       api.failure = null;
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Try Again'));
       await tester.pumpAndSettle();
-      expect(find.text('Showing a saved copy'), findsNothing);
+      expect(find.text('Showing a Saved Copy'), findsNothing);
       expect(find.byType(ActiveIncidentCard), findsOneWidget);
     });
 
@@ -599,14 +599,14 @@ void main() {
     ) async {
       api = _SwitchableApi(clock: () => demoNow)..failure = _offline;
       await pump(tester, const IncidentsScreen());
-      expect(find.text('No incidents saved on this phone'), findsOneWidget);
+      expect(find.text('No Incidents Saved on This Phone'), findsOneWidget);
       expect(
         find.textContaining('No live incidents cover your societies'),
         findsNothing,
       );
       final before = api.lists;
       api.failure = null;
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Try Again'));
       await tester.pumpAndSettle();
       expect(api.lists, greaterThan(before));
       expect(find.byType(ActiveIncidentCard), findsOneWidget);
@@ -617,18 +617,18 @@ void main() {
     ) async {
       api = _SwitchableApi(clock: () => demoNow);
       await pump(tester, const IncidentScreen(incidentId: 'incident-demo'));
-      await tester.scrollUntilVisible(find.text('Close incident'), 200);
-      expect(find.text('Close incident'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Close Incident'), 200);
+      expect(find.text('Close Incident'), findsOneWidget);
 
       api.failure = _offline;
       await tester.fling(find.byType(ListView), const Offset(0, 2000), 2000);
       await tester.pumpAndSettle();
-      expect(find.text('Showing a saved copy'), findsOneWidget);
+      expect(find.text('Showing a Saved Copy'), findsOneWidget);
       expect(
         find.textContaining('Closing it needs a connection'),
         findsOneWidget,
       );
-      expect(find.text('Close incident'), findsNothing);
+      expect(find.text('Close Incident'), findsNothing);
     });
   });
 }

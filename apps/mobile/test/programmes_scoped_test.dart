@@ -375,7 +375,7 @@ void main() {
     );
     expect(find.text('Programme Figures Are Unavailable'), findsOneWidget);
     expect(find.text('10 Sectors'), findsNothing);
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
     expect(find.text('10 Sectors'), findsOneWidget);
     expect(api.calls, 2);
@@ -390,9 +390,9 @@ void main() {
       role: UserRole.programmeCoordinator,
       failLoads: true,
     );
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
     store.failLoads = false;
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Programmes & Activities'), findsOneWidget);
@@ -405,7 +405,7 @@ void main() {
       role: UserRole.hqAdmin,
     );
     expect(find.text('10 Sectors'), findsOneWidget);
-    expect(find.textContaining('Counted over'), findsNothing);
+    expect(find.textContaining('Counted Over'), findsNothing);
   });
 
   for (final (code, language) in [('si', 'Sinhala'), ('ta', 'Tamil')]) {
@@ -428,7 +428,7 @@ void main() {
         '10 Sectors',
         'Community education',
         'Quality Education',
-        'Counted over',
+        'Counted Over',
         'societies',
         'equal counts',
       ]) {

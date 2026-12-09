@@ -66,7 +66,7 @@ void main() {
       await tester.tap(find.text('Calendar'));
       await tester.pumpAndSettle();
       expect(find.text('Sep'), findsOneWidget);
-      expect(find.text('Nothing planned'), findsWidgets);
+      expect(find.text('Nothing Planned'), findsWidgets);
     });
 
     testWidgets('a District Manager sees the plan but cannot add', (
@@ -95,7 +95,7 @@ void main() {
           ),
         );
         await _tap(tester, find.widgetWithText(FilledButton, 'Add'));
-        expect(find.text('STEP 1 OF 4'), findsOneWidget);
+        expect(find.text('Step 1 of 4'), findsOneWidget);
 
         // Required details are checked before moving on.
         await _tap(tester, find.text('Next: Participants'));
@@ -107,7 +107,7 @@ void main() {
         await _tap(tester, find.byIcon(Icons.search));
         await tester.enterText(find.byType(TextField), 'coir rope');
         await tester.pumpAndSettle();
-        await _tap(tester, find.text('Other: not in the list'));
+        await _tap(tester, find.text('Other: Not in the List'));
 
         final fields = find.byType(TextField);
         await tester.enterText(fields.at(0), 'Coir rope training');
@@ -116,7 +116,7 @@ void main() {
           'Two days of coir rope training for women members.',
         );
         await _tap(tester, find.text('Next: Participants'));
-        expect(find.text('STEP 2 OF 4'), findsOneWidget);
+        expect(find.text('Step 2 of 4'), findsOneWidget);
 
         // Youth are counted inside the participants, so this is refused.
         await _tap(tester, find.byTooltip('more youth (15–25)'));
@@ -129,18 +129,18 @@ void main() {
         for (var i = 0; i < 3; i++) {
           await _tap(tester, find.byTooltip('more female participants'));
         }
-        expect(find.text('Total participants 3'), findsOneWidget);
+        expect(find.text('Total Participants 3'), findsOneWidget);
         await _tap(tester, find.text('Next: Resources'));
 
-        expect(find.text('STEP 3 OF 4'), findsOneWidget);
+        expect(find.text('Step 3 of 4'), findsOneWidget);
         await tester.enterText(find.byType(TextField).first, '18,000');
         await _tap(tester, find.text('Next: Check'));
 
-        expect(find.text('STEP 4 OF 4'), findsOneWidget);
+        expect(find.text('Step 4 of 4'), findsOneWidget);
         expect(find.text('LKR 18,000 (planning)'), findsOneWidget);
         await _tap(tester, find.text('Send to SPC'));
         expect(find.text('Sent to Your SPC'), findsOneWidget);
-        await _tap(tester, find.text('Back to work plan'));
+        await _tap(tester, find.text('Back to Work Plan'));
 
         expect(find.text('Coir rope training'), findsOneWidget);
         expect(find.text('● Waiting for SPC'), findsNWidgets(2));
@@ -211,7 +211,7 @@ void main() {
         );
 
         await _tap(tester, find.widgetWithText(FilledButton, 'Approve'));
-        expect(find.text('Activity approved'), findsOneWidget);
+        expect(find.text('Activity Approved'), findsOneWidget);
         expect(find.text('SDG 4 · Quality Education'), findsOneWidget);
         expect(
           find.text('SDG 16 · Peace, Justice and Strong Institutions'),
@@ -243,13 +243,13 @@ void main() {
         role: UserRole.programmeCoordinator,
       );
       await _tap(tester, find.text('Youth leadership camp'));
-      await _tap(tester, find.widgetWithText(OutlinedButton, 'Send back'));
+      await _tap(tester, find.widgetWithText(OutlinedButton, 'Send Back'));
       expect(find.text('Send Back to Nimali Wijesinghe?'), findsOneWidget);
       await tester.enterText(
         find.byType(TextField).last,
         'Please split the participants by village ward.',
       );
-      await _tap(tester, find.widgetWithText(FilledButton, 'Send back'));
+      await _tap(tester, find.widgetWithText(FilledButton, 'Send Back'));
 
       expect(
         find.text(
@@ -304,7 +304,7 @@ void main() {
       );
       expect(find.text('Annual Documents · FY 2025/26'), findsOneWidget);
       expect(find.text('3 of 4 uploaded'), findsOneWidget);
-      expect(find.text('Not submitted'), findsWidgets);
+      expect(find.text('Not Submitted'), findsWidgets);
     });
   });
 }

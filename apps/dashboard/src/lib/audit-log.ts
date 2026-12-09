@@ -45,7 +45,12 @@ const ACTION_LABELS: Record<string, string> = {
 
 export function actionLabel(action: string, t?: Translator) {
   if (Object.hasOwn(ACTION_LABELS, action)) return t ? t(`al.action.${action}` as MessageKey) : ACTION_LABELS[action];
-  return action.toLowerCase().replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+  return action
+    .toLowerCase()
+    .split("_")
+    .filter(Boolean)
+    .map((word) => `${word[0]!.toUpperCase()}${word.slice(1)}`)
+    .join(" ");
 }
 
 /** Actions shown as coloured chips in V5 D24. */

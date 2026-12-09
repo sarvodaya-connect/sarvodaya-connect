@@ -314,7 +314,7 @@ SarvoAiAnswer demoSarvoAiAnswer(
           ? 'Pahala Kosgama SSS (S-104233) හි මෑත අනුමත ක්‍රියාකාරකම් 2ක් ඇත: Shramadana Road Clearing (2026-01) සහ Youth Leadership Workshop (2025-10).'
           : 'Pahala Kosgama SSS (S-104233) has 2 recent approved activities: Shramadana Road Clearing (2026-01) and Youth Leadership Workshop (2025-10).',
       table: const AnswerTable(
-        ['Society', 'Activity', 'Plan date'],
+        ['Society', 'Activity', 'Plan Date'],
         [
           ['Pahala Kosgama SSS (S-104233)', 'Shramadana Road Clearing', '2026-01'],
           ['Pahala Kosgama SSS (S-104233)', 'Youth Leadership Workshop', '2025-10'],
@@ -407,7 +407,7 @@ SarvoAiAnswer demoSarvoAiAnswer(
           : 'Pahala Kosgama SSS had the highest total profit: LKR 612,400.',
       scope: kurunegala,
       table: const AnswerTable(
-        ['Society', 'DS division', 'Total profit FY 2025/26 (LKR)'],
+        ['Society', 'DS Division', 'Total Profit FY 2025/26 (LKR)'],
         profits,
         88,
       ),
@@ -426,7 +426,7 @@ SarvoAiAnswer demoSarvoAiAnswer(
           : 'Average total profit was LKR 298,400 per society across 88 Kurunegala societies in FY 2025/26.',
       scope: kurunegala,
       table: const AnswerTable(
-        ['Society', 'DS division', 'Total profit FY 2025/26 (LKR)'],
+        ['Society', 'DS Division', 'Total Profit FY 2025/26 (LKR)'],
         profits,
         88,
       ),

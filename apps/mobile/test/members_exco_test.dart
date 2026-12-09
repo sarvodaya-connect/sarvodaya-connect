@@ -151,7 +151,7 @@ void main() {
     final card = tester.getTopLeft(find.text('Members').first).dy;
     final exco = tester.getTopLeft(find.text('Exco · 25 Seats')).dy;
     final bearers = tester
-        .getTopLeft(find.text('Office Bearers · Chosen From the 25'))
+        .getTopLeft(find.text('Office Bearers · Chosen from the 25'))
         .dy;
     expect(card, lessThan(exco));
     expect(exco, lessThan(bearers));
@@ -166,8 +166,8 @@ void main() {
     await _openTab(tester);
     // The society's 412 members, not the Exco seat count.
     expect(_text(tester, 'total'), '412');
-    for (final label in ['Female members', 'Male members', 'Under 18s']) {
-      expect(_cell(label, 'Not entered'), findsOneWidget);
+    for (final label in ['Female Members', 'Male Members', 'Under 18s']) {
+      expect(_cell(label, 'Not Entered'), findsOneWidget);
     }
     expect(
       find.text('Female, male and under 18 figures have not been entered yet.'),
@@ -199,8 +199,8 @@ void main() {
 
       expect(find.text('Edit Members'), findsNothing);
       expect(_text(tester, 'total'), '42');
-      expect(_cell('Female members', '25'), findsOneWidget);
-      expect(_cell('Male members', '17'), findsOneWidget);
+      expect(_cell('Female Members', '25'), findsOneWidget);
+      expect(_cell('Male Members', '17'), findsOneWidget);
       expect(_cell('Under 18s', '10'), findsOneWidget);
       expect(_text(tester, 'updated'), 'Last updated ${l.savedAt(demoNow)}');
 
@@ -303,7 +303,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(_text(tester, 'total'), '143');
-    expect(_cell('Female members', '80'), findsOneWidget);
+    expect(_cell('Female Members', '80'), findsOneWidget);
     expect(_text(tester, 'updated'), before);
   });
 

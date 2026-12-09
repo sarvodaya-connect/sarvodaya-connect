@@ -233,7 +233,7 @@ void main() {
     expect(find.text('உள்நுழைக'), findsWidgets);
     store.chooseLanguage(AppLanguage.english);
     await tester.pumpAndSettle();
-    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Sign In'), findsWidgets);
     expect(find.text('உள்நுழைக'), findsNothing);
   });
 

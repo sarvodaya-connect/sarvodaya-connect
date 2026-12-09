@@ -116,7 +116,7 @@ void main() {
     // The page name is now part of the header's subtitle (#120).
     expect(find.textContaining('National Dashboard'), findsOneWidget);
     // The header greets the account by its full display name (#120).
-    expect(find.text('Good morning, Nadeesha Fictional'), findsOneWidget);
+    expect(find.text('Good Morning, Nadeesha Fictional'), findsOneWidget);
     expect(find.text('National Dashboard · HQ · National'), findsOneWidget);
     expect(
       find.textContaining('Ask Sarvo', findRichText: true),
@@ -129,7 +129,7 @@ void main() {
     tester,
   ) async {
     await _live(tester, server: (_) async => _page(unread: 0, onPage: 0));
-    expect(tester.getTopRight(find.text('HQ only')).dx, greaterThan(340));
+    expect(tester.getTopRight(find.text('HQ Only')).dx, greaterThan(340));
   });
 
   testWidgets('the badge shows the server’s true total, not one page', (

@@ -37,7 +37,7 @@ describe("V5 dashboard shell", () => {
     const nav = within(desktopNav());
     expect(nav.getByRole("link", { name: "National Overview" })).toHaveAttribute("aria-current", "page");
     expect(nav.getByRole("link", { name: "Administration" })).toHaveAttribute("href", "/accounts");
-    expect(nav.getByText("HQ · All districts")).toBeInTheDocument();
+    expect(nav.getByText("HQ · All Districts")).toBeInTheDocument();
     expect(screen.getByText("Page body")).toBeInTheDocument();
   });
 

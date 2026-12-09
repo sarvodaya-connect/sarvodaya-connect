@@ -98,7 +98,7 @@ function Card({
             {n}
           </span>
           <div className="min-w-0">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand-leaf">
+            <p className="text-[10.5px] font-bold tracking-[0.08em] text-brand-leaf">
               <span className="sr-only">{n} · </span>
               {eyebrow}
             </p>

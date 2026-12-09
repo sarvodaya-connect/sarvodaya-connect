@@ -76,7 +76,7 @@ class _ChangesRequestedScreenState extends State<ChangesRequestedScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Yes, resubmit'),
+            child: const Text('Yes, Resubmit'),
           ),
         ],
       ),
@@ -252,7 +252,7 @@ class _ChangesRequestedScreenState extends State<ChangesRequestedScreen> {
                         ),
                       ),
                       icon: const Icon(Icons.schedule, size: 16),
-                      label: const Text('See full history'),
+                      label: const Text('See Full History'),
                     ),
                   ),
                 ],
@@ -265,7 +265,7 @@ class _ChangesRequestedScreenState extends State<ChangesRequestedScreen> {
         primary: FilledButton.icon(
           onPressed: _sending ? null : () => _resubmit(submission),
           icon: const Icon(Icons.send),
-          label: const Text('Send corrected update'),
+          label: const Text('Send Corrected Update'),
         ),
       ),
     );
@@ -421,10 +421,10 @@ class _ReturnedField extends StatelessWidget {
             readOnly: isDate,
             onTap: isDate ? onPickDate : null,
             decoration: InputDecoration(
-              labelText: 'Corrected ${change.label.toLowerCase()} *',
+              labelText: 'Corrected ${change.label} *',
               suffixIcon: isDate
                   ? IconButton(
-                      tooltip: 'Choose date',
+                      tooltip: 'Choose Date',
                       icon: const Icon(Icons.calendar_today_outlined),
                       onPressed: onPickDate,
                     )

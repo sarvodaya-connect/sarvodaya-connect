@@ -131,7 +131,7 @@ void main() {
         _ddm([_grant(const Duration(hours: -2), const Duration(days: 2))]),
       ),
     );
-    await tester.tap(find.text('District · view only'));
+    await tester.tap(find.text('District · View Only'));
     await tester.pumpAndSettle();
     expect(find.text('All Kurunegala societies · view only'), findsOneWidget);
     expect(find.text('79 of 106'), findsOneWidget);

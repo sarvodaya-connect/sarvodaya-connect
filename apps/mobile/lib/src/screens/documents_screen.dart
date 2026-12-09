@@ -48,13 +48,13 @@ class DocumentsScreen extends StatelessWidget {
     final store = DemoScope.of(context);
     final hasDraft = store.uploadsAttachToCouncilDraft;
     return Scaffold(
-      appBar: AppBar(title: Text(inFlow ? 'Supporting document' : 'Documents')),
+      appBar: AppBar(title: Text(inFlow ? 'Supporting Document' : 'Documents')),
       body: Column(
         children: [
           if (store.offline) const OfflineBanner(),
           Expanded(
             child: DemoLoader(
-              loadingLabel: 'Loading documents',
+              loadingLabel: 'Loading Documents',
               builder: (context) => _DocumentsContent(
                 inFlow: inFlow,
                 hasDraft: hasDraft,
@@ -88,7 +88,7 @@ class DocumentsScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text('Next: review and submit'),
+                child: const Text('Next: Review and Submit'),
               ),
             )
           : inFlow
@@ -99,7 +99,7 @@ class DocumentsScreen extends StatelessWidget {
                   context,
                   initialType: initialFilter ?? DocumentType.agmMinutes,
                 ),
-                child: const Text('Upload document'),
+                child: const Text('Upload Document'),
               ),
             ),
     );
@@ -307,8 +307,8 @@ class _EmptyLibrary extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             filter == null
-                ? 'No documents yet'
-                : 'No ${filter!.label.toLowerCase()} yet',
+                ? 'No Documents Yet'
+                : 'No ${filter!.label} Yet',
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 4),
@@ -320,7 +320,7 @@ class _EmptyLibrary extends StatelessWidget {
             style: const TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           if (filter != null)
-            TextButton(onPressed: onShowAll, child: const Text('Show all')),
+            TextButton(onPressed: onShowAll, child: const Text('Show All')),
         ],
       ),
     );
@@ -347,11 +347,11 @@ class _RegistrarRow extends StatelessWidget {
     final doc = document;
     final (subtitle, tone) = switch (doc?.status) {
       null => (
-        dueLabel ?? 'Not uploaded',
+        dueLabel ?? 'Not Uploaded',
         overdue ? AppColors.danger : AppColors.warning,
       ),
       DocumentStatus.approved => (
-        'Approved · ${doc!.restrictedToReviewers ? 'DM & HQ only' : formatDate(doc.uploadedAt)}',
+        'Approved · ${doc!.restrictedToReviewers ? 'DM & HQ Only' : formatDate(doc.uploadedAt)}',
         AppColors.leaf,
       ),
       DocumentStatus.submitted => (
@@ -454,7 +454,7 @@ class _DocumentRow extends StatelessWidget {
           document.documentType.label,
           formatDate(document.uploadedAt),
           if (document.restrictedToReviewers)
-            'DM & HQ only'
+            'DM & HQ Only'
           else
             document.status.style.label,
           ?document.submissionReference,
@@ -698,7 +698,7 @@ class _UploadSheetState extends State<_UploadSheet> {
                 isExpanded: true,
                 initialValue: _type,
                 decoration: InputDecoration(
-                  labelText: 'Document type *',
+                  labelText: 'Document Type *',
                   errorText: _typeError,
                 ),
                 items: [
@@ -748,7 +748,7 @@ class _UploadSheetState extends State<_UploadSheet> {
                 NoticeBanner(
                   icon: Icons.error_outline,
                   tone: NoticeTone.error,
-                  title: "Couldn't upload",
+                  title: "Couldn't Upload",
                   message: '$_fileError Your other answers are safe.',
                 ),
               ],
@@ -784,16 +784,16 @@ class _UploadSheetState extends State<_UploadSheet> {
               if (uploading)
                 OutlinedButton(
                   onPressed: _cancel,
-                  child: const Text('Cancel upload'),
+                  child: const Text('Cancel Upload'),
                 )
               else
                 FilledButton(
                   onPressed: _start,
                   child: Text(
                     _uploadFailure != null
-                        ? 'Retry upload'
+                        ? 'Retry Upload'
                         : _offlineError
-                        ? 'Try again'
+                        ? 'Try Again'
                         : 'Upload',
                   ),
                 ),

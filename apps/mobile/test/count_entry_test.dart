@@ -88,7 +88,7 @@ Future<DemoStore> _toParticipants(
   await _tap(tester, find.byIcon(Icons.search));
   await tester.enterText(find.byType(TextField), 'fictional library day');
   await tester.pumpAndSettle();
-  await _tap(tester, find.text('Other: not in the list'));
+  await _tap(tester, find.text('Other: Not in the List'));
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'Village library day');
   await tester.enterText(
@@ -125,19 +125,19 @@ void main() {
     'New Activity: 100 and 1,000 typed straight in, then stepped, survive Back/Next and reach the saved record',
     (tester) async {
       final store = await _toParticipants(tester);
-      expect(find.text('STEP 2 OF 4'), findsOneWidget);
+      expect(find.text('Step 2 of 4'), findsOneWidget);
 
       await tester.enterText(_count(0), '1,000');
       await tester.enterText(_count(1), '100');
       await tester.pumpAndSettle();
-      expect(find.text('Total participants 1100'), findsOneWidget);
+      expect(find.text('Total Participants 1100'), findsOneWidget);
 
       // The buttons carry on from the typed number.
       await _tap(tester, find.byTooltip('more female participants'));
       await _tap(tester, find.byTooltip('fewer male participants'));
       expect(_shown(tester, 0), '1001');
       expect(_shown(tester, 1), '99');
-      expect(find.text('Total participants 1100'), findsOneWidget);
+      expect(find.text('Total Participants 1100'), findsOneWidget);
 
       await tester.enterText(_count(2), '250');
       await tester.enterText(_count(3), '40');
@@ -145,16 +145,16 @@ void main() {
       await tester.pumpAndSettle();
 
       await _tap(tester, find.text('Next: Resources'));
-      expect(find.text('STEP 3 OF 4'), findsOneWidget);
+      expect(find.text('Step 3 of 4'), findsOneWidget);
       await _tap(tester, find.text('Back'));
       expect(_shown(tester, 0), '1001');
       expect(_shown(tester, 2), '250');
-      expect(find.text('Total participants 1100'), findsOneWidget);
+      expect(find.text('Total Participants 1100'), findsOneWidget);
 
       await _tap(tester, find.text('Next: Resources'));
       await tester.enterText(find.byType(TextField).first, '5000');
       await _tap(tester, find.text('Next: Check'));
-      expect(find.text('STEP 4 OF 4'), findsOneWidget);
+      expect(find.text('Step 4 of 4'), findsOneWidget);
       expect(find.textContaining('1001'), findsWidgets);
       await _tap(tester, find.text('Send to SPC'));
       expect(find.text('Sent to Your SPC'), findsOneWidget);
@@ -189,7 +189,7 @@ void main() {
         reason: bad,
       );
       await _tap(tester, find.text('Next: Resources'));
-      expect(find.text('STEP 2 OF 4'), findsOneWidget, reason: bad);
+      expect(find.text('Step 2 of 4'), findsOneWidget, reason: bad);
       expect(find.textContaining('Fix it before going on'), findsOneWidget);
     }
     // Empty while editing is not reset to zero, and also cannot go on.
@@ -197,12 +197,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(_shown(tester, 0), '');
     await _tap(tester, find.text('Next: Resources'));
-    expect(find.text('STEP 2 OF 4'), findsOneWidget);
+    expect(find.text('Step 2 of 4'), findsOneWidget);
 
     await tester.enterText(_count(0), '5');
     await tester.pumpAndSettle();
     expect(find.text('Enter a whole number from 0 to 100,000.'), findsNothing);
-    expect(find.text('Total participants 5'), findsOneWidget);
+    expect(find.text('Total Participants 5'), findsOneWidget);
   });
 
   testWidgets('New Activity: subset rules still apply to typed numbers', (
@@ -216,7 +216,7 @@ void main() {
     await tester.enterText(_count(4), '4');
     await tester.pumpAndSettle();
     // Youth are inside the participants, never added to them.
-    expect(find.text('Total participants 15'), findsOneWidget);
+    expect(find.text('Total Participants 15'), findsOneWidget);
     await _tap(tester, find.text('Next: Resources'));
     expect(
       find.textContaining('Youth are counted inside the female'),
@@ -230,7 +230,7 @@ void main() {
     await tester.enterText(_count(4), '3');
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Next: Resources'));
-    expect(find.text('STEP 3 OF 4'), findsOneWidget);
+    expect(find.text('Step 3 of 4'), findsOneWidget);
   });
 
   testWidgets(
@@ -320,10 +320,10 @@ void main() {
         incidents: api,
       );
       await _tap(tester, find.text('Next'));
-      expect(find.text('QUESTION 2 OF 10'), findsOneWidget);
+      expect(find.text('Question 2 of 10'), findsOneWidget);
       await tester.enterText(_count(0), '250');
       await tester.pumpAndSettle();
-      await _tap(tester, find.byTooltip('More: Families affected'));
+      await _tap(tester, find.byTooltip('More: Families Affected'));
       expect(_shown(tester, 0), '251');
 
       // An invalid value blocks Next with a message.
@@ -334,7 +334,7 @@ void main() {
         findsOneWidget,
       );
       await _tap(tester, find.text('Next'));
-      expect(find.text('QUESTION 2 OF 10'), findsOneWidget);
+      expect(find.text('Question 2 of 10'), findsOneWidget);
       expect(find.textContaining('Fix it before going on'), findsOneWidget);
 
       // Back keeps the last valid number.
@@ -347,7 +347,7 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await _tap(tester, find.text('Next'));
       }
-      await _tap(tester, find.text('Check answers'));
+      await _tap(tester, find.text('Check Answers'));
       expect(find.text('Check Before Sending'), findsOneWidget);
       expect(find.text('1200'), findsOneWidget);
     },

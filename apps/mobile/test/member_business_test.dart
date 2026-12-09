@@ -178,12 +178,12 @@ void main() {
       );
       expect(find.text('Kamala’s coir mats'), findsOneWidget);
       expect(find.text('K. Fictional · NIC ••••567V'), findsNWidgets(2));
-      expect(find.text('Handicrafts · Handicraft items'), findsOneWidget);
+      expect(find.text('Handicrafts · Handicraft Items'), findsOneWidget);
       expect(find.text('Agriculture · Paddy'), findsOneWidget);
       expect(find.text('● Seasonal'), findsOneWidget);
       // The full NIC never appears in the list.
       expect(find.textContaining('851234567V'), findsNothing);
-      expect(find.text('Add a member business'), findsOneWidget);
+      expect(find.text('Add a Member Business'), findsOneWidget);
     },
   );
 
@@ -191,7 +191,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _section(_FakeApi()));
-    expect(find.text('No member businesses yet'), findsOneWidget);
+    expect(find.text('No Member Businesses Yet'), findsOneWidget);
     expect(
       find.text(
         'Add a business run by an individual member, like coir mats or sweets.',
@@ -209,7 +209,7 @@ void main() {
   ) async {
     final api = _FakeApi(businesses: [_business()], canManage: false);
     await _pump(tester, _section(api));
-    expect(find.text('Add a member business'), findsNothing);
+    expect(find.text('Add a Member Business'), findsNothing);
     expect(
       find.text(
         'Only the society’s Society Officer adds and changes member businesses.',
@@ -220,7 +220,7 @@ void main() {
       tester,
       find.byKey(const ValueKey('memberBusinesses.card.mb-1')),
     );
-    expect(find.text('Business details'), findsOneWidget);
+    expect(find.text('Business Details'), findsOneWidget);
     expect(find.byKey(const ValueKey('memberBusiness.edit')), findsNothing);
   });
 
@@ -238,9 +238,9 @@ void main() {
       );
       expect(find.text('Kamala’s coir mats'), findsOneWidget);
       expect(find.text('Handicrafts'), findsOneWidget);
-      expect(find.text('Handicraft items'), findsOneWidget);
+      expect(find.text('Handicraft Items'), findsOneWidget);
       expect(find.text('Operating'), findsOneWidget);
-      expect(find.text('INFORMATION ONLY'), findsOneWidget);
+      expect(find.text('Information Only'), findsOneWidget);
       expect(
         find.text('No sales, stock or accounts are kept.'),
         findsOneWidget,
@@ -263,9 +263,9 @@ void main() {
         tester,
         MemberBusinessFormScreen(api: api, societyId: 'soc-1'),
       );
-      expect(find.text('Add a member business'), findsOneWidget);
+      expect(find.text('Add a Member Business'), findsOneWidget);
       expect(
-        find.text('ELIGIBILITY RULE · PENDING CLIENT CONFIRMATION'),
+        find.text('Eligibility Rule · Pending Client Confirmation'),
         findsOneWidget,
       );
       await _tap(tester, find.byKey(const ValueKey('memberBusinessForm.save')));
@@ -275,7 +275,7 @@ void main() {
         find.text('Enter the member’s NIC: 9 digits and V or X, or 12 digits'),
         findsOneWidget,
       );
-      expect(find.text('Choose an industry'), findsWidgets);
+      expect(find.text('Choose an Industry'), findsWidgets);
       expect(api.created, isNull);
 
       await tester.enterText(
@@ -304,7 +304,7 @@ void main() {
         tester,
         find.byKey(const ValueKey('memberBusinessForm.industry')),
       );
-      expect(find.text('Choose an industry'), findsWidgets);
+      expect(find.text('Choose an Industry'), findsWidgets);
       await tester.enterText(
         find.byKey(const ValueKey('industryPicker.search')),
         'snack',
@@ -327,7 +327,7 @@ void main() {
         tester,
         find.byKey(const ValueKey('memberBusinessForm.products')),
       );
-      expect(find.text('Products for Food processing'), findsOneWidget);
+      expect(find.text('Products for Food Processing'), findsOneWidget);
       expect(find.text('counted in packets'), findsOneWidget);
       await _tap(
         tester,
@@ -343,7 +343,7 @@ void main() {
         'Kokis',
       );
       await _tap(tester, find.byKey(const ValueKey('productPicker.done')));
-      expect(find.text('Snack packets, Kokis'), findsOneWidget);
+      expect(find.text('Snack Packets, Kokis'), findsOneWidget);
 
       await _tap(
         tester,
@@ -399,8 +399,8 @@ void main() {
         find.textContaining('Describe the industry in at least 10 characters'),
         findsOneWidget,
       );
-      expect(find.text('Is this a new kind of business?'), findsOneWidget);
-      expect(find.text('Ask HQ to add this industry'), findsOneWidget);
+      expect(find.text('Is This a New Kind of Business?'), findsOneWidget);
+      expect(find.text('Ask HQ to Add This Industry'), findsOneWidget);
       expect(api.created, isNull);
     },
   );
@@ -417,7 +417,7 @@ void main() {
           business: _business(version: 3),
         ),
       );
-      expect(find.text('Edit member business'), findsOneWidget);
+      expect(find.text('Edit Member Business'), findsOneWidget);
       expect(
         find.text('Leave empty to keep the saved NIC (••••567V).'),
         findsOneWidget,
@@ -727,10 +727,10 @@ void main() {
       await _tap(tester, find.widgetWithText(Tab, 'Village Economic Profile'));
       // The society's own businesses stay as they were.
       expect(find.text('Kosgama Dairy Collective'), findsOneWidget);
-      await _tap(tester, find.text('Member businesses'));
+      await _tap(tester, find.text('Member Businesses'));
       expect(find.text('Kamala’s coir mats'), findsOneWidget);
       expect(find.text('Kosgama Dairy Collective'), findsNothing);
-      await _tap(tester, find.text('Society businesses'));
+      await _tap(tester, find.text('Society Businesses'));
       expect(find.text('Kosgama Dairy Collective'), findsOneWidget);
     },
   );

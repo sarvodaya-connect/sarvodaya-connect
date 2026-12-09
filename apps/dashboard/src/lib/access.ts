@@ -27,7 +27,7 @@ export const SHORT_ROLE_LABELS: Record<DashboardRole, string> = {
   DISTRICT_MANAGER: "DM",
   DEPUTY_DISTRICT_MANAGER: "DDM",
   PROGRAMME_COORDINATOR: "SPC",
-  SYSTEM_ADMIN: "System admin",
+  SYSTEM_ADMIN: "System Admin",
 };
 
 export type DemoViewer = {
@@ -51,7 +51,7 @@ export const demoViewers: DemoViewer[] = [
     initials: "KF",
     role: "HQ_ADMIN",
     roleLabel: "HQ Administrator",
-    scopeLabel: "All districts",
+    scopeLabel: "All Districts",
     districtIds: "ALL",
   },
   {

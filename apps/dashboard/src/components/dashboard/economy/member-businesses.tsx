@@ -12,9 +12,9 @@ import surface from "@/components/dashboard/ui/surface.module.css";
  * industry, product and status names already come from the catalogs.
  */
 export const MEMBER_BUSINESS_COPY = {
-  title: "Member businesses",
+  title: "Member Businesses",
   intro: "Businesses run by individual members, kept apart from the society’s own businesses. The Society Officer adds them on the phone.",
-  emptyTitle: "No member businesses yet",
+  emptyTitle: "No Member Businesses Yet",
   emptyBody: "Businesses run by individual members show here once the Society Officer adds them.",
   nic: (masked: string) => `NIC ${masked}`,
   noProducts: "No products or items chosen",

@@ -39,7 +39,7 @@ String count(int value) {
 
 /// "LKR 312.4 m" for a million or more, "LKR 412,500" below. Pass
 /// [notAdded] in the chosen language where a screen is translated.
-String lkr(num? value, {String notAdded = 'Not added'}) {
+String lkr(num? value, {String notAdded = 'Not Added'}) {
   if (value == null) return notAdded;
   if (value.abs() >= 1000000) {
     final millions = (value / 100000).round() / 10;

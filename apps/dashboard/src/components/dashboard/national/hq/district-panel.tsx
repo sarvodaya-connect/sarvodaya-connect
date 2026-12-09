@@ -63,7 +63,7 @@ export function DistrictPanel({ districts, onClose, open }: { districts: Nationa
       <div className="flex h-full flex-col">
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand-leaf">{t("nav.districtView")}</p>
+            <p className="text-[10.5px] font-bold tracking-[0.08em] text-brand-leaf">{t("nav.districtView")}</p>
             <h2 className="text-[17px] font-bold text-ink" id="hq-district-panel-title">{t("n.activeInEachDistrict")}</h2>
             <p className="mt-0.5 text-[11.5px] text-muted">{t("hq.districtsNote", { count: count(total) })}</p>
           </div>

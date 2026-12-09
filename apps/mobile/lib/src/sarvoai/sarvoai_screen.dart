@@ -130,7 +130,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
           title: 'SarvoAI Is for HQ Only',
           message:
               'You are signed in as ${user?.displayName ?? 'another account'}${user == null ? '' : ' (${user.primaryRole.label})'}. Nothing from this link is shown.',
-          backLabel: 'Go to my home',
+          backLabel: 'Go to My Home',
           onBack: () => Navigator.of(context).maybePop(),
         ),
       );
@@ -139,12 +139,12 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
       appBar: AppBar(
         title: _Title(
           'SarvoAI',
-          demo && _turns.isNotEmpty ? 'HQ only · sample data' : 'HQ only',
+          demo && _turns.isNotEmpty ? 'HQ Only · Sample Data' : 'HQ Only',
         ),
         actions: [
           if (_turns.isNotEmpty)
             IconButton(
-              tooltip: 'New question',
+              tooltip: 'New Question',
               onPressed: _working ? null : () => setState(_turns.clear),
               icon: const Icon(Icons.add),
             ),
@@ -171,7 +171,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
     runSpacing: 6,
     children: [
       Text(
-        'Reply in',
+        'Reply In',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -438,7 +438,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
                 foregroundColor: AppColors.muted,
               ),
               child: const Text(
-                'Edit question',
+                'Edit Question',
                 style: TextStyle(fontSize: 12),
               ),
             ),
@@ -488,7 +488,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Working on it…',
+                    'Working on It…',
                     style: TextStyle(
                       color: AppColors.leaf,
                       fontWeight: FontWeight.w700,
@@ -521,7 +521,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
             children: [
               Text(
                 paused
-                    ? 'SarvoAI is paused'
+                    ? 'SarvoAI Is Paused'
                     : 'SarvoAI Has Reached This Month’s Limit',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -567,7 +567,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
               child: FilledButton.icon(
                 onPressed: () => _ask(turn.question, upTo: index),
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Try again'),
+                label: const Text('Try Again'),
               ),
             ),
           ],
@@ -697,7 +697,7 @@ class _AnswerView extends StatelessWidget {
             ),
           _Chip(
             scope.district == null
-                ? 'All districts'
+                ? 'All Districts'
                 : '${scope.district} District',
           ),
           if (scope.currency != null)
@@ -755,12 +755,12 @@ class _AnswerView extends StatelessWidget {
         TextButton.icon(
           onPressed: () => _showDetails(context),
           icon: const Icon(Icons.info_outline, size: 16),
-          label: const Text('View details'),
+          label: const Text('View Details'),
         ),
       TextButton(onPressed: onRefine, child: const Text('Refine')),
       if (answer.sample)
         const _Chip(
-          'Sample data',
+          'Sample Data',
           colour: AppColors.warning,
           background: AppColors.warningSoft,
         ),
@@ -772,12 +772,12 @@ class _AnswerView extends StatelessWidget {
     final rows = <(String, String)>[
       if (scope != null && scope.financialYears.isNotEmpty)
         ('Year', scope.financialYears.join(', ')),
-      if (scope != null) ('District', scope.district ?? 'All districts'),
+      if (scope != null) ('District', scope.district ?? 'All Districts'),
       if (scope?.currency != null) ('Currency', scope!.currency!),
       (
-        'Records used',
+        'Records Used',
         answer.recordsUsed.isEmpty
-            ? 'None needed'
+            ? 'None Needed'
             : answer.recordsUsed.join('\n'),
       ),
       if (scope?.included != null)
@@ -787,7 +787,7 @@ class _AnswerView extends StatelessWidget {
           'Excluded',
           '${count(scope!.excluded!)} · ${scope.excludedReason ?? 'left out'} (not counted as zero)',
         ),
-      ('Data as of', '${answer.dataAsOf.toLocal()}'.substring(0, 16)),
+      ('Data as Of', '${answer.dataAsOf.toLocal()}'.substring(0, 16)),
     ];
     showModalBottomSheet<void>(
       context: context,

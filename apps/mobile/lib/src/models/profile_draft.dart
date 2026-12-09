@@ -8,7 +8,7 @@ enum LocationSource { approved, device, manual }
 
 extension LocationSourceInfo on LocationSource {
   String get label => switch (this) {
-    LocationSource.approved => 'Approved location',
+    LocationSource.approved => 'Approved Location',
     LocationSource.device => 'From this phone (demo location)',
     LocationSource.manual => 'Placed manually on the map',
   };
@@ -87,10 +87,10 @@ class ProfileField {
   const ProfileField._();
 
   static const address = 'Address';
-  static const village = 'Village or town';
-  static const phone = 'Society phone';
-  static const email = 'Society email';
-  static const location = 'GPS location';
+  static const village = 'Village or Town';
+  static const phone = 'Society Phone';
+  static const email = 'Society Email';
+  static const location = 'GPS Location';
 
   static const all = [address, village, phone, email, location];
 }

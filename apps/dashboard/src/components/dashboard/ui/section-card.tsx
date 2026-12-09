@@ -56,7 +56,7 @@ export function SectionCard({
             )}
             <div className="min-w-0">
               {eyebrow && (
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand-leaf">
+                <p className="text-[10.5px] font-bold tracking-[0.08em] text-brand-leaf">
                   {n !== undefined && <span className="sr-only">{n} · </span>}
                   {eyebrow}
                 </p>

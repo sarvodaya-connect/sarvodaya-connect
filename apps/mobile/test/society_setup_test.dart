@@ -130,9 +130,9 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 /// Signs in with the demo account: the founder welcome shows first, then
 /// (once its hold ends) whatever comes next.
 Future<void> _signIn(WidgetTester tester) async {
-  await tester.tap(find.text('Use demo account'));
+  await tester.tap(find.text('Use Demo Account'));
   await tester.pump();
-  await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
   expect(find.byType(FounderWelcomeScreen), findsOneWidget);
@@ -188,13 +188,13 @@ void main() {
     await _signIn(tester);
 
     expect(find.byType(SocietySetupScreen), findsOneWidget);
-    expect(find.text('STEP 1 OF 3'), findsOneWidget);
+    expect(find.text('Step 1 of 3'), findsOneWidget);
     // The full assigned name, to confirm.
     expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
 
     // A wrong S number is refused without revealing the right one.
     await _tap(tester, find.text('Yes, This Is My Society'));
-    expect(find.text('STEP 2 OF 3'), findsOneWidget);
+    expect(find.text('Step 2 of 3'), findsOneWidget);
     await _tap(tester, find.text('Check S Number'));
     expect(find.text('Enter the S number.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'S-999999');
@@ -212,7 +212,7 @@ void main() {
     // Case and spaces do not matter.
     await tester.enterText(find.byType(TextField), 's-104 233');
     await _tap(tester, find.text('Check S Number'));
-    expect(find.text('STEP 3 OF 3'), findsOneWidget);
+    expect(find.text('Step 3 of 3'), findsOneWidget);
 
     // Why location is needed comes before the phone's prompt.
     expect(find.text('Record Where Your Society Is'), findsOneWidget);
@@ -245,7 +245,7 @@ void main() {
     expect(find.text('Is This Your Society?'), findsOneWidget);
     await _tap(tester, find.text('This Isn’t My Society'));
     await _tap(tester, find.text('Sign Out'));
-    expect(find.text('Use demo account'), findsOneWidget);
+    expect(find.text('Use Demo Account'), findsOneWidget);
   });
 
   testWidgets('denied: try again, then continue without a location', (
@@ -258,7 +258,7 @@ void main() {
     await _tap(tester, find.text('Allow Location'));
     expect(find.text('Location Is Off for Sarvodaya Connect'), findsOneWidget);
     expect(location.requests, 1);
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, find.text('Try Again'));
     expect(location.requests, 2);
     await _tap(tester, find.text('Continue Without Location'));
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -276,7 +276,7 @@ void main() {
     expect(find.textContaining('in your phone’s settings'), findsOneWidget);
     await _tap(tester, find.text('Open Settings'));
     expect(location.settingsOpened, 1);
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, find.text('Try Again'));
     expect(find.text('Location Found'), findsOneWidget);
   });
 
@@ -300,7 +300,7 @@ void main() {
     await _confirmAndVerify(tester);
     await _tap(tester, find.text('Allow Location'));
     expect(find.text('Couldn’t Find Your Location'), findsOneWidget);
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, find.text('Try Again'));
     expect(find.text('Accurate to about 12 m'), findsOneWidget);
   });
 
@@ -312,10 +312,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'S-104233');
     await _tap(tester, find.text('Check S Number'));
     expect(find.textContaining('You’re offline'), findsOneWidget);
-    expect(find.text('STEP 2 OF 3'), findsOneWidget);
+    expect(find.text('Step 2 of 3'), findsOneWidget);
     store.setDemoOptions(offline: false);
     await _tap(tester, find.text('Check S Number'));
-    expect(find.text('STEP 3 OF 3'), findsOneWidget);
+    expect(find.text('Step 3 of 3'), findsOneWidget);
   });
 
   testWidgets('an interruption keeps the finished steps', (tester) async {
@@ -336,7 +336,7 @@ void main() {
     await tester.pumpWidget(SarvodayaConnectApp(store: store));
     await tester.pumpAndSettle();
     await _signIn(tester);
-    expect(find.text('STEP 3 OF 3'), findsOneWidget);
+    expect(find.text('Step 3 of 3'), findsOneWidget);
     expect(
       find.textContaining('Picking up where you left off'),
       findsOneWidget,
@@ -364,7 +364,7 @@ void main() {
     await _tap(tester, find.text('Allow Location'));
     await _tap(tester, find.text('Use This Location'));
 
-    expect(find.text('STEP 3 OF 3'), findsOneWidget);
+    expect(find.text('Step 3 of 3'), findsOneWidget);
     expect(find.textContaining('isn’t accurate enough'), findsOneWidget);
     expect(find.textContaining('does not match'), findsNothing);
     expect(find.text('Record Where Your Society Is'), findsOneWidget);
@@ -385,7 +385,7 @@ void main() {
     await _confirmAndVerify(tester);
     await _tap(tester, find.text('Allow Location'));
     await _tap(tester, find.text('Use This Location'));
-    expect(find.text('STEP 2 OF 3'), findsOneWidget);
+    expect(find.text('Step 2 of 3'), findsOneWidget);
     expect(find.textContaining('does not match'), findsOneWidget);
   });
 

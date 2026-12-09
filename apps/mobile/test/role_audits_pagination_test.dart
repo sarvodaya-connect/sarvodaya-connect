@@ -130,25 +130,25 @@ void main() {
     'a failed page keeps the rows shown, says why, and retries the same page',
     (tester) async {
       final api = await _open(tester);
-      await _tap(tester, 'Show more');
+      await _tap(tester, 'Show More');
       expect(api.calls.last, (year: 2025, district: false, page: 2));
 
       api.fail(1, _offline);
       await tester.pumpAndSettle();
       expect(find.text('Fictional Alpha SSS'), findsOneWidget);
-      expect(find.text('More societies could not be loaded'), findsOneWidget);
+      expect(find.text('More Societies Could Not Be Loaded'), findsOneWidget);
       expect(find.textContaining('Check your connection'), findsOneWidget);
-      expect(find.text('Show more'), findsNothing);
+      expect(find.text('Show More'), findsNothing);
 
-      await _tap(tester, 'Try again');
+      await _tap(tester, 'Try Again');
       expect(api.calls, hasLength(3));
       expect(api.calls.last, (year: 2025, district: false, page: 2));
       api.answer(2, _audits(['Fictional Beta SSS'], page: 2));
       await tester.pumpAndSettle();
       expect(find.text('Fictional Alpha SSS'), findsOneWidget);
       expect(find.text('Fictional Beta SSS'), findsOneWidget);
-      expect(find.text('More societies could not be loaded'), findsNothing);
-      expect(find.text('Show more'), findsOneWidget);
+      expect(find.text('More Societies Could Not Be Loaded'), findsNothing);
+      expect(find.text('Show More'), findsOneWidget);
     },
   );
 
@@ -156,12 +156,12 @@ void main() {
     tester,
   ) async {
     final api = await _open(tester);
-    await _tap(tester, 'Show more');
+    await _tap(tester, 'Show More');
     api.fail(1, const FormatException('bad page'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('More societies could not be loaded'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('More Societies Could Not Be Loaded'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
     expect(find.text('Fictional Alpha SSS'), findsOneWidget);
   });
 
@@ -188,7 +188,7 @@ void main() {
         role: UserRole.deputyDistrictManager,
         first: _audits(['Fictional Own SSS'], districtView: true),
       );
-      await _tap(tester, 'District · view only');
+      await _tap(tester, 'District · View Only');
       expect(api.calls.last, (year: null, district: true, page: 1));
       api.answer(
         1,
@@ -197,7 +197,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Fictional District SSS'), findsOneWidget);
 
-      await _tap(tester, 'Show more');
+      await _tap(tester, 'Show More');
       expect(api.calls.last, (year: 2025, district: true, page: 2));
       // Revoked or expired before the second page.
       api.fail(
@@ -214,10 +214,10 @@ void main() {
       expect(find.text('Fictional District SSS'), findsNothing);
       expect(find.text('Fictional Own SSS'), findsOneWidget);
       expect(find.text('Your 18 assigned societies'), findsOneWidget);
-      expect(find.text('More societies could not be loaded'), findsNothing);
+      expect(find.text('More Societies Could Not Be Loaded'), findsNothing);
 
       // The next page is of the user's own societies.
-      await _tap(tester, 'Show more');
+      await _tap(tester, 'Show More');
       expect(api.calls.last, (year: 2025, district: false, page: 2));
     },
   );
@@ -226,7 +226,7 @@ void main() {
     tester,
   ) async {
     final api = await _open(tester);
-    await _tap(tester, 'Show more');
+    await _tap(tester, 'Show More');
     expect(api.calls.last, (year: 2025, district: false, page: 2));
 
     await _tap(tester, 'FY 2023/24');
@@ -242,7 +242,7 @@ void main() {
     expect(find.text('Showing 1 of 60'), findsOneWidget);
 
     // Not left loading: the next page is of 2023, from page 2.
-    await _tap(tester, 'Show more');
+    await _tap(tester, 'Show More');
     expect(api.calls.last, (year: 2023, district: false, page: 2));
   });
 
@@ -254,8 +254,8 @@ void main() {
       role: UserRole.deputyDistrictManager,
       first: _audits(['Fictional Own SSS'], districtView: true),
     );
-    await _tap(tester, 'Show more');
-    await _tap(tester, 'District · view only');
+    await _tap(tester, 'Show More');
+    await _tap(tester, 'District · View Only');
     expect(api.calls.last, (year: null, district: true, page: 1));
     api.answer(
       2,
@@ -265,15 +265,15 @@ void main() {
 
     api.fail(1, _offline);
     await tester.pumpAndSettle();
-    expect(find.text('More societies could not be loaded'), findsNothing);
+    expect(find.text('More Societies Could Not Be Loaded'), findsNothing);
     expect(find.text('Fictional District SSS'), findsOneWidget);
-    await _tap(tester, 'Show more');
+    await _tap(tester, 'Show More');
     expect(api.calls.last, (year: 2025, district: true, page: 2));
   });
 
   testWidgets('a late page after a refresh is never added', (tester) async {
     final api = await _open(tester);
-    await _tap(tester, 'Show more');
+    await _tap(tester, 'Show More');
     // Pull to refresh.
     unawaited(
       tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
@@ -294,7 +294,7 @@ void main() {
     tester,
   ) async {
     final api = await _open(tester);
-    await _tap(tester, 'Show more');
+    await _tap(tester, 'Show More');
     await tester.pumpWidget(const SizedBox());
     api.answer(1, _audits(['Fictional Late SSS'], page: 2));
     await tester.pumpAndSettle();

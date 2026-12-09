@@ -33,7 +33,7 @@ export const DOCUMENT_TYPES: { value: LibraryDocumentType; label: string }[] = [
 /** Labels for document statuses. REJECTED means returned to the society for a corrected file. */
 export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
   DRAFT: "Draft",
-  SUBMITTED: "Under review",
+  SUBMITTED: "Under Review",
   APPROVED: "Approved",
   REJECTED: "Returned",
 };

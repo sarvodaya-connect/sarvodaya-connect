@@ -371,7 +371,7 @@ export function CreateAccountDrawer({ options }: { options: ScopeOptions }) {
           </label>
           <p className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#e2b33a] bg-[#fff8e1] px-3.5 py-2.5 text-xs text-[#5c4300] sm:col-span-2">
             <span>Password rules (length, letters and numbers) are still to be agreed. For now: at least 10 characters, with a number, not the username.</span>
-            <strong className="shrink-0">To confirm</strong>
+            <strong className="shrink-0">To Confirm</strong>
           </p>
           <p className="flex gap-2.5 rounded-xl border border-[var(--banner-edit-line)] bg-[var(--banner-edit-bg)] px-3.5 py-2.5 text-xs text-[var(--banner-edit-text)] sm:col-span-2">
             <Icon className="mt-0.5 size-4 shrink-0" name="lock" strokeWidth={2} />

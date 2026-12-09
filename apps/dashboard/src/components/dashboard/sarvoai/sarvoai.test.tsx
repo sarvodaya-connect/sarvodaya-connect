@@ -52,7 +52,7 @@ describe("V5 D40–D49f SarvoAI", () => {
   it("starts with the welcome, example questions and what SarvoAI uses (D40)", () => {
     renderChat();
     expect(screen.getByText("Collective Wisdom. Intelligent Impact.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Who is the president of a society\?/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Who Is the President of a Society\?/ })).toBeInTheDocument();
     expect(screen.getByText("Total profit for each year")).toBeInTheDocument();
     expect(screen.getByText(/member NICs, passwords/)).toBeInTheDocument();
     expect(screen.getByText("Questions you ask on this computer appear here.")).toBeInTheDocument();
@@ -77,7 +77,7 @@ describe("V5 D40–D49f SarvoAI", () => {
     expect(screen.getByText("-38,600")).toBeInTheDocument();
     expect(screen.queryByText("Sample Data")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "How was this answered?" }));
+    await user.click(screen.getByRole("button", { name: "How Was This Answered?" }));
     const dialog = screen.getByRole("dialog", { name: "How Was This Answered?" });
     expect(within(dialog).getByText(/Annual summary · total profit for the year/)).toBeInTheDocument();
     expect(within(dialog).getByText(/LKR 26,259,200 combined profit/)).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe("V5 D40–D49f SarvoAI", () => {
     const user = userEvent.setup();
     renderChat();
     await ask(user, "Fictional overview?");
-    await user.click(await screen.findByRole("button", { name: "How was this answered?" }));
+    await user.click(await screen.findByRole("button", { name: "How Was This Answered?" }));
     const dialog = within(screen.getByRole("dialog", { name: "How Was This Answered?" }));
     expect(dialog.getByRole("link", { name: "Fictional profile" })).toHaveAttribute("href", "/societies/00000000-0000-4000-8000-000000000001");
     expect(dialog.getByRole("link", { name: "Requests" })).toHaveAttribute("href", "/requests");
@@ -141,10 +141,10 @@ describe("V5 D40–D49f SarvoAI", () => {
   });
 
   it.each([
-    ["Mannar", "No Societies Match", "Try instead"],
+    ["Mannar", "No Societies Match", "Try Instead"],
     ["Mullaitivu average", "Only 6 of 17 societies have added their figures", "See the 11 not added"],
     ["Which are the best societies?", "What do you mean by “best”?", "Class A societies"],
-    ["What is the total share capital?", "SarvoAI Can’t Answer This", "You could ask"],
+    ["What is the total share capital?", "SarvoAI Can’t Answer This", "You Could Ask"],
   ])("shows the %s state", async (question, title, extra) => {
     askSarvoAi.mockResolvedValue({ ok: true, sample: true, answer: demoAnswer(question) });
     renderChat(question);
@@ -270,7 +270,7 @@ describe("SarvoAI reply language selector", () => {
     const user = userEvent.setup();
     const { unmount } = renderChat(undefined, "si");
 
-    const group = screen.getByRole("group", { name: "Reply language" });
+    const group = screen.getByRole("group", { name: "Reply Language" });
     expect(within(group).getByRole("button", { name: "සිංහල" })).toHaveAttribute("aria-pressed", "true");
     expect(within(group).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "false");
 
@@ -283,7 +283,7 @@ describe("SarvoAI reply language selector", () => {
     askSarvoAi.mockReset();
     askSarvoAi.mockResolvedValue({ ok: true, sample: false, answer: answer({ summary: "Done." }) });
     renderChat(undefined, "ta");
-    const tamilGroup = screen.getByRole("group", { name: "Reply language" });
+    const tamilGroup = screen.getByRole("group", { name: "Reply Language" });
     expect(within(tamilGroup).getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
   });
 
