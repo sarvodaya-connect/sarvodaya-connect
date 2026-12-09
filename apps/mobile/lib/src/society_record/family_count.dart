@@ -106,6 +106,11 @@ class FamilyCountCard extends StatelessWidget {
                   ? Semantics(
                       button: true,
                       label: FamilyText.editLabel,
+                      // The button's own tap is excluded, so screen readers
+                      // need it here to activate Edit.
+                      onTap: onEdit,
+                      // Its own node, not merged into the card's text.
+                      container: true,
                       excludeSemantics: true,
                       child: TextButton.icon(
                         key: const ValueKey('families.edit'),

@@ -1786,6 +1786,11 @@ class MonthlyMembershipLink extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${MembershipText.title}. ${MembershipText.linkSubtitle}',
+      // The InkWell's own tap is excluded below, so screen readers need it
+      // here to activate the link.
+      onTap: onTap,
+      // Its own node, so the label and action are not merged into the list.
+      container: true,
       excludeSemantics: true,
       child: Material(
         color: AppColors.mintSoft,

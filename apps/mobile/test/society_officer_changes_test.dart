@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/economy/business_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/generated/app_localizations.dart';
@@ -192,6 +193,30 @@ void main() {
   });
 
   group('Members & Exco for the Society Officer', () {
+    testWidgets(
+      'screen readers can activate the monthly link and family Edit',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _pump(tester);
+        await _tap(tester, find.byKey(const ValueKey('families.add')));
+        await tester.enterText(
+          find.byKey(const ValueKey('families.field')),
+          '4',
+        );
+        await _tap(tester, find.byKey(const ValueKey('families.save')));
+        bool tappable(String label) => tester
+            .getSemantics(find.bySemanticsLabel(label))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap);
+        expect(tappable(FamilyText.editLabel), isTrue);
+        expect(
+          tappable('Monthly Membership. Members by age and gender, each month'),
+          isTrue,
+        );
+        semantics.dispose();
+      },
+    );
+
     testWidgets(
       'coloured figures with icons and 0–17, a compact monthly link',
       (tester) async {
