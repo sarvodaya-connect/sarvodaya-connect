@@ -280,36 +280,6 @@
   "homeFilterNotUpdated": "Not Updated in 90 Days",
   "homeFilterHasRequest": "Has a Grade-Change Request",
   "homeFilterShow": "Show Societies",
-  "homeAccessAllDistrict": "Your access: all {count} {district} societies · view only",
-  "@homeAccessAllDistrict": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "district": {
-        "type": "String"
-      }
-    }
-  },
-  "homeAccessAll": "Your access: all {count} societies in your district · view only",
-  "@homeAccessAll": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "homeAccessAssigned": "Your access: {count, plural, =1{1 assigned society} other{{count} assigned societies}} · view and edit",
-  "@homeAccessAssigned": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "homeDistrictOverview": "District Overview",
   "homeTileSocieties": "Societies",
   "homeTileMembers": "Members",
@@ -1004,26 +974,6 @@
       }
     }
   },
-  "recScopeOfficer": "Your access: this society only · view and edit",
-  "recScopeSpc": "{count, plural, =1{SPC · your 1 assigned society · view and edit} other{SPC · your {count} assigned societies · view and edit}}",
-  "@recScopeSpc": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "recScopeDdm": "{count, plural, =1{DDM · your 1 assigned society · view and edit} other{DDM · your {count} assigned societies · view and edit}}",
-  "@recScopeDdm": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "recScopeHq": "HQ · national access · view and edit",
   "excoNoneTitle": "No Exco Members Yet",
   "excoNoneBody": "The Society Officer enters the 25 Exco members. They will appear here as they are added.",
   "excoYears": "{age} yrs",
@@ -1507,17 +1457,21 @@
   "officerSpc": "SPC",
   "officerSpcContact": "SPC Contact",
   "officerDm": "DM",
-  "officerDdm": "DDM",
   "officerNoContact": "Not Shared",
   "officerCallSpc": "Call {name}",
   "@officerCallSpc": {"placeholders": {"name": {"type": "String"}}},
   "officerEmailSpc": "Email {name}",
   "@officerEmailSpc": {"placeholders": {"name": {"type": "String"}}},
-  "officerQuickActions": "Quick Actions",
   "officerAddActivity": "Add Activity",
   "officerUpdateMembers": "Update Members",
   "officerAddAudit": "Add Audit Report",
   "officerReportDisaster": "Report Disaster",
+  "memDemographicTitle": "Member Demographic",
+  "memUpdateMonthly": "Update Membership Each Month",
+  "officerManageSociety": "Manage Your Society",
+  "officerAddSocietyBusiness": "Add Society Business",
+  "officerAddMemberBusiness": "Add Member Business",
+  "officerSocietyOverview": "Society Overview",
   "officerCallFailed": "Call {phone} from your phone.",
   "@officerCallFailed": {"placeholders": {"phone": {"type": "String"}}},
   "officerUpdate": "Update Your Society",
@@ -1578,22 +1532,6 @@
   "officerFiguresMissing": "Yearly figures not added",
   "officerAuditUploaded": "audit report uploaded",
   "officerAuditMissing": "audit report missing",
-  "officerAccess": "Your access: {society} only · view and edit",
-  "@officerAccess": {
-    "placeholders": {
-      "society": {
-        "type": "String"
-      }
-    }
-  },
-  "officerAccessViewOnly": "Your access: {society} only · view only",
-  "@officerAccessViewOnly": {
-    "placeholders": {
-      "society": {
-        "type": "String"
-      }
-    }
-  },
   "officerPlanYear": "{year} Plan",
   "@officerPlanYear": {
     "placeholders": {
@@ -2845,7 +2783,6 @@
     }
   },
   "countFixBeforeNext": "One of the numbers is not a whole number in range. Fix it before going on.",
-  "homeAccessNational": "Your access: all societies nationally · view and edit",
   "editFieldFemale": "female members",
   "editFieldMale": "male members",
   "editFemale": "Female Members",
@@ -2955,7 +2892,6 @@
   "memNotEntered": "Not Entered",
   "memSplitMissing": "Female, male and 0–17 figures have not been entered yet.",
   "memUnder18Missing": "The 0–17 figure has not been entered yet.",
-  "memUnder18Part": "Members 0–17 are counted in the total, not added to it.",
   "memEditLabel": "Edit Members",
   "memLastUpdated": "Last updated {when}",
   "@memLastUpdated": {

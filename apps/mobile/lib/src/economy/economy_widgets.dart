@@ -209,3 +209,53 @@ class EconomyLabel extends StatelessWidget {
     ),
   );
 }
+
+/// A familiar icon for each industry, so officers can tell businesses apart
+/// at a glance.
+IconData industryIcon(String industry) => switch (industry) {
+  'AGRICULTURE' => Icons.agriculture_rounded,
+  'LIVESTOCK_DAIRY' => Icons.pets_rounded,
+  'FISHERIES' => Icons.set_meal_rounded,
+  'FOOD_PROCESSING' => Icons.bakery_dining_rounded,
+  'TEXTILES_GARMENTS' => Icons.checkroom_rounded,
+  'HANDICRAFTS' => Icons.palette_rounded,
+  'SERVICES' => Icons.home_repair_service_rounded,
+  _ => Icons.storefront_rounded,
+};
+
+/// Each industry's colour, used with [industryIcon].
+Color industryColour(String industry) => switch (industry) {
+  'AGRICULTURE' => const Color(0xFF2E7D32),
+  'LIVESTOCK_DAIRY' => const Color(0xFF8D5A2B),
+  'FISHERIES' => const Color(0xFF1565C0),
+  'FOOD_PROCESSING' => const Color(0xFFC25E00),
+  'TEXTILES_GARMENTS' => const Color(0xFF7B3FA0),
+  'HANDICRAFTS' => const Color(0xFFAD3A6E),
+  'SERVICES' => const Color(0xFF00796B),
+  _ => const Color(0xFF51606A),
+};
+
+/// The industry's icon on a light wash of its colour, at the start of a
+/// business card. Decorative: the industry is also written on the card.
+class IndustryBadge extends StatelessWidget {
+  const IndustryBadge(this.industry, {super.key});
+
+  final String industry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colour = industryColour(industry);
+    return ExcludeSemantics(
+      child: Container(
+        key: ValueKey('industry.$industry'),
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: colour.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(industryIcon(industry), size: 21, color: colour),
+      ),
+    );
+  }
+}

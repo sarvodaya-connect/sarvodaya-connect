@@ -738,21 +738,9 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
     final grant = user.delegatedDistrictAccess
         .where((g) => g.activeAt(store.now))
         .firstOrNull;
-    final banner = AccessBanner(
-      tone: home.viewOnly ? AccessBannerTone.viewOnly : AccessBannerTone.edit,
-      child: Text(
-        home.viewOnly
-            ? (home.districtName == null
-                  ? l.homeAccessAll(home.total)
-                  : l.homeAccessAllDistrict(home.total, home.districtName!))
-            : l.homeAccessAssigned(home.total),
-      ),
-    );
     switch (user.primaryRole) {
       case UserRole.districtManager:
         return [
-          banner,
-          const SizedBox(height: 12),
           const IncidentHomeSection(),
           const _MembershipLink(),
           const SizedBox(height: 8),
@@ -948,8 +936,6 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
         ];
       case UserRole.deputyDistrictManager:
         return [
-          banner,
-          const SizedBox(height: 12),
           const IncidentHomeSection(),
           const _MembershipLink(),
           const SizedBox(height: 8),
@@ -978,8 +964,6 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
         ];
       default:
         return [
-          banner,
-          const SizedBox(height: 12),
           const IncidentHomeSection(),
           const _MembershipLink(),
           const SizedBox(height: 8),

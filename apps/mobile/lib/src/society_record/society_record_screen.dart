@@ -451,6 +451,14 @@ class _OverviewTab extends StatelessWidget {
           child: MembershipCard(
             record: record,
             officerView: isSocietyOfficerView(context),
+            onMonthly: isSocietyOfficerView(context)
+                ? () => open(
+                    MonthlyMembershipScreen(
+                      api: DemoScope.of(context).monthlyMembership,
+                      societyId: record.id,
+                    ),
+                  )
+                : null,
           ),
         ),
         Align(
@@ -988,14 +996,23 @@ class _ExcoTabState extends State<_ExcoTab> {
     // total, a compact monthly link and the personal details note under the
     // Exco list. Other roles keep this tab as it was.
     final officerView = isSocietyOfficerView(context);
+    void monthly() => widget.open(
+      MonthlyMembershipScreen(
+        api: DemoScope.of(context).monthlyMembership,
+        societyId: record.id,
+      ),
+    );
     // Issue #143: the society's members come first, then the 25 Exco seats.
     final membership = motionBlocks('record.${record.id}.membersExco', [
       MembershipCard(
         record: record,
         officerView: officerView,
-        onEdit: canEdit
+        // The officer updates these figures through Monthly Membership,
+        // inside the card; other roles who may edit keep the Edit button.
+        onEdit: canEdit && !officerView
             ? () => widget.open(EditMembershipScreen(record: record))
             : null,
+        onMonthly: officerView ? monthly : null,
       ),
       if (officerView) ...[
         const SizedBox(height: 10),
@@ -1006,17 +1023,11 @@ class _ExcoTabState extends State<_ExcoTab> {
               : null,
         ),
       ],
-      const SizedBox(height: 10),
-      // Issue #273 (V6 M06mm): the monthly submission and its history.
-      MonthlyMembershipLink(
-        compact: officerView,
-        onTap: () => widget.open(
-          MonthlyMembershipScreen(
-            api: DemoScope.of(context).monthlyMembership,
-            societyId: record.id,
-          ),
-        ),
-      ),
+      if (!officerView) ...[
+        const SizedBox(height: 10),
+        // Issue #273 (V6 M06mm): the monthly submission and its history.
+        MonthlyMembershipLink(onTap: monthly),
+      ],
       const SizedBox(height: 18),
       Semantics(
         header: true,

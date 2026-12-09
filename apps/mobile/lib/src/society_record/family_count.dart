@@ -101,39 +101,43 @@ class FamilyCountCard extends StatelessWidget {
                 ],
               ),
             ),
+            // Flexible: at larger text sizes the label wraps instead of
+            // pushing the button off the card.
             if (onEdit != null)
-              entered
-                  ? Semantics(
-                      button: true,
-                      label: FamilyText.editLabel,
-                      // The button's own tap is excluded, so screen readers
-                      // need it here to activate Edit.
-                      onTap: onEdit,
-                      // Its own node, not merged into the card's text.
-                      container: true,
-                      excludeSemantics: true,
-                      child: TextButton.icon(
-                        key: const ValueKey('families.edit'),
-                        onPressed: onEdit,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
+              Flexible(
+                child: entered
+                    ? Semantics(
+                        button: true,
+                        label: FamilyText.editLabel,
+                        // The button's own tap is excluded, so screen readers
+                        // need it here to activate Edit.
+                        onTap: onEdit,
+                        // Its own node, not merged into the card's text.
+                        container: true,
+                        excludeSemantics: true,
+                        child: TextButton.icon(
+                          key: const ValueKey('families.edit'),
+                          onPressed: onEdit,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          icon: const Icon(Icons.edit_outlined, size: 14),
+                          label: const Text(FamilyText.edit),
                         ),
-                        icon: const Icon(Icons.edit_outlined, size: 14),
-                        label: const Text(FamilyText.edit),
+                      )
+                    : FilledButton.icon(
+                        key: const ValueKey('families.add'),
+                        onPressed: onEdit,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(48, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                        ),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text(FamilyText.add),
                       ),
-                    )
-                  : FilledButton.icon(
-                      key: const ValueKey('families.add'),
-                      onPressed: onEdit,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(48, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        tapTargetSize: MaterialTapTargetSize.padded,
-                      ),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text(FamilyText.add),
-                    ),
+              ),
           ],
         ),
         const SizedBox(height: 6),

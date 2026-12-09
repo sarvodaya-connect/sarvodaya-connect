@@ -4,6 +4,8 @@ import '../l10n/l10n.dart';
 import '../l10n/l10n_format.dart';
 import '../l10n/record_l10n.dart';
 import '../membership/membership_palette.dart';
+import '../membership/monthly_membership_screens.dart'
+    show MonthlyMembershipLink;
 import '../motion/app_motion.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
@@ -23,9 +25,15 @@ class MembershipCard extends StatelessWidget {
     required this.record,
     this.onEdit,
     this.officerView = false,
+    this.onMonthly,
   });
 
   final SocietyRecord record;
+
+  /// Society Officer: opens Monthly Membership, shown inside the card with a
+  /// reminder to update it each month. Monthly Membership saves the same
+  /// figures, so the officer's card has no separate Edit.
+  final VoidCallback? onMonthly;
 
   /// Null for people who may only view the society.
   final VoidCallback? onEdit;
@@ -41,6 +49,88 @@ class MembershipCard extends StatelessWidget {
     String count(int? value) =>
         value == null ? l.memNotEntered : l.number(value);
     final updated = record.membershipUpdatedAt;
+    if (officerView) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RecordCard(
+            title: l.memDemographicTitle,
+            children: [
+              _TotalMembers(
+                label: l.editTotal,
+                total: total == null ? l.memNotEntered : l.number(total),
+                missing: total == null,
+              ),
+              const SizedBox(height: 12),
+              // Three tiles of one size, whatever the label length.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: MembershipFigure(
+                        key: const ValueKey('membership.figure.female'),
+                        icon: MembershipPalette.femaleIcon,
+                        color: MembershipPalette.female,
+                        label: l.editFemale,
+                        value: count(record.femaleMembers),
+                        missing: record.femaleMembers == null,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: MembershipFigure(
+                        key: const ValueKey('membership.figure.male'),
+                        icon: MembershipPalette.maleIcon,
+                        color: MembershipPalette.male,
+                        label: l.editMale,
+                        value: count(record.maleMembers),
+                        missing: record.maleMembers == null,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: MembershipFigure(
+                        key: const ValueKey('membership.figure.young'),
+                        icon: MembershipPalette.youngIcon,
+                        color: MembershipPalette.young,
+                        label: l.memUnder18,
+                        value: count(record.under18Members),
+                        missing: record.under18Members == null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // A figure still to enter is worth saying; the rule that 0–17
+              // is part of the total is not.
+              if (!record.hasMemberSplit || record.under18Members == null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  !record.hasMemberSplit
+                      ? l.memSplitMissing
+                      : l.memUnder18Missing,
+                  style: RecordStyle.caption,
+                ),
+              ],
+              if (onMonthly != null) ...[
+                const SizedBox(height: 12),
+                MonthlyMembershipLink(compact: true, onTap: onMonthly!),
+                const SizedBox(height: 8),
+                RecordNote(
+                  key: const ValueKey('membership.monthlyNote'),
+                  icon: Icons.info_outline,
+                  tone: NoteTone.info,
+                  message: l.memUpdateMonthly,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          _updatedLine(l, updated),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -82,84 +172,105 @@ class MembershipCard extends StatelessWidget {
                     ),
             ),
             const SizedBox(height: 12),
-            if (officerView)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: MembershipFigure(
-                      key: const ValueKey('membership.figure.female'),
-                      icon: MembershipPalette.femaleIcon,
-                      color: MembershipPalette.female,
-                      label: l.editFemale,
-                      value: count(record.femaleMembers),
-                      missing: record.femaleMembers == null,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: MembershipFigure(
-                      key: const ValueKey('membership.figure.male'),
-                      icon: MembershipPalette.maleIcon,
-                      color: MembershipPalette.male,
-                      label: l.editMale,
-                      value: count(record.maleMembers),
-                      missing: record.maleMembers == null,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: MembershipFigure(
-                      key: const ValueKey('membership.figure.young'),
-                      icon: MembershipPalette.youngIcon,
-                      color: MembershipPalette.young,
-                      label: l.memUnder18,
-                      value: count(record.under18Members),
-                      missing: record.under18Members == null,
-                    ),
-                  ),
-                ],
-              )
-            else
-              KeyValueGrid([
-                KeyValue(
-                  l.editFemale,
-                  count(record.femaleMembers),
-                  missing: record.femaleMembers == null,
-                ),
-                KeyValue(
-                  l.editMale,
-                  count(record.maleMembers),
-                  missing: record.maleMembers == null,
-                ),
-                KeyValue(
-                  l.memUnder18,
-                  count(record.under18Members),
-                  missing: record.under18Members == null,
-                ),
-              ]),
-            const SizedBox(height: 10),
-            Text(
-              !record.hasMemberSplit
-                  ? l.memSplitMissing
-                  : record.under18Members == null
-                  ? l.memUnder18Missing
-                  : l.memUnder18Part,
-              style: RecordStyle.caption,
-            ),
+            KeyValueGrid([
+              KeyValue(
+                l.editFemale,
+                count(record.femaleMembers),
+                missing: record.femaleMembers == null,
+              ),
+              KeyValue(
+                l.editMale,
+                count(record.maleMembers),
+                missing: record.maleMembers == null,
+              ),
+              KeyValue(
+                l.memUnder18,
+                count(record.under18Members),
+                missing: record.under18Members == null,
+              ),
+            ]),
+            if (!record.hasMemberSplit || record.under18Members == null) ...[
+              const SizedBox(height: 10),
+              Text(
+                !record.hasMemberSplit
+                    ? l.memSplitMissing
+                    : l.memUnder18Missing,
+                style: RecordStyle.caption,
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 6),
-        Text(
-          updated == null
-              ? l.memLastUpdatedNever
-              : l.memLastUpdated(l.savedAt(updated)),
-          key: const ValueKey('membership.updated'),
-          style: RecordStyle.caption,
-        ),
+        _updatedLine(l, updated),
       ],
     );
   }
+
+  Widget _updatedLine(AppLocalizations l, DateTime? updated) => Text(
+    updated == null
+        ? l.memLastUpdatedNever
+        : l.memLastUpdated(l.savedAt(updated)),
+    key: const ValueKey('membership.updated'),
+    style: RecordStyle.caption,
+  );
+}
+
+/// The total beside a group illustration, so it reads at a glance.
+class _TotalMembers extends StatelessWidget {
+  const _TotalMembers({
+    required this.label,
+    required this.total,
+    required this.missing,
+  });
+
+  final String label;
+  final String total;
+  final bool missing;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      children: [
+        Container(
+          width: 46,
+          height: 46,
+          decoration: const BoxDecoration(
+            color: Color(0xFFE4EFE5),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.groups_rounded,
+            size: 28,
+            color: AppColors.leaf,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: RecordStyle.label),
+              Text(
+                total,
+                key: const ValueKey('membership.total'),
+                style: missing
+                    ? RecordStyle.value.copyWith(
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w500,
+                      )
+                    : const TextStyle(
+                        fontSize: 26,
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// One membership figure on the Society Officer's card: the group's icon in
@@ -185,6 +296,7 @@ class MembershipFigure extends StatelessWidget {
     label: '$label, $value',
     excludeSemantics: true,
     child: Container(
+      // Fills the row's height, so the three tiles match.
       padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),

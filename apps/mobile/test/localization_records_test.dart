@@ -97,7 +97,6 @@ void main() {
           code: code,
           role: UserRole.societyOfficer,
         );
-        expect(find.text(l.recScopeOfficer), findsOneWidget);
         expect(find.text(l.recTabOverview), findsOneWidget);
         expect(find.text(l.recOfficeBearers), findsOneWidget);
         expect(find.text('Pahala Kosgama SSS'), findsWidgets);

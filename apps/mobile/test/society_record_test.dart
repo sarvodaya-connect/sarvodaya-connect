@@ -83,10 +83,8 @@ void main() {
         await _openRecord(tester, role: UserRole.societyOfficer);
 
         expect(find.text('Pahala Kosgama SSS'), findsWidgets);
-        expect(
-          find.text('Your access: this society only · view and edit'),
-          findsOneWidget,
-        );
+        // No "Your access" strip for someone who may edit.
+        expect(find.textContaining('Your access'), findsNothing);
         expect(
           find.text('Annual Financial Summary · FY 2025/26'),
           findsOneWidget,

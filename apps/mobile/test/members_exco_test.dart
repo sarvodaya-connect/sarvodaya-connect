@@ -154,7 +154,7 @@ void main() {
   ) async {
     await _pump(tester, const SocietyRecordScreen(societyId: _pahala));
     await _openTab(tester);
-    final card = tester.getTopLeft(find.text('Members').first).dy;
+    final card = tester.getTopLeft(find.text('Member Demographic')).dy;
     final exco = tester.getTopLeft(find.text('Exco · 25 Seats')).dy;
     final bearers = tester
         .getTopLeft(find.text('Office Bearers · Chosen from the 25'))
@@ -186,9 +186,11 @@ void main() {
     'female 25, male 17 and under 18s 10 total 42, and stay after reopening',
     (tester) async {
       final l = await AppLocalizations.delegate.load(const Locale('en'));
+      // The SPC keeps Edit; the officer updates through Monthly Membership.
       final store = await _pump(
         tester,
         const SocietyRecordScreen(societyId: _pahala),
+        role: UserRole.programmeCoordinator,
       );
       await _openTab(tester);
       await _openEdit(tester);
@@ -239,6 +241,7 @@ void main() {
       await _pump(
         tester,
         const SocietyRecordScreen(societyId: _pahala),
+        role: UserRole.programmeCoordinator,
         records: (user) => api = _CountingApi(user: user, clock: () => demoNow),
       );
       await _openTab(tester);
@@ -415,7 +418,7 @@ void main() {
         size: const Size(320, 2400),
         textScale: 1.3,
       );
-      expect(find.text(l.memUnder18Part), findsOneWidget);
+      expect(find.text(l.editTotal), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await _pump(

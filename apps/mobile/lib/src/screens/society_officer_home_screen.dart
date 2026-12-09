@@ -14,6 +14,10 @@ import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
+import '../economy/business_screens.dart';
+import '../economy/economy_models.dart';
+import '../economy/member_business_api.dart';
+import '../economy/member_business_screens.dart';
 import '../incidents/incident_screens.dart';
 import '../membership/monthly_membership_screens.dart';
 import '../models/user.dart';
@@ -70,6 +74,8 @@ abstract final class OfficerColours {
   static const economy = Color(0xFFB35C00);
   static const workPlan = Color(0xFF6A47B0);
   static const settings = Color(0xFF51606A);
+  static const societyBusiness = Color(0xFF00796B);
+  static const memberBusiness = Color(0xFFAD3A6E);
 }
 
 /// M05 · Home: Society Officer (Prototype v4). Their one society at a glance —
@@ -87,6 +93,8 @@ class SocietyOfficerHomeScreen extends StatefulWidget {
 class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
   SocietyRecord? _record;
   WorkPlan? _plan;
+  EconomicProfile? _economy;
+  MemberBusinessList? _memberBusinesses;
   DateTime? _syncedAt;
   SocietyRecordException? _error;
   bool _loading = true;
@@ -98,7 +106,8 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
   }
 
   Future<void> _load() async {
-    final api = DemoScope.read(context).societyRecords;
+    final store = DemoScope.read(context);
+    final api = store.societyRecords;
     setState(() {
       _loading = true;
       _error = null;
@@ -111,10 +120,25 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
       } on SocietyRecordException {
         // The plan tile shows a dash; the rest of the home still works.
       }
+      // The business actions follow the same permissions as their tabs.
+      EconomicProfile? economy;
+      MemberBusinessList? members;
+      try {
+        economy = await store.economy.fetchProfile(widget.societyId);
+      } on Exception {
+        // Add Society Business then opens the Economic Profile tab.
+      }
+      try {
+        members = await store.memberBusinesses.list(widget.societyId);
+      } on Exception {
+        // Add Member Business then opens the Economic Profile tab.
+      }
       if (!mounted) return;
       setState(() {
         _record = record;
         _plan = plan;
+        _economy = economy;
+        _memberBusinesses = members;
         _syncedAt = DateTime.now();
       });
     } on SocietyRecordException catch (error) {
@@ -134,6 +158,42 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
     if (!mounted) return;
     store.officerRecordChanged();
     await _load();
+  }
+
+  /// Add Society Business, with the Economic Profile tab's own rules: only
+  /// someone who manages the profile, and only below the business limit.
+  /// Without the profile (it could not load), open the tab instead.
+  VoidCallback? _addSocietyBusiness(DemoStore store) {
+    final profile = _economy;
+    if (profile == null) {
+      return () => OfficerTabs.open(store, OfficerTabs.economy);
+    }
+    final businesses = profile.businesses;
+    if (!profile.canManage || businesses.length >= maxSocietyBusinesses) {
+      return null;
+    }
+    return () => _push(
+      BusinessFormScreen(
+        societyId: widget.societyId,
+        societyName: profile.societyName,
+        existingIds: {for (final b in businesses) b.id},
+      ),
+    );
+  }
+
+  /// Add Member Business, for someone who manages member businesses here.
+  VoidCallback? _addMemberBusiness(DemoStore store, String societyId) {
+    final list = _memberBusinesses;
+    if (list == null) {
+      return () => OfficerTabs.open(store, OfficerTabs.economy);
+    }
+    if (!list.canManage) return null;
+    return () => _push(
+      MemberBusinessFormScreen(
+        api: store.memberBusinesses,
+        societyId: societyId,
+      ),
+    );
   }
 
   /// Reloads the incident card too (it keeps its own data).
@@ -168,12 +228,6 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
           subtitle: [l.recRoleSocietyOfficer, ?record?.nameEn].join(' · '),
         ),
       ),
-      if (record != null)
-        MotionEntrance(
-          id: 'officer.access',
-          order: 1,
-          child: _AccessStrip(record: record),
-        ),
     ];
     if (record == null) {
       // Nothing to scroll yet: the header above the loading or error state.
@@ -266,9 +320,8 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
       MotionEntrance(
         id: 'officer.actions',
         order: 3,
-        child: Semantics(
-          container: true,
-          label: l.officerQuickActions,
+        child: _ManageSection(
+          title: l.officerManageSociety,
           child: _QuickActions(
             actions: [
               _QuickAction(
@@ -319,6 +372,20 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
                 label: l.officerReportDisaster,
                 colour: AppColors.danger,
                 onTap: _reportDisaster,
+              ),
+              _QuickAction(
+                key: const ValueKey('officer.addSocietyBusiness'),
+                icon: Icons.add_business_rounded,
+                label: l.officerAddSocietyBusiness,
+                colour: OfficerColours.societyBusiness,
+                onTap: _addSocietyBusiness(store),
+              ),
+              _QuickAction(
+                key: const ValueKey('officer.addMemberBusiness'),
+                icon: Icons.work_rounded,
+                label: l.officerAddMemberBusiness,
+                colour: OfficerColours.memberBusiness,
+                onTap: _addMemberBusiness(store, record.id),
               ),
             ],
           ),
@@ -382,47 +449,6 @@ abstract final class _HomeStyle {
   );
 }
 
-/// "Your access: Pahala Kosgama SSS only · view and edit".
-class _AccessStrip extends StatelessWidget {
-  const _AccessStrip({required this.record});
-
-  final SocietyRecord record;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    decoration: const BoxDecoration(
-      color: Color(0xFFE4EFE5),
-      border: Border(
-        top: BorderSide(color: Color(0xFFD3E3D5)),
-        bottom: BorderSide(color: Color(0xFFD3E3D5)),
-      ),
-    ),
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-    child: Row(
-      children: [
-        const Icon(Icons.shield_outlined, size: 13, color: AppColors.pine),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            record.permissions.canEdit
-                ? context.l10n.officerAccess(record.nameEn)
-                : context.l10n.officerAccessViewOnly(record.nameEn),
-            // Issue #271: the full society name, never cut short.
-            style: const TextStyle(
-              color: AppColors.pine,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-/// The society at a glance: name, grade, members, Exco, plan, the waiting
-/// grade request and the sync status.
 class _SocietySummaryCard extends StatelessWidget {
   const _SocietySummaryCard({
     required this.record,
@@ -482,9 +508,24 @@ class _SocietySummaryCard extends StatelessWidget {
                             ),
                           ],
                           const SizedBox(height: 2),
-                          Text(
-                            '${record.societyCode} · ${record.districtName}',
-                            style: _HomeStyle.meta,
+                          // Says where the card leads (it opens the record).
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l.officerSocietyOverview,
+                                  style: _HomeStyle.meta.copyWith(
+                                    color: AppColors.leaf,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 16,
+                                color: AppColors.leaf,
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -565,8 +606,8 @@ class _SocietySummaryCard extends StatelessWidget {
   }
 }
 
-/// Who looks after the society: the assigned SPC and how to reach them, the
-/// DM and the DDM. The API sends the SPC's phone and email only to this
+/// Who looks after the society: the assigned SPC, how to reach them, and
+/// the DM. The API sends the SPC's phone and email only to this
 /// society's own officer; anything missing says so.
 class _StaffRows extends StatelessWidget {
   const _StaffRows({required this.record});
@@ -591,65 +632,102 @@ class _StaffRows extends StatelessWidget {
     final l = context.l10n;
     final spc = record.staffWithRole(UserRole.programmeCoordinator);
     final dm = record.staffWithRole(UserRole.districtManager);
-    final ddm = record.staffWithRole(UserRole.deputyDistrictManager);
     final phone = spc?.phone;
     final email = spc?.email;
+    final contactActions = [
+      if (phone != null)
+        _ContactButton(
+          icon: Icons.call_rounded,
+          tooltip: l.officerCallSpc(spc!.displayName),
+          onPressed: () => _launch(
+            context,
+            Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
+            l.officerCallFailed(phone),
+          ),
+        ),
+      if (email != null)
+        _ContactButton(
+          icon: Icons.mail_outline_rounded,
+          tooltip: l.officerEmailSpc(spc!.displayName),
+          onPressed: () =>
+              _launch(context, Uri(scheme: 'mailto', path: email), email),
+        ),
+    ];
+    // Icons, labels and values in aligned columns; every row the height of
+    // a touch target, so the spacing is even with or without buttons.
+    TableRow row({
+      required IconData icon,
+      required Color colour,
+      required String label,
+      required String? value,
+      required String empty,
+      List<Widget> actions = const [],
+    }) => TableRow(
+      children: [
+        Icon(icon, size: 17, color: colour),
+        Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.inkSoft,
+            ),
+          ),
+        ),
+        Text(
+          value ?? empty,
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.3,
+            color: value == null ? AppColors.muted : AppColors.ink,
+            fontStyle: value == null ? FontStyle.italic : null,
+          ),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+        ),
+      ],
+    );
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+      padding: const EdgeInsets.fromLTRB(10, 2, 4, 2),
       decoration: BoxDecoration(
         color: const Color(0xFFF4F8F4),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Column(
+      child: Table(
+        key: const ValueKey('officer.staff'),
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+        columnWidths: const {
+          0: FixedColumnWidth(26),
+          1: IntrinsicColumnWidth(),
+          2: FlexColumnWidth(),
+          3: IntrinsicColumnWidth(),
+        },
         children: [
-          _StaffRow(
+          row(
             icon: Icons.support_agent_rounded,
             colour: OfficerColours.members,
             label: l.officerSpc,
             value: spc?.displayName,
             empty: l.recNotAssigned,
           ),
-          _StaffRow(
+          row(
             icon: Icons.call_rounded,
             colour: AppColors.leaf,
             label: l.officerSpcContact,
-            value: [?phone, ?email].join(' · ').ifEmpty,
+            // Phone and email on their own lines, so neither breaks mid-way.
+            value: [?phone, ?email].join('\n').ifEmpty,
             empty: spc == null ? l.recNotAssigned : l.officerNoContact,
-            actions: [
-              if (phone != null)
-                _ContactButton(
-                  icon: Icons.call_rounded,
-                  tooltip: l.officerCallSpc(spc!.displayName),
-                  onPressed: () => _launch(
-                    context,
-                    Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
-                    l.officerCallFailed(phone),
-                  ),
-                ),
-              if (email != null)
-                _ContactButton(
-                  icon: Icons.mail_outline_rounded,
-                  tooltip: l.officerEmailSpc(spc!.displayName),
-                  onPressed: () => _launch(
-                    context,
-                    Uri(scheme: 'mailto', path: email),
-                    email,
-                  ),
-                ),
-            ],
+            actions: contactActions,
           ),
-          _StaffRow(
+          row(
             icon: Icons.badge_outlined,
             colour: OfficerColours.workPlan,
             label: l.officerDm,
             value: dm?.displayName,
-            empty: l.recNotAssigned,
-          ),
-          _StaffRow(
-            icon: Icons.badge_outlined,
-            colour: OfficerColours.economy,
-            label: l.officerDdm,
-            value: ddm?.displayName,
             empty: l.recNotAssigned,
           ),
         ],
@@ -660,63 +738,6 @@ class _StaffRows extends StatelessWidget {
 
 extension on String {
   String? get ifEmpty => isEmpty ? null : this;
-}
-
-class _StaffRow extends StatelessWidget {
-  const _StaffRow({
-    required this.icon,
-    required this.colour,
-    required this.label,
-    required this.value,
-    required this.empty,
-    this.actions = const [],
-  });
-
-  final IconData icon;
-  final Color colour;
-  final String label;
-  final String? value;
-
-  /// Shown, in grey, when [value] is unavailable.
-  final String empty;
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
-    child: Row(
-      children: [
-        Icon(icon, size: 16, color: colour),
-        const SizedBox(width: 8),
-        Expanded(
-          child: MergeSemantics(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '$label  ',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.inkSoft,
-                    ),
-                  ),
-                  TextSpan(
-                    text: value ?? empty,
-                    style: TextStyle(
-                      color: value == null ? AppColors.muted : AppColors.ink,
-                      fontStyle: value == null ? FontStyle.italic : null,
-                    ),
-                  ),
-                ],
-              ),
-              style: const TextStyle(fontSize: 12.5, height: 1.3),
-            ),
-          ),
-        ),
-        ...actions,
-      ],
-    ),
-  );
 }
 
 class _ContactButton extends StatelessWidget {
@@ -831,8 +852,45 @@ class _GradeRequestBanner extends StatelessWidget {
   );
 }
 
-/// Home's four actions in one row, or two rows of two when the labels need
-/// the room (small phones, larger text).
+/// "Manage Your Society": a white section with its heading and actions.
+class _ManageSection extends StatelessWidget {
+  const _ManageSection({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('officer.manage'),
+    padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColors.line),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        child,
+      ],
+    ),
+  );
+}
+
+/// Home's actions, three to a row, or two when the labels need the room
+/// (small phones, larger text).
 class _QuickActions extends StatelessWidget {
   const _QuickActions({required this.actions});
 
@@ -842,9 +900,7 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final scale = MediaQuery.textScalerOf(context).scale(1);
-      final perRow = box.maxWidth / actions.length >= 76 * scale
-          ? actions.length
-          : 2;
+      final perRow = box.maxWidth / 3 >= 96 * scale ? 3 : 2;
       return Column(
         children: [
           for (var i = 0; i < actions.length; i += perRow) ...[
@@ -875,6 +931,7 @@ class _QuickActions extends StatelessWidget {
 /// Without [onTap] it is shown dimmed, for people who may not do it.
 class _QuickAction extends StatelessWidget {
   const _QuickAction({
+    super.key,
     required this.icon,
     required this.label,
     required this.colour,

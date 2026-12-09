@@ -556,13 +556,6 @@ class _NationalHeader extends StatelessWidget {
           ],
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: AccessBanner(
-            tone: AccessBannerTone.edit,
-            child: Text(l.homeAccessNational),
-          ),
-        ),
-        Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
           child: Material(
             color: AppColors.pine,

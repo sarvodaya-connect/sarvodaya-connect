@@ -214,7 +214,6 @@ void main() {
           role: UserRole.programmeCoordinator,
         );
         expect(find.text('${l.roleSpc} · Kurunegala'), findsOneWidget);
-        expect(find.text(l.homeAccessAssigned(12)), findsOneWidget);
         expect(find.text(l.homeActivitiesToApprove(2)), findsOneWidget);
         expect(find.text(l.homeMySocieties), findsOneWidget);
         // Names and S numbers stay as stored.

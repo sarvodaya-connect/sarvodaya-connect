@@ -13,6 +13,7 @@ import 'economy_l10n.dart';
 import 'economy_models.dart';
 import 'economy_widgets.dart';
 import 'member_business_api.dart';
+import '../society_record/officer_view.dart';
 
 /// Issue #274 copy (V6 M06pm, M06pm0, M06bm, M06dm, M06em, M06bi, M06bp,
 /// M06bo, M06bq), in English for now. Sinhala and Tamil follow in #108,
@@ -21,7 +22,6 @@ import 'member_business_api.dart';
 abstract final class MemberBusinessText {
   static const societyTab = 'Society Businesses';
   static const memberTab = 'Member Businesses';
-  static const intro = 'Businesses run by individual members.';
   static const add = 'Add a Member Business';
   static const emptyTitle = 'No Member Businesses Yet';
   static const emptyManage =
@@ -253,8 +253,6 @@ class _MemberBusinessesSectionState extends State<MemberBusinessesSection> {
           key: const ValueKey('memberBusinesses.section'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(MemberBusinessText.intro, style: RecordStyle.caption),
-            const SizedBox(height: 10),
             if (list.businesses.isEmpty) ...[
               RecordCard(
                 key: const ValueKey('memberBusinesses.empty'),
@@ -357,7 +355,13 @@ class _MemberBusinessCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Society Officer: the industry's icon (V6 changes).
+              if (isSocietyOfficerView(context)) ...[
+                IndustryBadge(b.industry),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
