@@ -9,8 +9,10 @@ import {
   programmeArea,
 } from "@/lib/activity-catalogue";
 
-import { categoryName, dimensionName, sdgList } from "@/i18n/activities";
 import { useI18n } from "@/i18n/provider";
+import { catalogueClassification } from "@/lib/classification";
+
+import { DimensionTag, SdgList, SectorList } from "../classification/classification";
 
 const field =
   "mt-1 w-full rounded-input border border-line bg-surface px-3 py-2 text-[12px] font-normal text-ink outline-none focus:border-brand-leaf focus:ring-2 focus:ring-brand-mint-ring";
@@ -232,6 +234,7 @@ export function ActivityPicker({
 export function AppliedSummary({ entry }: { entry: CatalogueActivity }) {
   const { t } = useI18n();
   const area = programmeArea(entry.area);
+  const classification = catalogueClassification(entry.ref);
   return (
     <div
       className="mt-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[11.5px] text-ink-soft"
@@ -241,14 +244,11 @@ export function AppliedSummary({ entry }: { entry: CatalogueActivity }) {
       {area && (
         <p>{t("act.f.area", { number: area.number, name: area.name })}</p>
       )}
-      <p>
-        {dimensionName(t, entry.dimension)} ·{" "}
-        {entry.sectors.map((code) => categoryName(t, code)).join(", ")} ·{" "}
-        {sdgList(
-          t,
-          [...entry.sdgs].sort((a, b) => a - b),
-        )}
-      </p>
+      <div className="mt-1.5 flex flex-wrap items-start gap-x-5 gap-y-2">
+        <DimensionTag dimension={entry.dimension} size="sm" t={t} />
+        <SectorList inline sectors={classification.sectors} t={t} />
+        <SdgList sdgs={classification.sdgs} t={t} />
+      </div>
       <p className="mt-1 text-muted">{t("act.f.appliedNote")}</p>
     </div>
   );

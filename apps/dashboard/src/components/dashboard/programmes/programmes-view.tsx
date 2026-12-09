@@ -5,32 +5,19 @@ import { EmptyState, primaryButtonClass } from "@/components/dashboard/data-stat
 import { Breadcrumb, PageTitle, SampleBadge } from "@/components/dashboard/national/parts";
 import { YearLinks } from "@/components/dashboard/national/links";
 import { share } from "@/components/dashboard/national/format";
-import { SdgChips } from "@/components/dashboard/sdg/sdg-chip";
+import { ClassificationIcon, ClassificationPanel, SdgBadge, SdgList, SectorList } from "@/components/dashboard/classification/classification";
 import { DataTable, Tbody, Td, Th, Thead, Tr } from "@/components/dashboard/ui/data-table";
-import { categoryName } from "@/i18n/activities";
 import type { MessageKey } from "@/i18n/messages/en";
 import { formatDate, formatNumber, type Translator } from "@/i18n/translate";
 import type { DashboardRole } from "@/lib/access";
 import { selectableProgrammeYears } from "@/lib/activity-format";
-import { sdgIconPath } from "@/lib/sdg";
+import { resolveClassification, sectorCodeFromLabel, sectorColour } from "@/lib/classification";
 import { SARVODAYA_SECTORS } from "@/lib/v5-constants";
-
-const DIMENSION_COLOURS = { SOCIAL: "#c0392b", ECONOMIC: "#2f5590", GOVERNANCE: "#7a3f96" } as const;
 
 /** A stored sector in the reader's language; one the app does not know stays as stored. */
 export function sectorLabel(sector: string, t: Translator) {
   const index = SARVODAYA_SECTORS.indexOf(sector as (typeof SARVODAYA_SECTORS)[number]);
   return index < 0 ? sector : t(`sector.${index + 1}` as MessageKey);
-}
-
-/**
- * Issue #275: a recent activity's sectors. The SPC's classification when it
- * has one (catalogue and Other activities), otherwise the recorded sector.
- */
-function recentSectors(row: { sector: string; classification?: { categories: string[] } | null }, t: Translator) {
-  const codes = row.classification?.categories ?? [];
-  if (codes.length) return codes.map((code) => categoryName(t, code)).join(", ");
-  return row.sector ? sectorLabel(row.sector, t) : null;
 }
 
 export const sdgLabel = (sdg: number, t: Translator) => (sdg >= 1 && sdg <= 17 ? t(`sdg.${sdg}` as MessageKey) : t("prog.sdgNumber", { number: sdg }));
@@ -89,7 +76,7 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
   const scope = "scope" in programmes ? programmes.scope : null;
   const sectors = SARVODAYA_SECTORS.map((sector, index) => {
     const row = programmes.sectors.find((entry) => entry.sector === sector);
-    return { number: index + 1, sector, planned: row?.planned ?? 0, completed: row?.completed ?? 0, societies: row?.societies ?? 0 };
+    return { number: index + 1, sector, code: sectorCodeFromLabel(sector), planned: row?.planned ?? 0, completed: row?.completed ?? 0, societies: row?.societies ?? 0 };
   });
   const selected = programmes.recent.find((row) => row.id === activityId) ?? programmes.recent[0];
   const title = t("page.programmesActivities");
@@ -136,10 +123,17 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
 
       <ul aria-label={t("sub.tenSector")} className="mt-4 grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {sectors.map((row) => (
-          <li className="flex h-full flex-col rounded-card border border-line bg-surface p-3" key={row.sector}>
-            <span className="flex items-start gap-2 text-[12px] font-bold text-ink">
-              <span aria-hidden className="inline-flex size-5 shrink-0 items-center justify-center rounded bg-brand-forest text-[10px] text-white">{row.number}</span>
-              {sectorLabel(row.sector, t)}
+          <li
+            className="flex h-full flex-col rounded-card border border-line border-t-[3px] bg-surface p-3"
+            key={row.sector}
+            style={row.code ? { borderTopColor: sectorColour(row.code) } : undefined}
+          >
+            <span className="flex items-center gap-2.5 text-[12px] font-bold leading-snug text-ink">
+              {row.code ? <ClassificationIcon code={row.code} kind="sector" size={32} /> : null}
+              <span className="min-w-0">
+                <span className="block text-[10px] font-semibold text-muted">{t("cls.sectorNumber", { number: row.number })}</span>
+                {sectorLabel(row.sector, t)}
+              </span>
             </span>
             <span className="mt-2 text-[12px] text-ink">
               {t.rich("prog.sectorDone", { completed: <strong className="text-[20px]">{n(row.completed)}</strong>, planned: n(row.planned) })}
@@ -157,8 +151,7 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
           {programmes.sdgs.map((row, index) => (
             <li className="flex items-center gap-3 border-b border-line-soft py-2" key={row.sdg}>
               <span className="w-7 text-[11px] text-muted">{row.completed > 0 ? `#${index + 1}` : "—"}</span>
-              {/* eslint-disable-next-line @next/next/no-img-element -- static official icon */}
-              <img alt="" className="size-10 rounded" src={sdgIconPath(row.sdg)} />
+              <SdgBadge sdg={row.sdg} size="lg" />
               <span className="flex-1 text-[12px] text-ink"><strong>{t("prog.sdgNumber", { number: row.sdg })}</strong> · {sdgLabel(row.sdg, t)}</span>
               {row.completed > 0 ? (
                 <span className="text-right"><strong className="block text-[15px] text-ink">{n(row.completed)}</strong><span className="text-[10px] text-muted">{t("n.completed")}</span></span>
@@ -190,13 +183,13 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
                           {row.name}
                         </Link>
                       </Td>
-                      <Td className="text-ink-soft">{recentSectors(row, t) ?? "—"}</Td>
+                      <Td><SectorList sectors={resolveClassification(row).sectors} t={t} /></Td>
                       <Td className="text-ink-soft">{row.society.name}</Td>
                       <Td className="text-ink-soft">
                         {approvedWhen(row.approvedAt, t)}
                         {row.completed === false && <NotCompletedYet month={row.month} t={t} year={row.year} />}
                       </Td>
-                      <Td><SdgChips sdgs={row.sdgs} t={t} /></Td>
+                      <Td><SdgList inline={false} sdgs={resolveClassification(row).sdgs} t={t} /></Td>
                     </Tr>
                   ))}
                 </Tbody>
@@ -211,8 +204,8 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
             <ul className="mt-2 divide-y divide-line-soft text-[12px]">
               {programmes.byDimension.map((row) => (
                 <li className="flex items-center justify-between gap-2 py-2" key={row.dimension}>
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: DIMENSION_COLOURS[row.dimension] }} />
+                  <span className="flex items-center gap-2 font-semibold text-ink">
+                    <ClassificationIcon code={row.dimension} kind="dimension" size={24} />
                     {t(`dimension.${row.dimension}`)}
                   </span>
                   <span><strong className="text-ink">{n(row.completed)}</strong> / {n(row.planned)} · {share(row.completed, row.planned)}%</span>
@@ -230,8 +223,7 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
                 <li className="flex h-full flex-col rounded-tile bg-[#f6eff9] px-3 py-2"><span className="text-[10px] text-[#7a3f96]">{t("prog.femaleMale")}</span><strong className="text-[16px] text-ink">{n(selected.femaleParticipants)} / {n(selected.maleParticipants)}</strong></li>
                 <li className="flex h-full flex-col rounded-tile bg-[#eef6ef] px-3 py-2"><span className="text-[10px] text-brand-forest">{t("prog.households")}</span><strong className="text-[16px] text-ink">{n(selected.householdsBenefited)}</strong></li>
               </ul>
-              <p className="mt-2 text-[11px] text-ink">{recentSectors(selected, t) ?? t("prog.noSector")} · {t(`dimension.${selected.dimension}`)}</p>
-              <div className="mt-2"><SdgChips sdgs={selected.sdgs} t={t} /></div>
+              <ClassificationPanel classification={resolveClassification(selected)} className="mt-3" stacked t={t} />
               {selected.completed === false && <NotCompletedYet month={selected.month} t={t} year={selected.year} />}
               <p className="mt-2 text-[11px] text-muted">
                 {selected.createdBy ? `${t("prog.createdBy", { name: selected.createdBy })} ` : ""}

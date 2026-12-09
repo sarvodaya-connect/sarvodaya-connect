@@ -4,17 +4,18 @@ import type { ActivityDetail } from "@/lib/activities-api";
 
 import { ActivityReview, type ReviewKind } from "@/components/dashboard/activities/activity-review";
 import { ApprovalRuleNotice } from "@/components/dashboard/activities/approval-notice";
+import { ClassificationPanel } from "@/components/dashboard/classification/classification";
 import { NoAccessState, secondaryButtonClass } from "@/components/dashboard/data-states";
 import { Icon } from "@/components/dashboard/icon";
-import { SdgChips } from "@/components/dashboard/sdg/sdg-chip";
 import { Pill } from "@/components/dashboard/ui/pill";
-import { activitySectors, dimensionName, lkr, sentAt, whenLabel } from "@/i18n/activities";
+import { lkr, sentAt, whenLabel } from "@/i18n/activities";
 import type { MessageKey } from "@/i18n/messages/en";
 import { getT } from "@/i18n/server";
 import { actorName } from "@/i18n/society-record";
 import { formatNumber, type Translator } from "@/i18n/translate";
 import { getActivity } from "@/lib/activities-api";
 import { OTHER_ACTIVITY_REF } from "@/lib/activity-catalogue";
+import { resolveClassification } from "@/lib/classification";
 
 import { approveActivity, sendBackActivity } from "../actions";
 
@@ -42,8 +43,15 @@ function reviewKind(activity: ActivityDetail): ReviewKind {
   return { kind: "legacy" };
 }
 
-function ActivityDetails({ activity, t }: { activity: ActivityDetail; t: Translator }) {
+/**
+ * `showClassification` is off while the SPC reviews a catalogue or Other
+ * activity: the Classification section below shows it, with what they add.
+ * An older activity's review chooses SDGs only, so its sector shows here.
+ */
+function ActivityDetails({ activity, t, showClassification = true }: { activity: ActivityDetail; t: Translator; showClassification?: boolean }) {
   const count = (value: number | undefined | null) => (value == null ? "—" : formatNumber(t.locale, value));
+  const classification = resolveClassification(activity);
+  const classified = Boolean(classification.dimension || classification.sectors.length || classification.sdgs.length);
   return (
     <section aria-labelledby="details-heading" className="mt-4 rounded-card border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
@@ -64,8 +72,6 @@ function ActivityDetails({ activity, t }: { activity: ActivityDetail; t: Transla
           />
         )}
         <Field label={t("act.q.colWhen")} value={whenLabel(t, activity)} />
-        <Field label={t("act.col.sector")} value={activitySectors(t, activity)} />
-        <Field label={t("act.f.dimension")} value={activity.dimension ? dimensionName(t, activity.dimension) : undefined} />
         <Field label={t("act.r.cost")} value={t("act.r.costPlanning", { amount: lkr(t, activity.allocatedCost) })} />
         <Field label={t("act.r.partners")} value={activity.partners} />
         <Field label={t("act.r.hours")} value={activity.volunteerHours == null ? undefined : count(activity.volunteerHours)} />
@@ -74,6 +80,12 @@ function ActivityDetails({ activity, t }: { activity: ActivityDetail; t: Transla
         <dl className="mt-4">
           <Field label={t("act.r.resources")} value={activity.resourcesNeeded} />
         </dl>
+      )}
+      {showClassification && classified && (
+        <>
+          <h3 className="mt-5 border-t border-line-soft pt-4 text-[13px] font-bold text-ink">{t("cls.classification")}</h3>
+          <ClassificationPanel classification={classification} className="mt-3" t={t} />
+        </>
       )}
       <h3 className="mt-5 border-t border-line-soft pt-4 text-[13px] font-bold text-ink">{t("act.r.people")}</h3>
       <ul className="mt-3 grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -135,11 +147,6 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
               {t(activity.status === "APPROVED" ? "act.status.APPROVED" : "act.status.SENT_BACK")}
             </Pill>
             <p className="mt-2 text-[12px] text-ink-soft">{decided}</p>
-            {activity.status === "APPROVED" && (
-              <div className="mt-3">
-                <SdgChips sdgs={activity.sdgs} t={t} />
-              </div>
-            )}
             {activity.review?.comment && <p className="mt-2 text-[12px] text-ink">“{activity.review.comment}”</p>}
           </section>
         ) : (
@@ -167,7 +174,7 @@ export default async function ReviewActivityPage({ params }: PageProps<"/activit
         <ActivityReview
           key={activity.version}
           actions={{ approve: approveActivity.bind(null, activity.id, activity.version), sendBack: sendBackActivity.bind(null, activity.id) }}
-          details={<ActivityDetails activity={activity} t={t} />}
+          details={<ActivityDetails activity={activity} showClassification={reviewKind(activity).kind === "legacy"} t={t} />}
           heading={heading}
           officerName={officer?.displayName ?? t("act.r.theOfficer")}
           review={reviewKind(activity)}

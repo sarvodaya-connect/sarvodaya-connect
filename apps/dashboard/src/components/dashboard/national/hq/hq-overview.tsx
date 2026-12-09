@@ -10,7 +10,9 @@ import { SocietyPinsMap } from "@/components/dashboard/maps/society-pins-map";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/messages/en";
 import { formatDate } from "@/i18n/translate";
-import { sdgIconPath, sdgName } from "@/lib/sdg";
+import { ClassificationIcon, SdgBadge } from "@/components/dashboard/classification/classification";
+import { dimensionColour } from "@/lib/classification";
+import { sdgName } from "@/lib/sdg";
 
 import { count, GRADE_STYLE, lkrShort, share } from "../format";
 import { useMembershipLabels } from "../membership-labels";
@@ -573,7 +575,8 @@ function Programmes({ index, overview }: { index: number; overview: NationalOver
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {activities.byDimension.map((row) => (
           <li className="flex min-w-0 flex-col items-center gap-2 rounded-xl border border-line-soft bg-surface-muted px-2 py-3 text-center" key={row.dimension}>
-            <Ring colour="var(--brand-leaf)" size={56} thickness={6} value={row.planned === 0 ? null : share(row.completed, row.planned)}>
+            <ClassificationIcon code={row.dimension} kind="dimension" size={28} />
+            <Ring colour={dimensionColour(row.dimension)} size={56} thickness={6} value={row.planned === 0 ? null : share(row.completed, row.planned)}>
               <span className="text-[11px] font-bold text-ink">{row.planned === 0 ? "—" : `${share(row.completed, row.planned)}%`}</span>
             </Ring>
             <span className="min-w-0">
@@ -597,8 +600,7 @@ function Programmes({ index, overview }: { index: number; overview: NationalOver
           {activities.topSdgs.map((row, rank) => (
             <li className="flex items-center gap-3 py-2" key={row.sdg}>
               <span className="w-5 text-right text-[11px] font-semibold text-muted">#{rank + 1}</span>
-              {/* eslint-disable-next-line @next/next/no-img-element -- static official icon */}
-              <img alt="" className="size-9 shrink-0 rounded-md" src={sdgIconPath(row.sdg)} />
+              <SdgBadge sdg={row.sdg} size="lg" />
               <span className="min-w-0 flex-1 text-[11.5px] leading-snug text-ink">
                 <strong>SDG {row.sdg}</strong> · {sdgName(row.sdg)}
               </span>

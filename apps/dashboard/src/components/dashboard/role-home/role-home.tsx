@@ -17,6 +17,7 @@ import { GradeBadge } from "../grade-queue/grade-badge";
 import { Icon, type IconName } from "../icon";
 import { Donut, Ring } from "../national/hq/charts";
 import { GRADE_STYLE, share } from "../national/format";
+import { ACTION_COLOURS, ActionCard, type ActionColour, ActionSection, tint } from "../ui/action-card";
 import { AccessBanner } from "../ui/access-banner";
 
 import styles from "./role-home.module.css";
@@ -46,12 +47,30 @@ const order = (index: number) => ({ "--i": index }) as React.CSSProperties;
  * A summary figure: label, big number, one line of detail. Numbers only, never
  * a bar. With `href` the whole tile opens the list behind the figure.
  */
-function Tile({ label, value, detail, icon, tone = "ink", href }: { label: string; value: string; detail: ReactNode; icon: IconName; tone?: Tone; href?: string }) {
+function Tile({
+  label,
+  value,
+  detail,
+  icon,
+  tone = "ink",
+  href,
+  accent,
+}: {
+  label: string;
+  value: string;
+  detail: ReactNode;
+  icon: IconName;
+  tone?: Tone;
+  href?: string;
+  /** SPC: the figure's colour accent, as its action on the phone. A warning tone still wins. */
+  accent?: ActionColour;
+}) {
+  const accentStyle = accent && tone === "ink" ? { backgroundColor: tint(ACTION_COLOURS[accent], 12), color: ACTION_COLOURS[accent] } : undefined;
   const body = (
     <>
       <span className="flex items-start justify-between gap-2">
         <span className="min-w-0 break-words text-[12px] font-semibold text-ink-soft">{label}</span>
-        <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-[10px] ${iconTone[tone]}`}>
+        <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-[10px] ${accentStyle ? "" : iconTone[tone]}`} data-accent={accentStyle ? accent : undefined} style={accentStyle}>
           <Icon className="size-4" name={icon} strokeWidth={2} />
         </span>
       </span>
@@ -568,6 +587,36 @@ function StaffCard({ home, n, t }: { home: HomeSummary; n: number; t: Translator
 }
 
 /**
+ * The SPC's work as large action cards, in the Society Officer app's style:
+ * Review Activities first and filled, then each SPC page by its own icon and
+ * colour, and Report an Incident in red.
+ */
+function SpcActions({ home, t }: { home: HomeSummary; t: Translator }) {
+  const waiting = home.activitiesWaiting;
+  return (
+    <ActionSection id="spc-actions-heading" label={t("home.quickActions")} title={t("home.yourWork")}>
+      <li>
+        <ActionCard
+          badge={waiting ? waiting : undefined}
+          colour="leaf"
+          detail={waiting ? t.plural("home.waitingForYou", waiting) : t("home.noneWaiting")}
+          href="/activities-to-approve"
+          icon="check"
+          label={t("home.qaReview")}
+          primary
+        />
+      </li>
+      <li><ActionCard colour="members" href="/my-societies" icon="list" label={t("nav.mySocieties")} /></li>
+      <li><ActionCard colour="members" href="/membership" icon="personAdd" label={t("nav.membership")} /></li>
+      <li><ActionCard colour="economy" href="/compliance" icon="shield" label={t("nav.audits")} /></li>
+      <li><ActionCard colour="workPlan" href="/activities" icon="leaf" label={t("nav.programmes")} /></li>
+      <li><ActionCard colour="business" href="/economic-profile" icon="chart" label={t("nav.economicProfile")} /></li>
+      <li><ActionCard colour="danger" href="/dashboard?report=incident" icon="alert" label={t("home.reportIncident")} /></li>
+    </ActionSection>
+  );
+}
+
+/**
  * V5 SP01 (SPC), DD01 (DDM) and DM01 (DM). Every number comes from the API,
  * worked out from the societies the user covers. Figures are numbers, rings
  * and a donut, never progress bars; cards in a row are the same height.
@@ -585,11 +634,11 @@ export function RoleHome({ home, viewer, now = new Date(), t = ENGLISH }: { home
   const stale = home.notUpdated;
   const grant = home.temporaryAccess[0];
 
-  const gradeTile = (detail: ReactNode) => (
-    <Tile detail={detail} href="/my-societies?gradeRequest=PENDING" icon="review" label={t("home.requestsHq")} tone={home.gradeRequests.pending ? "amber" : "ink"} value={String(home.gradeRequests.pending)} />
+  const gradeTile = (detail: ReactNode, accent?: ActionColour) => (
+    <Tile accent={accent} detail={detail} href="/my-societies?gradeRequest=PENDING" icon="review" label={t("home.requestsHq")} tone={home.gradeRequests.pending ? "amber" : "ink"} value={String(home.gradeRequests.pending)} />
   );
-  const staleTile = (detail: ReactNode) => (
-    <Tile detail={detail} href="/my-societies?needsUpdate=true" icon="clock" label={t("home.notUpdatedPlus", { days: stale.days })} tone={stale.count ? "red" : "ink"} value={String(stale.count)} />
+  const staleTile = (detail: ReactNode, accent?: ActionColour) => (
+    <Tile accent={accent} detail={detail} href="/my-societies?needsUpdate=true" icon="clock" label={t("home.notUpdatedPlus", { days: stale.days })} tone={stale.count ? "red" : "ink"} value={String(stale.count)} />
   );
 
   const tiles = isDm ? (
@@ -609,6 +658,7 @@ export function RoleHome({ home, viewer, now = new Date(), t = ENGLISH }: { home
   ) : isSpc ? (
     <>
       <Tile
+        accent="leaf"
         detail={home.activitiesWaiting ? t("home.approveDetail") : t("home.noneWaiting")}
         href="/activities-to-approve"
         icon="check"
@@ -616,11 +666,11 @@ export function RoleHome({ home, viewer, now = new Date(), t = ENGLISH }: { home
         tone={home.activitiesWaiting ? "amber" : "ink"}
         value={String(home.activitiesWaiting)}
       />
-      <Tile detail={gradeLine(home.societies.grades)} href="/my-societies" icon="society" label={t("home.assignedSocieties")} value={String(total)} />
-      {gradeTile(latest ? `${latest.societyName} · ${waitedLabel(latest.requestedAt, now, t)}` : t("home.noneWaiting"))}
-      {staleTile(stale.societyNames.join(", ") || t("home.none"))}
-      <Tile detail={home.financialYear.label} icon="clipboard" label={t("home.yearlyMissing")} tone={home.yearlySummaryMissing ? "amber" : "ink"} value={String(home.yearlySummaryMissing)} />
-      <Tile detail={t("home.ofAssigned", { count: total })} icon="list" label={t("home.withPlan", { year: home.planYear })} value={String(home.societiesWithPlan)} />
+      <Tile accent="members" detail={gradeLine(home.societies.grades)} href="/my-societies" icon="society" label={t("home.assignedSocieties")} value={String(total)} />
+      {gradeTile(latest ? `${latest.societyName} · ${waitedLabel(latest.requestedAt, now, t)}` : t("home.noneWaiting"), "economy")}
+      {staleTile(stale.societyNames.join(", ") || t("home.none"), "danger")}
+      <Tile accent="workPlan" detail={home.financialYear.label} icon="clipboard" label={t("home.yearlyMissing")} tone={home.yearlySummaryMissing ? "amber" : "ink"} value={String(home.yearlySummaryMissing)} />
+      <Tile accent="business" detail={t("home.ofAssigned", { count: total })} icon="list" label={t("home.withPlan", { year: home.planYear })} value={String(home.societiesWithPlan)} />
     </>
   ) : (
     <>
@@ -643,10 +693,9 @@ export function RoleHome({ home, viewer, now = new Date(), t = ENGLISH }: { home
       <QuickAction href="/district-access" icon="key" label={t("home.tempDdm")} />
       <QuickAction href="/emergencies" icon="alert" label={t("nav.disasterResponse")} />
     </>
-  ) : (
+  ) : isSpc ? null : (
     <>
-      {isSpc && <QuickAction href="/activities-to-approve" icon="check" label={t("home.qaReview")} primary />}
-      <QuickAction href="/my-societies" icon="list" label={t("nav.mySocieties")} primary={isDdm} />
+      <QuickAction href="/my-societies" icon="list" label={t("nav.mySocieties")} primary />
       <QuickAction danger href="/dashboard?report=incident" icon="alert" label={t("home.reportIncident")} />
     </>
   );
@@ -663,9 +712,11 @@ export function RoleHome({ home, viewer, now = new Date(), t = ENGLISH }: { home
             {isDdm && home.district ? ` · ${home.district.name}` : ""} · {longDate(now, t)}
           </p>
         </div>
-        <nav aria-label={t("home.quickActions")} className="flex flex-wrap gap-2">
-          {actions}
-        </nav>
+        {actions && (
+          <nav aria-label={t("home.quickActions")} className="flex flex-wrap gap-2">
+            {actions}
+          </nav>
+        )}
       </div>
 
       <div className={`${styles.enter} flex flex-col gap-3`} style={order(1)}>
@@ -677,7 +728,13 @@ export function RoleHome({ home, viewer, now = new Date(), t = ENGLISH }: { home
         <IncidentBanners home={home} now={now} t={t} />
       </div>
 
-      <ul aria-label={t("home.keyFigures")} className={`${styles.enter} grid gap-3 sm:grid-cols-2 ${isSpc ? "lg:grid-cols-3 2xl:grid-cols-6" : isDm ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-4"}`} style={order(2)}>
+      {isSpc && (
+        <div className={styles.enter} style={order(2)}>
+          <SpcActions home={home} t={t} />
+        </div>
+      )}
+
+      <ul aria-label={t("home.keyFigures")} className={`${styles.enter} grid gap-3 sm:grid-cols-2 ${isSpc ? "lg:grid-cols-3 2xl:grid-cols-6" : isDm ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-4"}`} style={order(isSpc ? 3 : 2)}>
         {tiles}
       </ul>
 
@@ -702,7 +759,7 @@ export function RoleHome({ home, viewer, now = new Date(), t = ENGLISH }: { home
       )}
 
       {!isDm && (
-        <div className={`${styles.enter} grid items-stretch gap-4 lg:grid-cols-[1.7fr_1fr]`} style={order(isDdm ? 4 : 3)}>
+        <div className={`${styles.enter} grid items-stretch gap-4 lg:grid-cols-[1.7fr_1fr]`} style={order(isDdm || isSpc ? 4 : 3)}>
           <AttentionCard home={home} n={isDdm ? 2 : 1} t={t} />
           <div className="flex min-w-0 flex-col gap-4">
             {isSpc && <SpcRecentCard home={home} now={now} t={t} />}

@@ -40,6 +40,22 @@ export const AWAITING_TRANSLATION = [
   "ntf.docsOneSociety",
   "ntf.docsShowAll",
   "ntf.reminderRecent",
+  "cls.classification",
+  "cls.dimension",
+  "cls.primary",
+  "cls.secondary",
+  "cls.primarySector",
+  "cls.secondarySectors",
+  "cls.sectors",
+  "cls.primarySdg",
+  "cls.secondarySdgs",
+  "cls.sdgs",
+  "cls.sectorNumber",
+  "cls.otherToClassify",
+  "home.yourWork",
+  "home.waitingForYou.one",
+  "home.waitingForYou.other",
+  "act.q.figureWaiting",
 ] as const satisfies readonly MessageKey[];
 
 type AwaitingKey = (typeof AWAITING_TRANSLATION)[number];

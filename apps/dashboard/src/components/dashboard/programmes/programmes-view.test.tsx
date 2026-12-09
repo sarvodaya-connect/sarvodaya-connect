@@ -90,12 +90,13 @@ describe("D07 Programmes & Activities", () => {
     expect(screen.getByRole("link", { name: "National Overview" })).toHaveAttribute("href", "/dashboard");
     const sectors = within(screen.getByRole("list", { name: "Sarvodaya 10-Sector Approach" })).getAllByRole("listitem");
     expect(sectors).toHaveLength(10);
-    expect(sectors[0]).toHaveTextContent("Community Education2 / 2 planned1 society");
+    expect(sectors[0]).toHaveTextContent("Sector 1Community Education2 / 2 planned1 society");
+    expect(sectors[0]!.querySelector('[data-category="sector:COMMUNITY_EDUCATION"]')).toHaveStyle({ backgroundColor: "#2B6CB0" });
     const ranked = within(screen.getByRole("region", { name: "SDGs Ranked by Completed Activities" })).getAllByRole("listitem");
     expect(ranked).toHaveLength(17);
-    expect(ranked[0]).toHaveTextContent("#1SDG 4 · Quality Education2completed");
+    expect(ranked[0]).toHaveTextContent("#1SDG4SDG 4 · Quality Education2completed");
     // A goal with no completed activity is a real zero, not missing data.
-    expect(ranked[2]).toHaveTextContent("—SDG 1 · No Poverty0None Completed");
+    expect(ranked[2]).toHaveTextContent("—SDG1SDG 1 · No Poverty0None Completed");
     expect(screen.getByRole("link", { name: "Open Society Work Plan" })).toHaveAttribute("href", "/societies/29000000-0000-4000-8000-000000000101/work-plan");
   });
 
