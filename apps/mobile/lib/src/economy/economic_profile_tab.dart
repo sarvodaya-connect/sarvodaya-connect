@@ -15,6 +15,7 @@ import 'economy_l10n.dart';
 import 'economy_models.dart';
 import 'economy_widgets.dart';
 import 'member_business_screens.dart';
+import '../society_record/officer_view.dart';
 
 /// Issue #146 frame 1: the Village Economic Profile tab of a society record.
 /// The businesses the society runs itself, what each produces and the latest
@@ -360,6 +361,11 @@ class _BusinessCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Society Officer: the industry's icon (V6 changes).
+                    if (isSocietyOfficerView(context)) ...[
+                      IndustryBadge(business.industry),
+                      const SizedBox(width: 10),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

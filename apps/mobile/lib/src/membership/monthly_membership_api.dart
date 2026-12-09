@@ -437,10 +437,19 @@ String previousMonthOf(String month) {
 /// Only the society's assigned Society Officer can submit or ask for a
 /// correction, matching the server rules.
 class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
-  DemoMonthlyMembershipApi({required this.user, required this.clock});
+  DemoMonthlyMembershipApi({
+    required this.user,
+    required this.clock,
+    this.onNewestFigures,
+  });
 
   final AuthenticatedUser? Function() user;
   final DateTime Function() clock;
+
+  /// As the API: the society's own figures follow the newest submitted
+  /// month, so the demo society record shows them too.
+  final void Function(String societyId, MembershipCounts counts)?
+  onNewestFigures;
 
   bool _isAssignedOfficer(String societyId) {
     final current = user();
@@ -540,6 +549,11 @@ class DemoMonthlyMembershipApi implements MonthlyMembershipApi {
       corrections: const [],
     );
     rows.add(row);
+    // Months are "YYYY-MM", so the newest sorts last; an older month never
+    // overwrites newer figures.
+    if (rows.every((r) => r.month.compareTo(month) <= 0)) {
+      onNewestFigures?.call(societyId, counts);
+    }
     return _seen[clientMutationId] = row;
   }
 

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sarvodaya_connect_mobile/src/economy/business_screens.dart';
+import 'package:sarvodaya_connect_mobile/src/economy/member_business_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/incidents/incident_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/membership/monthly_membership_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/models/app_language.dart';
@@ -101,7 +103,7 @@ void main() {
   ) async {
     final store = await _officer(tester);
     expect(_highlighted(tester), OfficerTabs.home);
-    await tester.tap(find.text('S-104233 · Kurunegala'));
+    await tester.tap(find.text('Society Overview'));
     await tester.pumpAndSettle();
     expect(store.selectedTab, OfficerTabs.overview);
     expect(_highlighted(tester), isNull);
@@ -114,7 +116,7 @@ void main() {
     tester,
   ) async {
     await _officer(tester);
-    await tester.tap(find.text('S-104233 · Kurunegala'));
+    await tester.tap(find.text('Society Overview'));
     await tester.pumpAndSettle();
 
     for (final (top, bottom) in [
@@ -173,6 +175,8 @@ void main() {
     ('Update Members', MonthlyMembershipScreen),
     ('Add Audit Report', DocumentUploadScreen),
     ('Report Disaster', ReportIncidentScreen),
+    ('Add Society Business', BusinessFormScreen),
+    ('Add Member Business', MemberBusinessFormScreen),
   ]) {
     testWidgets('$label opens its existing workflow', (tester) async {
       await _officer(tester);
@@ -258,10 +262,9 @@ void main() {
       find.textContaining('Not Shared', findRichText: true),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('DDM  Not Assigned', findRichText: true),
-      findsOneWidget,
-    );
+    // No DDM row any more; the DM row is there.
+    expect(find.text('DDM'), findsNothing);
+    expect(find.text('R. Fernando'), findsOneWidget);
     expect(find.byTooltip('Call S. Karunaratne'), findsNothing);
   });
 
@@ -331,5 +334,32 @@ void main() {
     await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
     expect(identical(tester.state(section), before), isFalse);
+  });
+
+  testWidgets('the staff card lines up its icons, labels and values', (
+    tester,
+  ) async {
+    await _officer(tester);
+    final staff = find.byKey(const ValueKey('officer.staff'));
+    Rect at(String text) =>
+        tester.getRect(find.descendant(of: staff, matching: find.text(text)));
+    final labels = [at('SPC'), at('SPC Contact'), at('DM')];
+    final values = [
+      at('S. Karunaratne'),
+      at('+94 70 000 0102\ns.karunaratne@example.org'),
+      at('R. Fernando'),
+    ];
+    for (final rect in [...labels.skip(1)]) {
+      expect(rect.left, moreOrLessEquals(labels.first.left, epsilon: 0.5));
+    }
+    for (final rect in values.skip(1)) {
+      expect(rect.left, moreOrLessEquals(values.first.left, epsilon: 0.5));
+    }
+    // Even spacing: the same distance between each row's centre.
+    final gaps = [
+      labels[1].center.dy - labels[0].center.dy,
+      labels[2].center.dy - labels[1].center.dy,
+    ];
+    expect(gaps[0], moreOrLessEquals(gaps[1], epsilon: 1));
   });
 }

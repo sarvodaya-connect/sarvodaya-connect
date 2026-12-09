@@ -48,13 +48,13 @@ void main() {
         find.textContaining('Society Officer · Pahala Kosgama SSS'),
         findsOneWidget,
       );
-      expect(
-        find.text('Your access: Pahala Kosgama SSS only · view and edit'),
-        findsOneWidget,
-      );
+      // Mobile-wide cleanup: no "Your access" banner.
+      expect(find.textContaining('Your access'), findsNothing);
       expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
       expect(find.text('පහළ කොස්ගම සර්වෝදය සමිතිය'), findsOneWidget);
-      expect(find.text('S-104233 · Kurunegala'), findsOneWidget);
+      // The card says where it leads instead of the S number and district.
+      expect(find.text('Society Overview'), findsOneWidget);
+      expect(find.text('S-104233 · Kurunegala'), findsNothing);
       expect(
         find.byWidgetPredicate((w) => w is GradeBadge && w.grade == 'B'),
         findsOneWidget,
@@ -80,25 +80,53 @@ void main() {
         find.textContaining('R. Fernando', findRichText: true),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('P. Dissanayake', findRichText: true),
-        findsOneWidget,
-      );
+      // SPC, SPC Contact and DM only: no DDM row.
+      expect(find.text('DDM'), findsNothing);
+      expect(find.text('P. Dissanayake'), findsNothing);
       expect(find.byTooltip('Call S. Karunaratne'), findsOneWidget);
     });
 
-    testWidgets('shows the four quick actions in order', (tester) async {
+    testWidgets('shows the six actions in order under Manage Your Society', (
+      tester,
+    ) async {
       await _openHome(tester);
+      final section = find.byKey(const ValueKey('officer.manage'));
+      expect(
+        find.descendant(
+          of: section,
+          matching: find.text('Manage Your Society'),
+        ),
+        findsOneWidget,
+      );
       final labels = [
         'Add Activity',
         'Update Members',
         'Add Audit Report',
         'Report Disaster',
+        'Add Society Business',
+        'Add Member Business',
       ];
-      final xs = [
-        for (final label in labels) tester.getTopLeft(find.text(label)).dx,
+      // Reading order: row by row, left to right.
+      final positions = [
+        for (final label in labels)
+          // The tile, not its label: labels sit centred in their tiles.
+          tester.getTopLeft(
+            find
+                .ancestor(
+                  of: find.descendant(of: section, matching: find.text(label)),
+                  matching: find.byType(InkWell),
+                )
+                .first,
+          ),
       ];
-      expect(xs, [...xs]..sort());
+      for (var i = 1; i < positions.length; i++) {
+        final (a, b) = (positions[i - 1], positions[i]);
+        expect(
+          b.dy > a.dy + 1 || (b.dy - a.dy).abs() <= 1 && b.dx > a.dx,
+          isTrue,
+          reason: '${labels[i]} comes after ${labels[i - 1]}',
+        );
+      }
       expect(find.text('Update Your Society'), findsNothing);
     });
 
@@ -106,7 +134,7 @@ void main() {
       tester,
     ) async {
       final store = await _openHome(tester);
-      await tester.tap(find.text('S-104233 · Kurunegala'));
+      await tester.tap(find.text('Society Overview'));
       await tester.pumpAndSettle();
       expect(store.selectedTab, OfficerTabs.overview);
       expect(store.officerRecordTab, RecordTab.overview);

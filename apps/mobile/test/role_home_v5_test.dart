@@ -68,10 +68,8 @@ void main() {
       find.text('Society Program Coordinator (SPC) · Kurunegala'),
       findsOneWidget,
     );
-    expect(
-      find.text('Your access: 12 assigned societies · view and edit'),
-      findsOneWidget,
-    );
+    // Mobile-wide cleanup: no "Your access" banner.
+    expect(find.textContaining('Your access'), findsNothing);
     expect(find.text('2 Activities to Approve'), findsOneWidget);
     expect(find.text('My Societies'), findsOneWidget);
     expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
@@ -121,10 +119,7 @@ void main() {
         const RoleHomeScreen(),
         role: UserRole.districtManager,
       );
-      expect(
-        find.text('Your access: all 106 Kurunegala societies · view only'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Your access'), findsNothing);
       expect(find.text('District Overview'), findsOneWidget);
       expect(find.text('9,412'), findsOneWidget);
       expect(find.text('Temporary Access for Your DDM'), findsOneWidget);

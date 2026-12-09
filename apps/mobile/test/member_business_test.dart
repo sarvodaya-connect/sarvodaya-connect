@@ -172,10 +172,8 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text('Businesses run by individual members.'),
-        findsOneWidget,
-      );
+      // The heading says it all: no "Businesses run by individual members".
+      expect(find.text('Businesses run by individual members.'), findsNothing);
       expect(find.text('Kamala’s coir mats'), findsOneWidget);
       expect(find.text('K. Fictional · NIC ••••567V'), findsNWidgets(2));
       expect(find.text('Handicrafts · Handicraft Items'), findsOneWidget);

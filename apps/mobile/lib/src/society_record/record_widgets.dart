@@ -447,8 +447,8 @@ class _DashedPainter extends BoxPainter {
   }
 }
 
-/// Green strip saying what the user may do with this society, or a blue one
-/// for view-only access (M06v).
+/// Blue strip for view-only or temporary access (M06v), so people know why
+/// they cannot change anything. Nothing for people who may edit.
 class ScopeBanner extends StatelessWidget {
   const ScopeBanner({super.key, required this.record, required this.user});
 
@@ -485,18 +485,8 @@ class ScopeBanner extends StatelessWidget {
         background: const Color(0xFFE3EDF8),
       );
     }
-    final text = switch (user.primaryRole) {
-      UserRole.societyOfficer => l.recScopeOfficer,
-      UserRole.programmeCoordinator => l.recScopeSpc(user.societyIds.length),
-      UserRole.deputyDistrictManager => l.recScopeDdm(user.societyIds.length),
-      _ => l.recScopeHq,
-    };
-    return _strip(
-      icon: Icons.shield_outlined,
-      text: text,
-      foreground: AppColors.pine,
-      background: const Color(0xFFE4EFE5),
-    );
+    // Someone who may edit needs no reminder of it: no "Your access" strip.
+    return const SizedBox.shrink();
   }
 
   Widget _strip({
