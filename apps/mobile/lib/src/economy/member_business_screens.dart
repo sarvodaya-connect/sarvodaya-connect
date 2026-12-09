@@ -358,7 +358,7 @@ class _MemberBusinessCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Society Officer: the industry's icon (V6 changes).
-              if (isSocietyOfficerView(context)) ...[
+              if (usesOfficerStyle(context)) ...[
                 IndustryBadge(b.industry),
                 const SizedBox(width: 10),
               ],

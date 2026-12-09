@@ -184,8 +184,13 @@ void main() {
       UserRole.districtManager,
     ]) {
       await _pump(tester, role: role, home: const RoleHomeScreen());
+      // The SPC's Home has it as a Your Work tile.
       expect(
-        find.text('Audit reports and Registrar documents in your societies'),
+        role == UserRole.programmeCoordinator
+            ? find.byKey(const ValueKey('spc.audits'))
+            : find.text(
+                'Audit reports and Registrar documents in your societies',
+              ),
         findsOneWidget,
       );
     }

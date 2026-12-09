@@ -15,6 +15,8 @@ import 'record_widgets.dart';
 import 'sdg_widgets.dart';
 import 'society_record_api.dart';
 import 'society_record_models.dart';
+import '../classification/methodology.dart';
+import 'officer_view.dart';
 
 const _dense = InputDecoration(
   isDense: true,
@@ -760,6 +762,10 @@ class ActivityDetailsCards extends StatelessWidget {
     final sentBy = activity.createdBy;
     final submitted = activity.submittedAt;
     final l = context.l10n;
+    // Roles above the Society Officer see the classification with the
+    // methodology's icons; the officer's screen stays as it is.
+    final icons = !isSocietyOfficerView(context);
+    final classification = ShownClassification.of(activity);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -798,13 +804,15 @@ class ActivityDetailsCards extends StatelessWidget {
                   l.actKvReference,
                   activity.isOther ? l.actNotListed : activity.catalogueRef!,
                 ),
-              KeyValue(l.actFieldSector, l.activitySectors(activity) ?? '—'),
-              KeyValue(
-                l.actFieldDimension,
-                activity.dimension == null
-                    ? '—'
-                    : l.dimension(activity.dimension!),
-              ),
+              if (!icons) ...[
+                KeyValue(l.actFieldSector, l.activitySectors(activity) ?? '—'),
+                KeyValue(
+                  l.actFieldDimension,
+                  activity.dimension == null
+                      ? '—'
+                      : l.dimension(activity.dimension!),
+                ),
+              ],
               KeyValue(
                 l.actKvCost,
                 l.actCostPlanning(l.lkr(activity.allocatedCost)),
@@ -814,6 +822,10 @@ class ActivityDetailsCards extends StatelessWidget {
               if (activity.volunteerHours != null)
                 KeyValue(l.actKvHours, l.countText(activity.volunteerHours)),
             ]),
+            if (icons && !classification.isEmpty) ...[
+              const Divider(height: 22),
+              ClassificationSummary(classification),
+            ],
           ],
         ),
         const SizedBox(height: 10),
@@ -878,7 +890,8 @@ class ActivityDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
-            if (activity.status == ActivityStatus.approved) ...[
+            if (activity.status == ActivityStatus.approved &&
+                isSocietyOfficerView(context)) ...[
               RecordCard(
                 title: l.actSdgsChosen,
                 children: [
@@ -1013,78 +1026,27 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
                 children: [
-                  RecordNote(
-                    icon: Icons.verified_user_outlined,
-                    tone: NoteTone.success,
-                    message: l.actQueueScope(l.countText(queue.societyCount)),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(l.actWaitingForYou, style: RecordStyle.sectionLabel),
+                  // The count up front; the app bar already names the scope.
+                  _QueueCount(waiting: queue.waiting.length),
+                  // Nothing waiting: the count card above already says so.
+                  if (queue.waiting.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Text(l.actWaitingForYou, style: RecordStyle.sectionLabel),
+                    const SizedBox(height: 8),
+                  ],
+                  if (queue.waiting.isNotEmpty)
+                    for (final item in queue.waiting) ...[
+                      _QueueCard(
+                        item: item,
+                        waiting: _waitingLabel(l, item.submittedAt, now),
+                        now: now,
+                        onReview: () => _review(item),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                   const SizedBox(height: 6),
-                  if (queue.waiting.isEmpty)
-                    RecordCard(
-                      children: [
-                        Text(l.actNothingWaiting, style: RecordStyle.body),
-                      ],
-                    )
-                  else
-                    RecordCard(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      children: [
-                        for (final (index, item) in queue.waiting.indexed) ...[
-                          if (index > 0) const Divider(height: 1),
-                          InkWell(
-                            onTap: () => _review(item),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 11),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item.name,
-                                          style: RecordStyle.value,
-                                        ),
-                                        Text(
-                                          [
-                                            item.societyName,
-                                            ?item.sentBy?.displayName,
-                                            if (item.submittedAt != null)
-                                              l.actSentWhen(
-                                                l.recordWhen(
-                                                  item.submittedAt!,
-                                                  now,
-                                                ),
-                                              ),
-                                          ].join(' · '),
-                                          style: RecordStyle.caption,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  RecordChip(
-                                    _waitingLabel(l, item.submittedAt, now),
-                                    tone: ChipTone.warning,
-                                  ),
-                                  const Icon(
-                                    Icons.chevron_right,
-                                    size: 18,
-                                    color: AppColors.muted,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  const SizedBox(height: 14),
                   Text(l.actApprovedRecently, style: RecordStyle.sectionLabel),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   if (queue.approvedRecently.isEmpty)
                     Text(l.actNoneApproved, style: RecordStyle.body)
                   else
@@ -1099,22 +1061,42 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(item.name, style: RecordStyle.value),
-                                Text(
-                                  [
-                                    item.societyName,
-                                    if (item.approvedAt != null)
-                                      l.actApprovedOn(l.date(item.approvedAt!)),
-                                  ].join(' · '),
-                                  style: RecordStyle.caption,
-                                ),
-                                const SizedBox(height: 5),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
+                                Row(
                                   children: [
-                                    for (final sdg in item.sdgs) SdgChip(sdg),
+                                    const Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 18,
+                                      color: AppColors.leaf,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        item.name,
+                                        style: RecordStyle.value,
+                                      ),
+                                    ),
                                   ],
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 26),
+                                  child: Text(
+                                    [
+                                      item.societyName,
+                                      if (item.approvedAt != null)
+                                        l.actApprovedOn(
+                                          l.date(item.approvedAt!),
+                                        ),
+                                    ].join(' · '),
+                                    style: RecordStyle.caption,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 26),
+                                  child: ClassificationStrip(
+                                    ShownClassification.ofQueueItem(item),
+                                    sdgNames: true,
+                                  ),
                                 ),
                               ],
                             ),
@@ -1131,6 +1113,142 @@ class _ActivitiesToApproveScreenState extends State<ActivitiesToApproveScreen> {
                 ],
               ),
             ),
+    );
+  }
+}
+
+/// "3 Waiting for You": what needs the SPC, in one glance.
+class _QueueCount extends StatelessWidget {
+  const _QueueCount({required this.waiting});
+
+  final int waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final busy = waiting > 0;
+    final colour = busy ? AppColors.warning : AppColors.leaf;
+    return Container(
+      key: const ValueKey('queue.count'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: busy ? AppColors.warningSoft : const Color(0xFFE4EFE5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              busy ? Icons.pending_actions_rounded : Icons.task_alt_rounded,
+              color: colour,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              busy ? l.homeActivitiesToApprove(waiting) : l.actNothingWaiting,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: busy ? AppColors.ink : colour,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// M50: one waiting activity, what it is classified as and a clear Review.
+class _QueueCard extends StatelessWidget {
+  const _QueueCard({
+    required this.item,
+    required this.waiting,
+    required this.now,
+    required this.onReview,
+  });
+
+  final ActivityQueueItem item;
+  final String waiting;
+  final DateTime now;
+  final VoidCallback onReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final classification = ShownClassification.ofQueueItem(item);
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.line),
+      ),
+      child: InkWell(
+        key: ValueKey('queue.item.${item.id}'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: onReview,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(item.name, style: RecordStyle.cardTitle),
+                  ),
+                  const SizedBox(width: 8),
+                  RecordChip(waiting, tone: ChipTone.warning),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.apartment_rounded,
+                    size: 15,
+                    color: AppColors.muted,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      [
+                        item.societyName,
+                        ?item.sentBy?.displayName,
+                        if (item.submittedAt != null)
+                          l.actSentWhen(l.recordWhen(item.submittedAt!, now)),
+                      ].join(' · '),
+                      style: RecordStyle.caption,
+                    ),
+                  ),
+                ],
+              ),
+              if (!classification.isEmpty) ...[
+                const SizedBox(height: 10),
+                ClassificationStrip(classification),
+              ],
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  key: ValueKey('queue.review.${item.id}'),
+                  onPressed: onReview,
+                  icon: const Icon(Icons.fact_check_outlined, size: 18),
+                  label: Text(l.actReviewTitle),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1284,6 +1402,10 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
           children: [
             if (entry != null)
               ChoiceChip(
+                avatar: MethodologyIcon(
+                  dimensionStyle(entry.dimension),
+                  size: 22,
+                ),
                 label: Text(
                   '${l.dimension(ActivityDimension.fromApi(entry.dimension)!)} · ${l.actFixed}',
                 ),
@@ -1293,6 +1415,11 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
             else
               for (final dimension in ActivityDimension.values)
                 ChoiceChip(
+                  key: ValueKey('review.dimension.${dimension.api}'),
+                  avatar: MethodologyIcon(
+                    dimensionStyle(dimension.api),
+                    size: 22,
+                  ),
                   label: Text(l.dimension(dimension)),
                   selected: _dimension == dimension,
                   onSelected: _saving || _needsReload
@@ -1311,6 +1438,10 @@ class _ActivityReviewScreenState extends State<ActivityReviewScreen> {
           children: [
             for (final code in sectorCodes)
               FilterChip(
+                key: ValueKey('review.sector.$code'),
+                avatar: MethodologyIcon(sectorStyle(code), size: 22),
+                // The icon stands in for the tick, so the chip keeps its size.
+                showCheckmark: false,
                 label: Text(
                   lockedSectors.contains(code)
                       ? '${l.sectorCode(code)} · ${l.actFixed}'

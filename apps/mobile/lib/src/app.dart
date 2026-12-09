@@ -213,20 +213,49 @@ class HomeShell extends StatelessWidget {
             TickerMode(enabled: index == tab, child: page),
         ],
       ),
-      // V5 bottom bar (Nav): icon-only, styled by the theme, with a hairline above.
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.headerLine)),
-        ),
-        child: NavigationBar(
-          animationDuration: AppMotion.duration(context, AppMotion.state),
-          selectedIndex: tab,
-          onDestinationSelected: store.selectTab,
-          destinations: configuration.destinations,
-        ),
-      ),
+      // The SPC's bar in the Society Officer's style: the same three tabs
+      // with labels and colours. Other roles keep the V5 icon-only bar.
+      bottomNavigationBar: role == UserRole.programmeCoordinator
+          ? OfficerNavBar(
+              selectedIndex: tab,
+              onSelected: store.selectTab,
+              items: _spcNavItems(context.l10n),
+            )
+          : DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AppColors.headerLine)),
+              ),
+              child: NavigationBar(
+                animationDuration: AppMotion.duration(context, AppMotion.state),
+                selectedIndex: tab,
+                onDestinationSelected: store.selectTab,
+                destinations: configuration.destinations,
+              ),
+            ),
     );
   }
+
+  /// Home, Alerts and More, as in the SPC's V5 tabs.
+  static List<OfficerNavItem> _spcNavItems(AppLocalizations l10n) => [
+    OfficerNavItem(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
+      label: l10n.navHome,
+      colour: AppColors.leaf,
+    ),
+    OfficerNavItem(
+      icon: Icons.notifications_outlined,
+      selectedIcon: Icons.notifications_rounded,
+      label: l10n.navAlerts,
+      colour: OfficerColours.economy,
+    ),
+    OfficerNavItem(
+      icon: Icons.menu_rounded,
+      selectedIcon: Icons.menu_open_rounded,
+      label: l10n.navMore,
+      colour: OfficerColours.settings,
+    ),
+  ];
 
   static _ShellConfiguration _configuration(
     AppLocalizations l10n,
