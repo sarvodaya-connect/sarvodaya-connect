@@ -151,6 +151,8 @@ class _Tab extends StatelessWidget {
       button: true,
       selected: selected,
       label: item.label,
+      // The InkWell's own semantics are excluded, so the tap goes here.
+      onTap: onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: item.label,

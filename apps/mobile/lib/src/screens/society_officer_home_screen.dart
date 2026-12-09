@@ -125,17 +125,33 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
   }
 
   /// Opens a workflow screen, then refreshes the home when it closes.
+  /// Opens a workflow screen. When it closes, Home and the society record
+  /// behind the bottom tabs both reload, so neither shows stale data.
   Future<void> _push(Widget screen) async {
+    final store = DemoScope.read(context);
     await Navigator.of(context)
         .push<Object?>(MaterialPageRoute(builder: (_) => screen));
-    if (mounted) await _load();
+    if (!mounted) return;
+    store.officerRecordChanged();
+    await _load();
+  }
+
+  /// Reloads the incident card too (it keeps its own data).
+  int _incidentVersion = 0;
+
+  Future<void> _refresh() {
+    setState(() => _incidentVersion++);
+    return _load();
   }
 
   Future<void> _reportDisaster() async {
     final id = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const ReportIncidentScreen()),
     );
-    if (id != null && mounted) await openIncident(context, id);
+    if (id == null || !mounted) return;
+    // As the Disaster tab does: show the new incident on Home, then open it.
+    setState(() => _incidentVersion++);
+    await openIncident(context, id);
   }
 
   @override
@@ -173,7 +189,7 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
     // The header is the first part of the page, so it scrolls away with it.
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: _load,
+        onRefresh: _refresh,
         child: ListView(
           padding: const EdgeInsets.only(bottom: 20),
           children: [
@@ -231,7 +247,10 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
           ],
         ),
       // V5 M40: the live incident and what HQ has arranged for this society.
-      IncidentHomeSection(societyId: widget.societyId),
+      IncidentHomeSection(
+        key: ValueKey(_incidentVersion),
+        societyId: widget.societyId,
+      ),
       MotionEntrance(
         id: 'officer.summary',
         order: 2,

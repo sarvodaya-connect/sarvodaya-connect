@@ -430,6 +430,8 @@ class _OfficerShell extends StatelessWidget {
             TickerMode(
               enabled: page == 1,
               child: SocietyRecordScreen(
+                // A new version reloads the record and its tabs' data.
+                key: ValueKey(store.officerRecordVersion),
                 societyId: societyId,
                 showBack: false,
                 tab: store.officerRecordTab,

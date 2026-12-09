@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/incidents/incident_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/membership/monthly_membership_screens.dart';
+import 'package:sarvodaya_connect_mobile/src/models/app_language.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/society_officer_home_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/society_record/activity_screens.dart';
@@ -262,5 +263,73 @@ void main() {
       findsOneWidget,
     );
     expect(find.byTooltip('Call S. Karunaratne'), findsNothing);
+  });
+
+  testWidgets('screen readers can open every bottom tab', (tester) async {
+    final store = await _officer(tester);
+    final semantics = tester.ensureSemantics();
+    for (final (label, index) in [
+      ('Members', OfficerTabs.members),
+      ('Settings', OfficerTabs.settings),
+      ('Home', OfficerTabs.home),
+    ]) {
+      expect(
+        tester.getSemantics(navTab(label)),
+        matchesSemantics(
+          label: label,
+          isButton: true,
+          hasTapAction: true,
+          hasSelectedState: true,
+          isSelected: store.selectedTab == index,
+        ),
+      );
+      tester.semantics.tap(find.semantics.byLabel(label));
+      await tester.pumpAndSettle();
+      expect(store.selectedTab, index, reason: label);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('a rebuild during a top-tab change keeps the choice', (
+    tester,
+  ) async {
+    final store = await _officer(tester);
+    await tester.tap(navTab('Members'));
+    await tester.pumpAndSettle();
+    final tab = find.descendant(
+      of: find.byType(TabBar),
+      matching: find.text('Work Plan'),
+    );
+    await tester.tap(tab);
+    // Mid-animation, something else rebuilds the shell.
+    await tester.pump(const Duration(milliseconds: 50));
+    store.chooseLanguage(AppLanguage.english);
+    await tester.pumpAndSettle();
+    expect(_recordTab(tester), RecordTab.workPlan);
+    expect(_highlighted(tester), OfficerTabs.workPlan);
+  });
+
+  testWidgets('closing a Home workflow reloads the society record', (
+    tester,
+  ) async {
+    final store = await _officer(tester);
+    final record = find.byType(SocietyRecordScreen, skipOffstage: false);
+    final before = tester.state(record);
+    final version = store.officerRecordVersion;
+    await tapVisible(tester, find.text('Update Members'));
+    expect(find.byType(MonthlyMembershipScreen), findsOneWidget);
+    await _back(tester);
+    expect(find.byType(MonthlyMembershipScreen), findsNothing);
+    expect(store.officerRecordVersion, version + 1);
+    expect(identical(tester.state(record), before), isFalse);
+  });
+
+  testWidgets('pull to refresh reloads the Home incident card', (tester) async {
+    await _officer(tester);
+    final section = find.byType(IncidentHomeSection);
+    final before = tester.state(section);
+    await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(identical(tester.state(section), before), isFalse);
   });
 }

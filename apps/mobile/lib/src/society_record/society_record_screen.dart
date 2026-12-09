@@ -1748,7 +1748,10 @@ class _RecordTabSyncState extends State<_RecordTabSync> {
     super.didUpdateWidget(oldWidget);
     final tab = widget.tab;
     final controller = _controller;
-    if (tab == null || controller == null || controller.index == tab) return;
+    // Only a new request moves the tabs: a rebuild for another reason (a
+    // load finishing mid-animation) must not undo the officer's own choice.
+    if (tab == null || tab == oldWidget.tab) return;
+    if (controller == null || controller.index == tab) return;
     // Offscreen (another bottom tab is showing) there is nothing to animate.
     if (TickerMode.valuesOf(context).enabled) {
       controller.animateTo(tab);

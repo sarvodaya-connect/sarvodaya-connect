@@ -401,6 +401,16 @@ class DemoStore extends ChangeNotifier {
   int _officerRecordTab = 0;
   int get officerRecordTab => _officerRecordTab;
 
+  /// Bumped when Home changes the officer's society (a workflow it opened
+  /// has closed), so the society record behind the bottom tabs reloads.
+  int _officerRecordVersion = 0;
+  int get officerRecordVersion => _officerRecordVersion;
+
+  void officerRecordChanged() {
+    _officerRecordVersion++;
+    notifyListeners();
+  }
+
   /// Where the system back button returns to, most recent last.
   final List<(int, int)> _tabTrail = [];
   bool get canGoBackTab => _tabTrail.isNotEmpty;
