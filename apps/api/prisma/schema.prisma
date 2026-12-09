@@ -94,6 +94,10 @@ model Society {
   // last changed. Other profile or Exco edits leave it alone. Null until the
   // first saved change.
   membershipUpdatedAt    DateTime?                     @map("membership_updated_at") @db.Timestamptz(3)
+  // The society's total number of families: one figure, no family records.
+  // Null until entered (0 is an entered figure). Separate from every member
+  // count; a database check keeps it at 0 or more.
+  familyCount            Int?                          @map("family_count")
   landline               String?                       @db.VarChar(30)
   // Information only: the app keeps no sales, stock or business accounts.
   businessDescription    String?                       @map("business_description") @db.VarChar(1000)

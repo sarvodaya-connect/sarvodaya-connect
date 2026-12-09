@@ -6,6 +6,7 @@ import '../motion/app_motion.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 import 'activity_screens.dart';
+import 'officer_view.dart';
 import 'record_widgets.dart';
 import 'sdg_widgets.dart';
 import 'society_record_models.dart';
@@ -70,6 +71,7 @@ class _WorkPlanViewState extends State<WorkPlanView> {
     final approved = plan.count(ActivityStatus.approved);
     final waiting = plan.count(ActivityStatus.waitingForSpc);
     final sentBack = plan.count(ActivityStatus.sentBack);
+    final officerView = isSocietyOfficerView(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
       children: [
@@ -81,8 +83,9 @@ class _WorkPlanViewState extends State<WorkPlanView> {
                 style: RecordStyle.cardTitle,
               ),
             ),
-            if (plan.canAddActivities)
+            if (plan.canAddActivities && !officerView)
               FilledButton.icon(
+                key: const ValueKey('workPlan.add'),
                 style: compactFilledStyle,
                 onPressed: _add,
                 icon: const Icon(Icons.add, size: 16),
@@ -90,6 +93,27 @@ class _WorkPlanViewState extends State<WorkPlanView> {
               ),
           ],
         ),
+        // The Society Officer's Add is larger and easier to tap: its own
+        // full-width line, so long labels and large text still fit.
+        if (plan.canAddActivities && officerView) ...[
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            key: const ValueKey('workPlan.add'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: _add,
+            icon: const Icon(Icons.add, size: 24),
+            label: Text(l.wpAdd),
+          ),
+        ],
         const SizedBox(height: 10),
         if (plan.activities.isEmpty)
           StateMessage(

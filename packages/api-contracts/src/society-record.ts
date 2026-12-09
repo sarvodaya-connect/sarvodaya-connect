@@ -196,6 +196,12 @@ export interface SocietyRecord extends SocietyDetails {
    * first saved change.
    */
   membershipUpdatedAt: string | null;
+  /**
+   * The society's total number of families: one figure, no family records.
+   * Null until entered (0 is an entered figure). Separate from every member
+   * count. Optional only so older API responses still type-check.
+   */
+  familyCount?: number | null;
   landline: string | null;
   businessDescription: string | null;
   grade: SocietyGrade | null;
@@ -229,6 +235,8 @@ export interface SocietyRecordUpdate {
    * already saved.
    */
   under18Members?: number;
+  /** 0 to 1,000,000. Separate from the member counts; cannot be cleared. */
+  familyCount?: number;
   /**
    * Sent by apps from before issue #141. Accepted alone only while the society
    * has no female/male split; otherwise it must equal female + male.

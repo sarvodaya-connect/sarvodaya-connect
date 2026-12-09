@@ -21,6 +21,8 @@ import 'edit_society_screen.dart';
 import 'grade_change_request_screen.dart';
 import 'grade_requests_screen.dart';
 import 'exco_screens.dart';
+import 'family_count.dart';
+import 'officer_view.dart';
 import '../membership/monthly_membership_screens.dart';
 import 'membership_widgets.dart';
 import 'record_widgets.dart';
@@ -446,7 +448,10 @@ class _OverviewTab extends StatelessWidget {
         // 2. Members: the same card and figures as Members & Exco.
         KeyedSubtree(
           key: const ValueKey('overview.members'),
-          child: MembershipCard(record: record),
+          child: MembershipCard(
+            record: record,
+            officerView: isSocietyOfficerView(context),
+          ),
         ),
         Align(
           alignment: Alignment.centerLeft,
@@ -979,17 +984,32 @@ class _ExcoTabState extends State<_ExcoTab> {
     final members = [...record.exco]
       ..sort((a, b) => a.seatNumber.compareTo(b.seatNumber));
     final canEdit = record.permissions.canEdit;
+    // Sarvodaya's Society Officer changes: coloured figures, the family
+    // total, a compact monthly link and the personal details note under the
+    // Exco list. Other roles keep this tab as it was.
+    final officerView = isSocietyOfficerView(context);
     // Issue #143: the society's members come first, then the 25 Exco seats.
     final membership = motionBlocks('record.${record.id}.membersExco', [
       MembershipCard(
         record: record,
+        officerView: officerView,
         onEdit: canEdit
             ? () => widget.open(EditMembershipScreen(record: record))
             : null,
       ),
+      if (officerView) ...[
+        const SizedBox(height: 10),
+        FamilyCountCard(
+          record: record,
+          onEdit: canEdit
+              ? () => widget.open(EditFamiliesScreen(record: record))
+              : null,
+        ),
+      ],
       const SizedBox(height: 10),
       // Issue #273 (V6 M06mm): the monthly submission and its history.
       MonthlyMembershipLink(
+        compact: officerView,
         onTap: () => widget.open(
           MonthlyMembershipScreen(
             api: DemoScope.of(context).monthlyMembership,
@@ -1033,6 +1053,13 @@ class _ExcoTabState extends State<_ExcoTab> {
     final status = record.excoStatus;
     final complete = status.complete;
     final toFill = emptySeats.length;
+
+    final personalNote = RecordNote(
+      key: const ValueKey('exco.personalNote'),
+      icon: Icons.shield_outlined,
+      tone: NoteTone.success,
+      message: l.excoPersonal(record.nameEn, l.excoAccessNote(record)),
+    );
 
     Widget row(ExcoMember member, {String? office}) => InkWell(
       onTap: () =>
@@ -1171,12 +1198,7 @@ class _ExcoTabState extends State<_ExcoTab> {
             ].join(' '),
           ),
         ],
-        const SizedBox(height: 10),
-        RecordNote(
-          icon: Icons.shield_outlined,
-          tone: NoteTone.success,
-          message: l.excoPersonal(record.nameEn, l.excoAccessNote(record)),
-        ),
+        if (!officerView) ...[const SizedBox(height: 10), personalNote],
         const SizedBox(height: 10),
         TextField(
           decoration: InputDecoration(
@@ -1253,6 +1275,8 @@ class _ExcoTabState extends State<_ExcoTab> {
             ],
           ),
         ],
+        // The Society Officer's personal details note sits under the list.
+        if (officerView) ...[const SizedBox(height: 12), personalNote],
       ],
     );
   }

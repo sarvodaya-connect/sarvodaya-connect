@@ -249,6 +249,7 @@ export class SocietiesRepository {
           femaleMembers: input.femaleMembers,
           maleMembers: input.maleMembers,
           under18Members: input.under18Members,
+          familyCount: input.familyCount,
           // Issue #143: only a changed membership figure moves this.
           ...(change.membershipChanged ? { membershipUpdatedAt: now } : {}),
           societyCode: input.societyCode,

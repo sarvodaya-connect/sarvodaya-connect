@@ -207,11 +207,19 @@ class _EconomicProfileTabState extends State<EconomicProfileTab>
           ]),
           if (businesses.isNotEmpty) const SizedBox(height: 10),
           if (profile.canManage) ...[
-            Align(
-              alignment: Alignment.centerRight,
+            // Only the Society Officer manages businesses; their Add Business
+            // spans the width.
+            SizedBox(
+              width: double.infinity,
               child: FilledButton.icon(
                 key: const ValueKey('vep.addBusiness'),
-                style: compactFilledStyle,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  textStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 onPressed: businesses.length >= maxSocietyBusinesses
                     ? null
                     : () => _open(
@@ -221,7 +229,7 @@ class _EconomicProfileTabState extends State<EconomicProfileTab>
                           existingIds: {for (final b in businesses) b.id},
                         ),
                       ),
-                icon: const Icon(Icons.add, size: 16),
+                icon: const Icon(Icons.add, size: 20),
                 label: Text(l.vepAddBusiness),
               ),
             ),

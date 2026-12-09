@@ -239,6 +239,8 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       // Issue #143: 21 of the 143 are under 18 (counted inside the total).
       under18Members: 21,
       membershipUpdatedAt: now.subtract(const Duration(days: 12, hours: 3)),
+      // Fictional: the family total, apart from the members.
+      familyCount: 96,
       addressLine: 'Kanda Para, Wellawa',
       dsDivision: 'Wariyapola',
       grade: 'C',
@@ -475,6 +477,7 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
       maleMembers: society.maleMembers,
       under18Members: society.under18Members,
       membershipUpdatedAt: society.membershipUpdatedAt,
+      familyCount: society.familyCount,
       landline: society.landline,
       addressLine: society.addressLine,
       dsDivision: society.dsDivision,
@@ -688,6 +691,25 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
           society.under18Members,
         )) {
       society.membershipUpdatedAt = clock();
+    }
+    // The family total: the same rules as the API. A whole number from 0 to
+    // 1,000,000, separate from the members, and never cleared once entered.
+    if (changes.containsKey('familyCount')) {
+      final families = changes['familyCount'];
+      if (families is! int || families < 0 || families > 1000000) {
+        throw const SocietyRecordException(
+          'familyCount must be a whole number',
+          status: 400,
+        );
+      }
+      if (families != society.familyCount) {
+        parts.add(
+          society.familyCount == null
+              ? 'Families entered: $families'
+              : 'Families ${society.familyCount} → $families',
+        );
+        society.familyCount = families;
+      }
     }
     if (changes['landline'] case final String landline) {
       final digits = landline.replaceAll(RegExp(r'[\s-]'), '');
@@ -1526,6 +1548,7 @@ class _DemoSociety {
     this.maleMembers,
     this.under18Members,
     this.membershipUpdatedAt,
+    this.familyCount,
     this.landline,
     this.addressLine,
     this.dsDivision,
@@ -1556,6 +1579,9 @@ class _DemoSociety {
 
   /// Issue #143: when a membership figure last changed.
   DateTime? membershipUpdatedAt;
+
+  /// The society's family total; null until entered.
+  int? familyCount;
   String? landline;
   String? addressLine;
   final String? dsDivision;

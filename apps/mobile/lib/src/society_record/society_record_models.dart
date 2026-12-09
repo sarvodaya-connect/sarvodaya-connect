@@ -622,6 +622,7 @@ class SocietyRecord {
     this.maleMembers,
     this.under18Members,
     this.membershipUpdatedAt,
+    this.familyCount,
     this.landline,
     this.addressLine,
     this.dsDivision,
@@ -659,6 +660,7 @@ class SocietyRecord {
         final String at => DateTime.parse(at),
         _ => null,
       },
+      familyCount: json['familyCount'] as int?,
       landline: json['landline'] as String?,
       addressLine: address['addressLine'] as String?,
       dsDivision: address['dsDivision'] as String?,
@@ -731,6 +733,11 @@ class SocietyRecord {
   /// Issue #143: when the total, female, male or under 18s last changed.
   /// Other profile and Exco edits leave it alone. Null until first saved.
   final DateTime? membershipUpdatedAt;
+
+  /// The society's total number of families: one figure, no family records.
+  /// Null until entered; 0 is an entered figure. Separate from every member
+  /// count.
+  final int? familyCount;
   final String? landline;
   final String? addressLine;
   final String? dsDivision;

@@ -224,6 +224,20 @@ void main() {
         find.text('How Many Members at the End of November?'),
         findsOneWidget,
       );
+      // Sarvodaya's labels and order: Male and Female first, the 0–17
+      // groups below, each with its own icon, and no helper text.
+      expect(find.textContaining('Count every member once'), findsNothing);
+      final male = tester.getTopLeft(find.text('Male'));
+      final female = tester.getTopLeft(find.text('Female'));
+      final maleYoung = tester.getTopLeft(find.text('Male 0–17'));
+      final femaleYoung = tester.getTopLeft(find.text('Female 0–17'));
+      expect(male.dy, closeTo(female.dy, 4));
+      expect(male.dx, lessThan(female.dx));
+      expect(maleYoung.dy, closeTo(femaleYoung.dy, 4));
+      expect(male.dy, lessThan(maleYoung.dy));
+      for (final icon in [Icons.man, Icons.woman, Icons.boy, Icons.girl]) {
+        expect(find.byIcon(icon), findsOneWidget);
+      }
       expect(find.text('Total Members'), findsOneWidget);
       expect(_text(tester, 'membershipForm.total'), '—');
 
@@ -241,7 +255,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       expect(
         find.bySemanticsLabel(
-          RegExp(r'Male, 18 and Over 172 \(41%\).*Total 418'),
+          RegExp(r'Male 172 \(41%\).*Male 0–17 24 \(6%\).*Total 418'),
         ),
         findsOneWidget,
       );
@@ -410,7 +424,7 @@ void main() {
       expect(api.sentCounts!.male18Plus, 172);
       expect(find.text('Correction Sent to Your SPC'), findsOneWidget);
       expect(find.text('Waiting for SPC'), findsOneWidget);
-      expect(find.text('Female, Under 18: 26 → 28'), findsOneWidget);
+      expect(find.text('Female 0–17: 26 → 28'), findsOneWidget);
 
       await _tap(
         tester,
@@ -507,7 +521,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Not Submitted Yet'), findsOneWidget);
-    expect(find.text('Male, 18 and Over'), findsNothing);
+    expect(find.text('Male 0–17'), findsNothing);
   });
 
   testWidgets('someone who only views sees the count but no actions', (

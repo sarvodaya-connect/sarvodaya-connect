@@ -1,8 +1,11 @@
 /**
  * Issue #143 database tests: members under 18 and the membership Last
  * updated time. Under 18s are a part of the total, a database check keeps
- * them there, and only a changed membership figure moves the time. Every
- * record is fictional and removed afterwards.
+ * them there, and only a changed membership figure moves the time.
+ *
+ * Also the society family total: one figure kept apart from the members,
+ * where not entered (null) stays distinct from 0. Every record is fictional
+ * and removed afterwards.
  */
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -263,5 +266,46 @@ describe('members under 18 and membership Last updated (PostgreSQL, issue #143)'
     const outside = await api('get', `/societies/${a01}`, 'farSo');
     expect([403, 404]).toContain(outside.status);
     expect((await reopen()).under18Members).toBe(8);
+  });
+
+  describe('the family total', () => {
+    it('loads the existing society with the total not entered', async () => {
+      expect(await reopen()).toMatchObject({
+        familyCount: null,
+        memberCount: 37,
+        under18Members: 8,
+      });
+      await expect(
+        db.society.update({ where: { id: a01 }, data: { familyCount: -1 } }),
+      ).rejects.toThrow();
+    });
+
+    it('saves 0 as an entered total, apart from the members and their time', async () => {
+      const before = await reopen();
+      await save({ familyCount: 0 }).expect(200);
+      const after = await reopen();
+      expect(after.familyCount).toBe(0);
+      expect(after).toMatchObject({
+        memberCount: 37,
+        under18Members: 8,
+        membershipUpdatedAt: before.membershipUpdatedAt,
+      });
+      await save({ familyCount: 37 }).expect(200);
+      expect((await reopen()).familyCount).toBe(37);
+    });
+
+    it('refuses invalid totals and outsiders, keeping the saved one', async () => {
+      for (const body of [
+        { familyCount: -1 },
+        { familyCount: 1.5 },
+        { familyCount: '12' },
+        { familyCount: 2_000_000 },
+        { familyCount: null },
+      ]) {
+        await save(body).expect(400);
+      }
+      await save({ familyCount: 1 }, 'farSo').expect(403);
+      expect((await reopen()).familyCount).toBe(37);
+    });
   });
 });
