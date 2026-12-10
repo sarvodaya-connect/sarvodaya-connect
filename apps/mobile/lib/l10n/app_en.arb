@@ -444,7 +444,7 @@
   },
   "nationalDemoDataPlain": "Demonstration Data",
   "nationalDemoPositions": "Demonstration Data · Sample Positions",
-  "nationalSearchSocieties": "Search societies",
+  "nationalSearchSocieties": "Search Societies",
   "nationalTitle": "National Dashboard",
   "nationalHqOnly": "HQ Only",
   "nationalLinkMap": "Map",
@@ -1668,7 +1668,7 @@
     }
   },
   "dirDistrictChosen": "District: Chosen",
-  "dirRemoveDistrict": "Remove the district filter",
+  "dirRemoveDistrict": "Remove the District Filter",
   "dirClass": "Class",
   "dirAllClasses": "All Classes",
   "dirClassOf": "Class {grade}",

@@ -111,7 +111,7 @@ void main() {
   ) async {
     await _live(tester, server: (_) async => _page(unread: 0, onPage: 0));
     expect(find.byType(MastheadLogo), findsOneWidget);
-    expect(find.byTooltip('Search societies'), findsOneWidget);
+    expect(find.byTooltip('Search Societies'), findsOneWidget);
     expect(find.byTooltip('Notifications'), findsOneWidget);
     // The page name is now part of the header's subtitle (#120).
     expect(find.textContaining('National Dashboard'), findsOneWidget);
@@ -218,7 +218,7 @@ void main() {
     tester,
   ) async {
     await _live(tester, server: (_) async => _page(unread: 0, onPage: 0));
-    await tester.tap(find.byTooltip('Search societies'));
+    await tester.tap(find.byTooltip('Search Societies'));
     await tester.pumpAndSettle();
     expect(find.byType(NationalSocietiesScreen), findsOneWidget);
     final field = tester.widget<TextField>(find.byType(TextField));

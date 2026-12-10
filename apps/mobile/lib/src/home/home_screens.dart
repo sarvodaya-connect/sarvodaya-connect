@@ -24,6 +24,7 @@ import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
 import 'home_api.dart';
 import '../widgets/action_tiles.dart';
+import '../widgets/attention_card.dart';
 import '../screens/society_officer_home_screen.dart' show OfficerColours;
 
 void _open(BuildContext context, Widget screen) =>
@@ -718,9 +719,9 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
     AppLocalizations l,
     RoleHome home,
   ) => [
-    _AttentionCard(
+    AttentionCard(
       items: [
-        _AttentionItem(
+        AttentionCount(
           key: const ValueKey('ddm.attention.gradeRequests'),
           icon: Icons.workspace_premium_outlined,
           colour: AppColors.warning,
@@ -729,7 +730,7 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
           selected: _filter == _DdmFilter.gradeRequests,
           onTap: () => setState(() => _filter = _DdmFilter.gradeRequests),
         ),
-        _AttentionItem(
+        AttentionCount(
           key: const ValueKey('ddm.attention.notUpdated'),
           icon: Icons.update_rounded,
           colour: AppColors.danger,
@@ -840,9 +841,9 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
         // the district at a glance, then their work as action tiles.
         return [
           const IncidentHomeSection(),
-          _AttentionCard(
+          AttentionCard(
             items: [
-              _AttentionItem(
+              AttentionCount(
                 key: const ValueKey('dm.attention.notUpdated'),
                 icon: Icons.update_rounded,
                 colour: AppColors.danger,
@@ -855,7 +856,7 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
                   ),
                 ),
               ),
-              _AttentionItem(
+              AttentionCount(
                 key: const ValueKey('dm.attention.gradeRequests'),
                 icon: Icons.workspace_premium_outlined,
                 colour: AppColors.warning,
@@ -1239,208 +1240,6 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
 }
 
 enum _DdmFilter { notUpdated, gradeRequests }
-
-class _AttentionItem {
-  const _AttentionItem({
-    required this.key,
-    required this.icon,
-    required this.colour,
-    required this.count,
-    required this.label,
-    required this.onTap,
-    this.selected = false,
-  });
-
-  final Key key;
-  final IconData icon;
-  final Color colour;
-  final int count;
-  final String label;
-  final VoidCallback onTap;
-  final bool selected;
-}
-
-/// DM and DDM Home: the counts that need the role, each a way straight to
-/// those societies; a calm line when none does.
-class _AttentionCard extends StatelessWidget {
-  const _AttentionCard({required this.items});
-
-  final List<_AttentionItem> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final open = [
-      for (final item in items)
-        if (item.count > 0) item,
-    ];
-    if (open.isEmpty) {
-      return Container(
-        key: const ValueKey('role.attention'),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE4EFE5),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.task_alt_rounded, color: AppColors.leaf),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                l.roleAllClear,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.pine,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    return Container(
-      key: const ValueKey('role.attention'),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-      decoration: BoxDecoration(
-        color: AppColors.warningSoft,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE8D28A)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l.spcNeedsAttention,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.6,
-              color: AppColors.warning,
-            ),
-          ),
-          const SizedBox(height: 8),
-          // Side by side when the labels fit; one per row on small phones
-          // and at larger text, so no word is broken.
-          LayoutBuilder(
-            builder: (context, box) {
-              // Room for each label beside its icon and arrow (the tile's
-              // padding, 22 icon, 8 gap and 18 arrow), measured as drawn.
-              final room =
-                  (box.maxWidth - 8 * (open.length - 1)) / open.length - 66;
-              final fits = open.every(
-                (item) => _labelWidth(context, item.label) <= room,
-              );
-              if (fits) {
-                return IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (index, item) in open.indexed) ...[
-                        if (index > 0) const SizedBox(width: 8),
-                        Expanded(child: _AttentionTile(item)),
-                      ],
-                    ],
-                  ),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (index, item) in open.indexed) ...[
-                    if (index > 0) const SizedBox(height: 8),
-                    _AttentionTile(item),
-                  ],
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// How wide [text] is in an attention tile's label style.
-double _labelWidth(BuildContext context, String text) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style.merge(_AttentionTile.label),
-    ),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
-  final width = painter.width;
-  painter.dispose();
-  return width;
-}
-
-class _AttentionTile extends StatelessWidget {
-  const _AttentionTile(this.item);
-
-  final _AttentionItem item;
-
-  static const label = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-    color: AppColors.ink,
-  );
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: item.selected,
-    child: Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(
-          color: item.selected
-              ? item.colour
-              : item.colour.withValues(alpha: 0.35),
-          width: item.selected ? 2 : 1,
-        ),
-      ),
-      child: InkWell(
-        key: item.key,
-        borderRadius: BorderRadius.circular(10),
-        onTap: item.onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
-          child: Row(
-            children: [
-              Icon(item.icon, color: item.colour, size: 22),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.number(item.count),
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: item.colour,
-                      ),
-                    ),
-                    Text(item.label, style: label),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: AppColors.muted,
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
 
 /// SPC Home: activities waiting for the SPC, with the way straight to them,
 /// or a calm line when nothing is waiting.
