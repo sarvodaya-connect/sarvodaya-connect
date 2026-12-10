@@ -23,6 +23,8 @@ import '../theme/app_theme.dart';
 import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
 import 'home_api.dart';
+import '../widgets/action_tiles.dart';
+import '../screens/society_officer_home_screen.dart' show OfficerColours;
 
 void _open(BuildContext context, Widget screen) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -963,38 +965,80 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
           ),
         ];
       default:
+        // V6 SPC Home, in the Society Officer's style: what needs the SPC
+        // first, the counts, then their work as clear action tiles.
+        final waiting = home.activitiesWaiting;
         return [
           const IncidentHomeSection(),
-          const _MembershipLink(),
-          const SizedBox(height: 8),
-          const _AuditsLink(),
-          const SizedBox(height: 8),
-          // Issue #273 (V6 M06mrv): membership corrections to review.
-          MembershipCorrectionsLink(
-            api: DemoScope.of(context).monthlyMembership,
-          ),
+          _SpcAttention(waiting: waiting),
           const SizedBox(height: 12),
-          if (home.activitiesWaiting > 0) ...[
-            Material(
-              color: AppColors.warningSoft,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFFE8D28A)),
-              ),
-              child: ListTile(
-                leading: const Icon(Icons.task_alt, color: AppColors.warning),
-                title: Text(
-                  l.homeActivitiesToApprove(home.activitiesWaiting),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(l.homeChooseSdgs),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _open(context, const ActivitiesToApproveScreen()),
-              ),
+          _TileRow([
+            _Tile(l.homeTileAssigned, l.number(home.total)),
+            _Tile(
+              l.spcTileToReview,
+              l.number(waiting),
+              colour: waiting > 0 ? AppColors.warning : AppColors.ink,
             ),
-            const SizedBox(height: 12),
-          ],
-          const _ProgrammesLink(district: false),
+            _Tile(
+              l.homeTileNotUpdated,
+              l.number(home.notUpdated),
+              colour: AppColors.danger,
+            ),
+          ]),
+          const SizedBox(height: 12),
+          ActionSection(
+            key: const ValueKey('spc.work'),
+            title: l.spcYourWork,
+            child: ActionGrid(
+              actions: [
+                ActionTile(
+                  key: const ValueKey('spc.reviewActivities'),
+                  icon: Icons.fact_check_rounded,
+                  label: l.spcReviewActivities,
+                  colour: AppColors.leaf,
+                  filled: true,
+                  onTap: () =>
+                      _open(context, const ActivitiesToApproveScreen()),
+                ),
+                ActionTile(
+                  key: const ValueKey('spc.corrections'),
+                  icon: Icons.edit_note_rounded,
+                  label: MembershipText.correctionsTitle,
+                  colour: OfficerColours.members,
+                  onTap: () => _open(
+                    context,
+                    MembershipCorrectionsScreen(
+                      api: DemoScope.of(context).monthlyMembership,
+                    ),
+                  ),
+                ),
+                ActionTile(
+                  key: const ValueKey('spc.programmes'),
+                  icon: Icons.insights_rounded,
+                  label: l.progHomeLink,
+                  colour: OfficerColours.workPlan,
+                  onTap: () => _open(
+                    context,
+                    const NationalActivitiesScreen(scoped: true),
+                  ),
+                ),
+                ActionTile(
+                  key: const ValueKey('spc.membership'),
+                  icon: Icons.groups_rounded,
+                  label: l.nationalMembershipTitle,
+                  colour: OfficerColours.economy,
+                  onTap: () => _open(context, const RoleMembershipScreen()),
+                ),
+                ActionTile(
+                  key: const ValueKey('spc.audits'),
+                  icon: Icons.verified_outlined,
+                  label: l.roleAuditsTitle,
+                  colour: OfficerColours.societyBusiness,
+                  onTap: () => _open(context, const RoleAuditsScreen()),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -1026,6 +1070,106 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
           const _SocietyList(showScope: false),
         ];
     }
+  }
+}
+
+/// SPC Home: activities waiting for the SPC, with the way straight to them,
+/// or a calm line when nothing is waiting.
+class _SpcAttention extends StatelessWidget {
+  const _SpcAttention({required this.waiting});
+
+  final int waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    if (waiting == 0) {
+      return Container(
+        key: const ValueKey('spc.attention'),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE4EFE5),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.task_alt_rounded, color: AppColors.leaf),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l.spcAllCaughtUp,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.pine,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Container(
+      key: const ValueKey('spc.attention'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.warningSoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE8D28A)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.spcNeedsAttention,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+              color: AppColors.warning,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.pending_actions_rounded,
+                  color: AppColors.warning,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l.homeActivitiesToApprove(waiting),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const ValueKey('spc.attention.review'),
+              onPressed: () =>
+                  _open(context, const ActivitiesToApproveScreen()),
+              icon: const Icon(Icons.fact_check_outlined, size: 18),
+              label: Text(l.spcReviewNow),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

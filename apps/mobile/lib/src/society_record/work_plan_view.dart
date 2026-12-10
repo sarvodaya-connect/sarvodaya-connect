@@ -10,6 +10,7 @@ import 'officer_view.dart';
 import 'record_widgets.dart';
 import 'sdg_widgets.dart';
 import 'society_record_models.dart';
+import '../classification/methodology.dart';
 
 /// V5 M09 (list) and M09c (calendar): the year's activities with their SPC
 /// status. Allocated costs are planning figures, not payments.
@@ -253,11 +254,17 @@ class _ActivityRow extends StatelessWidget {
                   Text(activity.name, style: RecordStyle.value),
                   Text(
                     [
-                      ?l.activitySectors(activity),
+                      if (isSocietyOfficerView(context))
+                        ?l.activitySectors(activity),
                       l.lkr(activity.allocatedCost),
                     ].join(' · '),
                     style: RecordStyle.caption,
                   ),
+                  // Higher roles: the methodology's icons for the activity.
+                  if (!isSocietyOfficerView(context)) ...[
+                    const SizedBox(height: 6),
+                    ClassificationStrip(ShownClassification.of(activity)),
+                  ],
                   const SizedBox(height: 4),
                   ActivityStatusChip(activity),
                 ],
@@ -358,10 +365,17 @@ class _Calendar extends StatelessWidget {
                                       Text(
                                         [
                                           ?activity.datesLabel,
-                                          ?l.activitySectors(activity),
+                                          if (isSocietyOfficerView(context))
+                                            ?l.activitySectors(activity),
                                         ].join(' · '),
                                         style: RecordStyle.caption,
                                       ),
+                                      if (!isSocietyOfficerView(context)) ...[
+                                        const SizedBox(height: 4),
+                                        ClassificationStrip(
+                                          ShownClassification.of(activity),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),

@@ -12,6 +12,7 @@ import '../society_record/society_record_models.dart';
 import '../society_record/society_record_screen.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/action_tiles.dart';
 import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
 import '../economy/business_screens.dart';
@@ -353,11 +354,12 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
       MotionEntrance(
         id: 'officer.actions',
         order: 3,
-        child: _ManageSection(
+        child: ActionSection(
+          key: const ValueKey('officer.manage'),
           title: l.officerManageSociety,
-          child: _QuickActions(
+          child: ActionGrid(
             actions: [
-              _QuickAction(
+              ActionTile(
                 icon: Icons.add_rounded,
                 label: l.officerAddActivity,
                 colour: AppColors.leaf,
@@ -376,7 +378,7 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
                       )
                     : null,
               ),
-              _QuickAction(
+              ActionTile(
                 icon: Icons.groups_rounded,
                 label: l.officerUpdateMembers,
                 colour: OfficerColours.members,
@@ -387,7 +389,7 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
                   ),
                 ),
               ),
-              _QuickAction(
+              ActionTile(
                 icon: Icons.upload_file_rounded,
                 label: l.officerAddAudit,
                 colour: OfficerColours.economy,
@@ -400,20 +402,20 @@ class _OfficerHomeState extends State<SocietyOfficerHomeScreen> {
                       )
                     : null,
               ),
-              _QuickAction(
+              ActionTile(
                 icon: Icons.warning_amber_rounded,
                 label: l.officerReportDisaster,
                 colour: AppColors.danger,
                 onTap: _reportDisaster,
               ),
-              _QuickAction(
+              ActionTile(
                 key: const ValueKey('officer.addSocietyBusiness'),
                 icon: Icons.add_business_rounded,
                 label: l.officerAddSocietyBusiness,
                 colour: OfficerColours.societyBusiness,
                 onTap: _addSocietyBusiness(store),
               ),
-              _QuickAction(
+              ActionTile(
                 key: const ValueKey('officer.addMemberBusiness'),
                 icon: Icons.work_rounded,
                 label: l.officerAddMemberBusiness,
@@ -883,159 +885,6 @@ class _GradeRequestBanner extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// "Manage Your Society": a white section with its heading and actions.
-class _ManageSection extends StatelessWidget {
-  const _ManageSection({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey('officer.manage'),
-    padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.line),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: AppColors.ink,
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        child,
-      ],
-    ),
-  );
-}
-
-/// Home's actions, three to a row, or two when the labels need the room
-/// (small phones, larger text).
-class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.actions});
-
-  final List<_QuickAction> actions;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final scale = MediaQuery.textScalerOf(context).scale(1);
-      final perRow = box.maxWidth / 3 >= 96 * scale ? 3 : 2;
-      return Column(
-        children: [
-          for (var i = 0; i < actions.length; i += perRow) ...[
-            if (i > 0) const SizedBox(height: 8),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var j = i; j < i + perRow; j++) ...[
-                    if (j > i) const SizedBox(width: 8),
-                    Expanded(
-                      child: j < actions.length
-                          ? actions[j]
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
-      );
-    },
-  );
-}
-
-/// A Home action: a coloured tile with a familiar icon and a short label.
-/// Without [onTap] it is shown dimmed, for people who may not do it.
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.colour,
-    required this.onTap,
-    this.filled = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color colour;
-  final VoidCallback? onTap;
-
-  /// The main action (Add Activity) is filled, as in M05.
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    final background = filled
-        ? colour
-        : Color.alphaBlend(colour.withValues(alpha: 0.10), AppColors.surface);
-    final foreground = filled ? Colors.white : colour;
-    return Opacity(
-      opacity: enabled ? 1 : 0.45,
-      child: Material(
-        color: background,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: filled ? colour : colour.withValues(alpha: 0.35),
-          ),
-        ),
-        child: MotionPress(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: filled
-                          ? Colors.white.withValues(alpha: 0.18)
-                          : AppColors.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, size: 20, color: foreground),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.2,
-                      fontWeight: FontWeight.w700,
-                      color: filled ? Colors.white : AppColors.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Full-width card row that opens another screen.

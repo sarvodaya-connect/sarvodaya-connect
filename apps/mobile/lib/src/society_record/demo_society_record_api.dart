@@ -1148,6 +1148,12 @@ class DemoSocietyRecordApi implements SocietyRecordApi {
           submittedAt: a.submittedAt,
           sdgs: a.sdgs,
           approvedAt: a.status == ActivityStatus.approved ? a.reviewedAt : null,
+          catalogueRef: a.catalogueRef,
+          dimension:
+              a.dimension?.api ?? catalogueActivity(a.catalogueRef)?.dimension,
+          categories: a.categories.isNotEmpty
+              ? a.categories
+              : a.appliedCategories,
         );
     final mine = [for (final id in _signedIn.societyIds) ?_societies[id]];
     final waiting =

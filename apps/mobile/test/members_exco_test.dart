@@ -388,7 +388,8 @@ void main() {
         textScale: 1.3,
       );
       await _openTab(tester, l.recTabMembersExco);
-      expect(find.text(l.memTitle), findsWidgets);
+      // The SPC's card follows the Society Officer's style.
+      expect(find.text(l.memDemographicTitle), findsWidgets);
       expect(find.text(l.memUnder18), findsOneWidget);
       expect(find.text(l.memExcoSection), findsOneWidget);
       expect(_text(tester, 'total'), l.number(143));

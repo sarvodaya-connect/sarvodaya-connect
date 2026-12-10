@@ -167,9 +167,10 @@ void main() {
       UserRole.districtManager,
     ]) {
       await _pump(tester, role: role, home: const RoleHomeScreen());
-      final link = find.text(
-        'Members by category in your societies · counts only',
-      );
+      // The SPC's Home has it as a Your Work tile.
+      final link = role == UserRole.programmeCoordinator
+          ? find.byKey(const ValueKey('spc.membership'))
+          : find.text('Members by category in your societies · counts only');
       expect(link, findsOneWidget);
     }
     await tester.ensureVisible(

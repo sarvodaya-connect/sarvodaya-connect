@@ -25,6 +25,7 @@ import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
 import 'national_api.dart';
 import 'national_models.dart';
+import '../classification/methodology.dart';
 
 /// "98,640"
 String count(int value) {
@@ -3166,8 +3167,16 @@ class _NationalActivitiesScreenState extends State<NationalActivitiesScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       children: [
+                        MethodologyIcon(dimensionStyle(row.dimension)),
+                        const SizedBox(width: 10),
                         Expanded(
-                          child: Text(_dimensionLabel(l, row.dimension)),
+                          child: Text(
+                            _dimensionLabel(l, row.dimension),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: dimensionStyle(row.dimension).text,
+                            ),
+                          ),
                         ),
                         Text(
                           '${l.number(row.completed)} / ${l.number(row.planned)}',
@@ -3260,20 +3269,20 @@ class _NationalActivitiesScreenState extends State<NationalActivitiesScreen> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 11,
-            backgroundColor: AppColors.leaf,
-            child: Text(
-              '${index + 1}',
-              style: const TextStyle(fontSize: 11, color: Colors.white),
-            ),
+          // The methodology's icon for the sector (page 2).
+          MethodologyIcon(
+            sectorStyle(sectorCodeOf(sector)),
+            key: ValueKey('programmes.sector.${sectorCodeOf(sector)}'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(programmeSectorLabel(l, sector)),
+                Text(
+                  programmeSectorLabel(l, sector),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 Text(
                   l.progSectorSocieties(societies),
                   style: const TextStyle(fontSize: 11, color: AppColors.muted),

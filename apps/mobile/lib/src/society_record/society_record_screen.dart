@@ -450,8 +450,8 @@ class _OverviewTab extends StatelessWidget {
           key: const ValueKey('overview.members'),
           child: MembershipCard(
             record: record,
-            officerView: isSocietyOfficerView(context),
-            onMonthly: isSocietyOfficerView(context)
+            officerView: usesOfficerStyle(context),
+            onMonthly: usesOfficerStyle(context)
                 ? () => open(
                     MonthlyMembershipScreen(
                       api: DemoScope.of(context).monthlyMembership,
@@ -996,6 +996,7 @@ class _ExcoTabState extends State<_ExcoTab> {
     // total, a compact monthly link and the personal details note under the
     // Exco list. Other roles keep this tab as it was.
     final officerView = isSocietyOfficerView(context);
+    final styled = usesOfficerStyle(context);
     void monthly() => widget.open(
       MonthlyMembershipScreen(
         api: DemoScope.of(context).monthlyMembership,
@@ -1006,13 +1007,14 @@ class _ExcoTabState extends State<_ExcoTab> {
     final membership = motionBlocks('record.${record.id}.membersExco', [
       MembershipCard(
         record: record,
-        officerView: officerView,
+        // The SPC's card follows the officer's style.
+        officerView: styled,
         // The officer updates these figures through Monthly Membership,
         // inside the card; other roles who may edit keep the Edit button.
         onEdit: canEdit && !officerView
             ? () => widget.open(EditMembershipScreen(record: record))
             : null,
-        onMonthly: officerView ? monthly : null,
+        onMonthly: styled ? monthly : null,
       ),
       if (officerView) ...[
         const SizedBox(height: 10),
@@ -1023,7 +1025,7 @@ class _ExcoTabState extends State<_ExcoTab> {
               : null,
         ),
       ],
-      if (!officerView) ...[
+      if (!styled) ...[
         const SizedBox(height: 10),
         // Issue #273 (V6 M06mm): the monthly submission and its history.
         MonthlyMembershipLink(onTap: monthly),
