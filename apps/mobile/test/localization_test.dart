@@ -61,6 +61,7 @@ const _acronymOnly = {
   // Only an acronym and placeholders, nothing to translate.
   'mbizNicLine',
   'membCorrectionLine',
+  'incNeedNext',
 };
 
 void main() {
