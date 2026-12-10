@@ -6,7 +6,8 @@ import { getViewer, type DemoViewer } from "@/lib/access";
 import { DashboardShell } from "./dashboard-shell";
 
 const pathname = vi.hoisted(() => ({ current: "/dashboard" }));
-vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
+vi.mock("next/navigation", () => ({ usePathname: () => pathname.current, useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/app/locale-actions", () => ({ setLocale: vi.fn() }));
 vi.mock("@/app/identity-actions", () => ({ signOut: vi.fn() }));
 
 function renderShell(viewer: DemoViewer, unread = 0) {

@@ -17,6 +17,7 @@ import { AWAITING_TRANSLATION } from "./messages/awaiting-translation";
 import { en, type MessageKey } from "./messages/en";
 import { si } from "./messages/si";
 import { ta } from "./messages/ta";
+import { NEEDS_FLUENT_REVIEW, SHARED_UI_GROUPS } from "./messages/review-notes";
 import { I18nProvider } from "./provider";
 import { createTranslator, formatNumber, type Messages } from "./translate";
 
@@ -51,6 +52,51 @@ describe.each(["si", "ta"] as const)("the %s catalog", (locale) => {
   it.each(["Sarvodaya Connect", "HQ", "SPC", "DDM"])("keeps %s where the English has it, except where a reviewed term replaces it", (brand) => {
     const dropped = keys.filter((key) => en[key].includes(brand) && !catalog[key].includes(brand) && !/මූලස්ථාන|தலைமையக/.test(catalog[key]));
     expect(dropped).toEqual([]);
+  });
+});
+
+const sharedUiKeys = keys.filter((key) => SHARED_UI_GROUPS.some((group) => key.startsWith(group)));
+
+describe("missing Sinhala and Tamil (#108)", () => {
+  // The count is in the test's name, so every run shows how many are left.
+  it(`shows ${AWAITING_TRANSLATION.length} keys in English in si and ta until they are translated`, () => {
+    expect(new Set(AWAITING_TRANSLATION).size).toBe(AWAITING_TRANSLATION.length);
+    for (const key of AWAITING_TRANSLATION) expect(keys).toContain(key);
+  });
+
+  it("never lets the shared UI wait for translation, so sign-in, the shell and shared states are never mixed", () => {
+    expect(sharedUiKeys.length).toBeGreaterThan(100);
+    expect(AWAITING_TRANSLATION.filter((key) => SHARED_UI_GROUPS.some((group) => key.startsWith(group)))).toEqual([]);
+  });
+
+  it.each(["si", "ta"] as const)("translates every shared UI message in %s", (locale) => {
+    const english = sharedUiKeys.filter((key) => CATALOGS[locale][key] === en[key] && !SAME_IN_EVERY_LANGUAGE.has(key));
+    expect(english).toEqual([]);
+  });
+
+  it("flags wording for fluent-speaker review only on keys that exist", () => {
+    const flagged = Object.keys(NEEDS_FLUENT_REVIEW) as MessageKey[];
+    expect(flagged.length).toBeGreaterThan(0);
+    for (const key of flagged) expect(keys).toContain(key);
+  });
+});
+
+/** docs/localization-glossary.md, shared with the phone app. */
+const GLOSSARY: { keys: MessageKey[]; si: string; ta: string }[] = [
+  { keys: ["home.societyOfficer", "sr.role.societyOfficer"], si: "සමිති නිලධාරී", ta: "சங்க அலுவலர்" },
+  { keys: ["sr.tab.workPlan"], si: "වැඩ සැලැස්ම", ta: "வேலைத் திட்டம்" },
+  { keys: ["nav.membership"], si: "සාමාජිකත්වය", ta: "உறுப்பினர்கள்" },
+  { keys: ["s.gradeRequest", "s.filterRequest"], si: "ශ්‍රේණි ඉල්ලීම", ta: "தரக் கோரிக்கை" },
+  { keys: ["nav.disasterResponse"], si: "ආපදා ප්‍රතිචාර", ta: "பேரிடர் பதில் நடவடிக்கை" },
+  { keys: ["nav.settings", "settings.title"], si: "සැකසුම්", ta: "அமைப்புகள்" },
+];
+
+describe("the shared glossary", () => {
+  it.each(GLOSSARY)("uses the agreed term for $keys", ({ keys: glossaryKeys, si: sinhala, ta: tamil }) => {
+    for (const key of glossaryKeys) {
+      expect([key, si[key]]).toEqual([key, sinhala]);
+      expect([key, ta[key]]).toEqual([key, tamil]);
+    }
   });
 });
 

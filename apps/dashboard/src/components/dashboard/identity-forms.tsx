@@ -30,10 +30,10 @@ function Required() {
 /** Password box with a show/hide eye (V5 D01, D16i, D16t). */
 function PasswordInput({
   autoComplete,
-  hideLabel = "Hide Password",
+  hideLabel,
   invalid,
   name,
-  showLabel = "Show Password",
+  showLabel,
   ...props
 }: {
   autoComplete: string;
@@ -43,6 +43,7 @@ function PasswordInput({
   showLabel?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false);
+  const { t } = useI18n();
   return (
     <span className="relative block">
       <input
@@ -55,7 +56,7 @@ function PasswordInput({
         type={visible ? "text" : "password"}
       />
       <button
-        aria-label={visible ? hideLabel : showLabel}
+        aria-label={visible ? (hideLabel ?? t("signIn.hidePassword")) : (showLabel ?? t("signIn.showPassword"))}
         aria-pressed={visible}
         className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-ink-soft hover:bg-brand-mint-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-leaf"
         onClick={() => setVisible((value) => !value)}

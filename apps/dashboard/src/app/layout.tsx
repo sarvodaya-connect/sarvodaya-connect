@@ -3,7 +3,7 @@ import { Geist_Mono, Noto_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/
 
 import { availableLocales } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/provider";
-import { getLocale, messagesFor } from "@/i18n/server";
+import { getLocale, getT, messagesFor } from "@/i18n/server";
 
 import "./globals.css";
 
@@ -28,10 +28,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Sarvodaya Connect | Administration Dashboard",
-  description: "Administration dashboard for the Sarvodaya Connect platform",
-};
+/** The browser tab and search description follow the chosen language too. */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("meta.title"), description: t("meta.description") };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();

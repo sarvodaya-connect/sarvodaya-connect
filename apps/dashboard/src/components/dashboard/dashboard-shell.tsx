@@ -15,8 +15,9 @@ import {
   type NavigationItem,
 } from "@/lib/navigation";
 
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { useI18n } from "@/i18n/provider";
-import type { Translator } from "@/i18n/translate";
+import { formatNumber, type Translator } from "@/i18n/translate";
 
 import { GlobalSearchForm } from "./global-search-form";
 import { Icon } from "./icon";
@@ -126,7 +127,7 @@ function StandardShell({ alerts, children, unreadCount = 0, viewer }: ShellProps
             </div>
             {alerts ?? (
               <Link
-                aria-label={unreadCount > 0 ? t("shell.alertsNew", { count: unreadCount }) : t("shell.alerts")}
+                aria-label={unreadCount > 0 ? t("shell.alertsNew", { count: formatNumber(t.locale, unreadCount) }) : t("shell.alerts")}
                 className="relative rounded-full p-1 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-leaf"
                 href="/notifications"
               >
@@ -136,7 +137,7 @@ function StandardShell({ alerts, children, unreadCount = 0, viewer }: ShellProps
                     aria-hidden="true"
                     className="absolute -right-1 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-danger-dot px-0.5 text-[9px] font-bold text-white"
                   >
-                    {unreadCount}
+                    {formatNumber(t.locale, unreadCount)}
                   </span>
                 )}
               </Link>
@@ -174,6 +175,9 @@ function StandardShell({ alerts, children, unreadCount = 0, viewer }: ShellProps
             </>
           )}
           <span className="flex-1" />
+          <div className="mb-2.5">
+            <LanguageSwitcher tone="sidebar" />
+          </div>
           <div className="sticky bottom-4 flex items-center gap-2.5 rounded-[10px] bg-white/8 p-2.5">
             <span
               aria-hidden="true"
@@ -209,6 +213,9 @@ function StandardShell({ alerts, children, unreadCount = 0, viewer }: ShellProps
           <p className="mt-1.5 text-[11px] text-sidebar-text">
             {viewer.displayName} · {scope}
           </p>
+          <div className="mt-2 max-w-xs">
+            <LanguageSwitcher tone="sidebar" />
+          </div>
         </nav>
 
         <main className="min-w-0 flex-1 px-4 pb-8 pt-[18px] md:px-7">{children}</main>
@@ -348,6 +355,9 @@ function RedesignedShell({ alerts, children, preview, unreadCount = 0, viewer }:
               <PreviewSwitch id="sc-preview-as" preview={preview} />
             </div>
           )}
+          <div className="relative z-10 mb-2.5">
+            <LanguageSwitcher tone="sidebar" />
+          </div>
           <div className="relative z-10 flex items-center gap-2.5 rounded-[12px] bg-white/[0.08] p-2.5 ring-1 ring-white/10">
             <span aria-hidden="true" className="grid size-[32px] shrink-0 place-items-center rounded-full bg-white text-[11px] font-bold text-brand-forest">
               {viewer.initials}
@@ -385,7 +395,7 @@ function RedesignedShell({ alerts, children, preview, unreadCount = 0, viewer }:
               </div>
               {alerts ?? (
                 <Link
-                  aria-label={unreadCount > 0 ? t("shell.alertsNew", { count: unreadCount }) : t("shell.alerts")}
+                  aria-label={unreadCount > 0 ? t("shell.alertsNew", { count: formatNumber(t.locale, unreadCount) }) : t("shell.alerts")}
                   className="relative grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-leaf"
                   href="/notifications"
                 >
@@ -395,7 +405,7 @@ function RedesignedShell({ alerts, children, preview, unreadCount = 0, viewer }:
                       aria-hidden="true"
                       className="absolute right-1 top-1 grid h-[16px] min-w-[16px] place-items-center rounded-full bg-danger-dot px-1 text-[9px] font-bold text-white ring-2 ring-canvas"
                     >
-                      {unreadCount}
+                      {formatNumber(t.locale, unreadCount)}
                     </span>
                   )}
                 </Link>
@@ -437,6 +447,9 @@ function RedesignedShell({ alerts, children, preview, unreadCount = 0, viewer }:
           <p className="mt-1.5 text-[11px] text-sidebar-text">
             {viewer.displayName} · {scope}
           </p>
+          <div className="mt-2 max-w-xs">
+            <LanguageSwitcher tone="sidebar" />
+          </div>
           {preview && (
             <div className="mt-2 max-w-xs">
               <PreviewSwitch id="sc-preview-as-mobile" preview={preview} />

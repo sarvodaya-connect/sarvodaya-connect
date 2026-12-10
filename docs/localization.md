@@ -87,3 +87,14 @@ values or other languages.
 - Society record labels (offices, seat groups, grades, roles, "today 10:02") come from `RecordL10n` in `lib/src/l10n/record_l10n.dart`. The validators take an optional `AppLocalizations`; without it they stay in English.
 - Long Sinhala and Tamil labels need room: give dropdowns `isExpanded: true` and check the screen at 320 × 568 with 2× text.
 
+
+## Dashboard shared UI and checks (#108 PR 2)
+
+- **Every role can change language after sign-in.** The language choice sits at the foot of the sidebar, and under the navigation on small screens. Only HQ can open Settings, so DMs, DDMs and SPCs need this place. It is hidden while only one language is available. The choice is still the `sc_locale` cookie, so it survives navigation, reload, sign-out and the next sign-in.
+- **The whole page follows the choice.** The root layout reads the cookie on the server, sets `<html lang>` and the browser tab title, and sends the same catalog to client components. Switching calls `router.refresh()`, so server and client parts change together without a full reload.
+- **Formatting:** use `formatNumber`, `formatDate`, `formatDateTime` (Sri Lanka time) and `formatCurrency` from `src/i18n/translate.ts`. Amounts keep the official code "LKR" in every language. `ta-LK` groups large numbers the Indian way (12,34,567). Reviewers should confirm whether Sri Lankan Tamil readers expect that or 1,234,567.
+- **Missing translations fail the checks:**
+  - `i18n.test.tsx` names the number of keys still shown in English in its test title.
+  - It fails if any shared UI group (`SHARED_UI_GROUPS` in `src/i18n/messages/review-notes.ts`: sign-in, shell, navigation, Settings, language, search, roles, shared states, errors, page titles) is left in English or added to the awaiting-translation list.
+  - It also checks the glossary terms against the catalogs.
+- **Wording that needs a decision** is listed in `NEEDS_FLUENT_REVIEW` in the same file, with a note for the Sinhala or Tamil reviewer. Remove an entry once it is settled.
