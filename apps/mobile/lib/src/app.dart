@@ -202,6 +202,7 @@ class HomeShell extends StatelessWidget {
     );
     // A tab remembered from another role may not exist in this tab set.
     final tab = store.selectedTab.clamp(0, configuration.pages.length - 1);
+    final styledItems = _styledNavItems(context.l10n, role);
     return Scaffold(
       // Recreate per-user home state and notification buttons on account or
       // role changes; cached home responses must not follow another user.
@@ -215,11 +216,11 @@ class HomeShell extends StatelessWidget {
       ),
       // The SPC's bar in the Society Officer's style: the same three tabs
       // with labels and colours. Other roles keep the V5 icon-only bar.
-      bottomNavigationBar: role == UserRole.programmeCoordinator
+      bottomNavigationBar: styledItems != null
           ? OfficerNavBar(
               selectedIndex: tab,
               onSelected: store.selectTab,
-              items: _spcNavItems(context.l10n),
+              items: styledItems,
             )
           : DecoratedBox(
               decoration: const BoxDecoration(
@@ -235,27 +236,54 @@ class HomeShell extends StatelessWidget {
     );
   }
 
-  /// Home, Alerts and More, as in the SPC's V5 tabs.
-  static List<OfficerNavItem> _spcNavItems(AppLocalizations l10n) => [
-    OfficerNavItem(
+  /// The labelled, coloured bar for the SPC, DDM and DM, with each role's
+  /// own V5 tabs in the same order; null for roles that keep the V5 bar.
+  static List<OfficerNavItem>? _styledNavItems(
+    AppLocalizations l10n,
+    UserRole role,
+  ) {
+    final home = OfficerNavItem(
       icon: Icons.home_outlined,
       selectedIcon: Icons.home_rounded,
       label: l10n.navHome,
       colour: AppColors.leaf,
-    ),
-    OfficerNavItem(
+    );
+    final alerts = OfficerNavItem(
       icon: Icons.notifications_outlined,
       selectedIcon: Icons.notifications_rounded,
       label: l10n.navAlerts,
       colour: OfficerColours.economy,
-    ),
-    OfficerNavItem(
+    );
+    final more = OfficerNavItem(
       icon: Icons.menu_rounded,
       selectedIcon: Icons.menu_open_rounded,
       label: l10n.navMore,
       colour: OfficerColours.settings,
-    ),
-  ];
+    );
+    return switch (role) {
+      UserRole.programmeCoordinator ||
+      UserRole.deputyDistrictManager => [home, alerts, more],
+      // V5 Nav (DM): Home, Societies, Access, Alerts and More.
+      UserRole.districtManager => [
+        home,
+        OfficerNavItem(
+          icon: Icons.apartment_outlined,
+          selectedIcon: Icons.apartment_rounded,
+          label: l10n.navSocieties,
+          colour: OfficerColours.members,
+        ),
+        OfficerNavItem(
+          icon: Icons.key_outlined,
+          selectedIcon: Icons.key_rounded,
+          label: l10n.navAccess,
+          colour: OfficerColours.workPlan,
+        ),
+        alerts,
+        more,
+      ],
+      _ => null,
+    };
+  }
 
   static _ShellConfiguration _configuration(
     AppLocalizations l10n,

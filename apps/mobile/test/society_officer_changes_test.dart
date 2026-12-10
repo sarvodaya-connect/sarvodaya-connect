@@ -274,8 +274,9 @@ void main() {
       await _pump(
         tester,
         societyId: _wellawa,
-        // The DM keeps the earlier layout (the SPC follows the officer's style).
-        role: UserRole.districtManager,
+        // HQ keeps the earlier layout (the SPC, DDM and DM follow the
+        // officer's style).
+        role: UserRole.hqAdmin,
       );
       final note = tester
           .getTopLeft(find.byKey(const ValueKey('exco.personalNote')))

@@ -80,36 +80,37 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
-  testWidgets('M05d: the DDM sees three tiles and filters their societies', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const RoleHomeScreen(),
-      role: UserRole.deputyDistrictManager,
-    );
-    expect(find.text('Assigned'), findsOneWidget);
-    expect(find.text('Grade Requests'), findsOneWidget);
-    expect(find.text('Not Updated 90d'), findsOneWidget);
+  testWidgets(
+    'M05d: the DDM sees what needs them and filters their societies',
+    (tester) async {
+      await _pump(
+        tester,
+        const RoleHomeScreen(),
+        role: UserRole.deputyDistrictManager,
+      );
+      expect(find.text('18 assigned'), findsOneWidget);
+      expect(find.text('Grade Requests'), findsOneWidget);
+      expect(find.text('Not Updated 90d'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Filter Societies'));
-    await tester.pumpAndSettle();
-    expect(find.text('Filter Societies'), findsOneWidget);
-    await tester.tap(find.text('Not Updated in 90 Days'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Show Societies'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hettipola SSS'), findsOneWidget);
-    expect(find.text('Pahala Kosgama SSS'), findsNothing);
+      await tester.tap(find.byTooltip('Filter Societies'));
+      await tester.pumpAndSettle();
+      expect(find.text('Filter Societies'), findsOneWidget);
+      await tester.tap(find.text('Not Updated in 90 Days'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show Societies'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hettipola SSS'), findsOneWidget);
+      expect(find.text('Pahala Kosgama SSS'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'nothing like this');
-    await tester.testTextInput.receiveAction(TextInputAction.search);
-    await tester.pumpAndSettle();
-    expect(find.text('No Societies Match'), findsOneWidget);
-    await tester.tap(find.text('Clear All Filters'));
-    await tester.pumpAndSettle();
-    expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
-  });
+      await tester.enterText(find.byType(TextField), 'nothing like this');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(find.text('No Societies Match'), findsOneWidget);
+      await tester.tap(find.text('Clear All Filters'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'M05m: the DM sees the district view only, and temporary access',

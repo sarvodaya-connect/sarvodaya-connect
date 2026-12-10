@@ -400,10 +400,14 @@ class _SocietyList extends StatefulWidget {
     required this.showScope,
     this.district = false,
     this.searchHint,
+    this.initialQuery,
   });
 
   final bool showScope;
   final bool district;
+
+  /// A filter to start with, for example from a Needs Your Attention count.
+  final HomeSocietyQuery? initialQuery;
 
   /// Defaults to "Search name or S number" in the chosen language.
   final String? searchHint;
@@ -414,7 +418,10 @@ class _SocietyList extends StatefulWidget {
 
 class _SocietyListState extends State<_SocietyList>
     with AutomaticKeepAliveClientMixin<_SocietyList> {
-  late HomeSocietyQuery _query = HomeSocietyQuery(district: widget.district);
+  late HomeSocietyQuery _query =
+      (widget.initialQuery ?? const HomeSocietyQuery()).copyWith(
+        district: widget.district,
+      );
 
   /// The page jumps when a search reloads the list. Keep the search and
   /// filters when the list scrolls out of view.
@@ -680,6 +687,93 @@ class RoleHomeScreen extends StatefulWidget {
 class _RoleHomeScreenState extends State<RoleHomeScreen> {
   bool _district = false;
 
+  /// DDM: a Needs Your Attention count chosen as the list's filter.
+  _DdmFilter? _filter;
+
+  HomeSocietyQuery? get _filterQuery => switch (_filter) {
+    _DdmFilter.notUpdated => const HomeSocietyQuery(needsUpdate: true),
+    _DdmFilter.gradeRequests => const HomeSocietyQuery(gradeRequest: true),
+    null => null,
+  };
+
+  /// What the list is filtered to, with a way back to every society.
+  Widget _filterChip(AppLocalizations l) => Align(
+    alignment: Alignment.centerLeft,
+    child: InputChip(
+      key: const ValueKey('ddm.filter'),
+      avatar: const Icon(Icons.filter_alt_outlined, size: 18),
+      label: Text(
+        _filter == _DdmFilter.notUpdated
+            ? l.homeTileNotUpdated
+            : l.homeTileGradeRequests,
+      ),
+      onDeleted: () => setState(() => _filter = null),
+      deleteButtonTooltipMessage: l.homeClearAllFilters,
+    ),
+  );
+
+  /// The DDM's attention counts (each filters the list) and their work.
+  List<Widget> _ddmTop(
+    BuildContext context,
+    AppLocalizations l,
+    RoleHome home,
+  ) => [
+    _AttentionCard(
+      items: [
+        _AttentionItem(
+          key: const ValueKey('ddm.attention.gradeRequests'),
+          icon: Icons.workspace_premium_outlined,
+          colour: AppColors.warning,
+          count: home.gradeRequests,
+          label: l.homeTileGradeRequests,
+          selected: _filter == _DdmFilter.gradeRequests,
+          onTap: () => setState(() => _filter = _DdmFilter.gradeRequests),
+        ),
+        _AttentionItem(
+          key: const ValueKey('ddm.attention.notUpdated'),
+          icon: Icons.update_rounded,
+          colour: AppColors.danger,
+          count: home.notUpdated,
+          label: l.homeTileNotUpdated,
+          selected: _filter == _DdmFilter.notUpdated,
+          onTap: () => setState(() => _filter = _DdmFilter.notUpdated),
+        ),
+      ],
+    ),
+    const SizedBox(height: 12),
+    ActionSection(
+      key: const ValueKey('ddm.work'),
+      title: l.spcYourWork,
+      child: ActionGrid(
+        actions: [
+          ActionTile(
+            key: const ValueKey('ddm.programmes'),
+            icon: Icons.insights_rounded,
+            label: l.progHomeLink,
+            colour: OfficerColours.workPlan,
+            onTap: () =>
+                _open(context, const NationalActivitiesScreen(scoped: true)),
+          ),
+          ActionTile(
+            key: const ValueKey('ddm.membership'),
+            icon: Icons.groups_rounded,
+            label: l.nationalMembershipTitle,
+            colour: OfficerColours.economy,
+            onTap: () => _open(context, const RoleMembershipScreen()),
+          ),
+          ActionTile(
+            key: const ValueKey('ddm.audits'),
+            icon: Icons.verified_outlined,
+            label: l.roleAuditsTitle,
+            colour: OfficerColours.societyBusiness,
+            onTap: () => _open(context, const RoleAuditsScreen()),
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: 12),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -742,14 +836,44 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
         .firstOrNull;
     switch (user.primaryRole) {
       case UserRole.districtManager:
+        // V6 DM Home in the Society Officer's style: what needs the DM,
+        // the district at a glance, then their work as action tiles.
         return [
           const IncidentHomeSection(),
-          const _MembershipLink(),
-          const SizedBox(height: 8),
-          const _AuditsLink(),
+          _AttentionCard(
+            items: [
+              _AttentionItem(
+                key: const ValueKey('dm.attention.notUpdated'),
+                icon: Icons.update_rounded,
+                colour: AppColors.danger,
+                count: home.notUpdated,
+                label: l.homeTileNotUpdated,
+                onTap: () => _open(
+                  context,
+                  const DistrictSocietiesScreen(
+                    initialQuery: HomeSocietyQuery(needsUpdate: true),
+                  ),
+                ),
+              ),
+              _AttentionItem(
+                key: const ValueKey('dm.attention.gradeRequests'),
+                icon: Icons.workspace_premium_outlined,
+                colour: AppColors.warning,
+                count: home.gradeRequests,
+                label: l.homeTileGradeRequests,
+                onTap: () => _open(
+                  context,
+                  const DistrictSocietiesScreen(
+                    initialQuery: HomeSocietyQuery(gradeRequest: true),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           _Card(
             title: l.homeDistrictOverview,
+            icon: Icons.map_outlined,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -765,7 +889,7 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
                     colour: AppColors.danger,
                   ),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   l.homeGradesLine(
                     home.gradeA,
@@ -778,18 +902,55 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
                     fontSize: 12.5,
                   ),
                 ),
-                Text(
-                  l.homeGradeRequestsWithHq(home.gradeRequests),
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          ActionSection(
+            key: const ValueKey('dm.work'),
+            title: l.spcYourWork,
+            child: ActionGrid(
+              actions: [
+                ActionTile(
+                  key: const ValueKey('dm.societies'),
+                  icon: Icons.apartment_rounded,
+                  label: l.navSocieties,
+                  colour: AppColors.leaf,
+                  filled: true,
+                  // The Societies tab, as the bottom bar opens it.
+                  onTap: () => DemoScope.read(context).selectTab(1),
+                ),
+                ActionTile(
+                  key: const ValueKey('dm.programmes'),
+                  icon: Icons.insights_rounded,
+                  label: l.progHomeLink,
+                  colour: OfficerColours.workPlan,
+                  onTap: () => _open(
+                    context,
+                    const NationalActivitiesScreen(scoped: true),
+                  ),
+                ),
+                ActionTile(
+                  key: const ValueKey('dm.membership'),
+                  icon: Icons.groups_rounded,
+                  label: l.nationalMembershipTitle,
+                  colour: OfficerColours.economy,
+                  onTap: () => _open(context, const RoleMembershipScreen()),
+                ),
+                ActionTile(
+                  key: const ValueKey('dm.audits'),
+                  icon: Icons.verified_outlined,
+                  label: l.roleAuditsTitle,
+                  colour: OfficerColours.societyBusiness,
+                  onTap: () => _open(context, const RoleAuditsScreen()),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          const _ProgrammesLink(district: true),
-          const SizedBox(height: 12),
           _Card(
             title: l.homeTempAccessTitle,
+            icon: Icons.key_outlined,
             trailing: home.temporaryAccess.isEmpty
                 ? _Pill(
                     l.homeNoneActive,
@@ -818,10 +979,11 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
                       ),
                       style: const TextStyle(fontSize: 12.5),
                     ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
+                  child: FilledButton.tonalIcon(
+                    key: const ValueKey('dm.access'),
                     onPressed: () =>
                         _open(context, const DistrictAccessScreen()),
                     icon: const Icon(Icons.key_outlined),
@@ -901,11 +1063,7 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
           ),
           const SizedBox(height: 12),
           const IncidentHomeSection(),
-          const _ProgrammesLink(district: false),
-          const _MembershipLink(),
-          const SizedBox(height: 8),
-          const _AuditsLink(),
-          const SizedBox(height: 12),
+          ..._ddmTop(context, l, home),
           SegmentedButton<bool>(
             segments: [
               ButtonSegment(
@@ -926,7 +1084,10 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
                 setState(() => _district = value.first),
           ),
           const SizedBox(height: 10),
+          if (_filter != null) ...[_filterChip(l), const SizedBox(height: 8)],
           _SocietyList(
+            key: ValueKey(('ddm', _filter)),
+            initialQuery: _filterQuery,
             showScope: true,
             district: _district,
             searchHint: _district
@@ -937,29 +1098,33 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
           ),
         ];
       case UserRole.deputyDistrictManager:
+        // V6 DDM Home in the Society Officer's style: their own societies
+        // that need attention first, their work, then the list.
         return [
           const IncidentHomeSection(),
-          const _MembershipLink(),
+          ..._ddmTop(context, l, home),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.homeMySocieties,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                l.homeAssignedCount(home.total),
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
-          const _AuditsLink(),
-          const SizedBox(height: 12),
-          _TileRow([
-            _Tile(l.homeTileAssigned, l.number(home.total)),
-            _Tile(
-              l.homeTileGradeRequests,
-              l.number(home.gradeRequests),
-              colour: AppColors.warning,
-            ),
-            _Tile(
-              l.homeTileNotUpdated,
-              l.number(home.notUpdated),
-              colour: AppColors.danger,
-            ),
-          ]),
-          const SizedBox(height: 12),
-          const _ProgrammesLink(district: false),
-          const SizedBox(height: 12),
+          if (_filter != null) ...[_filterChip(l), const SizedBox(height: 8)],
           _SocietyList(
+            key: ValueKey(('ddm', _filter)),
+            initialQuery: _filterQuery,
             showScope: false,
             searchHint: l.homeSearchMine(home.total),
           ),
@@ -1073,6 +1238,210 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
   }
 }
 
+enum _DdmFilter { notUpdated, gradeRequests }
+
+class _AttentionItem {
+  const _AttentionItem({
+    required this.key,
+    required this.icon,
+    required this.colour,
+    required this.count,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final Key key;
+  final IconData icon;
+  final Color colour;
+  final int count;
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+}
+
+/// DM and DDM Home: the counts that need the role, each a way straight to
+/// those societies; a calm line when none does.
+class _AttentionCard extends StatelessWidget {
+  const _AttentionCard({required this.items});
+
+  final List<_AttentionItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final open = [
+      for (final item in items)
+        if (item.count > 0) item,
+    ];
+    if (open.isEmpty) {
+      return Container(
+        key: const ValueKey('role.attention'),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE4EFE5),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.task_alt_rounded, color: AppColors.leaf),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l.roleAllClear,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.pine,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Container(
+      key: const ValueKey('role.attention'),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: AppColors.warningSoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE8D28A)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.spcNeedsAttention,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+              color: AppColors.warning,
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Side by side when the labels fit; one per row on small phones
+          // and at larger text, so no word is broken.
+          LayoutBuilder(
+            builder: (context, box) {
+              // Room for each label beside its icon and arrow (the tile's
+              // padding, 22 icon, 8 gap and 18 arrow), measured as drawn.
+              final room =
+                  (box.maxWidth - 8 * (open.length - 1)) / open.length - 66;
+              final fits = open.every(
+                (item) => _labelWidth(context, item.label) <= room,
+              );
+              if (fits) {
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, item) in open.indexed) ...[
+                        if (index > 0) const SizedBox(width: 8),
+                        Expanded(child: _AttentionTile(item)),
+                      ],
+                    ],
+                  ),
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, item) in open.indexed) ...[
+                    if (index > 0) const SizedBox(height: 8),
+                    _AttentionTile(item),
+                  ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How wide [text] is in an attention tile's label style.
+double _labelWidth(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(_AttentionTile.label),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+class _AttentionTile extends StatelessWidget {
+  const _AttentionTile(this.item);
+
+  final _AttentionItem item;
+
+  static const label = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: AppColors.ink,
+  );
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: item.selected,
+    child: Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: item.selected
+              ? item.colour
+              : item.colour.withValues(alpha: 0.35),
+          width: item.selected ? 2 : 1,
+        ),
+      ),
+      child: InkWell(
+        key: item.key,
+        borderRadius: BorderRadius.circular(10),
+        onTap: item.onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+          child: Row(
+            children: [
+              Icon(item.icon, color: item.colour, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.number(item.count),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: item.colour,
+                      ),
+                    ),
+                    Text(item.label, style: label),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.muted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// SPC Home: activities waiting for the SPC, with the way straight to them,
 /// or a calm line when nothing is waiting.
 class _SpcAttention extends StatelessWidget {
@@ -1173,45 +1542,20 @@ class _SpcAttention extends StatelessWidget {
   }
 }
 
-/// Issue #117: M64 Programmes & Activities over the role's own societies.
-class _ProgrammesLink extends StatelessWidget {
-  const _ProgrammesLink({required this.district});
-
-  /// A DM's line names the district; the others name their societies.
-  final bool district;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
-      ),
-      child: ListTile(
-        leading: const Icon(Icons.eco_outlined, color: AppColors.leaf),
-        title: Text(
-          l.progHomeLink,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(
-          district ? l.progHomeLinkDistrict : l.progHomeLinkAssigned,
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () =>
-            _open(context, const NationalActivitiesScreen(scoped: true)),
-      ),
-    );
-  }
-}
-
 class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.child, this.trailing});
+  const _Card({
+    required this.title,
+    required this.child,
+    this.trailing,
+    this.icon,
+  });
 
   final String title;
   final Widget child;
   final Widget? trailing;
+
+  /// A soft round icon before the heading.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -1226,12 +1570,27 @@ class _Card extends StatelessWidget {
       children: [
         Row(
           children: [
+            if (icon != null) ...[
+              Container(
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE4EFE5),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 17, color: AppColors.leaf),
+              ),
+              const SizedBox(width: 8),
+            ],
             Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -1248,7 +1607,11 @@ class _Card extends StatelessWidget {
 /// V5 M20 for the DM: every society in the district, with filters. Since
 /// issue #272 (V6 DM07) a District Manager can also create a society here.
 class DistrictSocietiesScreen extends StatefulWidget {
-  const DistrictSocietiesScreen({super.key});
+  const DistrictSocietiesScreen({super.key, this.initialQuery});
+
+  /// Opened from a Needs Your Attention count: the list starts filtered,
+  /// on its own page with a back button.
+  final HomeSocietyQuery? initialQuery;
 
   @override
   State<DistrictSocietiesScreen> createState() =>
@@ -1265,6 +1628,7 @@ class _DistrictSocietiesScreenState extends State<DistrictSocietiesScreen> {
     final user = DemoScope.of(context).user!;
     final isDm = user.primaryRole == UserRole.districtManager;
     return Scaffold(
+      appBar: widget.initialQuery == null ? null : AppBar(),
       floatingActionButton: isDm
           ? FloatingActionButton.extended(
               onPressed: () async {
@@ -1295,63 +1659,13 @@ class _DistrictSocietiesScreenState extends State<DistrictSocietiesScreen> {
             ),
             const SizedBox(height: 10),
             if (isDm) const CreateSocietyGuide(forDistrictManager: true),
-            _SocietyList(key: ValueKey(_version), showScope: false),
+            _SocietyList(
+              key: ValueKey(_version),
+              showScope: false,
+              initialQuery: widget.initialQuery,
+            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Issue #118: Membership for the user's own societies.
-class _MembershipLink extends StatelessWidget {
-  const _MembershipLink();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
-      ),
-      child: ListTile(
-        leading: const Icon(Icons.groups_outlined, color: AppColors.leaf),
-        title: Text(
-          l.nationalMembershipTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(l.roleMembershipTileSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => _open(context, const RoleMembershipScreen()),
-      ),
-    );
-  }
-}
-
-/// Issue #119: Audits & AGM for the user's own societies.
-class _AuditsLink extends StatelessWidget {
-  const _AuditsLink();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
-      ),
-      child: ListTile(
-        leading: const Icon(Icons.fact_check_outlined, color: AppColors.leaf),
-        title: Text(
-          l.roleAuditsTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(l.roleAuditsTileSubtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => _open(context, const RoleAuditsScreen()),
       ),
     );
   }

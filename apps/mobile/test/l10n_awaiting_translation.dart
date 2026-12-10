@@ -124,4 +124,5 @@ const awaitingTranslation = <String>{
   'spcAllCaughtUp',
   'spcReviewNow',
   'spcTileToReview',
+  'roleAllClear',
 };
