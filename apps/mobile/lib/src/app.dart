@@ -131,12 +131,20 @@ class ConfigurationProblemScreen extends StatelessWidget {
                 color: AppColors.muted,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'This App Is Not Set Up Yet',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              Text(
+                context.l10n.configTitle,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 8),
-              Text(message, textAlign: TextAlign.center),
+              Text(
+                context.l10n.localeName == 'en'
+                    ? message
+                    : context.l10n.configBody,
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
         ),

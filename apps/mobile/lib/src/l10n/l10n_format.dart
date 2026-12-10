@@ -68,6 +68,9 @@ extension LocalizedFormat on AppLocalizations {
   String date(DateTime value) =>
       _date('dd MMM y', value, () => english.formatDate(value));
 
+  /// "06:00", the 24-hour display used for today's notifications.
+  String clock24(DateTime value) => DateFormat.Hm(localeName).format(value);
+
   /// "6:00 p.m." in the language's own way of writing the time.
   String clock(DateTime value) => _date('h:mm a', value, () {
     final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;

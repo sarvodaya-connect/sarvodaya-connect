@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+import '../l10n/l10n_format.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../models/user.dart';
@@ -16,33 +18,37 @@ Future<void> showDemoOptions(BuildContext context) {
     isScrollControlled: true,
     builder: (context) {
       final store = DemoScope.of(context);
+      final l = context.l10n;
       return SafeArea(
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                 child: Text(
-                  'Demo Options',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  l.demoOptionsTitle,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(
-                  'For demonstrations only. These options show how the app behaves offline, when loading or uploading fails, with no records, without location permission or when the record changes.',
-                  style: TextStyle(color: AppColors.muted),
+                  l.demoOptionsBody,
+                  style: const TextStyle(color: AppColors.muted),
                 ),
               ),
               if (store.user != null) ...[
                 const Divider(),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Text(
-                    'Preview Role Home',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    l.demoPreviewRole,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 RadioGroup<UserRole>(
@@ -57,84 +63,82 @@ Future<void> showDemoOptions(BuildContext context) {
                       for (final role in UserRole.values)
                         RadioListTile<UserRole>(
                           value: role,
-                          title: Text(role.label),
-                          subtitle: const Text(
-                            'Fictional demonstration account',
+                          title: Text(
+                            l.localeName == 'en'
+                                ? role.label
+                                : switch (role) {
+                                    UserRole.societyOfficer =>
+                                      l.recRoleSocietyOfficer,
+                                    UserRole.deputyDistrictManager => l.roleDdm,
+                                    UserRole.districtManager => l.roleDm,
+                                    _ => role.label,
+                                  },
                           ),
+                          subtitle: Text(l.demoFictionalAccount),
                         ),
                     ],
                   ),
                 ),
               ],
               SwitchListTile(
-                title: const Text('Offline'),
-                subtitle: const Text(
-                  'Loading and sending fail; drafts stay on the phone',
-                ),
+                title: Text(l.demoOfflineTitle),
+                subtitle: Text(l.demoOfflineBody),
                 value: store.offline,
                 onChanged: (value) => store.setDemoOptions(offline: value),
               ),
               SwitchListTile(
-                title: const Text('Loading Error'),
-                subtitle: const Text('Screens show the general error state'),
+                title: Text(l.demoLoadErrorTitle),
+                subtitle: Text(l.demoLoadErrorBody),
                 value: store.failLoads,
                 onChanged: (value) => store.setDemoOptions(failLoads: value),
               ),
               SwitchListTile(
-                title: const Text('No Submissions Yet'),
-                subtitle: const Text('The tracker shows its empty state'),
+                title: Text(l.demoNoSubmissionsTitle),
+                subtitle: Text(l.demoNoSubmissionsBody),
                 value: store.emptyTracker,
                 onChanged: (value) => store.setDemoOptions(emptyTracker: value),
               ),
               SwitchListTile(
-                title: const Text('New Society with No Records'),
-                subtitle: const Text(
-                  'Documents, Audit and Notifications show their empty states',
-                ),
+                title: Text(l.demoNoRecordsTitle),
+                subtitle: Text(l.demoNoRecordsBody),
                 value: store.emptyRecords,
                 onChanged: (value) => store.setDemoOptions(emptyRecords: value),
               ),
               SwitchListTile(
-                title: const Text('Next Upload Fails'),
-                subtitle: const Text(
-                  'The next document upload stops part-way so Retry can be shown',
-                ),
+                title: Text(l.demoUploadTitle),
+                subtitle: Text(l.demoUploadBody),
                 value: store.failNextUpload,
                 onChanged: (value) =>
                     store.setDemoOptions(failNextUpload: value),
               ),
               SwitchListTile(
-                title: const Text('First Sign-In Setup'),
-                subtitle: const Text(
-                  'The demo account signs in as a Society Officer who still has to confirm the society, its S number and location',
-                ),
+                title: Text(l.demoSetupTitle),
+                subtitle: Text(l.demoSetupBody),
                 value: store.firstSignInSetup,
                 onChanged: (value) =>
                     store.setDemoOptions(firstSignInSetup: value),
               ),
               SwitchListTile(
-                title: const Text('Location Permission Denied'),
-                subtitle: const Text(
-                  '"Use My Location" shows Open Settings and Place Pin Manually',
-                ),
+                title: Text(l.demoLocationTitle),
+                subtitle: Text(l.demoLocationBody),
                 value: store.locationPermissionDenied,
                 onChanged: (value) =>
                     store.setDemoOptions(locationPermissionDenied: value),
               ),
               ListTile(
                 leading: const Icon(Icons.sync_problem),
-                title: const Text('Simulate a Newer Society Record'),
+                title: Text(l.demoNewerRecordTitle),
                 subtitle: Text(
                   store.recordVersion == 1
-                      ? 'The District Centre saves a newer version; open profile drafts must be reloaded'
-                      : 'Record is now version ${store.recordVersion}. Tap again for another update',
+                      ? l.demoNewerRecordBody
+                      : l.demoRecordVersion(l.number(store.recordVersion)),
                 ),
                 onTap: store.demoNewerRecord,
               ),
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.logout),
-                title: const Text('Sign Out'),
+                title: Text(l.moreSignOut),
                 onTap: () {
                   Navigator.of(context).pop();
                   store.signOut();

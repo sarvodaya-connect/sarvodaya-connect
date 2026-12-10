@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 import '../models/audit.dart';
 import '../models/document.dart';
 import '../models/submission.dart';
@@ -141,7 +143,7 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Status: ${style.label}',
+      label: context.l10n.stateStatusLabel(style.label),
       excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../drafts/draft_store.dart';
 import '../l10n/l10n.dart';
+import '../l10n/l10n_format.dart';
 import '../society_record/record_widgets.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
@@ -129,6 +130,7 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
     final l = context.l10n;
     if (error.offline) return l.setupOffline;
     if (error.status == null || error.status! >= 500) return l.setupServerError;
+    if (error.mismatch) return l.setupCodeMismatch;
     return error.message;
   }
 
@@ -291,7 +293,9 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
     final l = context.l10n;
     final Widget body;
     if (_loading) {
-      body = const Center(child: CircularProgressIndicator());
+      body = Center(
+        child: CircularProgressIndicator(semanticsLabel: l.stateLoading),
+      );
     } else if (_loadError != null) {
       body = StateMessage(
         icon: Icons.cloud_off_outlined,
@@ -309,7 +313,10 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
         children: [
           Text(
-            l.setupStepOf('${_step.index + 1}', '3'),
+            l.setupStepOf(
+              l.number(_step.index + 1),
+              l.number(_Step.values.length),
+            ),
             style: RecordStyle.sectionLabel,
           ),
           const SizedBox(height: 6),
@@ -489,7 +496,7 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
             color: AppColors.mintSoft,
             children: [
               Text(
-                l.setupAccuracy(_location!.accuracyMeters.round().toString()),
+                l.setupAccuracy(l.number(_location!.accuracyMeters.round())),
                 style: RecordStyle.value,
               ),
               const SizedBox(height: 4),
