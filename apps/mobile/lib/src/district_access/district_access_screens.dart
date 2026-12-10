@@ -10,7 +10,7 @@ import 'district_access_api.dart';
 /// The app's own wording in the chosen language, or what the server said
 /// (still English until the API messages phase).
 String _message(AppLocalizations l, DistrictAccessException error) =>
-    error.failure == null ? error.message : l.failure(error.failure!);
+    l.apiError(error.message, status: error.status, client: error.failure);
 
 /// V5 M32: the DM's temporary DDM access. Shows the current grant with the
 /// time left as words, "End access now", and everything recorded against it.

@@ -306,9 +306,7 @@ class _EmptyLibrary extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            filter == null
-                ? 'No Documents Yet'
-                : 'No ${filter!.label} Yet',
+            filter == null ? 'No Documents Yet' : 'No ${filter!.label} Yet',
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 4),

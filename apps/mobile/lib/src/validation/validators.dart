@@ -134,26 +134,57 @@ class Validators {
   static const latitudeRange = (min: 5.8, max: 10.0);
   static const longitudeRange = (min: 79.4, max: 82.0);
 
-  static String? latitude(String? value) =>
-      _coordinate(value, 'latitude', latitudeRange, '7.4672');
+  static String? latitude(String? value, [AppLocalizations? l]) => _coordinate(
+    value,
+    'latitude',
+    latitudeRange,
+    '7.4672',
+    l == null
+        ? null
+        : (
+            missing: l.valLatitudeRequired,
+            number: l.valLatitudeNumber('7.4672'),
+            outside: l.valLatitudeOutside(
+              '${latitudeRange.min}',
+              '${latitudeRange.max}',
+            ),
+          ),
+  );
 
-  static String? longitude(String? value) =>
-      _coordinate(value, 'longitude', longitudeRange, '80.0412');
+  static String? longitude(String? value, [AppLocalizations? l]) => _coordinate(
+    value,
+    'longitude',
+    longitudeRange,
+    '80.0412',
+    l == null
+        ? null
+        : (
+            missing: l.valLongitudeRequired,
+            number: l.valLongitudeNumber('80.0412'),
+            outside: l.valLongitudeOutside(
+              '${longitudeRange.min}',
+              '${longitudeRange.max}',
+            ),
+          ),
+  );
 
   static String? _coordinate(
     String? value,
     String label,
     ({double min, double max}) range,
     String example,
+    ({String missing, String number, String outside})? messages,
   ) {
-    final missing = required(value, label);
+    final missing = required(value, label, messages?.missing);
     if (missing != null) return missing;
     final number = double.tryParse(value!.trim());
     if (number == null) {
-      return 'Enter the $label as a number, for example $example.';
+      return messages?.number ??
+          'Enter the $label as a number, for example $example.';
     }
     if (number < range.min || number > range.max) {
-      return 'This $label is outside Sri Lanka (${range.min}–${range.max}).';
+      return messages?.outside ??
+          'This $label is outside Sri Lanka (${range.min}–${range.max}).';
     }
     return null;
   }

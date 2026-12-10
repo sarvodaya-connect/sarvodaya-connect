@@ -187,17 +187,17 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | M17_DDM | More | Each role | 7 Administration and notifications |
 | Done | M17_DM | More | Each role | 7 Administration and notifications |
 | Done | M17_HQ | More | Each role | 7 Administration and notifications |
-| Not started | M48 | Report an incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M48n | Incident notification | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M40 | Home: active incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M41 | Rapid assessment: a question | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M42 | Rapid assessment: check and send | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M43 | Assessment sent | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M49 | Close an incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M45 | Help for the affected society | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M45h | Helping another society | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M46 | Update delivery | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M47 | Situation report on the phone | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M48 | Report an incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Partly done | M48n | Incident notification | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M40 | Home: active incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M41 | Rapid assessment: a question | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M42 | Rapid assessment: check and send | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M43 | Assessment sent | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M49 | Close an incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M45 | Help for the affected society | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M45h | Helping another society | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M46 | Update delivery | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M47 | Situation report on the phone | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
 | Partly done | M26_Loading | M26 Loading | All phone roles | 2 Homes, lists and national views |
 | Partly done | M26_Empty | M26 Empty | All phone roles | 2 Homes, lists and national views |
 | Partly done | M26_Error | M26 Error · retry | All phone roles | 2 Homes, lists and national views |
@@ -225,25 +225,25 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | M69b | HQ: no societies match | HQ | 3 Society records |
 | Done | M69c | HQ: could not load | HQ | 2 Homes, lists and national views |
 | Done | M69d | No access to the national view | HQ | 2 Homes, lists and national views |
-| Not started | M80 | SarvoAI: ask a question | HQ | 8 SarvoAI |
-| Not started | M80b | SarvoAI: question typed | HQ | 8 SarvoAI |
-| Not started | M81 | SarvoAI: answering | HQ | 8 SarvoAI |
-| Not started | M82 | SarvoAI: average profit answer | HQ | 8 SarvoAI |
-| Not started | M82h | SarvoAI: view details | HQ | 8 SarvoAI |
-| Not started | M83 | SarvoAI: follow-up | HQ | 8 SarvoAI |
-| Not started | M84 | SarvoAI: who is the president | HQ | 8 SarvoAI |
-| Not started | M85 | SarvoAI: which do you mean | HQ | 8 SarvoAI |
-| Not started | M86 | SarvoAI: profit above an amount for five years | HQ | 8 SarvoAI |
-| Not started | M87 | SarvoAI: yearly figures not submitted | HQ | 8 SarvoAI |
-| Not started | M89a | SarvoAI: no matching societies | HQ | 8 SarvoAI |
-| Not started | M89b | SarvoAI: incomplete data | HQ | 8 SarvoAI |
-| Not started | M89c | SarvoAI: unclear question | HQ | 8 SarvoAI |
-| Not started | M89d | SarvoAI: question it cannot answer | HQ | 8 SarvoAI |
-| Not started | M89e | SarvoAI: service error | HQ | 8 SarvoAI |
-| Not started | M89f | SarvoAI: no access | DM, DDM, SPC, Society Officer | 8 SarvoAI |
-| Not started | M84h | SarvoAI: how the president was found | HQ | 8 SarvoAI |
-| Not started | M86h | SarvoAI: how the five-year answer was found | HQ | 8 SarvoAI |
-| Not started | M87h | SarvoAI: how the not-submitted list was found | HQ | 8 SarvoAI |
+| Done | M80 | SarvoAI: ask a question | HQ | 8 SarvoAI |
+| Done | M80b | SarvoAI: question typed | HQ | 8 SarvoAI |
+| Done | M81 | SarvoAI: answering | HQ | 8 SarvoAI |
+| Done | M82 | SarvoAI: average profit answer | HQ | 8 SarvoAI |
+| Done | M82h | SarvoAI: view details | HQ | 8 SarvoAI |
+| Done | M83 | SarvoAI: follow-up | HQ | 8 SarvoAI |
+| Done | M84 | SarvoAI: who is the president | HQ | 8 SarvoAI |
+| Done | M85 | SarvoAI: which do you mean | HQ | 8 SarvoAI |
+| Done | M86 | SarvoAI: profit above an amount for five years | HQ | 8 SarvoAI |
+| Done | M87 | SarvoAI: yearly figures not submitted | HQ | 8 SarvoAI |
+| Done | M89a | SarvoAI: no matching societies | HQ | 8 SarvoAI |
+| Done | M89b | SarvoAI: incomplete data | HQ | 8 SarvoAI |
+| Done | M89c | SarvoAI: unclear question | HQ | 8 SarvoAI |
+| Done | M89d | SarvoAI: question it cannot answer | HQ | 8 SarvoAI |
+| Done | M89e | SarvoAI: service error | HQ | 8 SarvoAI |
+| Done | M89f | SarvoAI: no access | DM, DDM, SPC, Society Officer | 8 SarvoAI |
+| Done | M84h | SarvoAI: how the president was found | HQ | 8 SarvoAI |
+| Done | M86h | SarvoAI: how the five-year answer was found | HQ | 8 SarvoAI |
+| Done | M87h | SarvoAI: how the not-submitted list was found | HQ | 8 SarvoAI |
 
 ## Remaining exceptions
 
@@ -273,7 +273,6 @@ tracks English fallbacks in role workflows for the later mobile PR.
 | "Needs attention" reasons on the DM home (M05m) | `GET /home` | Written by the API | 9 |
 | Messages the server sends when a request fails, such as a refused temporary access grant | API errors | Sent as English sentences; the app's own connection and server messages are translated | 9 |
 | Messages from the demonstration APIs, such as "Could not load your overview." when a demo load fails | `demo_*_api.dart` | They stand in for server messages | 9 |
-| The active incident card on each home | `IncidentHomeSection` (M40) | Disaster response screens | 6 |
 | UN SDG titles in the SDG tiles' screen-reader label (M05h) | `nationalSdgTile` in `national_screens.dart` | The translated titles exist (phase 5), but this file is also changed by open pull requests #207 and #253, so the one-line switch waits for them | Follow-up |
 | Province names in the district list (M65) | API data | Stored place names | — |
 | Text each screen passes to the shared states (M26) | Each caller | The shared widgets' own text, such as "Loading" and "You Don't Have Access to This", is translated; each screen's message follows that screen's phase | By screen |
@@ -358,3 +357,51 @@ These surfaces aren't V5 frames, so they have no row above. All of them now use 
 | Status pills (`StatusPill`) | Pages that pass their `t` | Done in the component; callers convert with their phase |
 
 The bell's notification panel for SPC, DM and DDM (`role-alerts.tsx`) is left to the disaster response PR (#284), which already changes that file. Account administration (D16) and the HQ Alerts page (D19) stay in phase 7.
+
+### Phone, PR 3: disaster response, SarvoAI and API messages (#108)
+
+All phone workflows for the Society Officer, SPC, DDM, DM and HQ now take their
+own text from the catalogs. That covers the incident list, the incident report
+form (from #287), the live incident and closing it, the rapid assessment (every
+question, hint, counter and check screen), the assessment receipt, response
+actions, helping another society, delivery updates, the situation report,
+incidents near you and offers of help (M44n, M44h), the manual map pin with its
+coordinate checks, and every SarvoAI state (M80–M89f). Headings, buttons,
+filters, hints, screen-reader labels, validation, statuses, confirmations and
+counts with plurals are all covered. Incident types, needs, road access, impact
+and helper statuses are still stored and sent as their API codes; only the
+labels are translated.
+
+`test/localization_disaster_test.dart` checks that no translated English
+catalog string is left on these screens in Sinhala or Tamil, walking through
+every rapid-assessment question. That walk found one layout bug: a long
+road-access answer overflowed its row in Tamil. Choice labels now wrap.
+
+**API messages.** The API's structured error codes (`API_ERROR_CODES` in
+`packages/api-contracts`) follow the HTTP status one to one. In Sinhala and
+Tamil, a failed request now shows the sentence for its code: details not
+accepted, sign in again, not allowed for your role, not found, changed since
+you opened it, limit reached, or not available. English still shows the
+server's own sentence, exactly as before. Connection and server failures the
+app writes itself were already translated. The specific reason the server gives
+(for example "This S number does not match your assigned society" or "This
+incident is closed") needs a message-level code in the API contract before the
+phone can translate it. That is a separate API contract PR, listed below.
+
+| Text | Where | Why it is still English | Next step |
+|---|---|---|---|
+| The specific reason in an API error, such as a duplicate S number or a refused grant | API errors | The contract has only status-level codes; Sinhala and Tamil show the translated sentence for the code, English shows the server's words | API contract PR: a `reason` code per message |
+| Notification titles and bodies (M48n) | `GET /notifications` | Written by the API | API contract PR: notification codes with parameters |
+| "Needs attention" reasons, Exco problems, change-history summaries | API data | Written by the API | Same API contract PR |
+| SarvoAI answers in Tamil | `POST /sarvoai/ask` | SarvoAI replies in English or Sinhala only (#298), so "Reply in" offers those two. In Tamil the interface is Tamil but answers come back in English | SarvoAI PR: add `ta` to the request's `language` and to the model prompt, then add Tamil to the picker |
+| SarvoAI answer text, table headings and records used | SarvoAI responses | Written by the model in the reply language chosen | — |
+| Example questions on SarvoAI | `sarvoai_screen.dart` | Now translated. Tapping one asks it in the interface language, so in Tamil the question goes to the API in Tamil | Comes with the Tamil reply work above |
+| Incident titles, response action titles and units, notes, society, district and people's names | API data | Stored as entered | — |
+| Demonstration incidents, offers and messages from `demo_*_api.dart` and `DemoStore` | Demonstration mode | Fictional stand-ins for server data and messages | — |
+| The older V4 submission, change-request, replace-member, documents, audit and review screens (`submission_detail_screen.dart`, `changes_requested_screen.dart`, `replace_member_screen.dart`, `documents_screen.dart`, `audit_screen.dart`, `review_submit_screen.dart`, `submission_result_screen.dart`) with `InfoRow`, `ChangeValue` and `NoticeBanner.locked` | Phone | Opened only from demonstration notifications (`demo_data.dart`, `DemoStore`); the real notifications API never targets them, and the V5 screens replace them | Not planned |
+| "Sarvodaya Connect", "SarvoAI", "Exco", "HQ", "SPC", "DDM", "DM", "NIC", "GPS", "FY", "LKR" and map attributions (OpenFreeMap, OpenMapTiles, OpenStreetMap) | Both | Names and acronyms kept as written (glossary) | — |
+
+English is unchanged on these screens, with one exception: the SarvoAI
+no-access line now names the role as the rest of the app does ("District
+Manager (DM)"). Incident counts keep their plain digits ("1200") in English and
+use the language's grouping in Sinhala and Tamil.

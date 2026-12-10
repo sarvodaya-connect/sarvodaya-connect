@@ -171,9 +171,7 @@ class _LoaderState<T> extends State<_Loader<T>> {
         icon: Icons.error_outline,
         title: widget.errorTitle ?? l.nationalErrorTitle,
         message: error is SocietyRecordException
-            ? (error.failure == null
-                  ? error.message
-                  : l.failure(error.failure!))
+            ? l.recordError(error)
             : l.nationalErrorCheck,
         tone: StateTone.error,
         isAlert: true,
@@ -2086,9 +2084,11 @@ class _RoleMembershipScreenState extends State<RoleMembershipScreen> {
               icon: Icons.error_outline,
               title: l.nationalErrorTitle,
               message: error is HomeException
-                  ? (error.failure == null
-                        ? error.message
-                        : l.failure(error.failure!))
+                  ? l.apiError(
+                      error.message,
+                      status: error.status,
+                      client: error.failure,
+                    )
                   : l.nationalErrorCheck,
               tone: StateTone.error,
               isAlert: true,
@@ -2375,9 +2375,11 @@ class _RoleAuditsScreenState extends State<RoleAuditsScreen> {
               icon: Icons.error_outline,
               title: l.nationalErrorTitle,
               message: error is HomeException
-                  ? (error.failure == null
-                        ? error.message
-                        : l.failure(error.failure!))
+                  ? l.apiError(
+                      error.message,
+                      status: error.status,
+                      client: error.failure,
+                    )
                   : l.nationalErrorCheck,
               tone: StateTone.error,
               isAlert: true,

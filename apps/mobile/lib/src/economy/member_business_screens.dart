@@ -19,100 +19,90 @@ import '../society_record/officer_view.dart';
 /// M06bo, M06bq), in English for now. Sinhala and Tamil follow in #108,
 /// which moves these strings into the catalogs. Industry, product, unit and
 /// status names already come from the translated catalogue.
-abstract final class MemberBusinessText {
-  static const societyTab = 'Society Businesses';
-  static const memberTab = 'Member Businesses';
-  static const add = 'Add a Member Business';
-  static const emptyTitle = 'No Member Businesses Yet';
-  static const emptyManage =
-      'Add a business run by an individual member, like coir mats or sweets.';
-  static const emptyView = 'No member businesses have been added yet.';
-  static const viewOnly =
-      'Only the society’s Society Officer adds and changes member businesses.';
-  static const loadFailed = 'Member Businesses Could Not Load';
-  static const detailTitle = 'Business Details';
-  static const detailSubtitle = 'Member Business';
-  static const member = 'Member';
-  static const industry = 'Industry';
-  static const products = 'Products';
-  static const status = 'Status';
-  static const description = 'Description';
-  static const infoOnlyTitle = 'Information Only';
-  static const infoOnlyBody = 'No sales, stock or accounts are kept.';
-  static const back = 'Back';
-  static const edit = 'Edit';
-  static const formSubtitle = 'Village Economic Profile';
-  static const addTitle = 'Add a Member Business';
-  static const editTitle = 'Edit Member Business';
-  static const businessName = 'Business Name';
-  static const memberWho = 'Member Who Runs It';
-  static const memberName = 'Member’s Name';
-  static const memberNic = 'Member’s NIC';
-  static const nicHint = '9 digits and V or X, or 12 digits';
-  static const memberNote =
-      'Only eligible members. Elders’ and children’s groups are not included in the Village Economic Profile.';
-  static const productsOrItems = 'Products or Items';
-  static const productsHelp = 'Choose one or more under the industry.';
-  static const chooseIndustryFirst = 'Choose an Industry First';
-  static const shortDescription = 'Short Description';
-  static const optional = '(Optional)';
-  static const operatingStatus = 'Operating Status';
-  static const cancel = 'Cancel';
-  static const saveBusiness = 'Save Business';
-  static const saveChanges = 'Save Changes';
-  static const eligibilityTitle =
-      'Eligibility Rule · Pending Client Confirmation';
-  static const eligibilityBody =
-      'Elders’ and children’s groups are left out of the member choice here only. They stay in society records and activity reporting.';
-  static const describeIndustry = 'Describe the Industry';
-  static const newKindTitle = 'Is This a New Kind of Business?';
-  static const newKindBody =
-      'If several societies have it, HQ can add it to the list. Your business stays under Other until HQ decides.';
-  static const askHq = 'Ask HQ to Add This Industry';
-  static const askHqTitle = 'Ask HQ to Add an Industry';
-  static const askHqBody =
-      'Asking HQ to add an industry opens once HQ’s review process is agreed. For now, choose Other and describe the industry.';
-  static const chooseOther = 'Choose Other';
-  static const ok = 'OK';
-  // M06bi
-  static const chooseIndustry = 'Choose an Industry';
-  static const searchIndustries = 'Search industries, for example “fish”';
-  static const otherIndustry = 'Other (Describe It)';
-  static const cantFind = 'Can’t Find the Industry? Ask HQ to Add It';
-  static const searchNote =
-      'Search also finds products, for example “curd” finds Livestock and Dairy.';
-  static const noMatch = 'No industry matches. Choose Other and describe it.';
-  // M06bp
-  static const productsSubtitle =
-      'Choose all that this business makes or sells.';
-  static const searchProducts = 'Search products';
-  static const otherProduct = 'Other Product (Describe It)';
-  static const describeProduct = 'Describe the Product';
-  static const describeProductError = 'Describe the other product';
-  static const addProducts = 'Add Products';
-  // Validation
-  static const nameError = 'Enter the business name';
-  static const memberNameError = 'Enter the member’s name';
-  static const nicError =
-      'Enter the member’s NIC: 9 digits and V or X, or 12 digits';
-  static const industryError = 'Choose an industry';
-  static const otherError =
-      'Describe the industry in at least 10 characters, for example “Bee keeping and honey”.';
-  static const fixFirst = 'Fix the highlighted fields first.';
-  static const stale =
-      'Someone else changed this business. Reload to see the latest, then make your change again.';
-  static const reload = 'Reload';
+final class MemberBusinessText {
+  const MemberBusinessText(this._l);
 
-  static String productsFor(String industry) => 'Products for $industry';
-  static String chosen(int count) => '$count chosen';
-  static String addCount(int count) =>
-      count == 1 ? 'Add 1 Product' : 'Add $count Products';
-  static String countedIn(String unit) => 'counted in $unit';
-  static String nicLine(String masked) => 'NIC $masked';
-  static String keepNic(String masked) =>
-      'Leave empty to keep the saved NIC ($masked).';
-  static String characters(int used) => '$used of at least 10 characters';
-  static String updated(String at, String who) => 'Updated $at by $who';
+  /// The text in the language the person chose (issue #108).
+  factory MemberBusinessText.of(BuildContext context) =>
+      MemberBusinessText(context.l10n);
+
+  final AppLocalizations _l;
+
+  String get societyTab => _l.mbizSocietyTab;
+  String get memberTab => _l.mbizMemberTab;
+  String get add => _l.mbizAdd;
+  String get emptyTitle => _l.mbizEmptyTitle;
+  String get emptyManage => _l.mbizEmptyManage;
+  String get emptyView => _l.mbizEmptyView;
+  String get viewOnly => _l.mbizViewOnly;
+  String get loadFailed => _l.mbizLoadFailed;
+  String get detailTitle => _l.mbizDetailTitle;
+  String get detailSubtitle => _l.mbizDetailSubtitle;
+  String get member => _l.mbizMember;
+  String get industry => _l.mbizIndustry;
+  String get products => _l.mbizProducts;
+  String get status => _l.mbizStatus;
+  String get description => _l.mbizDescription;
+  String get infoOnlyTitle => _l.mbizInfoOnlyTitle;
+  String get infoOnlyBody => _l.mbizInfoOnlyBody;
+  String get back => _l.mbizBack;
+  String get edit => _l.mbizEdit;
+  String get formSubtitle => _l.mbizFormSubtitle;
+  String get addTitle => _l.mbizAddTitle;
+  String get editTitle => _l.mbizEditTitle;
+  String get businessName => _l.mbizBusinessName;
+  String get memberWho => _l.mbizMemberWho;
+  String get memberName => _l.mbizMemberName;
+  String get memberNic => _l.mbizMemberNic;
+  String get nicHint => _l.mbizNicHint;
+  String get memberNote => _l.mbizMemberNote;
+  String get productsOrItems => _l.mbizProductsOrItems;
+  String get productsHelp => _l.mbizProductsHelp;
+  String get chooseIndustryFirst => _l.mbizChooseIndustryFirst;
+  String get shortDescription => _l.mbizShortDescription;
+  String get optional => _l.mbizOptional;
+  String get operatingStatus => _l.mbizOperatingStatus;
+  String get cancel => _l.mbizCancel;
+  String get saveBusiness => _l.mbizSaveBusiness;
+  String get saveChanges => _l.mbizSaveChanges;
+  String get eligibilityTitle => _l.mbizEligibilityTitle;
+  String get eligibilityBody => _l.mbizEligibilityBody;
+  String get describeIndustry => _l.mbizDescribeIndustry;
+  String get newKindTitle => _l.mbizNewKindTitle;
+  String get newKindBody => _l.mbizNewKindBody;
+  String get askHq => _l.mbizAskHq;
+  String get askHqTitle => _l.mbizAskHqTitle;
+  String get askHqBody => _l.mbizAskHqBody;
+  String get chooseOther => _l.mbizChooseOther;
+  String get ok => _l.mbizOk;
+  String get chooseIndustry => _l.mbizChooseIndustry;
+  String get searchIndustries => _l.mbizSearchIndustries;
+  String get otherIndustry => _l.mbizOtherIndustry;
+  String get cantFind => _l.mbizCantFind;
+  String get searchNote => _l.mbizSearchNote;
+  String get noMatch => _l.mbizNoMatch;
+  String get productsSubtitle => _l.mbizProductsSubtitle;
+  String get searchProducts => _l.mbizSearchProducts;
+  String get otherProduct => _l.mbizOtherProduct;
+  String get describeProduct => _l.mbizDescribeProduct;
+  String get describeProductError => _l.mbizDescribeProductError;
+  String get addProducts => _l.mbizAddProducts;
+  String get nameError => _l.mbizNameError;
+  String get memberNameError => _l.mbizMemberNameError;
+  String get nicError => _l.mbizNicError;
+  String get industryError => _l.mbizIndustryError;
+  String get otherError => _l.mbizOtherError;
+  String get fixFirst => _l.mbizFixFirst;
+  String get stale => _l.mbizStale;
+  String get reload => _l.mbizReload;
+  String productsFor(String industry) => _l.mbizProductsFor(industry);
+  String chosen(int count) => _l.mbizChosen(count);
+  String countedIn(String unit) => _l.mbizCountedIn(unit);
+  String nicLine(String masked) => _l.mbizNicLine(masked);
+  String keepNic(String masked) => _l.mbizKeepNic(masked);
+  String characters(int used) => _l.mbizCharacters(used);
+  String updated(String at, String who) => _l.mbizUpdated(at, who);
+  String addCount(int count) => _l.mbizAddCount(count);
 }
 
 /// A representative icon for each industry in the shared catalogue.
@@ -238,7 +228,7 @@ class _MemberBusinessesSectionState extends State<MemberBusinessesSection> {
           return RecordNote(
             icon: Icons.error_outline,
             tone: NoteTone.error,
-            title: MemberBusinessText.loadFailed,
+            title: MemberBusinessText.of(context).loadFailed,
             message: l.recordError(error!),
           );
         }
@@ -266,17 +256,17 @@ class _MemberBusinessesSectionState extends State<MemberBusinessesSection> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Center(
+                  Center(
                     child: Text(
-                      MemberBusinessText.emptyTitle,
+                      MemberBusinessText.of(context).emptyTitle,
                       style: RecordStyle.cardTitle,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     list.canManage
-                        ? MemberBusinessText.emptyManage
-                        : MemberBusinessText.emptyView,
+                        ? MemberBusinessText.of(context).emptyManage
+                        : MemberBusinessText.of(context).emptyView,
                     textAlign: TextAlign.center,
                     style: RecordStyle.body,
                   ),
@@ -288,7 +278,7 @@ class _MemberBusinessesSectionState extends State<MemberBusinessesSection> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
                       ),
-                      child: const Text(MemberBusinessText.add),
+                      child: Text(MemberBusinessText.of(context).add),
                     ),
                   ],
                 ],
@@ -315,14 +305,14 @@ class _MemberBusinessesSectionState extends State<MemberBusinessesSection> {
                     minimumSize: const Size.fromHeight(48),
                   ),
                   icon: const Icon(Icons.add),
-                  label: const Text(MemberBusinessText.add),
+                  label: Text(MemberBusinessText.of(context).add),
                 ),
             ],
             if (!list.canManage) ...[
               const SizedBox(height: 10),
-              const RecordNote(
+              RecordNote(
                 icon: Icons.lock_outline,
-                message: MemberBusinessText.viewOnly,
+                message: MemberBusinessText.of(context).viewOnly,
               ),
             ],
           ],
@@ -370,7 +360,7 @@ class _MemberBusinessCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     // Only the masked NIC is ever shown in lists.
                     Text(
-                      '${b.memberName} · ${MemberBusinessText.nicLine(b.nicMasked)}',
+                      '${b.memberName} · ${MemberBusinessText.of(context).nicLine(b.nicMasked)}',
                       style: RecordStyle.caption,
                     ),
                     Text(
@@ -433,14 +423,14 @@ class _MemberBusinessDetailScreenState
         return Scaffold(
           appBar: recordFormAppBar(
             context,
-            title: MemberBusinessText.detailTitle,
-            subtitle: MemberBusinessText.detailSubtitle,
+            title: MemberBusinessText.of(context).detailTitle,
+            subtitle: MemberBusinessText.of(context).detailSubtitle,
           ),
           body: snapshot.hasError
               ? StateMessage(
                   icon: Icons.error_outline,
                   tone: StateTone.error,
-                  title: MemberBusinessText.loadFailed,
+                  title: MemberBusinessText.of(context).loadFailed,
                   message: l.recordError(snapshot.error!),
                   primaryLabel: l.commonTryAgain,
                   onPrimary: _reload,
@@ -462,7 +452,7 @@ class _MemberBusinessDetailScreenState
                         ),
                         const SizedBox(height: 10),
                         _Row(
-                          MemberBusinessText.member,
+                          MemberBusinessText.of(context).member,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -476,35 +466,34 @@ class _MemberBusinessDetailScreenState
                           ),
                         ),
                         _Row(
-                          MemberBusinessText.industry,
+                          MemberBusinessText.of(context).industry,
                           text: memberIndustry(l, b),
                         ),
                         _Row(
-                          MemberBusinessText.products,
+                          MemberBusinessText.of(context).products,
                           text: b.products.isEmpty ? '—' : memberProducts(l, b),
                         ),
                         _Row(
-                          MemberBusinessText.status,
+                          MemberBusinessText.of(context).status,
                           text: l.statusName(b.status),
                         ),
                         _Row(
-                          MemberBusinessText.description,
+                          MemberBusinessText.of(context).description,
                           text: b.description ?? '—',
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          MemberBusinessText.updated(
-                            l.savedAt(b.updatedAt),
-                            b.updatedBy ?? '—',
-                          ),
+                          MemberBusinessText.of(
+                            context,
+                          ).updated(l.savedAt(b.updatedAt), b.updatedBy ?? '—'),
                           style: RecordStyle.caption,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    const _NoteBox(
-                      title: MemberBusinessText.infoOnlyTitle,
-                      body: MemberBusinessText.infoOnlyBody,
+                    SizedBox(height: 12),
+                    _NoteBox(
+                      title: MemberBusinessText.of(context).infoOnlyTitle,
+                      body: MemberBusinessText.of(context).infoOnlyBody,
                     ),
                   ],
                 ),
@@ -514,7 +503,7 @@ class _MemberBusinessDetailScreenState
                   secondary: widget.canManage
                       ? OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text(MemberBusinessText.back),
+                          child: Text(MemberBusinessText.of(context).back),
                         )
                       : null,
                   primary: widget.canManage
@@ -533,11 +522,11 @@ class _MemberBusinessDetailScreenState
                                 );
                             if (saved == true && mounted) _reload();
                           },
-                          child: const Text(MemberBusinessText.edit),
+                          child: Text(MemberBusinessText.of(context).edit),
                         )
                       : OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text(MemberBusinessText.back),
+                          child: Text(MemberBusinessText.of(context).back),
                         ),
                 ),
         );
@@ -707,8 +696,8 @@ class _IndustryPickerState extends State<_IndustryPicker> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                MemberBusinessText.chooseIndustry,
+              Text(
+                MemberBusinessText.of(context).chooseIndustry,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 10),
@@ -716,9 +705,9 @@ class _IndustryPickerState extends State<_IndustryPicker> {
                 key: const ValueKey('industryPicker.search'),
                 controller: _search,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search),
-                  hintText: MemberBusinessText.searchIndustries,
+                  hintText: MemberBusinessText.of(context).searchIndustries,
                 ),
               ),
               const SizedBox(height: 6),
@@ -726,10 +715,10 @@ class _IndustryPickerState extends State<_IndustryPicker> {
                 child: ListView(
                   children: [
                     if (industries.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          MemberBusinessText.noMatch,
+                          MemberBusinessText.of(context).noMatch,
                           style: RecordStyle.body,
                         ),
                       ),
@@ -750,7 +739,7 @@ class _IndustryPickerState extends State<_IndustryPicker> {
                         ),
                         title: Text(
                           code == 'OTHER'
-                              ? MemberBusinessText.otherIndustry
+                              ? MemberBusinessText.of(context).otherIndustry
                               : l.industryName(code),
                           style: TextStyle(
                             fontWeight: widget.selected == code
@@ -778,11 +767,11 @@ class _IndustryPickerState extends State<_IndustryPicker> {
                         }
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text(MemberBusinessText.cantFind),
+                      label: Text(MemberBusinessText.of(context).cantFind),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      MemberBusinessText.searchNote,
+                    Text(
+                      MemberBusinessText.of(context).searchNote,
                       style: RecordStyle.caption,
                     ),
                   ],
@@ -803,16 +792,16 @@ Future<bool> showAskHqDialog(BuildContext context) async {
     context: context,
     builder: (dialog) => AlertDialog(
       key: const ValueKey('askHq.dialog'),
-      title: const Text(MemberBusinessText.askHqTitle),
-      content: const Text(MemberBusinessText.askHqBody),
+      title: Text(MemberBusinessText.of(context).askHqTitle),
+      content: Text(MemberBusinessText.of(context).askHqBody),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialog, false),
-          child: const Text(MemberBusinessText.ok),
+          child: Text(MemberBusinessText.of(context).ok),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(dialog, true),
-          child: const Text(MemberBusinessText.chooseOther),
+          child: Text(MemberBusinessText.of(context).chooseOther),
         ),
       ],
     ),
@@ -898,9 +887,8 @@ class _ProductPickerScreenState extends State<ProductPickerScreen> {
             secondary: unit == null
                 ? null
                 : Text(
-                    MemberBusinessText.countedIn(
-                      l.unitName(unit).toLowerCase(),
-                    ),
+                    MemberBusinessText.of(context)
+                        .countedIn(l.unitName(unit).toLowerCase()),
                     style: RecordStyle.caption,
                   ),
           ),
@@ -911,18 +899,19 @@ class _ProductPickerScreenState extends State<ProductPickerScreen> {
     return Scaffold(
       appBar: recordFormAppBar(
         context,
-        title: MemberBusinessText.productsOrItems,
+        title: MemberBusinessText.of(context).productsOrItems,
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           Text(
-            MemberBusinessText.productsFor(l.industryName(widget.industry)),
+            MemberBusinessText.of(context)
+                .productsFor(l.industryName(widget.industry)),
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
-          const Text(
-            MemberBusinessText.productsSubtitle,
+          Text(
+            MemberBusinessText.of(context).productsSubtitle,
             style: RecordStyle.body,
           ),
           const SizedBox(height: 12),
@@ -930,29 +919,30 @@ class _ProductPickerScreenState extends State<ProductPickerScreen> {
             key: const ValueKey('productPicker.search'),
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: MemberBusinessText.searchProducts,
+              hintText: MemberBusinessText.of(context).searchProducts,
             ),
           ),
           const SizedBox(height: 12),
           for (final p in products) row(p.code, l.productName(p.code), p.unit),
-          row('OTHER', MemberBusinessText.otherProduct, null),
+          row('OTHER', MemberBusinessText.of(context).otherProduct, null),
           if (_chosen.contains('OTHER'))
             TextField(
               key: const ValueKey('productPicker.other'),
               controller: _other,
               maxLength: maxOtherText,
               decoration: InputDecoration(
-                labelText: '${MemberBusinessText.describeProduct} *',
+                labelText:
+                    '${MemberBusinessText.of(context).describeProduct} *',
                 errorText: _tried && _other.text.trim().isEmpty
-                    ? MemberBusinessText.describeProductError
+                    ? MemberBusinessText.of(context).describeProductError
                     : null,
               ),
             ),
           const SizedBox(height: 6),
           Text(
-            MemberBusinessText.chosen(_chosen.length),
+            MemberBusinessText.of(context).chosen(_chosen.length),
             key: const ValueKey('productPicker.count'),
             style: const TextStyle(
               color: AppColors.forest,
@@ -964,15 +954,15 @@ class _ProductPickerScreenState extends State<ProductPickerScreen> {
       bottomNavigationBar: BottomActionBar(
         secondary: OutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(MemberBusinessText.cancel),
+          child: Text(MemberBusinessText.of(context).cancel),
         ),
         primary: FilledButton(
           key: const ValueKey('productPicker.done'),
           onPressed: _done,
           child: Text(
             _chosen.isEmpty
-                ? MemberBusinessText.addProducts
-                : MemberBusinessText.addCount(_chosen.length),
+                ? MemberBusinessText.of(context).addProducts
+                : MemberBusinessText.of(context).addCount(_chosen.length),
           ),
         ),
       ),
@@ -1043,22 +1033,27 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
     super.dispose();
   }
 
-  String? get _nameError =>
-      _name.text.trim().length < 2 ? MemberBusinessText.nameError : null;
+  String? get _nameError => _name.text.trim().length < 2
+      ? MemberBusinessText.of(context).nameError
+      : null;
   String? get _memberError => _member.text.trim().length < 2
-      ? MemberBusinessText.memberNameError
+      ? MemberBusinessText.of(context).memberNameError
       : null;
   String? get _nicError {
     final nic = _nic.text.trim();
-    if (nic.isEmpty) return _editing ? null : MemberBusinessText.nicError;
-    return memberNicPattern.hasMatch(nic) ? null : MemberBusinessText.nicError;
+    if (nic.isEmpty) {
+      return _editing ? null : MemberBusinessText.of(context).nicError;
+    }
+    return memberNicPattern.hasMatch(nic)
+        ? null
+        : MemberBusinessText.of(context).nicError;
   }
 
   String? get _industryError =>
-      _industry == null ? MemberBusinessText.industryError : null;
+      _industry == null ? MemberBusinessText.of(context).industryError : null;
   String? get _otherError =>
       _industry == 'OTHER' && _otherIndustry.text.trim().length < 10
-      ? MemberBusinessText.otherError
+      ? MemberBusinessText.of(context).otherError
       : null;
 
   bool get _valid => [
@@ -1099,7 +1094,9 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
   Future<void> _save() async {
     setState(() => _tried = true);
     if (!_valid || _saving) {
-      if (!_valid) setState(() => _error = MemberBusinessText.fixFirst);
+      if (!_valid) {
+        setState(() => _error = MemberBusinessText.of(context).fixFirst);
+      }
       return;
     }
     setState(() {
@@ -1119,7 +1116,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
       setState(() {
         _stale = error.status == 409;
         _error = _stale
-            ? MemberBusinessText.stale
+            ? MemberBusinessText.of(context).stale
             : context.l10n.recordError(error);
       });
     } finally {
@@ -1226,8 +1223,8 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                   style: TextStyle(color: AppColors.danger),
                 ),
               if (optional)
-                const TextSpan(
-                  text: ' ${MemberBusinessText.optional}',
+                TextSpan(
+                  text: ' ${MemberBusinessText.of(context).optional}',
                   style: TextStyle(fontWeight: FontWeight.w400),
                 ),
             ],
@@ -1291,9 +1288,9 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
         appBar: recordFormAppBar(
           context,
           title: _editing
-              ? MemberBusinessText.editTitle
-              : MemberBusinessText.addTitle,
-          subtitle: MemberBusinessText.formSubtitle,
+              ? MemberBusinessText.of(context).editTitle
+              : MemberBusinessText.of(context).addTitle,
+          subtitle: MemberBusinessText.of(context).formSubtitle,
           onClose: _close,
         ),
         body: ListView(
@@ -1312,12 +1309,12 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                   child: TextButton(
                     key: const ValueKey('memberBusinessForm.reload'),
                     onPressed: _saving ? null : _reloadLatest,
-                    child: const Text(MemberBusinessText.reload),
+                    child: Text(MemberBusinessText.of(context).reload),
                   ),
                 ),
               const SizedBox(height: 12),
             ],
-            _label(MemberBusinessText.businessName, required: true),
+            _label(MemberBusinessText.of(context).businessName, required: true),
             TextField(
               key: const ValueKey('memberBusinessForm.name'),
               enabled: !_saving,
@@ -1329,7 +1326,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            _label(MemberBusinessText.memberWho, required: true),
+            _label(MemberBusinessText.of(context).memberWho, required: true),
             TextField(
               key: const ValueKey('memberBusinessForm.member'),
               enabled: !_saving,
@@ -1337,7 +1334,7 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
               maxLength: 150,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.people_outline, size: 20),
-                labelText: MemberBusinessText.memberName,
+                labelText: MemberBusinessText.of(context).memberName,
                 counterText: '',
                 errorText: _tried ? _memberError : null,
               ),
@@ -1350,10 +1347,10 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
               maxLength: 12,
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
-                labelText: MemberBusinessText.memberNic,
-                hintText: MemberBusinessText.nicHint,
+                labelText: MemberBusinessText.of(context).memberNic,
+                hintText: MemberBusinessText.of(context).nicHint,
                 helperText: _editing
-                    ? MemberBusinessText.keepNic(_before!.nicMasked)
+                    ? MemberBusinessText.of(context).keepNic(_before!.nicMasked)
                     : null,
                 helperMaxLines: 2,
                 counterText: '',
@@ -1362,24 +1359,27 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              MemberBusinessText.memberNote,
+            Text(
+              MemberBusinessText.of(context).memberNote,
               style: RecordStyle.caption,
             ),
             const SizedBox(height: 14),
-            _label(MemberBusinessText.industry, required: true),
+            _label(MemberBusinessText.of(context).industry, required: true),
             _tile(
               key: const ValueKey('memberBusinessForm.industry'),
               icon: _industry == null ? null : industryIcon(_industry!),
               text: _industry == null
-                  ? MemberBusinessText.chooseIndustry
+                  ? MemberBusinessText.of(context).chooseIndustry
                   : l.industryName(_industry!),
               onTap: _saving ? null : _chooseIndustry,
               error: _tried ? _industryError : null,
             ),
             if (_industry == 'OTHER') ...[
               const SizedBox(height: 12),
-              _label(MemberBusinessText.describeIndustry, required: true),
+              _label(
+                MemberBusinessText.of(context).describeIndustry,
+                required: true,
+              ),
               TextField(
                 key: const ValueKey('memberBusinessForm.otherIndustry'),
                 enabled: !_saving,
@@ -1388,17 +1388,16 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                 maxLines: 2,
                 decoration: InputDecoration(
                   counterText: '',
-                  helperText: MemberBusinessText.characters(
-                    _otherIndustry.text.trim().length,
-                  ),
+                  helperText: MemberBusinessText.of(context)
+                      .characters(_otherIndustry.text.trim().length),
                   errorText: _tried ? _otherError : null,
                   errorMaxLines: 3,
                 ),
               ),
-              const SizedBox(height: 10),
-              const _NoteBox(
-                title: MemberBusinessText.newKindTitle,
-                body: MemberBusinessText.newKindBody,
+              SizedBox(height: 10),
+              _NoteBox(
+                title: MemberBusinessText.of(context).newKindTitle,
+                body: MemberBusinessText.of(context).newKindBody,
               ),
               const SizedBox(height: 8),
               OutlinedButton(
@@ -1407,27 +1406,30 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
-                child: const Text(MemberBusinessText.askHq),
+                child: Text(MemberBusinessText.of(context).askHq),
               ),
             ],
             const SizedBox(height: 14),
-            _label(MemberBusinessText.productsOrItems),
+            _label(MemberBusinessText.of(context).productsOrItems),
             _tile(
               key: const ValueKey('memberBusinessForm.products'),
               text: _industry == null
-                  ? MemberBusinessText.chooseIndustryFirst
+                  ? MemberBusinessText.of(context).chooseIndustryFirst
                   : productNames.isEmpty
-                  ? MemberBusinessText.addProducts
+                  ? MemberBusinessText.of(context).addProducts
                   : productNames.join(', '),
               onTap: _industry == null || _saving ? null : _chooseProducts,
             ),
             const SizedBox(height: 4),
-            const Text(
-              MemberBusinessText.productsHelp,
+            Text(
+              MemberBusinessText.of(context).productsHelp,
               style: RecordStyle.caption,
             ),
             const SizedBox(height: 14),
-            _label(MemberBusinessText.shortDescription, optional: true),
+            _label(
+              MemberBusinessText.of(context).shortDescription,
+              optional: true,
+            ),
             TextField(
               key: const ValueKey('memberBusinessForm.description'),
               enabled: !_saving,
@@ -1436,7 +1438,10 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
               maxLines: 3,
             ),
             const SizedBox(height: 8),
-            _label(MemberBusinessText.operatingStatus, required: true),
+            _label(
+              MemberBusinessText.of(context).operatingStatus,
+              required: true,
+            ),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -1453,26 +1458,26 @@ class _MemberBusinessFormScreenState extends State<MemberBusinessFormScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 14),
-            const _NoteBox(
+            SizedBox(height: 14),
+            _NoteBox(
               warning: true,
-              title: MemberBusinessText.eligibilityTitle,
-              body: MemberBusinessText.eligibilityBody,
+              title: MemberBusinessText.of(context).eligibilityTitle,
+              body: MemberBusinessText.of(context).eligibilityBody,
             ),
           ],
         ),
         bottomNavigationBar: BottomActionBar(
           secondary: OutlinedButton(
             onPressed: _close,
-            child: const Text(MemberBusinessText.cancel),
+            child: Text(MemberBusinessText.of(context).cancel),
           ),
           primary: FilledButton(
             key: const ValueKey('memberBusinessForm.save'),
             onPressed: _saving ? null : _save,
             child: Text(
               _editing
-                  ? MemberBusinessText.saveChanges
-                  : MemberBusinessText.saveBusiness,
+                  ? MemberBusinessText.of(context).saveChanges
+                  : MemberBusinessText.of(context).saveBusiness,
             ),
           ),
         ),
