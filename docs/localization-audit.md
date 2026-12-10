@@ -177,11 +177,11 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | M31 | Confirm temporary access | DM (M30–M33), DDM (M32 view) | 2 Homes, lists and national views |
 | Done | M32 | Active temporary access | DM (M30–M33), DDM (M32 view) | 2 Homes, lists and national views |
 | Done | M33 | End access early | DM (M30–M33), DDM (M32 view) | 2 Homes, lists and national views |
-| Not started | M16 | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_SPC | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_DDM | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_DM | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_HQ | Notifications | Each role | 7 Administration and notifications |
+| Done | M16 | Notifications | Each role | 1 Foundation |
+| Done | M16_SPC | Notifications | Each role | 1 Foundation |
+| Done | M16_DDM | Notifications | Each role | 1 Foundation |
+| Done | M16_DM | Notifications | Each role | 1 Foundation |
+| Done | M16_HQ | Notifications | Each role | 1 Foundation |
 | Done | M17 | More | Each role | 7 Administration and notifications |
 | Done | M17_SPC | More | Each role | 7 Administration and notifications |
 | Done | M17_DDM | More | Each role | 7 Administration and notifications |
@@ -248,6 +248,15 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 ## Remaining exceptions
 
 `Done` means the text is in the catalogs, with an AI-assisted Sinhala and Tamil draft. **No Sinhala or Tamil is approved yet**: approval needs a native speaker's review (`docs/localization.md`), and these drafts stay hidden in production and release builds until then.
+
+### Mobile shared UI (PR 1)
+
+Sign-in, the language picker, founder welcome, first sign-in society setup, the
+navigation shell, More and Settings, and the shared notifications UI use the
+catalogs. Notification titles and bodies from the API stay as supplied.
+System permission prompts follow the operating system's language. The
+[awaiting-translation list](../apps/mobile/test/l10n_awaiting_translation.dart)
+tracks English fallbacks in role workflows for the later mobile PR.
 
 ### Phone, phase 2 (homes, national views, temporary access)
 

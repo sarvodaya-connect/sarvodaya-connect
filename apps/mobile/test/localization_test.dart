@@ -10,11 +10,13 @@ import 'package:sarvodaya_connect_mobile/src/l10n/language_preference.dart';
 import 'package:sarvodaya_connect_mobile/src/models/app_language.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/more_screen.dart';
+import 'package:sarvodaya_connect_mobile/src/screens/notifications_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/sign_in_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n_awaiting_translation.dart';
+import 'test_helpers.dart';
 
 /// Issue #108: the foundation. Everyone here is fictional.
 Map<String, dynamic> _arb(String code) =>
@@ -180,9 +182,14 @@ void main() {
                       find.byType(NavigationDestination),
                     )
                     .map((destination) => destination.label);
-          // The Society Officer bar has Settings, still in English until the
-          // #108 pass (awaiting translation); every other role has More.
-          if (officer.evaluate().isEmpty) expect(labels, contains(more));
+          expect(
+            labels,
+            contains(
+              role == UserRole.societyOfficer
+                  ? lookupAppLocalizations(Locale(code)).navSettings
+                  : more,
+            ),
+          );
           for (final english in [
             'Home',
             'Society',
@@ -233,18 +240,97 @@ void main() {
     });
   }
 
-  testWidgets('switching back gives English, in the same session', (
-    tester,
-  ) async {
-    final store = _store(languageChosen: true)
-      ..chooseLanguage(AppLanguage.tamil);
-    await _pump(tester, store);
-    expect(find.text('உள்நுழைக'), findsWidgets);
-    store.chooseLanguage(AppLanguage.english);
-    await tester.pumpAndSettle();
-    expect(find.text('Sign In'), findsWidgets);
-    expect(find.text('உள்நுழைக'), findsNothing);
-  });
+  testWidgets(
+    'language switches before and after sign-in and survives restart',
+    (tester) async {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final si = lookupAppLocalizations(const Locale('si'));
+      final ta = lookupAppLocalizations(const Locale('ta'));
+      SharedPreferences.setMockInitialValues({'language': 'en'});
+      final store = _store(preference: await DeviceLanguagePreference.open())
+        ..setDemoOptions(firstSignInSetup: true);
+      await pumpApp(tester, store: store);
+
+      final submit = find.byType(FilledButton);
+      await tapVisible(tester, submit);
+      expect(find.text(en.signInEnterUsername), findsOneWidget);
+      final password = find.byType(TextFormField).last;
+      await tester.enterText(password, 'fictional password');
+      await tapVisible(tester, find.text('Language · English'));
+      await tapVisible(tester, find.text(AppLanguage.sinhala.nativeLabel));
+      expect(find.text(si.signInEnterUsername), findsOneWidget);
+      expect(find.text(en.signInEnterUsername), findsNothing);
+      expect(find.byTooltip(si.signInShowPassword), findsOneWidget);
+      expect(
+        tester.widget<TextFormField>(password).controller!.text,
+        'fictional password',
+      );
+
+      await tapVisible(tester, find.text(si.signInDemoAction));
+      await tester.tap(submit);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text(si.founderSkip), findsOneWidget);
+      await tester.tap(find.text(si.founderSkip));
+      await tester.pumpAndSettle();
+      expect(find.text(si.setupTitle), findsOneWidget);
+      expect(find.text(si.setupConfirmTitle), findsOneWidget);
+      await tapVisible(tester, find.text(si.setupConfirmYes));
+      await tapVisible(tester, find.text(si.setupCodeCheck));
+      expect(find.text(si.setupCodeEmpty), findsOneWidget);
+
+      // Return as a demo officer with a completed setup to exercise Settings.
+      store.switchDemoRole(UserRole.societyOfficer);
+      await tester.pumpAndSettle();
+      await tapVisible(tester, navTab(si.navSettings));
+      await tapVisible(tester, find.text(si.moreLanguage));
+      await tapVisible(tester, find.text(AppLanguage.tamil.nativeLabel));
+      expect(find.byType(MoreScreen), findsOneWidget);
+      expect(find.text(ta.moreSignOut), findsOneWidget);
+
+      await tapVisible(tester, find.text(ta.moreHelp));
+      expect(find.text(ta.moreHelpBody), findsOneWidget);
+      await tapVisible(tester, find.text(ta.moreClose));
+
+      await tapVisible(tester, find.text(ta.moreNotifications));
+      final notifications = find.byType(NotificationsScreen);
+      expect(notifications, findsOneWidget);
+      expect(find.text(ta.ntfMarkAllRead), findsOneWidget);
+      expect(
+        Localizations.localeOf(tester.element(notifications)),
+        const Locale('ta'),
+      );
+      await tapVisible(tester, find.byType(BackButton));
+      await tapVisible(tester, find.text(ta.moreSignOut));
+      expect(find.text(ta.signInTitle), findsWidgets);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await (await SharedPreferences.getInstance()).reload();
+      final restarted = _store(
+        preference: await DeviceLanguagePreference.open(),
+      );
+      await pumpApp(tester, store: restarted);
+      expect(find.text(ta.signInTitle), findsWidgets);
+
+      await tapVisible(tester, find.text('${ta.moreLanguage} · தமிழ்'));
+      await tapVisible(
+        tester,
+        find.widgetWithText(RadioListTile<AppLanguage>, 'English'),
+      );
+      expect(restarted.selectedLanguage, AppLanguage.english);
+      expect(find.text(en.signInTitle), findsWidgets);
+      expect(find.text(ta.signInTitle), findsNothing);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await (await SharedPreferences.getInstance()).reload();
+      final reopened = _store(
+        preference: await DeviceLanguagePreference.open(),
+      );
+      await pumpApp(tester, store: reopened);
+      expect(find.text(en.signInTitle), findsWidgets);
+      expect(reopened.languageChosen, isTrue);
+    },
+  );
 
   testWidgets('first run offers what the build allows, and continues', (
     tester,
@@ -256,7 +342,8 @@ void main() {
     }
     await tester.tap(find.text('தமிழ்'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    expect(find.text('தொடரவும்'), findsOneWidget);
+    await tester.tap(find.text('தொடரவும்'));
     await tester.pumpAndSettle();
     expect(store.selectedLanguage, AppLanguage.tamil);
     expect(find.text('உள்நுழைக'), findsWidgets);

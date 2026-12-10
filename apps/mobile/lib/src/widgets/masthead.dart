@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../l10n/l10n_format.dart';
 import '../screens/notifications_screen.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
@@ -202,7 +203,7 @@ class _NotificationsButtonState extends State<NotificationsButton> {
         tooltip: l.moreNotifications,
         icon: Badge(
           isLabelVisible: unread > 0,
-          label: Text('$unread'),
+          label: Text(l.number(unread)),
           backgroundColor: const Color(0xFFC0392B),
           child: const Icon(
             Icons.notifications_none,
