@@ -262,6 +262,40 @@ void main() {
   });
 
   for (final code in ['si', 'ta']) {
+    testWidgets('the incident card localizes the opener role ($code)', (
+      tester,
+    ) async {
+      final locale = Locale(code);
+      final l = lookupAppLocalizations(locale);
+      await _pump(
+        tester,
+        Scaffold(
+          body: ActiveIncidentCard(
+            incident: IncidentSummary(
+              id: 'incident-1',
+              reference: 'INC-2026-09',
+              title: 'Sample incident',
+              type: 'FLOOD',
+              isClosed: false,
+              areaNames: const [],
+              openedByName: 'N. Sample',
+              openedByRole: 'DEPUTY_DISTRICT_MANAGER',
+              openedAt: demoNow,
+              societiesInArea: 1,
+              assessed: 0,
+            ),
+            now: demoNow,
+            onStart: null,
+          ),
+        ),
+        locale: locale,
+      );
+      expect(
+        find.textContaining('N. Sample (${l.incidentOpenerDdm})'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('incident entry and report use the active locale ($code)', (
       tester,
     ) async {

@@ -225,9 +225,14 @@ class ActiveIncidentCard extends StatelessWidget {
     final l = context.l10n;
     final due = incident.assessmentsDueAt;
     final name = incident.openedByName ?? l.incidentUnknownOpener;
-    final role = incident.openedByRole == 'SOCIETY_OFFICER'
-        ? l.recRoleSocietyOfficer
-        : roleLabels[incident.openedByRole];
+    final role = switch (incident.openedByRole) {
+      'HQ_ADMIN' => l.incidentOpenerHq,
+      'DISTRICT_MANAGER' => l.incidentOpenerDm,
+      'DEPUTY_DISTRICT_MANAGER' => l.incidentOpenerDdm,
+      'PROGRAMME_COORDINATOR' => l.incidentOpenerSpc,
+      'SOCIETY_OFFICER' => l.recRoleSocietyOfficer,
+      _ => null,
+    };
     return Semantics(
       container: true,
       liveRegion: true,
