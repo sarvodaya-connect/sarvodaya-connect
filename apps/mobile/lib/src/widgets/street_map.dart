@@ -4,8 +4,10 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import '../models/society.dart';
+import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import 'map_preview.dart';
+import 'open_street_map.dart';
 
 /// Mapbox settings for the phone. The token is Mapbox's public `pk.` kind,
 /// passed at build time with `--dart-define=MAPBOX_TOKEN=pk...`. It is public
@@ -47,7 +49,9 @@ class MapboxConfig {
 /// One society's location on a Mapbox street map, read-only or, with
 /// [onPick], tap to set the pin. Map tiles load straight from Mapbox; only the
 /// map position is sent. With no token, or when Mapbox cannot be reached
-/// (offline or a refused token), the drawn [MapPreview] is shown instead. A
+/// (offline or a refused token), a store build shows OpenFreeMap's street map
+/// ([OpenFreeMapSocietyMap]); only the demonstration shows the drawn
+/// [MapPreview] of its fictional area. A
 /// single failed tile is not enough: one tile can fail on a slow connection
 /// while the rest of the map loads.
 class SocietyStreetMap extends StatefulWidget {
@@ -61,6 +65,7 @@ class SocietyStreetMap extends StatefulWidget {
     this.token = MapboxConfig.token,
     this.tileProvider,
     this.checkTiles,
+    this.drawnMap = DemoStore.demoMode,
   });
 
   final GeoLocation? location;
@@ -73,6 +78,10 @@ class SocietyStreetMap extends StatefulWidget {
   /// the drawn map is not the society's real area.
   final bool pickOnDrawnMap;
   final String token;
+
+  /// Whether the fallback is the drawn demonstration map (demo mode and
+  /// tests) rather than OpenFreeMap's real street map (store builds).
+  final bool drawnMap;
 
   /// Tests swap the network tiles for local ones.
   @visibleForTesting
@@ -113,6 +122,15 @@ class _SocietyStreetMapState extends State<SocietyStreetMap> {
   @override
   Widget build(BuildContext context) {
     final onPick = widget.onPick;
+    if ((!MapboxConfig.usable(widget.token) || _tilesFailed) &&
+        !widget.drawnMap) {
+      return OpenFreeMapSocietyMap(
+        location: widget.location,
+        height: widget.height,
+        onPick: onPick,
+        semanticLabel: widget.semanticLabel,
+      );
+    }
     if (!MapboxConfig.usable(widget.token) || _tilesFailed) {
       return MapPreview(
         location: widget.location,
