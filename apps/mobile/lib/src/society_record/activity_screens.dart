@@ -1671,7 +1671,7 @@ class _SendBackSheetState extends State<_SendBackSheet> {
   }
 }
 
-/// M52: approved, with the chosen goals.
+/// M52: approved, with the saved classification and goals.
 class _ApprovedScreen extends StatelessWidget {
   const _ApprovedScreen({required this.detail, required this.waitingAfter});
 
@@ -1683,6 +1683,7 @@ class _ApprovedScreen extends StatelessWidget {
     final activity = detail.activity;
     final officer = activity.createdBy?.displayName;
     final l = context.l10n;
+    final sectors = l.activitySectors(activity);
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -1724,6 +1725,15 @@ class _ApprovedScreen extends StatelessWidget {
             style: RecordStyle.body,
           ),
           const SizedBox(height: 16),
+          // Issue #171: the classification the server saved, not the taps made.
+          if (activity.dimension != null || sectors != null) ...[
+            KeyValueGrid([
+              if (activity.dimension case final dimension?)
+                KeyValue(l.actFieldDimension, l.dimension(dimension)),
+              if (sectors != null) KeyValue(l.actReviewSectors, sectors),
+            ]),
+            const SizedBox(height: 16),
+          ],
           for (final sdg in activity.sdgs)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

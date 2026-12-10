@@ -100,6 +100,8 @@ class _SdgTile extends StatelessWidget {
       context.l10n.sdgLabel(sdg, selected: selected),
       if (fixed) context.l10n.actFixed,
     ].join(', '),
+    // excludeSemantics drops the InkWell's tap, so expose it here for screen readers.
+    onTap: onTap,
     excludeSemantics: true,
     child: InkWell(
       borderRadius: BorderRadius.circular(8),

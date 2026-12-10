@@ -183,6 +183,15 @@ void main() {
     expect(fixed.selected, isTrue);
     expect(fixed.onSelected, isNull);
     expect(find.bySemanticsLabel(RegExp(r'^SDG 15.*Fixed$')), findsOneWidget);
+    // Issue #171: a screen reader can tap a goal it may change, not a fixed one.
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp(r'^SDG 4\b'))),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp(r'^SDG 15.*Fixed$'))),
+      isSemantics(isButton: true, hasTapAction: false),
+    );
 
     await _tap(tester, find.widgetWithText(FilterChip, 'Community Education'));
     expect(
@@ -191,6 +200,12 @@ void main() {
     );
     await _tap(tester, find.bySemanticsLabel(RegExp(r'^SDG 4\b')));
     await _tap(tester, find.text('Approve'));
+
+    // Issue #171: the approved screen shows the classification that was saved.
+    expect(find.text('Activity approved'), findsOneWidget);
+    expect(find.text('Social'), findsOneWidget);
+    expect(find.text('Community education, Environment'), findsOneWidget);
+    expect(find.textContaining('SDG 13 ·'), findsOneWidget);
 
     final detail = await store.societyRecords.fetchActivity(id);
     expect(detail.activity.status, ActivityStatus.approved);
