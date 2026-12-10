@@ -52,6 +52,10 @@ Future<void> _pump(WidgetTester tester, DemoStore store) async {
   await tester.pumpAndSettle();
 }
 
+/// Messages that are only an acronym kept in every language (see
+/// docs/localization.md, "What stays untranslated").
+const _acronymOnly = {'navExco', 'officerSpc', 'officerDm'};
+
 void main() {
   final english = _arb('en');
 
@@ -81,8 +85,9 @@ void main() {
       });
 
       test('does not leave a message in English', () {
-        final same = _keys(arb)
-            .where((key) => arb[key] == english[key] && key != 'navExco');
+        final same = _keys(arb).where(
+          (key) => arb[key] == english[key] && !_acronymOnly.contains(key),
+        );
         expect(same, isEmpty);
       });
     });
