@@ -2,38 +2,31 @@ import '../district_access/access_format.dart';
 import 'incident_api.dart';
 
 /// V5 PR 8: words for disaster response on the phone.
-const incidentTypeLabels = {
-  'FLOOD': 'Flood',
-  'LANDSLIDE': 'Landslide',
-  'CYCLONE': 'Cyclone',
-  'DROUGHT': 'Drought',
-  'FIRE': 'Fire',
-  'PUBLIC_HEALTH': 'Public Health',
-  'OTHER': 'Other',
-};
+// The codes, in the order the screens offer them. Their words are in
+// IncidentL10n (lib/src/l10n/incident_l10n.dart), issue #108.
+const incidentTypeCodes = [
+  'FLOOD',
+  'LANDSLIDE',
+  'CYCLONE',
+  'DROUGHT',
+  'FIRE',
+  'PUBLIC_HEALTH',
+  'OTHER',
+];
 
-const needLabels = {
-  'DRINKING_WATER': 'Drinking Water',
-  'DRY_RATIONS': 'Dry Rations',
-  'TEMPORARY_SHELTER': 'Temporary Shelter',
-  'MEDICAL_HELP': 'Medical Help',
-  'CLOTHING': 'Clothing',
-  'VOLUNTEERS': 'Volunteers',
-  'OTHER': 'Other',
-};
+const needCodes = [
+  'DRINKING_WATER',
+  'DRY_RATIONS',
+  'TEMPORARY_SHELTER',
+  'MEDICAL_HELP',
+  'CLOTHING',
+  'VOLUNTEERS',
+  'OTHER',
+];
 
-const roadLabels = {
-  'OPEN': 'Open',
-  'PARTLY_BLOCKED': 'Partly Blocked',
-  'CUT_OFF': 'Cut Off',
-  'UNKNOWN': 'Unknown',
-};
+const roadCodes = ['OPEN', 'PARTLY_BLOCKED', 'CUT_OFF', 'UNKNOWN'];
 
-const impactLabels = {
-  'SAFE': 'Safe',
-  'AFFECTED': 'Affected',
-  'CRITICAL': 'Critical',
-};
+const impactCodes = ['SAFE', 'AFFECTED', 'CRITICAL'];
 
 const roleLabels = {
   'HQ_ADMIN': 'HQ',
@@ -41,19 +34,6 @@ const roleLabels = {
   'DEPUTY_DISTRICT_MANAGER': 'DDM',
   'PROGRAMME_COORDINATOR': 'SPC',
   'SOCIETY_OFFICER': 'Society Officer',
-};
-
-const helperStatusLabels = {
-  HelperStatus.assigned: 'Assigned',
-  HelperStatus.inProgress: 'In Progress',
-  HelperStatus.delivered: 'Delivered',
-};
-
-const actionStateLabels = {
-  ActionState.needed: 'Needed',
-  ActionState.assigned: 'Assigned',
-  ActionState.inProgress: 'In Progress',
-  ActionState.delivered: 'Delivered',
 };
 
 /// "N. Wijesinghe (Society Officer)"

@@ -209,7 +209,14 @@ class _ActivityWizardScreenState extends State<ActivityWizardScreen> {
               // a message from the server stays as sent until phase 9.
               : error.failure != null
               ? l.actFailureKept(l.failure(error.failure!))
-              : l.actServerError(error.message),
+              : l.actServerError(
+                  l.localeName == 'en'
+                      ? error.message
+                      // The sentence has its own full stop; this one adds one.
+                      : l
+                            .apiError(error.message, status: error.status)
+                            .replaceFirst(RegExp(r'\.$'), ''),
+                ),
         );
       }
     } finally {

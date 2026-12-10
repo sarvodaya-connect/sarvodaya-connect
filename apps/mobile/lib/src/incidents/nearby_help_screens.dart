@@ -11,13 +11,11 @@ class NearbyIncidentsLink extends StatelessWidget {
       padding: 4,
       child: ListTile(
         leading: const Icon(Icons.volunteer_activism_outlined),
-        title: const Text(
-          'Incidents Near You',
+        title: Text(
+          context.l10n.nbTitle,
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
-        subtitle: const Text(
-          'See active incidents in your district and offer help.',
-        ),
+        subtitle: Text(context.l10n.nbLinkSubtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -87,8 +85,12 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
           ? StateMessage(
               icon: Icons.home_work_outlined,
               tone: StateTone.noAccess,
-              title: 'No Society Yet',
-              message: error.message,
+              title: context.l10n.nbNoSociety,
+              message: context.l10n.apiError(
+                error.message,
+                status: error.status,
+                offline: error.offline,
+              ),
             )
           : StateMessage(
               icon: error.offline
@@ -97,9 +99,13 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
               tone: error.offline ? StateTone.offline : StateTone.error,
               isAlert: true,
               title: error.offline
-                  ? 'You’re Offline'
-                  : 'Could Not Load Nearby Incidents',
-              message: error.message,
+                  ? context.l10n.nbOffline
+                  : context.l10n.nbLoadFailed,
+              message: context.l10n.apiError(
+                error.message,
+                status: error.status,
+                offline: error.offline,
+              ),
               primaryLabel: context.l10n.commonTryAgain,
               onPrimary: _load,
             );
@@ -109,10 +115,9 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
       body = StateMessage(
         icon: Icons.verified_outlined,
         tone: StateTone.success,
-        title: 'No Active Incidents Near You',
-        message:
-            'Active incidents in ${list.society.districtName} will show here.',
-        primaryLabel: 'Refresh',
+        title: context.l10n.nbNoneTitle,
+        message: context.l10n.nbNoneBody(list.society.districtName),
+        primaryLabel: context.l10n.nbRefresh,
         onPrimary: _load,
       );
     } else {
@@ -123,7 +128,10 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
           children: [
             const _SampleLabel(),
             Text(
-              'Active incidents in ${list.society.districtName}, the district of ${list.society.name}.',
+              context.l10n.nbScope(
+                list.society.districtName,
+                list.society.name,
+              ),
               style: const TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             for (final row in list.incidents) ...[
@@ -140,7 +148,7 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
     }
     return Scaffold(
       appBar: _TitledBar(
-        title: 'Incidents Near You',
+        title: context.l10n.nbTitle,
         subtitle: list?.society.name,
       ),
       body: body,
@@ -166,7 +174,7 @@ class _NearbyCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${incident.reference} · ${incidentTypeLabels[incident.type] ?? incident.type}',
+            '${incident.reference} · ${context.l10n.incidentTypeLabel(incident.type)}',
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.danger,
@@ -190,10 +198,10 @@ class _NearbyCard extends StatelessWidget {
             children: [
               StatusBadge(
                 label: row.requestedItems == 0
-                    ? 'No HQ Requests Yet'
+                    ? context.l10n.nbNoRequests
                     : row.requestedItems == 1
-                    ? 'HQ Asked for 1 Item'
-                    : 'HQ Asked for ${row.requestedItems} Items',
+                    ? context.l10n.nbAskedItems(1)
+                    : context.l10n.nbAskedItems(row.requestedItems),
                 tone: row.requestedItems == 0
                     ? StatusBadge.amber
                     : StatusBadge.amber,
@@ -201,28 +209,28 @@ class _NearbyCard extends StatelessWidget {
               if (row.yourOffers > 0)
                 StatusBadge(
                   label: row.yourOffers == 1
-                      ? 'You Offered Help'
-                      : 'You Offered Help ${row.yourOffers} Times',
+                      ? context.l10n.nbOfferedTimes(1)
+                      : context.l10n.nbOfferedTimes(row.yourOffers),
                   tone: StatusBadge.green,
                 ),
             ],
           ),
           const SizedBox(height: 12),
           if (row.concernsYourSociety) ...[
-            const Text(
-              'This incident was reported for your society. Send assessments from the incident.',
+            Text(
+              context.l10n.nbYourIncident,
               style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: onOpen,
-              child: const Text('Open Incident'),
+              child: Text(context.l10n.nbOpenIncident),
             ),
           ] else
             FilledButton.icon(
               onPressed: onHelp,
               icon: const Icon(Icons.volunteer_activism_outlined, size: 18),
-              label: const Text('How Can I Help?'),
+              label: Text(context.l10n.nbHowCanIHelp),
             ),
         ],
       ),
@@ -249,7 +257,9 @@ class _LocationLine extends StatelessWidget {
         child: Text(
           hasCoordinates
               ? location
-              : '${location.isEmpty ? 'No location given' : location} · Not pinned on the map',
+              : context.l10n.nbNotPinned(
+                  location.isEmpty ? context.l10n.nbNoLocation : location,
+                ),
           style: const TextStyle(color: AppColors.inkBody, fontSize: 13),
         ),
       ),
@@ -313,7 +323,7 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
     final error = _error;
     if (view == null) {
       return Scaffold(
-        appBar: const _TitledBar(title: 'How Can I Help?'),
+        appBar: _TitledBar(title: context.l10n.nbHowCanIHelp),
         body: error == null
             ? const Center(child: CircularProgressIndicator())
             : StateMessage(
@@ -323,11 +333,15 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
                 tone: error.offline ? StateTone.offline : StateTone.error,
                 isAlert: true,
                 title: error.status == 404
-                    ? 'Incident Not Available'
-                    : 'Could Not Load This Incident',
+                    ? context.l10n.nbNotAvailable
+                    : context.l10n.nbIncidentLoadFailed,
                 message: error.status == 404
-                    ? 'This incident is outside your district, or it no longer exists.'
-                    : error.message,
+                    ? context.l10n.nbOutsideDistrict
+                    : context.l10n.apiError(
+                        error.message,
+                        status: error.status,
+                        offline: error.offline,
+                      ),
                 primaryLabel: error.status == 404
                     ? null
                     : context.l10n.commonTryAgain,
@@ -337,7 +351,7 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
     }
     return Scaffold(
       appBar: _TitledBar(
-        title: 'How Can I Help?',
+        title: context.l10n.nbHowCanIHelp,
         subtitle: view.incident.reference,
       ),
       body: RefreshIndicator(
@@ -353,26 +367,26 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
                 children: [
                   const _SampleLabel(),
                   if (!view.canOffer)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(bottom: 12),
                       child: NoticeBanner(
                         icon: Icons.lock_outline,
                         tone: NoticeTone.info,
-                        title: 'This Incident Is Closed',
-                        message: 'It no longer takes offers of help. What you offered is kept below.',
+                        title: context.l10n.nbClosedTitle,
+                        message: context.l10n.nbClosedBody,
                       ),
                     ),
                   _LocationLine(
                     location: view.location,
                     hasCoordinates: view.hasCoordinates,
                   ),
-                  _SectionLabel('Contact'),
+                  _SectionLabel(context.l10n.nbContact),
                   _ContactCard(contact: view.contact),
-                  _SectionLabel('Requested by HQ'),
+                  _SectionLabel(context.l10n.nbRequestedByHq),
                   if (view.requested.isEmpty)
-                    const _Card(
+                    _Card(
                       child: Text(
-                        'HQ has not asked for anything yet. You can still offer help, and HQ will see it.',
+                        context.l10n.nbNothingRequested,
                         style: TextStyle(color: AppColors.inkBody),
                       ),
                     )
@@ -400,13 +414,13 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
                       icon: const Icon(Icons.add, size: 18),
                       label: Text(
                         view.requested.isEmpty
-                            ? 'Offer Help'
-                            : 'Offer Something Else',
+                            ? context.l10n.nbOfferHelp
+                            : context.l10n.nbOfferElse,
                       ),
                     ),
                   ],
                   if (view.yourOffers.isNotEmpty) ...[
-                    _SectionLabel('Your Offers'),
+                    _SectionLabel(context.l10n.nbYourOffers),
                     _Card(
                       padding: 4,
                       child: Column(
@@ -442,9 +456,9 @@ class _ContactCard extends StatelessWidget {
       opened = false;
     }
     if (!opened && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Call $phone from your phone.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.officerCallFailed(phone))),
+      );
     }
   }
 
@@ -452,9 +466,9 @@ class _ContactCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final contact = this.contact;
     if (contact == null) {
-      return const _Card(
+      return _Card(
         child: Text(
-          'The affected society has not shared a contact number. Contact your District Manager.',
+          context.l10n.nbNoContact,
           style: TextStyle(color: AppColors.inkBody),
         ),
       );
@@ -474,7 +488,7 @@ class _ContactCard extends StatelessWidget {
         subtitle: Text([if (who.isNotEmpty) who, contact.phone].join('\n')),
         isThreeLine: who.isNotEmpty,
         trailing: IconButton(
-          tooltip: 'Call ${contact.phone}',
+          tooltip: context.l10n.officerCallSpc(contact.phone),
           icon: const Icon(Icons.phone_forwarded_outlined),
           onPressed: () => _call(context, contact.phone),
         ),
@@ -517,10 +531,10 @@ class _RequestRow extends StatelessWidget {
                     ),
                     Text(
                       [
-                        needLabels[item.need] ?? item.need,
+                        context.l10n.needLabel(item.need),
                         if (amount.isNotEmpty) amount,
                         if (item.forSociety != null)
-                          'for ${item.forSociety!.name}',
+                          context.l10n.nbForSociety(item.forSociety!.name),
                       ].join(' · '),
                       style: const TextStyle(
                         color: AppColors.inkBody,
@@ -539,12 +553,15 @@ class _RequestRow extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (item.assignedToYourSociety)
-                const StatusBadge(
-                  label: 'HQ Asked Your Society',
+                StatusBadge(
+                  label: context.l10n.nbHqAskedYou,
                   tone: StatusBadge.blue,
                 ),
               if (onOffer != null)
-                TextButton(onPressed: onOffer, child: const Text('Offer This')),
+                TextButton(
+                  onPressed: onOffer,
+                  child: Text(context.l10n.nbOfferThis),
+                ),
             ],
           ),
         ],
@@ -563,7 +580,7 @@ class _OfferRow extends StatelessWidget {
     return ListTile(
       leading: Icon(_needIcon(offer.need), color: AppColors.forest),
       title: Text(
-        offer.requestTitle ?? needLabels[offer.need] ?? offer.need,
+        offer.requestTitle ?? context.l10n.needLabel(offer.need),
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       subtitle: Column(
@@ -573,15 +590,15 @@ class _OfferRow extends StatelessWidget {
             [
               if (amount.isNotEmpty) amount,
               offer.requestId == null
-                  ? 'General offer'
-                  : 'Answers HQ’s request',
+                  ? context.l10n.nbGeneralOffer
+                  : context.l10n.nbAnswersRequest,
             ].join(' · '),
           ),
           if (offer.note.isNotEmpty) Text(offer.note),
           const SizedBox(height: 6),
           // Kept apart from help HQ assigned: this is the society's own offer.
-          const StatusBadge(
-            label: 'Offered by Your Society',
+          StatusBadge(
+            label: context.l10n.nbOfferedByYou,
             tone: StatusBadge.green,
           ),
         ],
@@ -624,7 +641,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
   Future<void> _send() async {
     final request = widget.request;
     if (request == null && _need == null) {
-      setState(() => _needError = 'Choose what kind of help you offer.');
+      setState(() => _needError = context.l10n.nbChooseKind);
       return;
     }
     final quantityText = _quantity.text.trim();
@@ -634,9 +651,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
             quantity == null ||
             quantity < 1 ||
             quantity > _maxIncidentCount)) {
-      setState(
-        () => _quantityError = 'Enter a whole number from 1 to 1,000,000.',
-      );
+      setState(() => _quantityError = context.l10n.nbQuantityError);
       return;
     }
     final input =
@@ -677,8 +692,12 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
             _pending = null;
           }
           _error = error.offline
-              ? 'You’re offline or the server did not answer. Retry to confirm this offer.'
-              : error.message;
+              ? context.l10n.nbOfflineRetry
+              : context.l10n.apiError(
+                  error.message,
+                  status: error.status,
+                  offline: error.offline,
+                );
         });
       }
     }
@@ -690,8 +709,8 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
     final canEdit = _pending == null;
     return Scaffold(
       appBar: _TitledBar(
-        title: 'Offer Help',
-        subtitle: request?.title ?? 'General Offer',
+        title: context.l10n.nbOfferHelp,
+        subtitle: request?.title ?? context.l10n.nbGeneralOfferTitle,
         close: true,
       ),
       body: ListView(
@@ -701,15 +720,19 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
             _Card(
               child: Text(
                 [
-                  'HQ asked for ${needLabels[request.need]?.toLowerCase() ?? request.need}',
+                  context.l10n.nbHqAskedFor(
+                    context.l10n.localeName == 'en'
+                        ? context.l10n.needLabel(request.need).toLowerCase()
+                        : context.l10n.needLabel(request.need),
+                  ),
                   if (request.quantity > 0)
                     _amount(request.quantity, request.unit),
                 ].join(': '),
               ),
             )
           else ...[
-            const Text(
-              'What Kind of Help?',
+            Text(
+              context.l10n.nbWhatKind,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -717,9 +740,9 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final need in needLabels.keys)
+                for (final need in needCodes)
                   ChoiceChip(
-                    label: Text(needLabels[need]!),
+                    label: Text(context.l10n.needLabel(need)),
                     selected: _need == need,
                     onSelected: !canEdit
                         ? null
@@ -754,7 +777,7 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
                     }
                   },
                   decoration: InputDecoration(
-                    labelText: 'How Many? (Optional)',
+                    labelText: context.l10n.nbHowMany,
                     errorText: _quantityError,
                     errorMaxLines: 2,
                     suffixText: request?.unit,
@@ -768,9 +791,9 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
                     controller: _unit,
                     enabled: canEdit,
                     maxLength: 30,
-                    decoration: const InputDecoration(
-                      labelText: 'Unit (Optional)',
-                      hintText: 'packs, people',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.nbUnit,
+                      hintText: context.l10n.nbUnitHint,
                       counterText: '',
                     ),
                   ),
@@ -785,13 +808,13 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
             maxLength: 1000,
             minLines: 2,
             maxLines: 5,
-            decoration: const InputDecoration(
-              labelText: 'Note (Optional)',
-              hintText: 'When and how you can bring it',
+            decoration: InputDecoration(
+              labelText: context.l10n.incNoteOptional,
+              hintText: context.l10n.nbNoteHint,
             ),
           ),
-          const Text(
-            'Your offer counts straight away. HQ and your District Manager are told.',
+          Text(
+            context.l10n.nbCountsNow,
             style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
           if (_error != null)
@@ -800,7 +823,9 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
               child: NoticeBanner(
                 icon: Icons.error_outline,
                 tone: NoticeTone.error,
-                title: canEdit ? 'Offer Not Sent' : 'Offer Not Confirmed',
+                title: canEdit
+                    ? context.l10n.nbNotSent
+                    : context.l10n.nbNotConfirmed,
                 message: _error,
               ),
             ),
@@ -809,10 +834,10 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
             onPressed: _sending ? null : _send,
             child: Text(
               _sending
-                  ? 'Sending…'
+                  ? context.l10n.incSending
                   : canEdit
-                  ? 'Send Offer'
-                  : 'Retry Offer',
+                  ? context.l10n.nbSendOffer
+                  : context.l10n.nbRetryOffer,
             ),
           ),
         ],
@@ -845,8 +870,8 @@ class OfferSentScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Semantics(
                 header: true,
-                child: const Text(
-                  'Offer Sent',
+                child: Text(
+                  context.l10n.nbOfferSent,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
                 ),
@@ -854,22 +879,22 @@ class OfferSentScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 [
-                  offer.requestTitle ?? needLabels[offer.need] ?? offer.need,
+                  offer.requestTitle ?? context.l10n.needLabel(offer.need),
                   if (amount.isNotEmpty) amount,
                 ].join(' · '),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'It counts straight away as help offered by your society, shown apart from help HQ assigns. HQ and your District Manager have been told.',
+              Text(
+                context.l10n.nbOfferSentBody,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.inkBody),
               ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Done'),
+                child: Text(context.l10n.incidentDone),
               ),
             ],
           ),

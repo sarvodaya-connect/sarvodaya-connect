@@ -28,6 +28,34 @@ extension LocalizedFormat on AppLocalizations {
     ClientFailure.unreachable => errorUnreachable,
   };
 
+  /// A failed request, for the screen. English shows [message] exactly as
+  /// the server (or the app) wrote it. Sinhala and Tamil cannot translate the
+  /// server's free text yet, so they show the sentence for the API's
+  /// structured error code, which follows the HTTP [status] one to one
+  /// (API_ERROR_CODES in packages/api-contracts; issue #108, see
+  /// docs/localization-audit.md). [client] is set when the app wrote it.
+  String apiError(
+    String message, {
+    int? status,
+    bool offline = false,
+    ClientFailure? client,
+  }) {
+    if (client != null) return failure(client);
+    if (_english) return message;
+    if (offline) return errorOffline;
+    return switch (status) {
+      400 => apiErrValidation,
+      401 => apiErrSignIn,
+      403 => apiErrForbidden,
+      404 => apiErrNotFound,
+      409 => apiErrConflict,
+      429 => apiErrLimit,
+      503 => apiErrUnavailable,
+      null || 0 => apiErrRequest,
+      _ => errorServer,
+    };
+  }
+
   /// "98,640" in English and Sinhala; Tamil uses its own digit grouping.
   String number(int value) =>
       NumberFormat.decimalPattern(localeName).format(value);

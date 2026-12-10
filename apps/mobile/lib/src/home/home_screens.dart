@@ -41,7 +41,7 @@ String _roleLine(AppLocalizations l, UserRole role) => switch (role) {
 /// chosen language, or what the server said (still English, phase 9).
 String _errorText(AppLocalizations l, Object? error, String fallback) =>
     error is HomeException
-    ? (error.failure == null ? error.message : l.failure(error.failure!))
+    ? l.apiError(error.message, status: error.status, client: error.failure)
     : fallback;
 
 /// V5 M05t: the DDM's temporary district-wide view, with the time left as
@@ -1169,7 +1169,7 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
                 ActionTile(
                   key: const ValueKey('spc.corrections'),
                   icon: Icons.edit_note_rounded,
-                  label: MembershipText.correctionsTitle,
+                  label: MembershipText.of(context).correctionsTitle,
                   colour: OfficerColours.members,
                   onTap: () => _open(
                     context,

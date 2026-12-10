@@ -256,9 +256,8 @@ SarvoAiAnswer demoSarvoAiAnswer(
     ['Wariyapola North SSS', 'Wariyapola DS', 471800],
     ['Maho Ihala SSS', 'Maho DS', 455100],
   ];
-  if (RegExp(
-    r'share capital|savings|loan|asset|cash|bank|කොටස්|ඉතුරුම්|ණය',
-  ).hasMatch(q)) {
+  if (RegExp(r'share capital|savings|loan|asset|cash|bank|කොටස්|ඉතුරුම්|ණය')
+      .hasMatch(q)) {
     return SarvoAiAnswer(
       kind: AnswerKind.unsupported,
       summary: si
@@ -271,9 +270,8 @@ SarvoAiAnswer demoSarvoAiAnswer(
       sample: true,
     );
   }
-  if (RegExp(
-    r'incident|emergency|disaster|flood|landslide|ආපදා|හදිසි|සිදුවීම්',
-  ).hasMatch(q)) {
+  if (RegExp(r'incident|emergency|disaster|flood|landslide|ආපදා|හදිසි|සිදුවීම්')
+      .hasMatch(q)) {
     return SarvoAiAnswer(
       kind: AnswerKind.unsupported,
       summary: si
@@ -316,21 +314,29 @@ SarvoAiAnswer demoSarvoAiAnswer(
       table: const AnswerTable(
         ['Society', 'Activity', 'Plan Date'],
         [
-          ['Pahala Kosgama SSS (S-104233)', 'Shramadana Road Clearing', '2026-01'],
-          ['Pahala Kosgama SSS (S-104233)', 'Youth Leadership Workshop', '2025-10'],
+          [
+            'Pahala Kosgama SSS (S-104233)',
+            'Shramadana Road Clearing',
+            '2026-01',
+          ],
+          [
+            'Pahala Kosgama SSS (S-104233)',
+            'Youth Leadership Workshop',
+            '2025-10',
+          ],
         ],
         2,
       ),
       recordsUsed: const [
         'Society S-104233: recent approved work-plan activities',
       ],
-      calculation:
-          'Most recently updated approved activities; approval does not establish completion.',
+      calculation: 'Most recently updated approved activities; approval does not establish completion.',
       dataAsOf: now,
       sample: true,
     );
   }
-  if (q.contains('president') || q.contains('සභාපති')) {
+  // The example questions in every interface language (issue #108).
+  if (q.contains('president') || q.contains('සභාපති') || q.contains('தலைவர்')) {
     return SarvoAiAnswer(
       kind: AnswerKind.answer,
       summary: si
@@ -344,8 +350,7 @@ SarvoAiAnswer demoSarvoAiAnswer(
         1,
       ),
       recordsUsed: const ['Exco list · Pahala Kosgama SSS (S-104233)'],
-      calculation:
-          'Direct lookup of the President on the current Exco. Phone, address and NIC are not shown.',
+      calculation: 'Direct lookup of the President on the current Exco. Phone, address and NIC are not shown.',
       dataAsOf: now,
       sample: true,
     );
@@ -418,7 +423,7 @@ SarvoAiAnswer demoSarvoAiAnswer(
       sample: true,
     );
   }
-  if (q.contains('average') || q.contains('සාමාන්‍ය')) {
+  if (q.contains('average') || q.contains('සාමාන්‍ය') || q.contains('சராசரி')) {
     return SarvoAiAnswer(
       kind: AnswerKind.answer,
       summary: si
@@ -461,7 +466,9 @@ SarvoAiAnswer demoSarvoAiAnswer(
       sample: true,
     );
   }
-  if (RegExp(r'not (submitted|added)|missing|ලබා දී නැති|අඩු').hasMatch(q)) {
+  if (RegExp(
+    r'not (submitted|added)|missing|ලබා දී නැති|අඩු|ඉදිරිපත් නොකළ|சமர்ப்பிக்காத',
+  ).hasMatch(q)) {
     return SarvoAiAnswer(
       kind: AnswerKind.answer,
       summary: si
