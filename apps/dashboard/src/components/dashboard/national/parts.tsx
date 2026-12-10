@@ -5,7 +5,8 @@ import { type ReactNode, useId } from "react";
 
 import { Pill } from "@/components/dashboard/ui/pill";
 import { useI18n } from "@/i18n/provider";
-import { sdgIconPath, sdgName } from "@/lib/sdg";
+import { SdgBadge } from "@/components/dashboard/classification/classification";
+import { sdgName } from "@/lib/sdg";
 
 import { count, GRADE_STYLE } from "./format";
 
@@ -114,14 +115,13 @@ export function GradeLine({ grades }: { grades: { A: number; B: number; C: numbe
   );
 }
 
-/** The official UN SDG icon with its rank and completed count. */
+/** The UN SDG's numbered badge (official colour) with its rank and completed count. */
 export function SdgTile({ completed, rank, sdg }: { completed: number; rank: number; sdg: number }) {
   const { t } = useI18n();
   return (
     <li className="flex h-full flex-col rounded-tile border border-line bg-surface p-2.5">
       <div className="flex items-start gap-2.5">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static official icon */}
-        <img alt="" className="size-14 shrink-0 rounded" src={sdgIconPath(sdg)} />
+        <SdgBadge sdg={sdg} size="xl" />
         <div>
           <span className="text-[10px] text-muted">#{rank}</span>
           <strong className="block text-[20px] font-bold leading-tight text-ink">{count(completed)}</strong>

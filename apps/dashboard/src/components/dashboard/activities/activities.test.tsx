@@ -24,8 +24,11 @@ describe("V5 SP07 / M51 UN SDG selector", () => {
     expect(tiles[0]).toHaveAccessibleName("SDG 1: No Poverty");
     expect(tiles[16]).toHaveAccessibleName("SDG 17: Partnerships for the Goals");
     expect(screen.getByText("12 · Responsible Consumption and Production")).toBeInTheDocument();
-    const icon = tiles[3]!.querySelector("img");
-    expect(icon).toHaveAttribute("src", "/sdg/sdg-04.jpg");
+    // The methodology's numbered badge in the official colour, not an image.
+    const badge = tiles[3]!.querySelector('[data-sdg="4"]');
+    expect(badge).toHaveTextContent("SDG4");
+    expect(badge).toHaveStyle({ backgroundColor: "#C5192D" });
+    expect(tiles[3]!.querySelector("img")).toBeNull();
   });
 
   it("marks a chosen goal as pressed and says it is selected", async () => {

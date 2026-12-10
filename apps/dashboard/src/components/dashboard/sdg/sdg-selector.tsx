@@ -1,22 +1,24 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- static official icons from /public/sdg */
-
 import { sdgTileLabel, sdgTitle } from "@/i18n/activities";
 import { useI18n } from "@/i18n/provider";
 import { formatNumber } from "@/i18n/translate";
-import { sdgIconPath, UN_SDGS } from "@/lib/sdg";
+import { sdgColour } from "@/lib/classification";
+import { UN_SDGS } from "@/lib/sdg";
 
 /**
- * V5 SP07: the 17 official UN SDG icons in order, 9 per row on desktop. A
+ * V5 SP07: the 17 UN SDGs in order, 9 per row on desktop, as the Social
+ * Impact Tracking Methodology's numbered badges in the official colours. A
  * chosen goal has a dark ring and a tick; every tile says its number and full
- * title and announces whether it is selected.
+ * title and announces whether it is selected. The catalogue's primary goal is
+ * marked Primary.
  */
 export function SdgSelector({
   disabled = false,
   locked = [],
   name = "sdgs",
   onChange,
+  primary,
   selected,
 }: {
   disabled?: boolean;
@@ -25,6 +27,8 @@ export function SdgSelector({
   name?: string;
   /** The goals the person chose, without the locked ones. */
   onChange: (next: number[]) => void;
+  /** The catalogue's primary goal, one of the locked ones. */
+  primary?: number;
   selected: number[];
 }) {
   const { t } = useI18n();
@@ -52,11 +56,19 @@ export function SdgSelector({
                 type="button"
               >
                 <span
-                  className={`relative block aspect-square w-full max-w-[96px] rounded-[6px] p-[3px] transition ${
+                  className={`relative block aspect-square w-full max-w-[84px] rounded-[6px] p-[3px] transition ${
                     isSelected ? "bg-[#1b2a22] shadow-[0_0_0_1px_#1b2a22]" : "bg-transparent group-hover:bg-line"
                   }`}
                 >
-                  <img alt="" className="block size-full rounded-[3px] object-cover" src={sdgIconPath(number)} />
+                  <span
+                    aria-hidden="true"
+                    className="flex size-full flex-col items-center justify-center rounded-[3px] font-bold leading-none text-white"
+                    data-sdg={number}
+                    style={{ backgroundColor: sdgColour(number) }}
+                  >
+                    <span className="text-[9px] tracking-[0.08em] sm:text-[10px]">SDG</span>
+                    <span className="text-[26px] sm:text-[30px]">{number}</span>
+                  </span>
                   {isSelected && (
                     <span
                       aria-hidden
@@ -71,7 +83,11 @@ export function SdgSelector({
                 <span className={`text-[11px] leading-tight ${isSelected ? "font-bold text-ink" : "text-ink-soft"}`}>
                   {t("act.s.tile", { number, title: sdgTitle(t, number) })}
                 </span>
-                {isLocked && <span className="text-[10px] font-semibold text-muted">{t("act.r.fixed")}</span>}
+                {isLocked && (
+                  <span className="text-[10px] font-semibold text-muted">
+                    {number === primary ? `${t("cls.primary")} · ${t("act.r.fixed")}` : t("act.r.fixed")}
+                  </span>
+                )}
               </button>
             </li>
           );
@@ -88,6 +104,7 @@ export function SdgSelector({
           shown.map((sdg) => (
             <p className="text-ink" key={sdg}>
               <strong>{t("prog.sdgNumber", { number: sdg })}</strong> · {sdgTitle(t, sdg)}
+              {sdg === primary && <span className="text-muted"> · {t("cls.primary")}</span>}
               {!locked.includes(sdg) && locked.length > 0 && <span className="text-muted"> · {t("act.r.addedByYou")}</span>}
             </p>
           ))

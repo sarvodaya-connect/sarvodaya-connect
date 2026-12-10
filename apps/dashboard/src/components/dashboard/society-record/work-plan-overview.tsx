@@ -2,13 +2,15 @@ import Link from "next/link";
 
 import type { WorkPlanActivity, WorkPlanOverview as WorkPlan } from "@sarvodaya-connect/api-contracts";
 
-import { activitySectors, lkr, monthName } from "@/i18n/activities";
+import { lkr, monthName } from "@/i18n/activities";
 import { ENGLISH } from "@/i18n/english";
 import { actorName, recordDate } from "@/i18n/society-record";
 import { formatNumber, type Translator } from "@/i18n/translate";
 
+import { resolveClassification } from "@/lib/classification";
+
+import { SdgList, SectorList } from "../classification/classification";
 import { Icon } from "../icon";
-import { SdgChips } from "../sdg/sdg-chip";
 import { Pill } from "../ui/pill";
 import surface from "@/components/dashboard/ui/surface.module.css";
 
@@ -91,20 +93,23 @@ export function WorkPlanOverview({ plan, societyId, t = ENGLISH }: { plan: WorkP
               </tr>
             </thead>
             <tbody className="divide-y divide-line-soft">
-              {plan.activities.map((activity) => (
-                <tr key={activity.id}>
-                  <td className="px-4 py-2.5 text-ink-soft">{monthName(t, activity.month, "short")}</td>
-                  <td className="px-4 py-2.5 font-bold text-ink">
-                    {activity.name}
-                    {activity.datesLabel && <span className="block text-[10px] font-normal text-muted">{activity.datesLabel}</span>}
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-soft">{activity.description}</td>
-                  <td className="px-4 py-2.5 text-ink-soft">{activitySectors(t, activity) ?? "—"}</td>
-                  <td className="px-4 py-2.5"><ActivityStatusPill activity={activity} t={t} /></td>
-                  <td className="px-4 py-2.5"><SdgChips sdgs={activity.sdgs ?? []} t={t} /></td>
-                  <td className="px-4 py-2.5 font-bold text-ink">{count(activity.allocatedCost)}</td>
-                </tr>
-              ))}
+              {plan.activities.map((activity) => {
+                const classification = resolveClassification(activity);
+                return (
+                  <tr key={activity.id}>
+                    <td className="px-4 py-2.5 text-ink-soft">{monthName(t, activity.month, "short")}</td>
+                    <td className="px-4 py-2.5 font-bold text-ink">
+                      {activity.name}
+                      {activity.datesLabel && <span className="block text-[10px] font-normal text-muted">{activity.datesLabel}</span>}
+                    </td>
+                    <td className="px-4 py-2.5 text-ink-soft">{activity.description}</td>
+                    <td className="px-4 py-2.5"><SectorList fallback={classification.fallbackSector} sectors={classification.sectors} t={t} /></td>
+                    <td className="px-4 py-2.5"><ActivityStatusPill activity={activity} t={t} /></td>
+                    <td className="px-4 py-2.5"><SdgList inline={false} sdgs={classification.sdgs} t={t} /></td>
+                    <td className="px-4 py-2.5 font-bold text-ink">{count(activity.allocatedCost)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           <div className="flex flex-wrap justify-between gap-2 border-t border-line-soft px-4 py-2.5 text-[10px]">

@@ -369,9 +369,22 @@ describe("PR 2: regional dashboards redesign", () => {
     expect(approve).toHaveTextContent("4");
     expect(figures.getByRole("link", { name: /Grade Requests with HQ/ })).toHaveAttribute("href", "/my-societies?gradeRequest=PENDING");
     expect(figures.getByRole("link", { name: /Not Updated 90\+ Days/ })).toHaveAttribute("href", "/my-societies?needsUpdate=true");
+    // Large action cards, as on the Society Officer's phone Home: Review Activities first and filled.
     const actions = within(screen.getByRole("navigation", { name: "Quick Actions" }));
-    expect(actions.getByRole("link", { name: "Review Activities" })).toHaveAttribute("href", "/activities-to-approve");
-    expect(actions.getByRole("link", { name: /Report an Incident/ })).toHaveAttribute("href", "/dashboard?report=incident");
+    const links = actions.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/activities-to-approve",
+      "/my-societies",
+      "/membership",
+      "/compliance",
+      "/activities",
+      "/economic-profile",
+      "/dashboard?report=incident",
+    ]);
+    expect(links[0]).toHaveAccessibleName(/^Review Activities, ?4 Waiting$/);
+    expect(links[0]).toHaveStyle({ backgroundColor: "#26744B" });
+    expect(actions.getByRole("link", { name: /Report an Incident/ })).toHaveAttribute("data-action-colour", "danger");
+    expect(screen.getByRole("heading", { level: 2, name: "Your Work" })).toBeInTheDocument();
     // HQ-only SarvoAI never reaches a regional home.
     expect(screen.queryByText(/SarvoAI/)).not.toBeInTheDocument();
     noBars(container);

@@ -6,9 +6,10 @@ import type { ActivityApprovalInput, ActivityCategory, ActivityDimension, Applie
 
 import { categoryName, dimensionName } from "@/i18n/activities";
 import { useI18n } from "@/i18n/provider";
-import { SPC_CATEGORY_CODES } from "@/lib/activity-catalogue";
+import { catalogueActivity, SPC_CATEGORY_CODES } from "@/lib/activity-catalogue";
 import { ACTIVITY_DIMENSIONS } from "@/lib/v5-constants";
 
+import { ClassificationIcon, DimensionTag } from "../classification/classification";
 import { SdgSelector } from "../sdg/sdg-selector";
 
 type Decide = {
@@ -55,6 +56,10 @@ export function ActivityReview({
   const [dimension, setDimension] = useState<ActivityDimension>();
   const lockedSdgs = review.kind === "catalogue" ? review.applied.sdgs : [];
   const lockedCategories = review.kind === "catalogue" ? review.applied.categories : [];
+  // The methodology's primary sector and SDG: the catalogue entry's first ones.
+  const entry = review.kind === "catalogue" ? catalogueActivity(review.ref) : undefined;
+  const primarySector = entry && lockedCategories.includes(entry.sectors[0]!) ? entry.sectors[0] : undefined;
+  const primarySdg = entry && lockedSdgs.includes(entry.sdgs[0]!) ? entry.sdgs[0] : undefined;
   const totalSdgs = new Set([...lockedSdgs, ...sdgs]).size;
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState<"approve" | "send-back">();
@@ -202,8 +207,8 @@ export function ActivityReview({
 
           <h3 className="mt-4 text-[13px] font-bold text-ink">{t("act.r.dimension")}</h3>
           {review.kind === "catalogue" ? (
-            <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-brand-forest bg-brand-mint px-4 py-1.5 text-[12px] font-semibold text-ink">
-              {dimensionName(t, review.applied.dimension)}
+            <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-brand-forest bg-brand-mint py-1 pl-1 pr-4 text-[12px] font-semibold text-ink">
+              <DimensionTag dimension={review.applied.dimension} t={t} />
               <span className="text-[10px] font-semibold text-muted">{t("act.r.fixed")}</span>
             </p>
           ) : (
@@ -211,10 +216,11 @@ export function ActivityReview({
               <legend className="sr-only">{t("act.r.dimension")}</legend>
               {ACTIVITY_DIMENSIONS.map((value) => (
                 <label
-                  className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 text-[12px] has-[:checked]:border-brand-forest has-[:checked]:bg-brand-mint"
+                  className="inline-flex items-center gap-2 rounded-full border border-line py-1 pl-3 pr-4 text-[12px] has-[:checked]:border-brand-forest has-[:checked]:bg-brand-mint"
                   key={value}
                 >
                   <input checked={dimension === value} disabled={busy} name="dimension" onChange={() => setDimension(value)} required type="radio" value={value} />
+                  <ClassificationIcon code={value} kind="dimension" size={22} />
                   {dimensionName(t, value)}
                 </label>
               ))}
@@ -230,7 +236,7 @@ export function ActivityReview({
                 <li key={code}>
                   <button
                     aria-pressed={chosen}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] disabled:cursor-not-allowed ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-[12px] disabled:cursor-not-allowed ${
                       chosen ? "border-brand-forest bg-brand-mint font-semibold text-ink" : "border-line text-ink-soft hover:border-brand-leaf"
                     } ${fixed ? "" : "disabled:opacity-60"}`}
                     disabled={busy || fixed}
@@ -239,9 +245,12 @@ export function ActivityReview({
                     }
                     type="button"
                   >
+                    <ClassificationIcon code={code} kind="sector" size={22} />
                     {categoryName(t, code)}
                     {fixed ? (
-                      <span className="text-[10px] font-semibold text-muted">{t("act.r.fixed")}</span>
+                      <span className="text-[10px] font-semibold text-muted">
+                        {code === primarySector ? `${t("cls.primary")} · ${t("act.r.fixed")}` : t("act.r.fixed")}
+                      </span>
                     ) : (
                       chosen && review.kind === "catalogue" && <span className="text-[10px] font-semibold text-brand-forest">{t("act.r.addedByYou")}</span>
                     )}
@@ -252,7 +261,13 @@ export function ActivityReview({
           </ul>
 
           <h3 className="mb-3 mt-5 text-[13px] font-bold text-ink" id="sdg-heading">{t("act.r.sdgs")}</h3>
-          <SdgSelector disabled={busy} locked={lockedSdgs} onChange={(next) => setSdgs(next.filter((sdg) => !lockedSdgs.includes(sdg)))} selected={sdgs} />
+          <SdgSelector
+            disabled={busy}
+            locked={lockedSdgs}
+            onChange={(next) => setSdgs(next.filter((sdg) => !lockedSdgs.includes(sdg)))}
+            primary={primarySdg}
+            selected={sdgs}
+          />
         </section>
       )}
     </>

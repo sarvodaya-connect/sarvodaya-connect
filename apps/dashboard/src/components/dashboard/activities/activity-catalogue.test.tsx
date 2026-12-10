@@ -68,7 +68,13 @@ describe("issue #275: choosing the activity", () => {
     expect(applied).toHaveTextContent(
       "Programme Area 10 · Environmental Conservation",
     );
-    expect(applied).toHaveTextContent("Social · Environment · SDG 13 and 15");
+    // The methodology's icons, primary first: 10.1 is Social, Environment, SDG 15 then 13.
+    expect(within(applied).getByTestId("dimension-tag")).toHaveTextContent("Social");
+    expect(within(applied).getAllByTestId("sector-tag").map((tag) => tag.textContent)).toEqual(["Primary: Environment"]);
+    expect(within(applied).getAllByTestId("sdg-tag").map((tag) => tag.textContent)).toEqual([
+      "SDG15Primary: SDG 15: Life on Land",
+      "13Secondary: SDG 13: Climate Action",
+    ]);
     expect(screen.getByLabelText("Description (Optional)")).not.toBeRequired();
     expect(screen.queryByLabelText(/Activity Title/)).not.toBeInTheDocument();
     await fillRequired();
@@ -199,6 +205,20 @@ describe("issue #275: the SPC's review", () => {
     expect(
       screen.getByRole("button", { name: "SDG 13: Climate Action, selected" }),
     ).toBeDisabled();
+    // The methodology's icons, with 10.1's primary sector and SDG marked.
+    expect(environment).toHaveTextContent("EnvironmentPrimary · Fixed");
+    expect(
+      environment.querySelector('[data-category="sector:ENVIRONMENT"]'),
+    ).toHaveStyle({ backgroundColor: "#1F7A72" });
+    expect(screen.getByText("Social").closest("p")).toHaveTextContent(
+      "SocialFixed",
+    );
+    expect(
+      screen.getByRole("button", { name: "SDG 15: Life on Land, selected" }),
+    ).toHaveTextContent("Primary · Fixed");
+    expect(
+      screen.getByRole("button", { name: "SDG 13: Climate Action, selected" }),
+    ).not.toHaveTextContent("Primary");
     await userEvent.click(
       screen.getByRole("button", { name: "Community Education" }),
     );

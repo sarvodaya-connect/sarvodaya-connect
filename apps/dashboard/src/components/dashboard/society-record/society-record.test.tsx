@@ -396,6 +396,21 @@ describe("D05w work plan", () => {
     );
     expect(screen.getByText(/No activities are planned for 2027 yet/)).toBeInTheDocument();
   });
+
+  it("preserves an unrecognised legacy sector label when no classification categories exist", () => {
+    render(
+      <WorkPlanOverview
+        plan={{
+          ...plan,
+          activities: [
+            { ...plan.activities[0]!, id: "legacy-1", sector: "10 · Environment" },
+          ],
+        }}
+        societyId={SOCIETY_ID}
+      />,
+    );
+    expect(screen.getByText("10 · Environment")).toBeInTheDocument();
+  });
 });
 
 describe("society history", () => {

@@ -1708,6 +1708,23 @@ export const en = {
   "ntf.docsOneSociety": "Showing the documents of one society.",
   "ntf.docsShowAll": "Show All Documents",
   "ntf.reminderRecent": "A reminder was sent less than a minute ago, so nothing new was sent.",
+  // Methodology icons and the SPC refresh. Awaiting translation (#108).
+  "cls.classification": "Classification",
+  "cls.dimension": "Dimension",
+  "cls.primary": "Primary",
+  "cls.secondary": "Secondary",
+  "cls.primarySector": "Primary Sector",
+  "cls.secondarySectors": "Secondary Sectors",
+  "cls.sectors": "Sectors",
+  "cls.primarySdg": "Primary SDG",
+  "cls.secondarySdgs": "Secondary SDGs",
+  "cls.sdgs": "UN SDGs",
+  "cls.sectorNumber": "Sector {number}",
+  "cls.otherToClassify": "Other: You Classify It",
+  "home.yourWork": "Your Work",
+  "home.waitingForYou.one": "{count} Waiting",
+  "home.waitingForYou.other": "{count} Waiting",
+  "act.q.figureWaiting": "Waiting for Review",
 } as const;
 
 export type MessageKey = keyof typeof en;
