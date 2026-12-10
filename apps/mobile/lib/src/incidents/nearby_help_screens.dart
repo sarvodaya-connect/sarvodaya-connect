@@ -86,7 +86,11 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
               icon: Icons.home_work_outlined,
               tone: StateTone.noAccess,
               title: context.l10n.nbNoSociety,
-              message: error.message,
+              message: context.l10n.apiError(
+                error.message,
+                status: error.status,
+                offline: error.offline,
+              ),
             )
           : StateMessage(
               icon: error.offline
@@ -97,7 +101,11 @@ class _NearbyIncidentsScreenState extends State<NearbyIncidentsScreen> {
               title: error.offline
                   ? context.l10n.nbOffline
                   : context.l10n.nbLoadFailed,
-              message: error.message,
+              message: context.l10n.apiError(
+                error.message,
+                status: error.status,
+                offline: error.offline,
+              ),
               primaryLabel: context.l10n.commonTryAgain,
               onPrimary: _load,
             );
@@ -329,7 +337,11 @@ class _HowCanIHelpScreenState extends State<HowCanIHelpScreen> {
                     : context.l10n.nbIncidentLoadFailed,
                 message: error.status == 404
                     ? context.l10n.nbOutsideDistrict
-                    : error.message,
+                    : context.l10n.apiError(
+                        error.message,
+                        status: error.status,
+                        offline: error.offline,
+                      ),
                 primaryLabel: error.status == 404
                     ? null
                     : context.l10n.commonTryAgain,
@@ -679,7 +691,13 @@ class _OfferHelpScreenState extends State<OfferHelpScreen> {
               status != 408) {
             _pending = null;
           }
-          _error = error.offline ? context.l10n.nbOfflineRetry : error.message;
+          _error = error.offline
+              ? context.l10n.nbOfflineRetry
+              : context.l10n.apiError(
+                  error.message,
+                  status: error.status,
+                  offline: error.offline,
+                );
         });
       }
     }

@@ -131,7 +131,7 @@ class _SocietySetupScreenState extends State<SocietySetupScreen> {
     if (error.offline) return l.setupOffline;
     if (error.status == null || error.status! >= 500) return l.setupServerError;
     if (error.mismatch) return l.setupCodeMismatch;
-    return error.message;
+    return l.apiError(error.message, status: error.status);
   }
 
   void _confirm() {

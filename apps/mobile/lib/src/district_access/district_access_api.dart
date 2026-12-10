@@ -106,8 +106,11 @@ class AccessList {
 }
 
 class DistrictAccessException implements Exception {
-  const DistrictAccessException(this.message, {this.failure});
+  const DistrictAccessException(this.message, {this.failure, this.status});
   final String message;
+
+  /// The API's HTTP status, when it answered.
+  final int? status;
 
   /// Set when the app, not the server, wrote [message], so a screen can show
   /// it in the chosen language instead.
@@ -141,7 +144,7 @@ class HttpDistrictAccessApi implements DistrictAccessApi {
     try {
       return await _api.request(path, method: method, body: body);
     } on IdentityError catch (error) {
-      throw DistrictAccessException(error.message);
+      throw DistrictAccessException(error.message, status: error.status);
     } catch (_) {
       throw const DistrictAccessException(
         "Couldn't reach Sarvodaya Connect. Check your connection and try again.",

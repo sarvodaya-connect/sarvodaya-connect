@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/society.dart';
 import '../theme/app_theme.dart';
 import '../validation/validators.dart';
@@ -67,7 +68,7 @@ class _ManualPinScreenState extends State<ManualPinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Place Pin Manually')),
+      appBar: AppBar(title: Text(context.l10n.pinTitle)),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -75,10 +76,10 @@ class _ManualPinScreenState extends State<ManualPinScreen> {
           children: [
             NoticeBanner(
               icon: Icons.touch_app_outlined,
-              title: 'Tap the Map Where the Society Meets',
+              title: context.l10n.pinTapMap,
               message: MapboxConfig.usable(MapboxConfig.token)
-                  ? 'Or type the coordinates below.'
-                  : 'Or type the coordinates below. This is a demonstration map around the fictional society.',
+                  ? context.l10n.pinOrType
+                  : context.l10n.pinOrTypeDemo,
             ),
             const SizedBox(height: 12),
             SocietyStreetMap(
@@ -86,41 +87,42 @@ class _ManualPinScreenState extends State<ManualPinScreen> {
               height: 240,
               onPick: _placeAt,
               pickOnDrawnMap: true,
-              semanticLabel:
-                  'Map. Tap to place the pin, or enter the coordinates below.',
+              semanticLabel: context.l10n.pinMapLabel,
             ),
             const SizedBox(height: 12),
             SectionCard(
-              title: 'Coordinates',
+              title: context.l10n.pinCoordinates,
               children: [
                 TextFormField(
                   controller: _latitude,
-                  decoration: const InputDecoration(
-                    labelText: 'Latitude *',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.pinLatitude,
                     hintText: '7.4672',
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   onChanged: _onCoordinatesChanged,
-                  validator: Validators.latitude,
+                  validator: (v) => Validators.latitude(v, context.l10n),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _longitude,
-                  decoration: const InputDecoration(
-                    labelText: 'Longitude *',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.pinLongitude,
                     hintText: '80.0412',
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   onChanged: _onCoordinatesChanged,
-                  validator: Validators.longitude,
+                  validator: (v) => Validators.longitude(v, context.l10n),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _pin == null ? 'No pin placed yet.' : 'Pin: ${_pin!.label}',
+                  _pin == null
+                      ? context.l10n.pinNone
+                      : context.l10n.pinAt(_pin!.label),
                   style: const TextStyle(color: AppColors.muted),
                 ),
               ],
@@ -131,11 +133,11 @@ class _ManualPinScreenState extends State<ManualPinScreen> {
       bottomNavigationBar: BottomActionBar(
         secondary: OutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.commonCancel),
         ),
         primary: FilledButton(
           onPressed: _confirm,
-          child: const Text('Use This Location'),
+          child: Text(context.l10n.pinUse),
         ),
       ),
     );

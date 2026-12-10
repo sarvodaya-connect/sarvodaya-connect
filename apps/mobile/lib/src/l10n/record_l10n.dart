@@ -105,6 +105,11 @@ extension RecordL10n on AppLocalizations {
   /// The message for a failed request: the app's own wording in the chosen
   /// language, or what the server said (still English, phase 9).
   String recordError(Object error) => error is SocietyRecordException
-      ? (error.failure == null ? error.message : failure(error.failure!))
+      ? apiError(
+          error.message,
+          status: error.status,
+          offline: error.offline,
+          client: error.failure,
+        )
       : error.toString();
 }

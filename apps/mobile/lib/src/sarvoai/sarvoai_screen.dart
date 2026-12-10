@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../l10n/l10n_format.dart';
 import '../models/user.dart';
 import '../national/national_screens.dart' show count;
 import '../state/demo_store.dart';
@@ -505,7 +506,13 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
     }
     final error = turn.error;
     if (error != null) {
-      if (error.status == 400) return _Box(child: Text(error.message));
+      if (error.status == 400) {
+        return _Box(
+          child: Text(
+            context.l10n.apiError(error.message, status: error.status),
+          ),
+        );
+      }
       // Issue #96: the API's own wording. Asking again cannot help, so no retry.
       final paused = error.status == 503 && error.message.contains('paused');
       if (error.status == 429 || paused) {
@@ -521,7 +528,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                error.message,
+                context.l10n.apiError(error.message, status: error.status),
                 style: const TextStyle(
                   fontSize: 12.5,
                   color: AppColors.inkBody,

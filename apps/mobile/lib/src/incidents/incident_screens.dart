@@ -676,7 +676,11 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
           if (canUseSavedCopy(error)) {
             _nothingSavedYet = true;
           } else {
-            _error = error.message;
+            _error = context.l10n.apiError(
+              error.message,
+              status: error.status,
+              offline: error.offline,
+            );
           }
         });
       }
@@ -903,7 +907,11 @@ class _IncidentScreenState extends State<IncidentScreen> {
           if (canUseSavedCopy(error)) {
             _nothingSavedYet = true;
           } else {
-            _error = error.message;
+            _error = context.l10n.apiError(
+              error.message,
+              status: error.status,
+              offline: error.offline,
+            );
           }
         });
       }
@@ -984,8 +992,17 @@ class _IncidentScreenState extends State<IncidentScreen> {
       await _load();
     } on IncidentException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n.apiError(
+                error.message,
+                status: error.status,
+                offline: error.offline,
+              ),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _closing = false);
@@ -2356,7 +2373,15 @@ class _DeliveryUpdateScreenState extends State<DeliveryUpdateScreen> {
       );
       if (mounted) Navigator.of(context).pop(true);
     } on IncidentException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.apiError(
+            error.message,
+            status: error.status,
+            offline: error.offline,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -2530,7 +2555,15 @@ class _SituationReportScreenState extends State<SituationReportScreen> {
           .report(widget.reportId);
       if (mounted) setState(() => _report = report);
     } on IncidentException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.apiError(
+            error.message,
+            status: error.status,
+            offline: error.offline,
+          ),
+        );
+      }
     }
   }
 
@@ -2788,7 +2821,15 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
         }
       });
     } on IncidentException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.apiError(
+            error.message,
+            status: error.status,
+            offline: error.offline,
+          ),
+        );
+      }
     }
   }
 
@@ -2826,7 +2867,15 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
       );
       if (mounted) Navigator.of(context).pop(id);
     } on IncidentException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.apiError(
+            error.message,
+            status: error.status,
+            offline: error.offline,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _opening = false);
     }

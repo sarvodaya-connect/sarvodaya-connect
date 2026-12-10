@@ -478,7 +478,11 @@ class _ErrorBox extends StatelessWidget {
 
 String _errorText(BuildContext context, Object? error) =>
     error is MembershipException
-    ? error.message
+    ? context.l10n.apiError(
+        error.message,
+        status: error.status,
+        offline: error.offline,
+      )
     : MembershipText.of(context).somethingWrong;
 
 /// V6 M06mm: the month. Not yet sent: the four counts, the worked-out total
@@ -607,7 +611,15 @@ class _MonthlyMembershipScreenState extends State<MonthlyMembershipScreen> {
       });
     } on MembershipException catch (error) {
       // The figures stay in the boxes; a retry sends the same ID.
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.apiError(
+            error.message,
+            status: error.status,
+            offline: error.offline,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -1526,7 +1538,15 @@ class _CorrectionRequestScreenState extends State<CorrectionRequestScreen> {
       );
       if (mounted) setState(() => _done = result);
     } on MembershipException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.apiError(
+            error.message,
+            status: error.status,
+            offline: error.offline,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -2010,7 +2030,15 @@ class _CorrectionReviewScreenState extends State<CorrectionReviewScreen> {
       );
       Navigator.of(context).pop(true);
     } on MembershipException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.apiError(
+            error.message,
+            status: error.status,
+            offline: error.offline,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
