@@ -125,4 +125,12 @@ const awaitingTranslation = <String>{
   'spcReviewNow',
   'spcTileToReview',
   'roleAllClear',
+  'nationalMapErrorTitle',
+  'nationalMapErrorBody',
+  'nationalMapRetry',
+  'nationalMapNoPinsTitle',
+  'nationalMapNoPinsBody',
+  'nationalMapAttribution',
+  'nationalMapAttributionTitle',
+  'nationalMapAttributionBody',
 };

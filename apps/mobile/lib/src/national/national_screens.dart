@@ -23,6 +23,7 @@ import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/masthead.dart';
 import '../widgets/state_views.dart';
+import 'hq_society_map.dart';
 import 'national_api.dart';
 import 'national_models.dart';
 import '../classification/methodology.dart';
@@ -1650,92 +1651,27 @@ class SocietySummaryScreen extends StatelessWidget {
   }
 }
 
-/// The island outline in latitude and longitude, simplified by hand.
-const _outline = [
-  (9.82, 79.95),
-  (9.83, 80.25),
-  (9.6, 80.42),
-  (9.3, 80.6),
-  (8.95, 80.95),
-  (8.55, 81.22),
-  (8.2, 81.4),
-  (7.85, 81.62),
-  (7.45, 81.83),
-  (7.0, 81.88),
-  (6.65, 81.8),
-  (6.25, 81.62),
-  (6.12, 81.3),
-  (6.03, 80.95),
-  (5.93, 80.6),
-  (6.03, 80.25),
-  (6.25, 80.05),
-  (6.6, 79.95),
-  (7.05, 79.84),
-  (7.5, 79.82),
-  (8.0, 79.78),
-  (8.4, 79.85),
-  (8.75, 79.92),
-  (9.05, 79.95),
-  (9.3, 80.1),
-  (9.55, 80.05),
-];
-
-Offset _project(double lat, double lng, Size size) =>
-    Offset((lng - 79.5) / 2.5 * size.width, (9.95 - lat) / 4.1 * size.height);
-
-class _MapPainter extends CustomPainter {
-  _MapPainter(this.points, this.selected);
-
-  final List<MapPoint> points;
-  final String? selected;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path();
-    for (final (index, (lat, lng)) in _outline.indexed) {
-      final offset = _project(lat, lng, size);
-      index == 0
-          ? path.moveTo(offset.dx, offset.dy)
-          : path.lineTo(offset.dx, offset.dy);
-    }
-    path.close();
-    canvas.drawPath(path, Paint()..color = const Color(0xFFF7F5EC));
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = const Color(0xFFB9BDB2)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-    for (final point in points) {
-      final offset = _project(point.lat, point.lng, size);
-      final chosen = point.id == selected;
-      canvas.drawCircle(
-        offset,
-        chosen ? 7 : 3.5,
-        Paint()..color = _gradeColours[point.societyClass]!,
-      );
-      if (chosen) {
-        canvas.drawCircle(
-          offset,
-          10,
-          Paint()
-            ..color = AppColors.ink
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MapPainter old) =>
-      old.points != points || old.selected != selected;
-}
-
-/// V5 M64 Map: active societies by class; tap a dot for its summary.
+/// V5 M64 Map: active societies by class on an OpenFreeMap Positron street
+/// basemap; tap a pin for its summary and to open its record.
 class SocietyMapScreen extends StatefulWidget {
-  const SocietyMapScreen({super.key});
+  const SocietyMapScreen({
+    super.key,
+    this.basemapCheck,
+    this.mapSurfaceBuilder,
+    this.styleLoadTimeout = const Duration(seconds: 15),
+  });
+
+  /// Tests inject a deterministic OpenFreeMap reachability probe.
+  @visibleForTesting
+  final Future<bool> Function()? basemapCheck;
+
+  /// Tests inject a fake MapLibre surface for pin/tap verification.
+  @visibleForTesting
+  final HqMapSurfaceBuilder? mapSurfaceBuilder;
+
+  /// Maximum time to wait for MapLibre's style-loaded callback before failing.
+  @visibleForTesting
+  final Duration styleLoadTimeout;
 
   @override
   State<SocietyMapScreen> createState() => _SocietyMapScreenState();
@@ -1786,41 +1722,13 @@ class _SocietyMapScreenState extends State<SocietyMapScreen> {
               child: SampleLabel(text: l.nationalDemoPositions),
             ),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final height = constraints.maxHeight;
-                  final width = (height * 2.5 / 4.1).clamp(
-                    0.0,
-                    constraints.maxWidth,
-                  );
-                  final size = Size(width, width * 4.1 / 2.5);
-                  return Center(
-                    child: Semantics(
-                      label: l.nationalMapSemantics(map.points.length),
-                      child: GestureDetector(
-                        onTapUp: (details) {
-                          MapPoint? nearest;
-                          var best = 24.0 * 24.0;
-                          for (final point in map.points) {
-                            final distance =
-                                (_project(point.lat, point.lng, size) -
-                                        details.localPosition)
-                                    .distanceSquared;
-                            if (distance < best) {
-                              best = distance;
-                              nearest = point;
-                            }
-                          }
-                          setState(() => _selected = nearest);
-                        },
-                        child: CustomPaint(
-                          size: size,
-                          painter: _MapPainter(map.points, _selected?.id),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+              child: HqSocietyMap(
+                points: map.points,
+                selectedId: _selected?.id,
+                onSelectPoint: (point) => setState(() => _selected = point),
+                basemapCheck: widget.basemapCheck,
+                surfaceBuilder: widget.mapSurfaceBuilder,
+                styleLoadTimeout: widget.styleLoadTimeout,
               ),
             ),
             if (_selected != null)
