@@ -1,10 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { EmergencyHelpOffer, EmergencyIncidentSummary, EmergencyResponseAction, EmergencySocietyRow, EmergencyTotals } from "@sarvodaya-connect/api-contracts";
+import type { EmergencyHelpOffer, EmergencyResponseAction, EmergencySocietyRow } from "@sarvodaya-connect/api-contracts";
 
 import { dueLine, needsLine, openedByLine, safeLinkPath } from "@/lib/emergency-format";
 
+import { incident, now, society, totals } from "./incident-fixtures.test-helper";
 import { ActionsBoard, ActionsSummary, AssessmentsTable, HelpOffersList, IncidentHeader, IncidentTiles } from "./incident-view";
 
 vi.mock("next/link", () => ({
@@ -14,48 +15,6 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-
-const now = new Date("2026-10-26T03:30:00Z"); // 9:00 a.m. in Sri Lanka
-const society = (id: string, name: string) => ({ id, name, code: `S-${id}`, districtName: "Kurunegala" });
-
-const incident: EmergencyIncidentSummary = {
-  id: "inc-1",
-  reference: "INC-2026-09",
-  title: "Floods — North Western",
-  type: "FLOOD",
-  status: "ACTIVE",
-  description: "",
-  message: "",
-  areaDistricts: [
-    { id: "d1", name: "Kurunegala" },
-    { id: "d2", name: "Puttalam" },
-  ],
-  reportingSociety: society("s1", "Pahala Kosgama SSS"),
-  openedBy: { name: "N. Wijesinghe", role: "SOCIETY_OFFICER" },
-  startedAt: "2026-10-25T00:40:00Z",
-  openedAt: "2026-10-25T00:40:00Z",
-  assessmentsDueAt: "2026-10-27T12:30:00Z",
-  closedAt: null,
-  closedBy: null,
-  societiesInArea: 151,
-  assessed: 96,
-};
-
-const totals: EmergencyTotals = {
-  societiesInArea: 151,
-  assessed: 96,
-  notAssessed: 55,
-  affected: 38,
-  critical: 4,
-  families: 1240,
-  people: 4610,
-  housesFully: 36,
-  housesPartly: 412,
-  actions: 23,
-  actionsDelivered: 9,
-  byDistrict: [],
-  needs: [],
-};
 
 const helper = (status: "ASSIGNED" | "IN_PROGRESS" | "DELIVERED", delivered: number) => ({
   id: `h-${status}`,
