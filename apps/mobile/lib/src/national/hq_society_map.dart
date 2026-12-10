@@ -44,9 +44,29 @@ class HqOpenFreeMapConfig {
     'https://www.openstreetmap.org/copyright',
   );
 
-  /// Verifies that OpenFreeMap's Positron style and its vector TileJSON source
-  /// are reachable without any Mapbox token. Returns `false` if offline,
-  /// blocked, timed out, or returning invalid metadata.
+  /// Sri Lanka sample vector tile coordinates (z=6 covers the island) used to
+  /// verify the OpenFreeMap tile server itself answers before mounting the map.
+  static const sampleTileZ = 6;
+  static const sampleTileX = 46;
+  static const sampleTileY = 30;
+
+  /// Expands a `{z}/{x}/{y}` vector tile URL template to the Sri Lanka sample
+  /// tile URL, or returns `null` if [template] is not a valid HTTP(S) URI.
+  static Uri? sampleTileUri(String template) {
+    final expanded = template
+        .replaceAll('{z}', '$sampleTileZ')
+        .replaceAll('{x}', '$sampleTileX')
+        .replaceAll('{y}', '$sampleTileY');
+    final uri = Uri.tryParse(expanded);
+    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+      return null;
+    }
+    return uri;
+  }
+
+  /// Verifies that OpenFreeMap's Positron style, its vector TileJSON source,
+  /// and a live Sri Lanka vector tile are reachable without any Mapbox token.
+  /// Returns `false` if offline, blocked, timed out, or returning invalid data.
   static Future<bool> checkBasemap({
     http.Client? client,
     Duration timeout = const Duration(seconds: 8),
@@ -75,6 +95,15 @@ class HqOpenFreeMapConfig {
           if (tileJson is! Map<String, dynamic>) return false;
           final tiles = tileJson['tiles'];
           if (tiles is! List || tiles.isEmpty) return false;
+          final firstTemplate = tiles.first;
+          if (firstTemplate is! String) return false;
+          final tileUri = sampleTileUri(firstTemplate);
+          if (tileUri == null) return false;
+          final sampleResponse = await httpClient.get(tileUri).timeout(timeout);
+          if (sampleResponse.statusCode != 200 &&
+              sampleResponse.statusCode != 204) {
+            return false;
+          }
         }
       }
       return true;
@@ -216,8 +245,13 @@ enum _HqMapPhase { loading, ready, error }
 ///
 /// Renders OpenFreeMap's Positron style centered on Sri Lanka without a Mapbox
 /// token, plots only societies with valid saved coordinates, keeps attribution
-/// visible, and handles tile/style failures with a Retry action as well as the
-/// no-saved-coordinates empty state.
+/// visible, and handles initial style/tile failures with a Retry action as well
+/// as the no-saved-coordinates empty state.
+///
+/// Note: `maplibre_gl` 0.28.1 does not expose a native runtime tile-error
+/// callback after `onStyleLoadedCallback` fires, so post-load tile failures are
+/// not surfaced to the error screen (matching the web dashboard's `use-map.ts`,
+/// which only enters the error state before initial load).
 class HqSocietyMap extends StatefulWidget {
   const HqSocietyMap({
     super.key,
@@ -315,11 +349,14 @@ class _HqSocietyMapState extends State<HqSocietyMap> {
   }
 
   void _onStyleLoaded(int attempt) {
-    if (!mounted || attempt != _attempt) return;
-    _watchdog?.cancel();
-    if (_phase != _HqMapPhase.ready) {
-      setState(() => _phase = _HqMapPhase.ready);
+    if (!mounted ||
+        attempt != _attempt ||
+        !_probePassed ||
+        _phase != _HqMapPhase.loading) {
+      return;
     }
+    _watchdog?.cancel();
+    setState(() => _phase = _HqMapPhase.ready);
   }
 
   void _onLoadError(int attempt) {

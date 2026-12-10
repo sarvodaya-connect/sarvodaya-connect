@@ -169,58 +169,10 @@ void main() {
       expect(HqOpenFreeMapConfig.panBounds.northeast, const LatLng(11.7, 85.5));
     });
 
-    test(
-      'checkBasemap succeeds for Positron style + TileJSON with no token',
-      () async {
-        final seenRequests = <http.Request>[];
-        final client = MockClient((request) async {
-          seenRequests.add(request);
-          if (request.url.toString() == HqOpenFreeMapConfig.styleUrl) {
-            return http.Response(
-              jsonEncode({
-                'version': 8,
-                'sources': {
-                  'openmaptiles': {
-                    'type': 'vector',
-                    'url': 'https://tiles.openfreemap.org/planet',
-                  },
-                },
-              }),
-              200,
-            );
-          }
-          if (request.url.toString() ==
-              'https://tiles.openfreemap.org/planet') {
-            return http.Response(
-              jsonEncode({
-                'tiles': [
-                  'https://tiles.openfreemap.org/planet/latest/{z}/{x}/{y}.pbf',
-                ],
-              }),
-              200,
-            );
-          }
-          return http.Response('not found', 404);
-        });
-
-        final ok = await HqOpenFreeMapConfig.checkBasemap(client: client);
-        expect(ok, isTrue);
-        expect(seenRequests.length, 2);
-        for (final req in seenRequests) {
-          expect(req.headers.containsKey('Authorization'), isFalse);
-          expect(req.url.queryParameters.containsKey('access_token'), isFalse);
-        }
-      },
-    );
-
-    test('checkBasemap returns false when style or TileJSON fails', () async {
-      final styleDown = MockClient((_) async => http.Response('error', 503));
-      expect(
-        await HqOpenFreeMapConfig.checkBasemap(client: styleDown),
-        isFalse,
-      );
-
-      final tileDown = MockClient((request) async {
+    test('checkBasemap succeeds for Positron style, TileJSON, and Sri Lanka vector tile with no token', () async {
+      final seenRequests = <http.Request>[];
+      final client = MockClient((request) async {
+        seenRequests.add(request);
         if (request.url.toString() == HqOpenFreeMapConfig.styleUrl) {
           return http.Response(
             jsonEncode({
@@ -235,9 +187,92 @@ void main() {
             200,
           );
         }
-        return http.Response('tile server error', 500);
+        if (request.url.toString() == 'https://tiles.openfreemap.org/planet') {
+          return http.Response(
+            jsonEncode({
+              'tiles': [
+                'https://tiles.openfreemap.org/planet/latest/{z}/{x}/{y}.pbf',
+              ],
+            }),
+            200,
+          );
+        }
+        if (request.url.toString() ==
+            'https://tiles.openfreemap.org/planet/latest/6/46/30.pbf') {
+          return http.Response.bytes(const [1, 2, 3], 200);
+        }
+        return http.Response('not found', 404);
       });
-      expect(await HqOpenFreeMapConfig.checkBasemap(client: tileDown), isFalse);
+
+      final ok = await HqOpenFreeMapConfig.checkBasemap(client: client);
+      expect(ok, isTrue);
+      expect(seenRequests.length, 3);
+      for (final req in seenRequests) {
+        expect(req.headers.containsKey('Authorization'), isFalse);
+        expect(req.url.queryParameters.containsKey('access_token'), isFalse);
+      }
+    });
+
+    test('checkBasemap returns false when style, TileJSON, or sample vector tile fails', () async {
+      final styleDown = MockClient((_) async => http.Response('error', 503));
+      expect(
+        await HqOpenFreeMapConfig.checkBasemap(client: styleDown),
+        isFalse,
+      );
+
+      final tileJsonDown = MockClient((request) async {
+        if (request.url.toString() == HqOpenFreeMapConfig.styleUrl) {
+          return http.Response(
+            jsonEncode({
+              'version': 8,
+              'sources': {
+                'openmaptiles': {
+                  'type': 'vector',
+                  'url': 'https://tiles.openfreemap.org/planet',
+                },
+              },
+            }),
+            200,
+          );
+        }
+        return http.Response('tilejson error', 500);
+      });
+      expect(
+        await HqOpenFreeMapConfig.checkBasemap(client: tileJsonDown),
+        isFalse,
+      );
+
+      final vectorTileDown = MockClient((request) async {
+        if (request.url.toString() == HqOpenFreeMapConfig.styleUrl) {
+          return http.Response(
+            jsonEncode({
+              'version': 8,
+              'sources': {
+                'openmaptiles': {
+                  'type': 'vector',
+                  'url': 'https://tiles.openfreemap.org/planet',
+                },
+              },
+            }),
+            200,
+          );
+        }
+        if (request.url.toString() == 'https://tiles.openfreemap.org/planet') {
+          return http.Response(
+            jsonEncode({
+              'tiles': [
+                'https://tiles.openfreemap.org/planet/latest/{z}/{x}/{y}.pbf',
+              ],
+            }),
+            200,
+          );
+        }
+        return http.Response('tile server unavailable', 503);
+      });
+      expect(
+        await HqOpenFreeMapConfig.checkBasemap(client: vectorTileDown),
+        isFalse,
+      );
     });
   });
 
@@ -400,7 +435,7 @@ void main() {
     );
 
     testWidgets(
-      'keeps grade counts visible when tiles fail and recovers on Retry',
+      'keeps grade counts visible when preflight style/tile probe fails and recovers on Retry',
       (tester) async {
         var attempts = 0;
         const mapData = SocietyMapData(
@@ -463,8 +498,9 @@ void main() {
     );
 
     testWidgets(
-      'shows error with Retry if native MapLibre style load times out',
+      'shows error with Retry if native MapLibre style load times out and ignores stale completion',
       (tester) async {
+        HqMapSurfaceConfig? capturedConfig;
         const mapData = SocietyMapData(GradeCounts(a: 3, b: 4, c: 5), 10, [
           MapPoint('soc-1', 'Test SSS', 'A', 7.2, 80.6),
         ]);
@@ -476,7 +512,7 @@ void main() {
           styleLoadTimeout: const Duration(milliseconds: 200),
           surfaceBuilder: (context, config) => _FakeMapSurface(
             config: config,
-            onConfig: (_) {},
+            onConfig: (value) => capturedConfig = value,
             autoLoad: false,
           ),
         );
@@ -486,6 +522,14 @@ void main() {
 
         expect(find.text('A 3'), findsOneWidget);
         expect(find.text('Not Active 10'), findsOneWidget);
+        expect(find.text('The Map Could Not Load'), findsOneWidget);
+        expect(find.byKey(const ValueKey('hq.map.retry')), findsOneWidget);
+
+        // A stale onStyleLoaded callback arriving after timeout must not clear
+        // the retryable error state while the surface is unmounted.
+        capturedConfig!.onStyleLoaded();
+        await tester.pumpAndSettle();
+
         expect(find.text('The Map Could Not Load'), findsOneWidget);
         expect(find.byKey(const ValueKey('hq.map.retry')), findsOneWidget);
       },
