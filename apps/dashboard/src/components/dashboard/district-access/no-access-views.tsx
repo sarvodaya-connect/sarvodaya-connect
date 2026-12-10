@@ -65,22 +65,21 @@ export function RolePageNoAccess({
   page = "hq",
   roleLabel,
   scope,
+  t = ENGLISH,
 }: {
   name: string;
   page?: "hq" | "sarvoai";
   roleLabel: string;
   scope: string;
+  t?: Translator;
 }) {
   return (
     <NoAccessState
-      action={<Link className={secondaryButtonClass} href="/dashboard">Go to My Home</Link>}
-      description={
-        page === "sarvoai"
-          ? `You are signed in as ${name} (${roleLabel}, ${scope}). This link opens an HQ tool, so nothing from it is shown here. Your own societies are on your home page.`
-          : `You are signed in as ${name} (${roleLabel}, ${scope}). You can see the figures for your own societies on your home page.`
-      }
+      action={<Link className={secondaryButtonClass} href="/dashboard">{t("da.goHome")}</Link>}
+      description={t(page === "sarvoai" ? "na.sarvoaiBody" : "na.hqBody", { name, role: roleLabel, scope })}
       heading="h1"
-      title={page === "sarvoai" ? "SarvoAI Is for HQ Only" : "This Page Is for HQ Only"}
+      t={t}
+      title={t(page === "sarvoai" ? "ai.f.hqOnly" : "na.hqTitle")}
     />
   );
 }

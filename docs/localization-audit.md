@@ -44,17 +44,17 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | D05n | Create a society record | HQ | 3 Society records |
 | Done | D05c | Create a society: Exco | HQ | 3 Society records |
 | Done | D05a | Assign responsible staff | HQ | 3 Society records |
-| Not started | D16 | Accounts | HQ | 7 Administration and notifications |
-| Not started | D16i | Create an account | HQ | 7 Administration and notifications |
-| Not started | D16t | Set a new password | HQ | 7 Administration and notifications |
+| Done | D16 | Accounts | HQ | 7 Administration and notifications (PR 4) |
+| Done | D16i | Create an account | HQ | 7 Administration and notifications (PR 4) |
+| Done | D16t | Set a new password | HQ | 7 Administration and notifications (PR 4) |
 | Done | D22 | Grade-change queue | HQ | 3 Society records |
 | Done | D22r | Grade-change request | HQ | 3 Society records |
 | Done | D24 | Change & access log | HQ | 4 Records and documents |
 | Done | D21 | Page states | All desktop roles | 3 Society records |
-| Not started | D30 | Incidents: open an incident | HQ | 6 Disaster response |
-| Not started | D31 | Live incident | HQ | 6 Disaster response |
-| Not started | D32 | Response actions: assign helping societies | HQ | 6 Disaster response |
-| Not started | D33 | Situation report | HQ | 6 Disaster response |
+| Done | D30 | Incidents: open an incident | HQ | 6 Disaster response |
+| Done | D31 | Live incident | HQ | 6 Disaster response |
+| Done | D32 | Response actions: assign helping societies | HQ | 6 Disaster response |
+| Done | D33 | Situation report | HQ | 6 Disaster response |
 | Done | D01e | Sign in: wrong password | All desktop roles | 1 Foundation |
 | Done | D03 | Map view | HQ | 2 Homes, lists and national views |
 | Done | D03b | District view | HQ | 2 Homes, lists and national views |
@@ -62,30 +62,30 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | D11 | Audits and AGM | HQ | 4 Records and documents |
 | Done | D07 | Programmes and activities | HQ; DM, DDM and SPC over their own societies (issue #117) | 5 Activities and work plans |
 | Done | D18 | Search | HQ | 2 Homes, lists and national views |
-| Not started | D19 | Alerts | HQ | 7 Administration and notifications |
+| Partly done | D19 | Alerts | HQ | 7 Administration and notifications (PR 4) |
 | Done | D13 | Requests and tasks | HQ | 2 Homes, lists and national views |
 | Done | D15 | Reports | HQ | 2 Homes, lists and national views |
 | Done | D12 | Documents | HQ | 4 Records and documents |
 | Done | D17 | Settings | HQ | 7 Administration and notifications |
-| Not started | D40 | SarvoAI: ask a question | HQ | 8 SarvoAI |
-| Not started | D40b | SarvoAI: question typed | HQ | 8 SarvoAI |
-| Not started | D41 | SarvoAI: answering | HQ | 8 SarvoAI |
-| Not started | D42 | SarvoAI: average profit answer | HQ | 8 SarvoAI |
-| Not started | D42h | SarvoAI: how was this answered | HQ | 8 SarvoAI |
-| Not started | D43 | SarvoAI: follow-up question | HQ | 8 SarvoAI |
-| Not started | D44 | SarvoAI: who is the president | HQ | 8 SarvoAI |
-| Not started | D44h | SarvoAI: how the president was found | HQ | 8 SarvoAI |
-| Not started | D45 | SarvoAI: which do you mean | HQ | 8 SarvoAI |
-| Not started | D46 | SarvoAI: profit above an amount for five years | HQ | 8 SarvoAI |
-| Not started | D47 | SarvoAI: yearly figures not submitted | HQ | 8 SarvoAI |
-| Not started | D49a | SarvoAI: no matching societies | HQ | 8 SarvoAI |
-| Not started | D49b | SarvoAI: incomplete data | HQ | 8 SarvoAI |
-| Not started | D49c | SarvoAI: unclear question | HQ | 8 SarvoAI |
-| Not started | D49d | SarvoAI: question it cannot answer | HQ | 8 SarvoAI |
-| Not started | D49e | SarvoAI: service error | HQ | 8 SarvoAI |
-| Not started | D49f | SarvoAI: no access | SPC, DDM, DM | 8 SarvoAI |
-| Not started | D46h | SarvoAI: how the five-year answer was found | HQ | 8 SarvoAI |
-| Not started | D47h | SarvoAI: how the not-submitted list was found | HQ | 8 SarvoAI |
+| Done | D40 | SarvoAI: ask a question | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D40b | SarvoAI: question typed | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D41 | SarvoAI: answering | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D42 | SarvoAI: average profit answer | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D42h | SarvoAI: how was this answered | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D43 | SarvoAI: follow-up question | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D44 | SarvoAI: who is the president | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D44h | SarvoAI: how the president was found | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D45 | SarvoAI: which do you mean | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D46 | SarvoAI: profit above an amount for five years | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D47 | SarvoAI: yearly figures not submitted | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49a | SarvoAI: no matching societies | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49b | SarvoAI: incomplete data | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49c | SarvoAI: unclear question | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49d | SarvoAI: question it cannot answer | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49e | SarvoAI: service error | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49f | SarvoAI: no access | SPC, DDM, DM | 8 SarvoAI (PR 4, interface) |
+| Done | D46h | SarvoAI: how the five-year answer was found | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D47h | SarvoAI: how the not-submitted list was found | HQ | 8 SarvoAI (PR 4, interface) |
 | Done | D02k | Dashboard: map zoomed to Kurunegala | HQ | 2 Homes, lists and national views |
 | Done | D02o | Dashboard: two societies at the same place | HQ | 3 Society records |
 | Done | D02s | Dashboard: society chosen on the map | HQ | 3 Society records |
@@ -112,21 +112,21 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | DM03 | DM: society record, view only | DM | 3 Society records |
 | Done | DM04 | DM: temporary DDM access | DM | 2 Homes, lists and national views |
 | Done | DM05 | DM: give temporary access | DM | 2 Homes, lists and national views |
-| Not started | IR01 | Live incident (SPC) | SPC | 6 Disaster response |
-| Not started | IR02 | Report an incident (SPC) | SPC | 6 Disaster response |
-| Not started | IR03 | Rapid assessment (SPC) | SPC | 6 Disaster response |
-| Not started | IR04 | Close incident (SPC) | SPC | 6 Disaster response |
-| Not started | IR05 | Notifications (SPC) | SPC | 6 Disaster response |
-| Not started | IR01_DDM | Live incident (DDM) | DDM | 6 Disaster response |
-| Not started | IR02_DDM | Report an incident (DDM) | DDM | 6 Disaster response |
-| Not started | IR03_DDM | Rapid assessment (DDM) | DDM | 6 Disaster response |
-| Not started | IR04_DDM | Close incident (DDM) | DDM | 6 Disaster response |
-| Not started | IR05_DDM | Notifications (DDM) | DDM | 6 Disaster response |
-| Not started | IR01_DM | Live incident (DM) | DM | 6 Disaster response |
-| Not started | IR02_DM | Report an incident (DM) | DM | 6 Disaster response |
-| Not started | IR03_DM | Rapid assessment (DM) | DM | 6 Disaster response |
-| Not started | IR04_DM | Close incident (DM) | DM | 6 Disaster response |
-| Not started | IR05_DM | Notifications (DM) | DM | 6 Disaster response |
+| Done | IR01 | Live incident (SPC) | SPC | 6 Disaster response |
+| Done | IR02 | Report an incident (SPC) | SPC | 6 Disaster response |
+| Done | IR03 | Rapid assessment (SPC) | SPC | 6 Disaster response |
+| Done | IR04 | Close incident (SPC) | SPC | 6 Disaster response |
+| Partly done | IR05 | Notifications (SPC) | SPC | 6 Disaster response |
+| Done | IR01_DDM | Live incident (DDM) | DDM | 6 Disaster response |
+| Done | IR02_DDM | Report an incident (DDM) | DDM | 6 Disaster response |
+| Done | IR03_DDM | Rapid assessment (DDM) | DDM | 6 Disaster response |
+| Done | IR04_DDM | Close incident (DDM) | DDM | 6 Disaster response |
+| Partly done | IR05_DDM | Notifications (DDM) | DDM | 6 Disaster response |
+| Done | IR01_DM | Live incident (DM) | DM | 6 Disaster response |
+| Done | IR02_DM | Report an incident (DM) | DM | 6 Disaster response |
+| Done | IR03_DM | Rapid assessment (DM) | DM | 6 Disaster response |
+| Done | IR04_DM | Close incident (DM) | DM | 6 Disaster response |
+| Partly done | IR05_DM | Notifications (DM) | DM | 6 Disaster response |
 | Done | ST01 | Loading | All desktop roles | 2 Homes, lists and national views |
 | Done | ST02 | Empty: no matching societies | All desktop roles | 3 Society records |
 | Done | ST03 | Error: page could not load | All desktop roles | 2 Homes, lists and national views |
@@ -248,6 +248,14 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 ## Remaining exceptions
 
 `Done` means the text is in the catalogs, with an AI-assisted Sinhala and Tamil draft. **No Sinhala or Tamil is approved yet**: approval needs a native speaker's review (`docs/localization.md`), and these drafts stay hidden in production and release builds until then.
+
+### Dashboard, phase 6 (disaster response)
+
+- **Notifications (IR05):** the bell, its heading, empty and error states and the note are translated. Each notification's title and text are written by the API and stay English until phase 9 (API messages).
+- **Messages from the API:** when the API refuses or fails a request (for example "This incident is closed"), its own words show in English until phase 9. Messages the dashboard writes itself are translated.
+- **Stored text stays as entered:** incident titles, descriptions, need titles, units ("packs", "L") and society, district and people's names.
+
+Verified with fictional data: the dashboard disaster screens as HQ and SPC in Sinhala and Tamil, at 1440 px wide, with no sideways overflow (screenshots in `docs/assets/localization/phase-6/`). The phone's disaster screens (M40–M49) follow in phase 6b.
 
 ### Mobile shared UI (PR 1)
 

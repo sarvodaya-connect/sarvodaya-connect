@@ -18,9 +18,10 @@ import { platformApi } from "@/lib/platform-api";
 import { ROLE_LABELS } from "@/lib/society-record-format";
 import { getT } from "@/i18n/server";
 import { roleName } from "@/i18n/society-record";
-import { localeTag } from "@/i18n/translate";
+import { dateFormatter } from "@/i18n/translate";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { UserRole } from "@sarvodaya-connect/api-contracts";
+import { apiText } from "@/lib/api-text";
 
 const selectClass =
   "h-[38px] rounded-[10px] border border-line bg-surface px-3 text-xs text-ink outline-none focus:border-brand-leaf focus:ring-3 focus:ring-brand-mint";
@@ -35,7 +36,7 @@ const chip = {
 export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
   await getCurrentViewer();
   const t = await getT();
-  const when = new Intl.DateTimeFormat(localeTag(t.locale), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" });
+  const when = dateFormatter(t.locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" });
   const filters = parseAuditFilters(await searchParams);
   const query = auditQuery(filters);
   const [{ data }, options]: [{ data: AuditLogEntry[] }, ScopeOptions] = await Promise.all([
@@ -143,10 +144,10 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
                         {entry.societyId ? (
                           <Link className="text-brand-action underline underline-offset-2" href={`/societies/${entry.societyId}`}>{entry.scope}</Link>
                         ) : (
-                          entry.scope
+                          apiText(entry.scope, t)
                         )}
                       </td>
-                      <td className="max-w-[420px] px-3 py-3 text-ink-soft">{entry.detail || "—"}</td>
+                      <td className="max-w-[420px] px-3 py-3 text-ink-soft">{entry.detail ? apiText(entry.detail, t) : "—"}</td>
                       <td className="px-3 py-3">{entry.approvedBy ?? "—"}</td>
                     </tr>
                   );

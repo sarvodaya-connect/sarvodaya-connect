@@ -44,6 +44,7 @@ function SidebarLink({ item, pathname }: { item: NavigationItem; pathname: strin
 /** The viewer's reach. A district's name is stored data, so it stays as it is. */
 function scopeFor(viewer: DemoViewer, t: Translator) {
   if (viewer.scopeLabel === "National") return t("scope.national");
+  if (viewer.scopeLabel === "All Districts") return t("ai.allDistricts");
   if (/^\d+ societ(y|ies)$/.test(viewer.scopeLabel)) return t.plural("scope.societies", viewer.societyIds?.length ?? 0);
   return viewer.scopeLabel;
 }

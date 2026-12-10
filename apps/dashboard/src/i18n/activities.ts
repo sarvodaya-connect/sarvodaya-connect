@@ -6,7 +6,7 @@ import { SARVODAYA_SECTORS } from "@/lib/v5-constants";
 
 import type { MessageKey } from "./messages/en";
 import { waiting } from "./society-record";
-import { formatDate as formatLocaleDate, formatNumber, localeTag, type Translator } from "./translate";
+import { dateFormatter, formatList, formatDate as formatLocaleDate, formatNumber, localeTag, type Translator } from "./translate";
 
 /**
  * Activity and work plan wording in the chosen language (issue #108 phase 5).
@@ -67,7 +67,7 @@ export const sdgTileLabel = (t: Translator, sdg: number, selected: boolean) =>
 
 /** "SDG 4 and 16", "SDG 3, 6 and 15", joined the way the language joins a list. */
 export const sdgList = (t: Translator, sdgs: number[]) =>
-  t("prog.sdgNumber", { number: new Intl.ListFormat(localeTag(t.locale), { type: "conjunction" }).format(sdgs.map(String)) });
+  t("prog.sdgNumber", { number: formatList(t.locale, sdgs.map(String)) });
 
 /** "LKR 55,000", with the language's digit grouping. LKR stays as it is. */
 export const lkr = (t: Translator, value: number) =>
@@ -113,6 +113,6 @@ export function approvedLabel(t: Translator, value: string | undefined, now = ne
 export function sentAt(t: Translator, value: string | undefined, now = new Date()) {
   if (!value) return "";
   const date = new Date(value);
-  const time = new Intl.DateTimeFormat(localeTag(t.locale), { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" }).format(date);
+  const time = dateFormatter(t.locale, { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" }).format(date);
   return ` · ${sameDay(date, now) ? t("act.sentToday", { time }) : t("act.sentOn", { date: dayMonth(t, date), time })}`;
 }

@@ -7,24 +7,20 @@ import type { Translator } from "@/i18n/translate";
 import { BUSINESS_STATUS_TONE, industryLabel, productLabel, statusLabel, whenLabel } from "@/lib/economy-format";
 import surface from "@/components/dashboard/ui/surface.module.css";
 
-/**
- * Issue #274 copy, in English for now. Sinhala and Tamil follow in #108;
- * industry, product and status names already come from the catalogs.
- */
-export const MEMBER_BUSINESS_COPY = {
-  title: "Member Businesses",
-  intro: "Businesses run by individual members, kept apart from the society’s own businesses. The Society Officer adds them on the phone.",
-  emptyTitle: "No Member Businesses Yet",
-  emptyBody: "Businesses run by individual members show here once the Society Officer adds them.",
+/** Issue #274: member businesses, in the chosen language. */
+export const memberBusinessCopy = (t: Translator) => ({
+  title: t("mb2.title"),
+  intro: t("mb2.intro"),
+  emptyTitle: t("mb2.emptyTitle"),
+  emptyBody: t("mb2.emptyBody"),
   nic: (masked: string) => `NIC ${masked}`,
-  noProducts: "No products or items chosen",
-  infoOnly: "Information only: no sales, stock or accounts are kept.",
-  updated: (when: string, name: string) => `Updated ${when} by ${name}`,
-} as const;
-
-const C = MEMBER_BUSINESS_COPY;
+  noProducts: t("mb2.noProducts"),
+  infoOnly: t("mb2.infoOnly"),
+  updated: (when: string, name: string) => t("mb2.updated", { when, name }),
+});
 
 function MemberBusinessCard({ business, t }: { business: MemberBusiness; t: Translator }) {
+  const C = memberBusinessCopy(t);
   const updater = business.updatedBy ?? business.createdBy;
   const products = business.products.map((code) => productLabel(code, t, code === "OTHER" ? business.otherProduct : null));
   return (
@@ -49,6 +45,7 @@ function MemberBusinessCard({ business, t }: { business: MemberBusiness; t: Tran
 
 /** Issue #274 (V6 M06pm, read only on the dashboard). */
 export function MemberBusinesses({ businesses, t }: { businesses: MemberBusiness[]; t: Translator }) {
+  const C = memberBusinessCopy(t);
   return (
     <section aria-labelledby="economy-member-businesses">
       <h3 className="text-[14px] font-bold text-ink" id="economy-member-businesses">{C.title}</h3>

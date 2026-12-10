@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useI18n } from "@/i18n/provider";
+import { shortDateTime } from "@/lib/home-format";
+
 import { Icon } from "../icon";
 
 export type RoleAlert = {
@@ -14,17 +17,6 @@ export type RoleAlert = {
   createdAt: string;
 };
 
-/** "25 Oct, 6:10 a.m." in Sri Lanka time. */
-function when(value: string) {
-  const date = new Date(value);
-  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Colombo" }).format(date);
-  const time = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Colombo" })
-    .format(date)
-    .replace("am", "a.m.")
-    .replace("pm", "p.m.");
-  return `${day}, ${time}`;
-}
-
 function iconFor(alert: RoleAlert) {
   if (alert.title.startsWith("Incident closed")) return { name: "success" as const, className: "text-ink-soft" };
   if (alert.category === "EMERGENCY") return { name: "alert" as const, className: "text-danger-text" };
@@ -36,6 +28,7 @@ function iconFor(alert: RoleAlert) {
  * from the API. Opening one marks it read and goes to the incident.
  */
 export function RoleAlerts({ alerts, unreadCount, open: openAction }: { alerts: RoleAlert[] | null; unreadCount: number; open: (form: FormData) => Promise<void> }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -55,7 +48,7 @@ export function RoleAlerts({ alerts, unreadCount, open: openAction }: { alerts: 
     <div className="relative" ref={box}>
       <button
         aria-expanded={open}
-        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} new` : "Notifications"}
+        aria-label={unreadCount > 0 ? t("em.bell.labelNew", { count: unreadCount }) : t("em.bell.label")}
         className="relative rounded-full p-1 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-leaf"
         onClick={() => setOpen(!open)}
         type="button"
@@ -69,13 +62,13 @@ export function RoleAlerts({ alerts, unreadCount, open: openAction }: { alerts: 
       </button>
       {open && (
         // Fixed, because the header clips anything that overflows it.
-        <section aria-label="Notifications" className="fixed right-4 top-[76px] z-50 w-[420px] max-w-[calc(100vw-32px)] rounded-card border border-line bg-surface p-3.5 shadow-2xl md:right-[60px]">
+        <section aria-label={t("em.bell.label")} className="fixed right-4 top-[76px] z-50 w-[420px] max-w-[calc(100vw-32px)] rounded-card border border-line bg-surface p-3.5 shadow-2xl md:right-[60px]">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-[14px] font-bold text-ink">Notifications</h2>
-            <button className="text-[12px] font-semibold text-brand-forest underline underline-offset-2" onClick={() => setOpen(false)} type="button">Close</button>
+            <h2 className="text-[14px] font-bold text-ink">{t("em.bell.label")}</h2>
+            <button className="text-[12px] font-semibold text-brand-forest underline underline-offset-2" onClick={() => setOpen(false)} type="button">{t("em.close")}</button>
           </div>
           {alerts === null ? (
-            <p className="rounded-lg bg-surface-muted px-3 py-3 text-[12.5px] text-ink-soft" role="alert">Notifications could not be loaded. Refresh the page to try again.</p>
+            <p className="rounded-lg bg-surface-muted px-3 py-3 text-[12.5px] text-ink-soft" role="alert">{t("em.bell.failed")}</p>
           ) : alerts.length ? (
             <ul className="flex max-h-[420px] flex-col gap-1.5 overflow-y-auto">
               {alerts.map((alert) => {
@@ -91,7 +84,7 @@ export function RoleAlerts({ alerts, unreadCount, open: openAction }: { alerts: 
                         <span className="min-w-0">
                           <strong className={`block text-[12.5px] ${alert.read ? "text-ink" : "text-brand-forest"}`}>{alert.title}</strong>
                           {alert.body && <span className="block text-[12px] text-ink-soft">{alert.body}</span>}
-                          <span className="block text-[11px] text-muted">{when(alert.createdAt)}</span>
+                          <span className="block text-[11px] text-muted">{shortDateTime(alert.createdAt, t)}</span>
                         </span>
                       </button>
                     </form>
@@ -100,9 +93,9 @@ export function RoleAlerts({ alerts, unreadCount, open: openAction }: { alerts: 
               })}
             </ul>
           ) : (
-            <p className="rounded-lg bg-surface-muted px-3 py-3 text-[12.5px] text-ink-soft">No notifications yet.</p>
+            <p className="rounded-lg bg-surface-muted px-3 py-3 text-[12.5px] text-ink-soft">{t("em.bell.none")}</p>
           )}
-          <p className="mt-2 text-[11px] text-ink-soft">Incident notifications go to everyone whose societies are in the incident area, and to HQ.</p>
+          <p className="mt-2 text-[11px] text-ink-soft">{t("em.bell.who")}</p>
         </section>
       )}
     </div>

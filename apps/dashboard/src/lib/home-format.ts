@@ -1,7 +1,7 @@
 import type { HomeSummary } from "@sarvodaya-connect/api-contracts";
 
 import { ENGLISH } from "@/i18n/english";
-import { localeTag, type Translator } from "@/i18n/translate";
+import { dateFormatter, type Translator } from "@/i18n/translate";
 
 /** "My societies" filters as they appear in the page URL (V5 SP02, DD03, DM02). */
 export type SocietyFilters = {
@@ -28,7 +28,7 @@ export function greeting(now = new Date(), t: Translator = ENGLISH) {
 
 /** "Monday 26 Oct 2026" */
 export function longDate(now = new Date(), t: Translator = ENGLISH) {
-  return new Intl.DateTimeFormat(localeTag(t.locale), { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE })
+  return dateFormatter(t.locale, { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE })
     .format(now)
     .replace(",", "");
 }
@@ -39,11 +39,11 @@ export function updatedLabel(value: string, now = new Date(), t: Translator = EN
   const then = new Date(value);
   if (day(then) === day(now)) return t("home.today");
   if (day(then) === day(new Date(now.getTime() - 86_400_000))) return t("home.yesterday");
-  return new Intl.DateTimeFormat(localeTag(t.locale), { day: "2-digit", month: "short", timeZone: TIME_ZONE }).format(then);
+  return dateFormatter(t.locale, { day: "2-digit", month: "short", timeZone: TIME_ZONE }).format(then);
 }
 
 const clockTime = (date: Date, t: Translator) =>
-  new Intl.DateTimeFormat(localeTag(t.locale), { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TIME_ZONE })
+  dateFormatter(t.locale, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TIME_ZONE })
     .format(date)
     .replace("am", "a.m.")
     .replace("pm", "p.m.");
@@ -51,7 +51,7 @@ const clockTime = (date: Date, t: Translator) =>
 /** "Fri 31 Oct, 6:00 p.m." for a temporary access end time. */
 export function endsLabel(value: string, t: Translator = ENGLISH) {
   const date = new Date(value);
-  const day = new Intl.DateTimeFormat(localeTag(t.locale), { weekday: "short", day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
+  const day = dateFormatter(t.locale, { weekday: "short", day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
   return `${day.replace(",", "")}, ${clockTime(date, t)}`;
 }
 
@@ -131,7 +131,7 @@ export function timeLeft(until: string, now = new Date(), t: Translator = ENGLIS
 /** "27 Oct, 8:00 a.m." */
 export function shortDateTime(value: string, t: Translator = ENGLISH) {
   const date = new Date(value);
-  const day = new Intl.DateTimeFormat(localeTag(t.locale), { day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
+  const day = dateFormatter(t.locale, { day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
   return `${day}, ${clockTime(date, t)}`;
 }
 

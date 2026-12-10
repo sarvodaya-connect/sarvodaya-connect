@@ -98,3 +98,94 @@ values or other languages.
   - It fails if any shared UI group (`SHARED_UI_GROUPS` in `src/i18n/messages/review-notes.ts`: sign-in, shell, navigation, Settings, language, search, roles, shared states, errors, page titles) is left in English or added to the awaiting-translation list.
   - It also checks the glossary terms against the catalogs.
 - **Wording that needs a decision** is listed in `NEEDS_FLUENT_REVIEW` in the same file, with a note for the Sinhala or Tamil reviewer. Remove an entry once it is settled.
+
+## Dashboard role screens (#108 PR 4)
+
+Every dashboard screen for HQ, DM, DDM and SPC now takes its own text from the catalogs. The checklist below comes from crawling each role's screens in Sinhala and Tamil and listing any Latin-script text left on them.
+
+### Who has the dashboard
+
+| Role | Dashboard | Notes |
+|---|---|---|
+| HQ | Yes | All screens below |
+| DM | Yes | Home, societies, membership, audits, programmes, economic profile, temporary DDM access, disaster response, society records |
+| DDM | Yes | As DM, without giving temporary access |
+| SPC | Yes | As DDM, plus Activities to Approve and Membership Corrections |
+| Society Officer | **No** | Uses the phone app. Signing in on the dashboard says so |
+| System Administrator | **No live account** | `/admin` exists, but no API or sign-in role has it, so everyone sees "no access" there. Its demonstration screen stays English |
+
+### Role-by-screen coverage
+
+| Area | Screens | HQ | DM | DDM | SPC |
+|---|---|---|---|---|---|
+| Homes | National Overview; District Overview; role home with Your Work, needs attention, latest changes | ✓ | ✓ | ✓ | ✓ |
+| Societies | Lists, filters, search, create a society, assign staff | ✓ | ✓ | ✓ | ✓ |
+| Society record | Overview, Exco and editing, economy and member businesses, work plan and new activity, documents, grade request, history | ✓ | ✓ | ✓ | ✓ |
+| Membership | Membership figures; Membership Corrections (SPC) | ✓ | ✓ | ✓ | ✓ |
+| Activities | Programmes & Activities; Activities to Approve and the review | ✓ | ✓ | ✓ | ✓ |
+| Audits and documents | Audits & AGM, documents, Registrar totals | ✓ | ✓ | ✓ | ✓ |
+| Reports | Report list, preview, print | ✓ | — | — | — |
+| Disaster response | Incidents, live incident, assessments, response actions, situation reports, notifications | ✓ | ✓ | ✓ | ✓ |
+| Requests and reviews | Requests & Tasks, Review Queue, grade decisions | ✓ | — | — | — |
+| Administration | Accounts and its dialogs, Change & Access Log, Settings | ✓ | — | — | — |
+| Alerts | HQ Alerts (D19); the bell panel for the other roles | ✓ | ✓ | ✓ | ✓ |
+| SarvoAI | The whole interface (D40–D49e); no-access page for the other roles (D49f) | ✓ | ✓ | ✓ | ✓ |
+| Temporary access | Give, confirm, active, end early (DM); the DDM's view | — | ✓ | ✓ | — |
+
+"—" means the role cannot open that area.
+
+### Dates, numbers and lists
+
+- Chrome has no Sinhala date or list data. It writes Sinhala dates with English month names, and "A, B and C" in English. The server (Node) has the data, so a page could even change on load.
+- `formatDate`, `formatDateTime`, `dateFormatter` and `formatList` in `src/i18n/translate.ts` therefore write Sinhala themselves: year, month and day, with the Gregorian month names the catalogs already use (ජනවාරි …), and සහ or හෝ in lists.
+- Tamil and English still use `Intl`, which both Chrome and Node support.
+- Use these helpers rather than `toLocaleDateString` or `Intl.DateTimeFormat`.
+- Numbers still use `en-GB` grouping on most screens, until reviewers decide on Tamil grouping (see above).
+
+### API messages
+
+- **Errors.** Every error the API sends has a structured `code` (`API_ERROR_CODES`). `apiErrorText()` in `src/lib/api-messages.ts` shows an error in the chosen language:
+  - Each of the 77 messages the API sends today is matched by its exact text.
+  - Anything else falls back to a translation of its code.
+  - English keeps the API's own wording.
+- **Fixed sentences without a code.** The API builds some sentences in English with no code: the home "needs attention" reasons, HQ's task list, Exco checks, S-number conflicts and some society history lines. `apiText()` in `src/lib/api-text.ts` matches their exact wording and translates them. Anything it doesn't recognise is shown as sent.
+
+**Still English, needing an API contract change (phase 9):**
+
+| Text | Where | What the API would need |
+|---|---|---|
+| Notification titles and bodies | HQ Alerts, the bell panel, the SPC home's latest changes | A notification type and its values, instead of finished sentences |
+| Report contents: titles, column headings, generated lines, CSV | Reports preview, print and download | Column and title codes, or reports built in the chosen language |
+| History details that are free text, such as "Fields: …" and grade request details | Society history, Change & Access Log | An action code and values for each detail |
+| Exco checks with variable office or seat-group names ("No President or Treasurer chosen yet") | Society record | A check code with the missing offices as values |
+| Validation details on a 400 error (field-by-field) | Any form | A field and rule code per detail; today the code-level message is shown |
+| SarvoAI limit and pause messages, which carry dates | SarvoAI | A code plus the date; today they show in English under a translated heading |
+
+### SarvoAI
+
+- The whole interface is translated, including the example questions, which are asked in the chosen language.
+- The answer's own text (summary, table headings, records used, calculation) comes from the API in the reply language.
+- **SarvoAI can reply in English or Sinhala only.** In Tamil, the reply language defaults to English, and the page says Tamil replies are not available yet. Tamil replies need separate work in the API's assistant, and their output needs evaluating separately.
+- Demonstration answers recognise English and Sinhala questions only.
+
+### Other exceptions
+
+- **Names and stored text stay as stored.** This covers society, district and person names; activity names, descriptions and dates the officer typed; reasons; and incident titles.
+- **The older fictional society profiles** (`society-profile-tabs.tsx`, `demo-*.ts`) are shown only in demonstration mode, for societies that aren't real records. They stay English.
+- **The System Administrator screen** (`platform-admin.tsx`) can't be reached by any account (see above) and stays English.
+- **The map's own credits** (© OpenMapTiles, OpenStreetMap) stay as their licences require. MapLibre's buttons and labels are translated.
+- **`delete`, the word typed to confirm deleting an account,** stays in English, because the API checks that exact word.
+
+### Terminology still to decide
+
+- **The activity catalogue's 51 activity names** (for example "Organising Tree-Planting And Reforestation Campaigns") are the official names in Sarvodaya's Social Impact Tracking Methodology, which exists in English only.
+  - They appear in English on the dashboard and the phone, and they are stored on each activity.
+  - The official Sinhala and Tamil names should come from Sarvodaya, then both apps can show them by catalogue reference.
+  - Translating them here would create unofficial names.
+- **Sinhala month names:** the dashboard writes the Gregorian names (ජනවාරි, පෙබරවාරි …), as the existing catalogs do. Node's own Sinhala data uses the traditional names (බක්, වෙසක් …). A Sinhala reviewer should confirm the Gregorian names, and their short forms in `SI_MONTHS_SHORT`.
+- **SPC in Tamil** still has two wordings; see `NEEDS_FLUENT_REVIEW`.
+
+### Not yet reviewed
+
+All Sinhala and Tamil in this phase is an AI-assisted draft. **Translation is not complete until a fluent Sinhala speaker and a fluent Tamil speaker review it**, and production still offers English only (`REVIEWED_LOCALES`). New terms to check are in `NEEDS_FLUENT_REVIEW`. The month names and the SarvoAI and account wording are the most visible.
+

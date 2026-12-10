@@ -6,6 +6,7 @@ import { getT } from "@/i18n/server";
 
 import { getCurrentViewer } from "@/lib/current-viewer";
 import { platformApi } from "@/lib/platform-api";
+import { apiErrorText } from "@/lib/api-messages";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -31,6 +32,6 @@ export async function sendInformationRequest(_previous: RequestFormState, formDa
     revalidatePath("/requests");
     return { status: "sent", message: (await getT()).plural("rq.sentCount", created.societies) };
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : (await getT())("rq.errNotSent") };
+    return { status: "error", message: apiErrorText(error, await getT(), "rq.errNotSent") };
   }
 }

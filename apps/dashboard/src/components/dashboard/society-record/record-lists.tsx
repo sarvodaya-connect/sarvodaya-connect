@@ -12,6 +12,7 @@ import type { Translator } from "@/i18n/translate";
 import type { RecordDocument } from "@/lib/society-record-api";
 import { ROLE_LABELS } from "@/lib/society-record-format";
 import surface from "@/components/dashboard/ui/surface.module.css";
+import { apiText } from "@/lib/api-text";
 
 function Empty({ children }: { children: string }) {
   return <p className={`mt-4 ${surface.card} px-5 py-8 text-center text-[12px] text-muted`}>{children}</p>;
@@ -176,7 +177,7 @@ export function HistoryList({
           {events.map((event) => (
             <li className="relative border-l border-line py-2 pl-5" key={event.id}>
               <span aria-hidden="true" className={`absolute -left-[5px] top-3 size-2.5 rounded-full border-2 bg-surface ${event.category === "GRADE" ? "border-orange-changed" : "border-brand-forest"}`} />
-              <p className="text-[12px] font-bold text-ink">{event.summary}</p>
+              <p className="text-[12px] font-bold text-ink">{apiText(event.summary, t)}</p>
               <p className="text-[10px] text-muted">
                 {actorName(t, event.actor)} · {recordDate(t, event.occurredAt)}
               </p>

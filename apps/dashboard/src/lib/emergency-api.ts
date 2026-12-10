@@ -9,6 +9,9 @@ import type {
   EmergencySocietyRef,
 } from "@sarvodaya-connect/api-contracts";
 
+import { ENGLISH } from "@/i18n/english";
+import type { Translator } from "@/i18n/translate";
+
 import { platformApi } from "./platform-api";
 
 /**
@@ -47,9 +50,12 @@ export function getReportOptions(search?: string): Promise<ReportOptions> {
   return platformApi(`/emergencies/report-options${query}`);
 }
 
-/** Message for a request that failed: the API's own words, or a general one. */
-export function failureMessage(error: unknown) {
-  return error instanceof Error && error.message ? error.message : "The request could not be completed. Try again.";
+/**
+ * Message for a request that failed: the API's own words (English until the
+ * API messages phase), or a general one in the reader's language.
+ */
+export function failureMessage(error: unknown, t: Translator = ENGLISH) {
+  return error instanceof Error && error.message ? error.message : t("em.failure");
 }
 
 /** The API answers "not found" for incidents outside the user's scope. */

@@ -8,6 +8,7 @@ import { getT } from "@/i18n/server";
 import { asSpc } from "@/lib/activities-api";
 import { getSpcViewer } from "@/lib/current-viewer";
 import { PlatformApiError, platformApi } from "@/lib/platform-api";
+import { apiErrorText } from "@/lib/api-messages";
 
 function withSpc(init: RequestInit): RequestInit {
   const demo = asSpc();
@@ -32,7 +33,7 @@ export async function approveActivity(id: string, version: string | undefined, i
     await platformApi(`/activities/${id}/approve`, withSpc({ method: "POST", body: JSON.stringify(body) }));
   } catch (error) {
     return {
-      error: error instanceof Error ? error.message : t("act.r.approveFailed"),
+      error: apiErrorText(error, t, "act.r.approveFailed"),
       reload: error instanceof PlatformApiError && error.status === 409,
     };
   }
@@ -50,7 +51,7 @@ export async function sendBackActivity(id: string, comment: string): Promise<{ e
       withSpc({ method: "POST", body: JSON.stringify(text ? { comment: text } : {}) }),
     );
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("act.r.sendBackFailed") };
+    return { error: apiErrorText(error, t, "act.r.sendBackFailed") };
   }
   revalidatePath("/activities-to-approve", "layout");
   redirect(`/activities-to-approve?sentBack=${id}`);

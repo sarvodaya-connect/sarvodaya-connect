@@ -5,9 +5,9 @@ import { Icon } from "@/components/dashboard/icon";
 import { ENGLISH } from "@/i18n/english";
 import { formatDate, formatNumber, type Translator } from "@/i18n/translate";
 
-import { MEMBERSHIP_COPY as C } from "./monthly-membership-copy";
+import { membershipCopy } from "./monthly-membership-copy";
 
-const GROUPS: { key: keyof MembershipCounts; label: string }[] = [
+const groups = (C: ReturnType<typeof membershipCopy>): { key: keyof MembershipCounts; label: string }[] => [
   { key: "male18Plus", label: C.male18 },
   { key: "female18Plus", label: C.female18 },
   { key: "maleUnder18", label: C.maleUnder18 },
@@ -34,7 +34,8 @@ const td = "px-3 py-2 text-[12.5px] text-ink tabular-nums";
 
 /** V6 M06mrv: each group as sent and corrected, the changed rows highlighted, and the totals. */
 export function CorrectionComparison({ now, proposed, t = ENGLISH }: { now: MembershipFigures; proposed: MembershipFigures; t?: Translator }) {
-  const rows = [...GROUPS.map((g) => ({ label: g.label, from: now[g.key], to: proposed[g.key], total: false })), { label: C.total, from: now.total, to: proposed.total, total: true }];
+  const C = membershipCopy(t);
+  const rows = [...groups(C).map((g) => ({ label: g.label, from: now[g.key], to: proposed[g.key], total: false })), { label: C.total, from: now.total, to: proposed.total, total: true }];
   return (
     <div className="overflow-x-auto rounded-lg border border-line-soft">
       <table className="w-full min-w-[360px]">
@@ -64,10 +65,11 @@ export function CorrectionComparison({ now, proposed, t = ENGLISH }: { now: Memb
 
 /** A labelled bar per group with its number, so the chart is never the only way to read the figures. */
 export function MembershipChart({ figures, t = ENGLISH }: { figures: MembershipFigures; t?: Translator }) {
-  const largest = Math.max(1, ...GROUPS.map((g) => figures[g.key]));
+  const C = membershipCopy(t);
+  const largest = Math.max(1, ...groups(C).map((g) => figures[g.key]));
   return (
     <figure aria-label={C.chartLabel} className="flex flex-col gap-1.5">
-      {GROUPS.map((g) => (
+      {groups(C).map((g) => (
         <div className="grid grid-cols-[120px_1fr_56px] items-center gap-2 text-[12px]" key={g.key}>
           <span className="text-ink-soft">{g.label}</span>
           <span aria-hidden className="h-2.5 overflow-hidden rounded bg-brand-mint">
@@ -81,6 +83,7 @@ export function MembershipChart({ figures, t = ENGLISH }: { figures: MembershipF
 }
 
 function WaitingCard({ item, review, t }: { item: MembershipCorrectionQueueItem; review: React.ReactNode; t: Translator }) {
+  const C = membershipCopy(t);
   const month = monthLabel(t, item.submission.month);
   return (
     <article aria-labelledby={`correction-${item.id}`} className="rounded-lg border border-line p-4">
@@ -148,6 +151,7 @@ export function CorrectionQueueView({
   decided?: { id: string; kind: "approved" | "rejected" };
   t?: Translator;
 }) {
+  const C = membershipCopy(t);
   const confirmed = decided
     ? verifiedDecision(
         queue,

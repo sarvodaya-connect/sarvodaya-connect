@@ -1,7 +1,9 @@
 "use client";
 
 import { ErrorState } from "@/components/dashboard/data-states";
+import { useI18n } from "@/i18n/provider";
 
 export default function DisasterResponseError({ reset }: { error: Error; reset: () => void }) {
-  return <ErrorState heading="h1" description="Disaster response could not load. Check your connection and try again." onRetry={reset} />;
+  const { t } = useI18n();
+  return <ErrorState description={t("em.loadError")} heading="h1" onRetry={reset} t={t} />;
 }

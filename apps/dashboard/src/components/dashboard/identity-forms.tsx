@@ -11,7 +11,8 @@ import {
   updateAccount,
   type FormResult,
 } from "@/app/identity-actions";
-import { DELETE_CONFIRMATION, ROLE_LABELS } from "@/lib/accounts";
+import { DELETE_CONFIRMATION, ROLE_LABELS, roleLabel } from "@/lib/accounts";
+import type { MessageKey } from "@/i18n/messages/en";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useI18n } from "@/i18n/provider";
 import { SIGN_IN_ERROR_KEYS, suggestUsername } from "@/lib/sign-in-messages";
@@ -157,12 +158,12 @@ export function SignInForm() {
 
 
 /** What the Scope field asks for, by role (V5 D16i hint under Scope). */
-const SCOPE_HINTS: Record<UserRole, string> = {
-  SOCIETY_OFFICER: "A Society Officer has exactly one society.",
-  PROGRAMME_COORDINATOR: "Choose the district, then the societies this SPC looks after.",
-  DEPUTY_DISTRICT_MANAGER: "Choose the district, then the societies this DDM looks after.",
-  DISTRICT_MANAGER: "A DM sees every society in one district, view only.",
-  HQ_ADMIN: "HQ has national access.",
+const SCOPE_HINTS: Record<UserRole, MessageKey> = {
+  SOCIETY_OFFICER: "acc.hint.SOCIETY_OFFICER",
+  PROGRAMME_COORDINATOR: "acc.hint.PROGRAMME_COORDINATOR",
+  DEPUTY_DISTRICT_MANAGER: "acc.hint.DEPUTY_DISTRICT_MANAGER",
+  DISTRICT_MANAGER: "acc.hint.DISTRICT_MANAGER",
+  HQ_ADMIN: "acc.hint.HQ_ADMIN",
 };
 
 /**
@@ -177,6 +178,7 @@ function RoleScopeFields({
   initial?: { role: UserRole; districtId: string | null; societyIds: string[] };
   options: ScopeOptions;
 }) {
+  const { t } = useI18n();
   const [role, setRole] = useState<UserRole>(initial?.role ?? "SOCIETY_OFFICER");
   const [districtId, setDistrictId] = useState(initial?.districtId ?? "");
   const societies = options.societies.filter((society) => society.districtId === districtId);
@@ -184,7 +186,7 @@ function RoleScopeFields({
   return (
     <>
       <label className={labelClass}>
-        Role<Required />
+        {t("acc.col.role")}<Required />
         <select
           className={`${inputClass} mt-1.5`}
           name="role"
@@ -192,19 +194,19 @@ function RoleScopeFields({
           value={role}
         >
           {(Object.keys(ROLE_LABELS) as UserRole[]).map((value) => (
-            <option key={value} value={value}>{ROLE_LABELS[value]}</option>
+            <option key={value} value={value}>{roleLabel(value, t)}</option>
           ))}
         </select>
       </label>
       <div className="text-xs font-semibold text-ink">
         {role === "HQ_ADMIN" ? (
           <>
-            <span>Scope</span>
-            <p className="mt-1.5 flex h-10 items-center rounded-[10px] border border-line bg-surface-muted px-3 text-[13px] font-normal">National</p>
+            <span>{t("acc.col.scope")}</span>
+            <p className="mt-1.5 flex h-10 items-center rounded-[10px] border border-line bg-surface-muted px-3 text-[13px] font-normal">{t("scope.national")}</p>
           </>
         ) : (
           <label className="block">
-            {role === "DISTRICT_MANAGER" ? "Scope" : "District"}<Required />
+            {role === "DISTRICT_MANAGER" ? t("acc.col.scope") : t("acc.district")}<Required />
             <select
               className={`${inputClass} mt-1.5`}
               name="districtId"
@@ -212,20 +214,20 @@ function RoleScopeFields({
               required
               value={districtId}
             >
-              <option value="">Choose a District</option>
+              <option value="">{t("acc.chooseDistrict")}</option>
               {options.districts.map((district) => (
                 <option key={district.id} value={district.id}>
-                  {district.nameEn}{role === "DISTRICT_MANAGER" ? " District" : ""}
+                  {role === "DISTRICT_MANAGER" ? t("acc.scope.district", { district: district.nameEn }) : district.nameEn}
                 </option>
               ))}
             </select>
           </label>
         )}
-        <p className="mt-1 text-[11px] font-normal text-ink-soft">{SCOPE_HINTS[role]}</p>
+        <p className="mt-1 text-[11px] font-normal text-ink-soft">{t(SCOPE_HINTS[role])}</p>
       </div>
       {role === "SOCIETY_OFFICER" && (
         <label className={`${labelClass} sm:col-span-2`}>
-          Society<Required />
+          {t("acc.society")}<Required />
           <select
             className={`${inputClass} mt-1.5`}
             defaultValue={initial?.role === "SOCIETY_OFFICER" ? initial.societyIds[0] : ""}
@@ -233,7 +235,7 @@ function RoleScopeFields({
             name="societyIds"
             required
           >
-            <option value="">{districtId ? "Choose the Society" : "Choose a District First"}</option>
+            <option value="">{districtId ? t("acc.chooseSociety") : t("acc.chooseDistrictFirst")}</option>
             {societies.map((society) => (
               <option key={society.id} value={society.id}>{society.nameEn} · {society.societyCode}</option>
             ))}
@@ -242,7 +244,7 @@ function RoleScopeFields({
       )}
       {(role === "PROGRAMME_COORDINATOR" || role === "DEPUTY_DISTRICT_MANAGER") && (
         <fieldset className="sm:col-span-2">
-          <legend className={labelClass}>Assigned Societies<Required /></legend>
+          <legend className={labelClass}>{t("acc.assignedSocieties")}<Required /></legend>
           {districtId ? (
             <div className="mt-1.5 grid max-h-44 gap-1 overflow-y-auto rounded-[10px] border border-line p-2 sm:grid-cols-2">
               {societies.length ? (
@@ -253,11 +255,11 @@ function RoleScopeFields({
                   </label>
                 ))
               ) : (
-                <p className="px-2 py-1 text-xs text-ink-soft">No societies in this district.</p>
+                <p className="px-2 py-1 text-xs text-ink-soft">{t("acc.noSocietiesInDistrict")}</p>
               )}
             </div>
           ) : (
-            <p className="mt-1.5 text-xs text-ink-soft">Choose a district first.</p>
+            <p className="mt-1.5 text-xs text-ink-soft">{t("acc.chooseDistrictFirstHint")}</p>
           )}
         </fieldset>
       )}
@@ -270,6 +272,7 @@ export function CreateAccountDrawer({ options }: { options: ScopeOptions }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const titleId = useId();
+  const { t } = useI18n();
   const [state, action, pending] = useActionState(createAccount, {});
   const [formVersion, setFormVersion] = useState(0);
   const [username, setUsername] = useState("");
@@ -290,7 +293,7 @@ export function CreateAccountDrawer({ options }: { options: ScopeOptions }) {
     <>
       <button className={primaryButtonClass} onClick={() => dialog.current?.showModal()} type="button">
         <Icon className="size-4" name="user" strokeWidth={2} />
-        Create Account
+        {t("acc.create")}
       </button>
       <dialog
         aria-labelledby={titleId}
@@ -310,15 +313,15 @@ export function CreateAccountDrawer({ options }: { options: ScopeOptions }) {
         >
           <div className="flex items-start justify-between gap-4 sm:col-span-2">
             <div>
-              <h2 className="text-lg font-bold text-ink" id={titleId}>Create an Account</h2>
-              <p className="text-xs text-ink-soft">HQ enters the person, a role and its scope, a username and a password</p>
+              <h2 className="text-lg font-bold text-ink" id={titleId}>{t("acc.createTitle")}</h2>
+              <p className="text-xs text-ink-soft">{t("acc.createSubtitle")}</p>
             </div>
-            <button aria-label="Close" className="grid size-8 place-items-center rounded-lg text-ink hover:bg-brand-mint-soft" onClick={close} type="button">
+            <button aria-label={t("acc.close")} className="grid size-8 place-items-center rounded-lg text-ink hover:bg-brand-mint-soft" onClick={close} type="button">
               <Icon className="size-4" name="close" strokeWidth={2} />
             </button>
           </div>
           <label className={labelClass}>
-            Full Name<Required />
+            {t("acc.fullName")}<Required />
             <input
               className={`${inputClass} mt-1.5`}
               maxLength={150}
@@ -331,7 +334,7 @@ export function CreateAccountDrawer({ options }: { options: ScopeOptions }) {
             />
           </label>
           <label className={labelClass}>
-            Username<Required />
+            {t("signIn.username")}<Required />
             <input
               aria-describedby={`${titleId}-username`}
               autoCapitalize="none"
@@ -345,47 +348,47 @@ export function CreateAccountDrawer({ options }: { options: ScopeOptions }) {
               required
               value={username}
             />
-            <span className="mt-1 block text-[11px] font-normal text-ink-soft" id={`${titleId}-username`}>Suggested from the name. Must be unique.</span>
+            <span className="mt-1 block text-[11px] font-normal text-ink-soft" id={`${titleId}-username`}>{t("acc.usernameHint")}</span>
           </label>
           <label className={labelClass}>
-            Mobile Number<Required />
+            {t("acc.mobile")}<Required />
             <input autoComplete="off" className={`${inputClass} mt-1.5`} inputMode="tel" maxLength={30} minLength={7} name="phone" required />
           </label>
           <label className={labelClass}>
-            Email (Optional)
+            {t("acc.emailOptional")}
             <input autoComplete="off" className={`${inputClass} mt-1.5`} name="email" type="email" />
           </label>
           <RoleScopeFields key={formVersion} options={options} />
           <label className={labelClass}>
-            Password<Required />
+            {t("signIn.password")}<Required />
             <span className="mt-1.5 block">
               <PasswordInput autoComplete="new-password" invalid={mismatch} maxLength={128} minLength={10} name="password" />
             </span>
-            <span className="mt-1 block text-[11px] font-semibold">This is the person&apos;s permanent password.</span>
+            <span className="mt-1 block text-[11px] font-semibold">{t("acc.permanentPassword")}</span>
           </label>
           <label className={labelClass}>
-            Repeat Password<Required />
+            {t("acc.repeatPassword")}<Required />
             <span className="mt-1.5 block">
               <PasswordInput autoComplete="new-password" invalid={mismatch} maxLength={128} minLength={10} name="confirmPassword" />
             </span>
-            {mismatch && <span className="mt-1 block text-[11px] text-danger-dot" role="alert">The passwords do not match.</span>}
+            {mismatch && <span className="mt-1 block text-[11px] text-danger-dot" role="alert">{t("acc.mismatch")}</span>}
           </label>
           <p className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#e2b33a] bg-[#fff8e1] px-3.5 py-2.5 text-xs text-[#5c4300] sm:col-span-2">
-            <span>Password rules (length, letters and numbers) are still to be agreed. For now: at least 10 characters, with a number, not the username.</span>
-            <strong className="shrink-0">To Confirm</strong>
+            <span>{t("acc.passwordRules")}</span>
+            <strong className="shrink-0">{t("acc.toConfirm")}</strong>
           </p>
           <p className="flex gap-2.5 rounded-xl border border-[var(--banner-edit-line)] bg-[var(--banner-edit-bg)] px-3.5 py-2.5 text-xs text-[var(--banner-edit-text)] sm:col-span-2">
             <Icon className="mt-0.5 size-4 shrink-0" name="lock" strokeWidth={2} />
-            Give the username and password to the person yourself. They sign in with them straight away on the phone or dashboard.
+            {t("acc.giveCredentials")}
           </p>
           <div className="sm:col-span-2">
             <Message result={state} />
           </div>
           <div className="flex gap-2.5 sm:col-span-2">
-            <button className={secondaryButtonClass} onClick={close} type="button">Cancel</button>
+            <button className={secondaryButtonClass} onClick={close} type="button">{t("acc.cancel")}</button>
             <button className={primaryButtonClass} disabled={pending} type="submit">
               <Icon className="size-4" name="user" strokeWidth={2} />
-              {pending ? "Creating…" : "Create Account"}
+              {pending ? t("acc.creating") : t("acc.create")}
             </button>
           </div>
         </form>
@@ -403,6 +406,7 @@ export function SetPasswordDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const titleId = useId();
+  const { t } = useI18n();
   const [state, action, pending] = useActionState(setAccountPassword, {});
   const [mismatch, setMismatch] = useState(false);
 
@@ -413,12 +417,12 @@ export function SetPasswordDialog({
   return (
     <>
       <button
-        aria-label={`Set new password for ${account.displayName}`}
+        aria-label={t("acc.setPasswordFor", { name: account.displayName })}
         className={`${secondaryButtonClass} px-3.5`}
         onClick={() => dialog.current?.showModal()}
         type="button"
       >
-        Set New Password
+        {t("acc.setNewPassword")}
       </button>
       <dialog
         aria-labelledby={titleId}
@@ -441,40 +445,40 @@ export function SetPasswordDialog({
             <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-state-mint text-brand-forest">
               <Icon className="size-5" name="key" strokeWidth={2} />
             </span>
-            <h2 className="text-lg font-bold text-ink" id={titleId}>Set a New Password for {account.displayName}</h2>
+            <h2 className="text-lg font-bold text-ink" id={titleId}>{t("acc.setPasswordTitle", { name: account.displayName })}</h2>
             <p className="text-xs text-ink-soft">
-              {account.scopeLabel} · username <strong className="text-ink">{account.username}</strong>
+              {account.scopeLabel} · {t("acc.usernameLower")} <strong className="text-ink">{account.username}</strong>
             </p>
           </div>
           <label className={labelClass}>
-            New Password<Required />
+            {t("acc.newPassword")}<Required />
             <span className="mt-1.5 block">
               <PasswordInput autoComplete="new-password" invalid={mismatch} maxLength={128} minLength={10} name="password" />
             </span>
           </label>
           <label className={labelClass}>
-            Repeat New Password<Required />
+            {t("acc.repeatNewPassword")}<Required />
             <span className="mt-1.5 block">
               <PasswordInput autoComplete="new-password" invalid={mismatch} maxLength={128} minLength={10} name="confirmPassword" />
             </span>
-            {mismatch && <span className="mt-1 block text-[11px] text-danger-dot" role="alert">The passwords do not match.</span>}
+            {mismatch && <span className="mt-1 block text-[11px] text-danger-dot" role="alert">{t("acc.mismatch")}</span>}
           </label>
           <p className="flex gap-2.5 rounded-xl border border-[#efdda5] bg-[#fff8e1] px-3.5 py-2.5 text-xs text-[#5c4300]">
             <Icon className="mt-0.5 size-4 shrink-0" name="alert" strokeWidth={2} />
             <span>
-              <strong className="block">Replaces the current password.</strong>
-              The old password stops working straight away. Give the new one to {account.displayName} yourself. The change is recorded in the Change &amp; access log.
+              <strong className="block">{t("acc.replaces")}</strong>
+              {t("acc.replacesBody", { name: account.displayName })}
             </span>
           </p>
           <Message result={state} />
           <div className="flex justify-end gap-2.5">
             <button className={secondaryButtonClass} onClick={() => dialog.current?.close()} type="button">
-              {state.success ? "Close" : "Cancel"}
+              {state.success ? t("acc.close") : t("acc.cancel")}
             </button>
             {!state.success && (
               <button className={primaryButtonClass} disabled={pending} type="submit">
                 <Icon className="size-4" name="key" strokeWidth={2} />
-                {pending ? "Setting…" : "Set Password"}
+                {pending ? t("acc.setting") : t("acc.setPassword")}
               </button>
             )}
           </div>
@@ -506,16 +510,17 @@ export function ChangeRoleDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const { t } = useI18n();
   const [state, action, pending] = useActionState(updateAccount, {});
   return (
     <>
       <button
-        aria-label={`Change role for ${account.displayName}`}
+        aria-label={t("acc.changeRoleAria", { name: account.displayName })}
         className={`${secondaryButtonClass} px-3.5`}
         onClick={() => dialog.current?.showModal()}
         type="button"
       >
-        Change Role
+        {t("acc.changeRole")}
       </button>
       <dialog
         aria-labelledby={titleId}
@@ -529,9 +534,9 @@ export function ChangeRoleDialog({
           <input name="phone" type="hidden" value={account.phone} />
           <input name="email" type="hidden" value={account.email ?? ""} />
           <div className="sm:col-span-2">
-            <h2 className="text-lg font-bold text-ink" id={titleId}>Change Role for {account.displayName}</h2>
+            <h2 className="text-lg font-bold text-ink" id={titleId}>{t("acc.changeRoleFor", { name: account.displayName })}</h2>
             <p className="text-xs text-ink-soft">
-              Now: {account.scopeLabel} · username <strong className="text-ink">{account.username}</strong>
+              {t("acc.now", { scope: account.scopeLabel })} · {t("acc.usernameLower")} <strong className="text-ink">{account.username}</strong>
             </p>
           </div>
           <RoleScopeFields
@@ -543,8 +548,8 @@ export function ChangeRoleDialog({
           <p className="flex gap-2.5 rounded-xl border border-[#efdda5] bg-[#fff8e1] px-3.5 py-2.5 text-xs text-[#5c4300] sm:col-span-2">
             <Icon className="mt-0.5 size-4 shrink-0" name="alert" strokeWidth={2} />
             <span>
-              <strong className="block">The person is signed out.</strong>
-              They sign in again to see their new role. Any temporary district view they had ends. The change is recorded in the Change &amp; access log.
+              <strong className="block">{t("acc.signedOut")}</strong>
+              {t("acc.signedOutBody")}
             </span>
           </p>
           <div className="sm:col-span-2">
@@ -552,11 +557,11 @@ export function ChangeRoleDialog({
           </div>
           <div className="flex justify-end gap-2.5 sm:col-span-2">
             <button className={secondaryButtonClass} onClick={() => dialog.current?.close()} type="button">
-              {state.success ? "Close" : "Cancel"}
+              {state.success ? t("acc.close") : t("acc.cancel")}
             </button>
             {!state.success && (
               <button className={primaryButtonClass} disabled={pending} type="submit">
-                {pending ? "Saving…" : "Save Role"}
+                {pending ? t("acc.saving") : t("acc.saveRole")}
               </button>
             )}
           </div>
@@ -570,16 +575,17 @@ export function ChangeRoleDialog({
 export function DisableAccountDialog({ account }: { account: Pick<ManagedAccount, "id" | "displayName" | "username"> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const { t } = useI18n();
   const [state, action, pending] = useActionState(disableAccount, {});
   return (
     <>
       <button
-        aria-label={`Disable account for ${account.displayName}`}
+        aria-label={t("acc.disableFor", { name: account.displayName })}
         className={`${secondaryButtonClass} px-3.5 text-danger-text`}
         onClick={() => dialog.current?.showModal()}
         type="button"
       >
-        Disable
+        {t("acc.disable")}
       </button>
       <dialog
         aria-labelledby={titleId}
@@ -592,16 +598,16 @@ export function DisableAccountDialog({ account }: { account: Pick<ManagedAccount
             <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-state-danger text-danger-dot">
               <Icon className="size-5" name="lock" strokeWidth={2} />
             </span>
-            <h2 className="text-lg font-bold text-ink" id={titleId}>Disable {account.displayName}?</h2>
-            <p className="text-xs text-ink-soft">username <strong className="text-ink">{account.username}</strong></p>
+            <h2 className="text-lg font-bold text-ink" id={titleId}>{t("acc.disableTitle", { name: account.displayName })}</h2>
+            <p className="text-xs text-ink-soft">{t("acc.usernameLower")} <strong className="text-ink">{account.username}</strong></p>
           </div>
           <p className="rounded-xl border border-[var(--banner-incident-line)] bg-[var(--banner-incident-bg)] px-3.5 py-2.5 text-xs text-[var(--banner-incident-text)]">
-            They are signed out straight away and can no longer sign in on the phone or dashboard. Their records stay. To let them back in, set a new password for them.
+            {t("acc.disableBody")}
           </p>
           <Message result={state} />
           <div className="flex justify-end gap-2.5">
             <button className={secondaryButtonClass} onClick={() => dialog.current?.close()} type="button">
-              {state.success ? "Close" : "Cancel"}
+              {state.success ? t("acc.close") : t("acc.cancel")}
             </button>
             {!state.success && (
               <button
@@ -609,7 +615,7 @@ export function DisableAccountDialog({ account }: { account: Pick<ManagedAccount
                 disabled={pending}
                 type="submit"
               >
-                {pending ? "Disabling…" : "Disable Account"}
+                {pending ? t("acc.disabling") : t("acc.disableAccount")}
               </button>
             )}
           </div>
@@ -635,11 +641,12 @@ export function DeleteAccountDialog({ account }: { account: DeletableAccount }) 
   const busy = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
+  const { t } = useI18n();
 
   return (
     <>
       <button
-        aria-label={`Delete account for ${account.displayName}`}
+        aria-label={t("acc.deleteFor", { name: account.displayName })}
         className={`${secondaryButtonClass} px-3.5 text-danger-text`}
         onClick={() => {
           setAttempt((value) => value + 1);
@@ -647,7 +654,7 @@ export function DeleteAccountDialog({ account }: { account: DeletableAccount }) 
         }}
         type="button"
       >
-        Delete
+        {t("acc.delete")}
       </button>
       <dialog
         aria-describedby={descriptionId}
@@ -697,6 +704,7 @@ function DeleteAccountForm({
   titleId: string;
 }) {
   const inputId = useId();
+  const { t } = useI18n();
   const [typed, setTyped] = useState("");
   const [state, action, pending] = useActionState(deleteAccount, {});
   const deleted = Boolean(state.success);
@@ -715,27 +723,27 @@ function DeleteAccountForm({
         <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-state-danger text-danger-dot">
           <Icon className="size-5" name="alert" strokeWidth={2} />
         </span>
-        <h2 className="text-lg font-bold text-ink" id={titleId}>Delete {account.displayName}&rsquo;s Account?</h2>
+        <h2 className="text-lg font-bold text-ink" id={titleId}>{t("acc.deleteTitle", { name: account.displayName })}</h2>
         <p className="text-xs text-ink-soft">
-          username <strong className="text-ink">{account.username}</strong> · {account.scopeLabel}
+          {t("acc.usernameLower")} <strong className="text-ink">{account.username}</strong> · {account.scopeLabel}
         </p>
       </div>
       <div
         className="rounded-xl border border-[var(--banner-incident-line)] bg-[var(--banner-incident-bg)] px-3.5 py-2.5 text-xs text-[var(--banner-incident-text)]"
         id={descriptionId}
       >
-        <p className="font-semibold">This cannot be undone.</p>
+        <p className="font-semibold">{t("acc.cannotUndo")}</p>
         <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          <li>They are signed out everywhere, and their sign-in is deleted. This account can never sign in again.</li>
-          <li>Their password, phone number, email and society assignments are removed, and the username can be given to someone new.</li>
-          <li>Society records, documents and the change log stay as they are. Past entries still show their name.</li>
+          <li>{t("acc.deleteEffect1")}</li>
+          <li>{t("acc.deleteEffect2")}</li>
+          <li>{t("acc.deleteEffect3")}</li>
         </ul>
-        <p className="mt-1.5">To stop them signing in for a while instead, use Disable.</p>
+        <p className="mt-1.5">{t("acc.deleteInstead")}</p>
       </div>
       {!deleted && (
         <div className="space-y-1.5">
           <label className={labelClass} htmlFor={inputId}>
-            Type <strong className="font-mono">{DELETE_CONFIRMATION}</strong> to confirm
+            {t.rich("acc.typeToConfirm", { word: <strong className="font-mono" lang="en">{DELETE_CONFIRMATION}</strong> })}
           </label>
           <input
             autoCapitalize="off"
@@ -756,7 +764,7 @@ function DeleteAccountForm({
       </div>
       <div className="flex justify-end gap-2.5">
         <button className={secondaryButtonClass} disabled={pending} onClick={close} type="button">
-          {deleted ? "Close" : "Cancel"}
+          {deleted ? t("acc.close") : t("acc.cancel")}
         </button>
         {!deleted && (
           <button
@@ -764,7 +772,7 @@ function DeleteAccountForm({
             disabled={!matches || pending}
             type="submit"
           >
-            {pending ? "Deleting…" : "Delete Account"}
+            {pending ? t("acc.deleting") : t("acc.deleteAccount")}
           </button>
         )}
       </div>

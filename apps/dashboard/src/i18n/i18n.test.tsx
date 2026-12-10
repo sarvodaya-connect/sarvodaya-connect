@@ -26,7 +26,7 @@ const keys = Object.keys(en) as MessageKey[];
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 
 /** Same in every language on purpose: brand names, acronyms and pure placeholders. */
-const SAME_IN_EVERY_LANGUAGE = new Set<MessageKey>(["da.theDdm", "home.greeting", "s.filterSpc", "s.spcOf", "prog.sdgNumber", "act.monthYear", "act.sentOn", "act.sdgTile", "act.s.tile", "eco.period.range", "eco.period.season", "eco.history.by"]);
+const SAME_IN_EVERY_LANGUAGE = new Set<MessageKey>(["da.theDdm", "home.greeting", "s.filterSpc", "s.spcOf", "prog.sdgNumber", "act.monthYear", "act.sentOn", "act.sdgTile", "act.s.tile", "eco.period.range", "eco.period.season", "eco.history.by", "acc.role.PROGRAMME_COORDINATOR", "acc.role.DEPUTY_DISTRICT_MANAGER", "acc.role.DISTRICT_MANAGER", "acc.role.HQ_ADMIN", "acc.tab.hq"]);
 
 describe.each(["si", "ta"] as const)("the %s catalog", (locale) => {
   const catalog = CATALOGS[locale];

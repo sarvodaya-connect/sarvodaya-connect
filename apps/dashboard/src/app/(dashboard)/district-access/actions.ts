@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { getDesktopViewer } from "@/lib/current-viewer";
 import { platformApi } from "@/lib/platform-api";
+import { apiErrorText } from "@/lib/api-messages";
 
 export type AccessFormState = { error?: string };
 
@@ -39,7 +40,7 @@ export async function giveDistrictAccess(_state: AccessFormState, form: FormData
     });
     id = grant.id;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("da.errCouldNot") };
+    return { error: apiErrorText(error, t, "da.errCouldNot") };
   }
   revalidatePath("/district-access");
   revalidatePath("/dashboard");

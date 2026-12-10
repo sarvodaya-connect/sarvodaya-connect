@@ -1,25 +1,18 @@
 import type { IconName } from "@/components/dashboard/icon";
+import type { MessageKey } from "@/i18n/messages/en";
 
-/** V5 D40 "Try asking" and "Example questions". */
-export const SARVOAI_EXAMPLES: { icon: IconName; title: string; question: string; tone: string }[] = [
-  { icon: "document", title: "Brief Me on a Society", question: "Give me an overview of a society for the latest completed financial year. Help me choose the society.", tone: "bg-[#e5eef8] text-[#315d88]" },
-  { icon: "document", title: "Find Missing Annual Documents", question: "Which societies are missing Registrar uploads for FY 2025/26?", tone: "bg-[#fff5d9] text-[#7a5a00]" },
-  { icon: "chart", title: "What Should HQ Follow Up On?", question: "What outstanding work should HQ follow up on today?", tone: "bg-[#e6f0e7] text-[#26744b]" },
-  { icon: "user", title: "Who Is the President of a Society?", question: "Who is the president of Pahala Kosgama SSS?", tone: "bg-[#e5eef8] text-[#315d88]" },
-  { icon: "chart", title: "Average Profit in a District for a Year", question: "What was the average profit for societies in Kurunegala in FY 2025/26?", tone: "bg-[#e6f0e7] text-[#26744b]" },
-  { icon: "chart", title: "Societies Above a Profit Amount Over Five Years", question: "Which societies had more than LKR 100,000 profit in the last five years?", tone: "bg-[#f1e9f6] text-[#7a3f96]" },
-  { icon: "document", title: "Societies That Have Not Submitted Their Yearly Figures", question: "Which societies have not submitted their profit and expense figures for FY 2025/26?", tone: "bg-[#fff5d9] text-[#7a5a00]" },
+/** V5 D40 "Try asking" and "Example questions". Each question is asked in the chosen language. */
+export const SARVOAI_EXAMPLES: { icon: IconName; title: MessageKey; question: MessageKey; tone: string }[] = [
+  { icon: "document", title: "ai.ex.brief", question: "ai.ex.briefQ", tone: "bg-[#e5eef8] text-[#315d88]" },
+  { icon: "document", title: "ai.ex.missing", question: "ai.ex.missingQ", tone: "bg-[#fff5d9] text-[#7a5a00]" },
+  { icon: "chart", title: "ai.ex.followUp", question: "ai.ex.followUpQ", tone: "bg-[#e6f0e7] text-[#26744b]" },
+  { icon: "user", title: "ai.ex.president", question: "ai.ex.presidentQ", tone: "bg-[#e5eef8] text-[#315d88]" },
+  { icon: "chart", title: "ai.ex.average", question: "ai.ex.averageQ", tone: "bg-[#e6f0e7] text-[#26744b]" },
+  { icon: "chart", title: "ai.ex.profit", question: "ai.ex.profitQ", tone: "bg-[#f1e9f6] text-[#7a3f96]" },
+  { icon: "document", title: "ai.ex.notSubmitted", question: "ai.ex.notSubmittedQ", tone: "bg-[#fff5d9] text-[#7a5a00]" },
 ];
 
 /** V5 D40 "What SarvoAI uses" — the only records the API's tools read. */
-export const SARVOAI_USES = [
-  "Society profile and status",
-  "Exco list from the latest AGM",
-  "Total profit for each year",
-  "Total expenses for each year",
-  "Which yearly figures have been submitted",
-  "Registrar upload completeness (not document contents)",
-  "Approved activity metadata and recorded follow-up queues",
-];
+export const SARVOAI_USES: MessageKey[] = ["ai.use.profile", "ai.use.exco", "ai.use.profit", "ai.use.expenses", "ai.use.submitted", "ai.use.registrar", "ai.use.activities"];
 
-export const SARVOAI_NEVER = "Share capital, savings, loans, assets, cash and bank balances, member NICs, passwords";
+export const SARVOAI_NEVER: MessageKey = "ai.neverList";

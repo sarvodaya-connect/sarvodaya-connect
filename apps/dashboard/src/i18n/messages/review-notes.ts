@@ -56,6 +56,38 @@ export const NEEDS_FLUENT_REVIEW: Partial<Record<MessageKey, { si?: string; ta?:
   "status.submitted": {
     si: "ඉදිරිපත් කළා is a past-tense verb. A status label may read better as ඉදිරිපත් කර ඇත.",
   },
+  "acc.col.scope": {
+    si: "\"Scope\" (what an account can see) is ප්‍රවේශ පරාසය. Confirm it, here and in the role and scope hints.",
+    ta: "\"Scope\" is அணுகல் வரம்பு. Confirm it, here and in the role and scope hints.",
+  },
+  "acc.typeToConfirm": {
+    si: "The person types the English word \"delete\", which the API checks. Confirm the sentence makes that clear.",
+    ta: "The person types the English word \"delete\", which the API checks. Confirm the sentence makes that clear.",
+  },
+  "ai.tagline": {
+    si: "SarvoAI's motto. Sarvodaya may want its own wording rather than a translation.",
+    ta: "SarvoAI's motto. Sarvodaya may want its own wording rather than a translation.",
+  },
+  "ai.ex.briefQ": {
+    si: "Example questions are sent to SarvoAI as written. Check they read as a person would ask them.",
+    ta: "Example questions are sent to SarvoAI as written; it replies in English to Tamil for now. Check they read naturally.",
+  },
+  "mc.reject": {
+    si: "\"Decline\" a membership correction. Check it is not too strong for an officer's request.",
+    ta: "\"Decline\" a membership correction. Check it is not too strong for an officer's request.",
+  },
+  "map.ml.toggleAttribution": {
+    si: "The button that shows the map's credits (OpenStreetMap and others).",
+    ta: "The button that shows the map's credits (OpenStreetMap and others).",
+  },
+  "apix.gradeWaiting": {
+    si: "One of the API's fixed sentences, matched by its English wording in src/lib/api-text.ts. Check the whole apix.* group.",
+    ta: "One of the API's fixed sentences, matched by its English wording in src/lib/api-text.ts. Check the whole apix.* group.",
+  },
+  "api.code.CONFLICT": {
+    si: "Shown when the API refuses something with a message the dashboard does not know. Check all api.code.* messages read as general explanations.",
+    ta: "Shown when the API refuses something with a message the dashboard does not know. Check all api.code.* messages read as general explanations.",
+  },
   "welcome.previewPaused": {
     si: "Seen only in design review (?preview). Low priority.",
     ta: "Seen only in design review (?preview). Low priority.",
