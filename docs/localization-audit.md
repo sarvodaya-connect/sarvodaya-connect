@@ -187,9 +187,9 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | M17_DDM | More | Each role | 7 Administration and notifications |
 | Done | M17_DM | More | Each role | 7 Administration and notifications |
 | Done | M17_HQ | More | Each role | 7 Administration and notifications |
-| Not started | M48 | Report an incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M48n | Incident notification | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
-| Not started | M40 | Home: active incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M48 | Report an incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Partly done | M48n | Incident notification | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
+| Done | M40 | Home: active incident | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
 | Not started | M41 | Rapid assessment: a question | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
 | Not started | M42 | Rapid assessment: check and send | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
 | Not started | M43 | Assessment sent | Society Officer, SPC, DDM, DM, HQ | 6 Disaster response |
@@ -265,7 +265,6 @@ tracks English fallbacks in role workflows for the later mobile PR.
 | "Needs attention" reasons on the DM home (M05m) | `GET /home` | Written by the API | 9 |
 | Messages the server sends when a request fails, such as a refused temporary access grant | API errors | Sent as English sentences; the app's own connection and server messages are translated | 9 |
 | Messages from the demonstration APIs, such as "Could not load your overview." when a demo load fails | `demo_*_api.dart` | They stand in for server messages | 9 |
-| The active incident card on each home | `IncidentHomeSection` (M40) | Disaster response screens | 6 |
 | UN SDG titles in the SDG tiles' screen-reader label (M05h) | `nationalSdgTile` in `national_screens.dart` | The translated titles exist (phase 5), but this file is also changed by open pull requests #207 and #253, so the one-line switch waits for them | Follow-up |
 | Province names in the district list (M65) | API data | Stored place names | — |
 | Text each screen passes to the shared states (M26) | Each caller | The shared widgets' own text, such as "Loading" and "You Don't Have Access to This", is translated; each screen's message follows that screen's phase | By screen |
@@ -350,3 +349,13 @@ These surfaces aren't V5 frames, so they have no row above. All of them now use 
 | Status pills (`StatusPill`) | Pages that pass their `t` | Done in the component; callers convert with their phase |
 
 The bell's notification panel for SPC, DM and DDM (`role-alerts.tsx`) is left to the disaster response PR (#284), which already changes that file. Account administration (D16) and the HQ Alerts page (D19) stay in phase 7.
+
+### Phone, phase 6 (incident entry)
+
+The active incident home card (M40), incident list and report form (M48) use
+the Sinhala and Tamil catalogs. Incident notification headings and dates (M48n)
+follow the selected language. Notification titles, notification bodies and
+server-provided errors remain in the language returned by the API until phase 9.
+Stored incident titles, names and response action units remain as entered.
+The incident detail, rapid assessment, response actions, situation report and
+close-incident screens are still pending.

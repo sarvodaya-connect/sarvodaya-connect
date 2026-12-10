@@ -9,6 +9,7 @@ import 'package:sarvodaya_connect_mobile/src/incidents/demo_incident_api.dart';
 import 'package:sarvodaya_connect_mobile/src/incidents/incident_api.dart';
 import 'package:sarvodaya_connect_mobile/src/incidents/incident_format.dart';
 import 'package:sarvodaya_connect_mobile/src/incidents/incident_screens.dart';
+import 'package:sarvodaya_connect_mobile/src/l10n/l10n.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
 import 'package:sarvodaya_connect_mobile/src/theme/app_theme.dart';
@@ -173,6 +174,7 @@ Future<DemoStore> _pump(
   Widget home, {
   IncidentApi? api,
   QueueStorage? assessmentStorage,
+  Locale locale = const Locale('en'),
   UserRole role = UserRole.societyOfficer,
 }) async {
   tester.view.physicalSize = const Size(402 * 3, 1400 * 3);
@@ -187,7 +189,13 @@ Future<DemoStore> _pump(
   await tester.pumpWidget(
     DemoScope(
       store: store,
-      child: MaterialApp(theme: AppTheme.light(), home: home),
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: home,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -252,6 +260,29 @@ void main() {
     expect(find.text('● In Progress'), findsOneWidget);
     _expectNoBars();
   });
+
+  for (final code in ['si', 'ta']) {
+    testWidgets('incident entry and report use the active locale ($code)', (
+      tester,
+    ) async {
+      final locale = Locale(code);
+      final l = lookupAppLocalizations(locale);
+      await _pump(tester, const IncidentsScreen(), locale: locale);
+
+      expect(find.text(l.incidentListTitle), findsOneWidget);
+      expect(find.text(l.incidentActive('INC-2026-09')), findsOneWidget);
+      expect(find.text('Floods — Sample District'), findsOneWidget);
+      expect(find.text('Report an incident'), findsNothing);
+
+      await _tap(tester, find.text(l.incidentReportAction));
+      expect(find.text(l.incidentReportTitle), findsOneWidget);
+      expect(find.text(l.incidentTypeFlood), findsWidgets);
+      expect(find.text(l.incidentReportDescription), findsOneWidget);
+
+      await _tap(tester, find.text(l.incidentReportOpen));
+      expect(find.text(l.incidentReportRequired), findsOneWidget);
+    });
+  }
 
   testWidgets('M41–M43: one question at a time, check, then sent online', (
     tester,
