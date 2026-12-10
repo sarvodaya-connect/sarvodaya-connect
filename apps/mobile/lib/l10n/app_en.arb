@@ -5221,5 +5221,6 @@
   "apiErrRequest": "This could not be done. Check the details and try again.",
   "incCantOpen": "Can't Open This Incident",
   "incReportLoadFailed": "Couldn't Load the Report",
-  "incDeadlinePassed": "deadline passed"
+  "incDeadlinePassed": "deadline passed",
+  "incHelpRecordNote": "This help is a disaster record. It does not change either society's record. Tap a row to update the delivery."
 }

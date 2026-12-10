@@ -2301,9 +2301,12 @@ class _HelpingScreenState extends State<HelpingScreen> {
                   tone: NoticeTone.warning,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  "This help is a disaster record. It does not change either society's record. Tap a row to update the delivery.",
-                  style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+                Text(
+                  context.l10n.incHelpRecordNote,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.muted,
+                  ),
                 ),
               ],
             ),
