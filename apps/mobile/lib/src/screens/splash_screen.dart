@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 
@@ -41,11 +42,11 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
           ),
-          const Align(
+          Align(
             alignment: Alignment.bottomCenter,
             child: SafeArea(
               child: Padding(
-                padding: EdgeInsets.only(bottom: 20),
+                padding: const EdgeInsets.only(bottom: 20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -55,11 +56,11 @@ class _SplashScreenState extends State<SplashScreen> {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: AppColors.splash,
-                        semanticsLabel: 'Loading',
+                        semanticsLabel: context.l10n.stateLoading,
                       ),
                     ),
-                    SizedBox(height: 24),
-                    Text(
+                    const SizedBox(height: 24),
+                    const Text(
                       'Sarvodaya Shramadana Movement',
                       style: TextStyle(color: AppColors.inkSoft, fontSize: 11),
                     ),

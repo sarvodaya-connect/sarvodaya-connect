@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../society_record/society_record_screen.dart' show RecordTab;
-import '../format.dart';
 import '../l10n/l10n.dart';
+import '../l10n/l10n_format.dart';
 import '../models/notification.dart';
 import '../models/submission.dart';
 import '../notifications/notification_open_screen.dart';
@@ -23,27 +23,30 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final store = DemoScope.of(context);
     final unread = store.unreadNotificationCount;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notifications'),
-        actions: [
-          TextButton(
-            onPressed: unread == 0 ? null : store.markAllNotificationsRead,
-            child: const Text('Mark All Read'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l.moreNotifications)),
       body: Column(
         children: [
           if (store.offline) const OfflineBanner(),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: TextButton(
+                onPressed: unread == 0 ? null : store.markAllNotificationsRead,
+                child: Text(l.ntfMarkAllRead, textAlign: TextAlign.end),
+              ),
+            ),
+          ),
           // Issue #277: the same topic filters as the dashboard's Alerts.
           if (!store.isDemo) const _TopicFilters(),
           Expanded(
             child: store.isDemo
                 ? DemoLoader(
-                    loadingLabel: 'Loading Notifications',
+                    loadingLabel: l.ntfLoading,
                     skeletonCards: 2,
                     builder: (context) => const _NotificationsContent(),
                   )
@@ -76,18 +79,18 @@ class _ApiNotificationsState extends State<_ApiNotifications> {
   Widget build(BuildContext context) => FutureBuilder<void>(
     future: _load,
     builder: (context, snapshot) {
+      final l = context.l10n;
       if (snapshot.connectionState != ConnectionState.done) {
-        return const LoadingSkeleton(cards: 2, label: 'Loading Notifications');
+        return LoadingSkeleton(cards: 2, label: l.ntfLoading);
       }
-      final error = DemoScope.of(context).notificationsError;
-      if (error != null) {
+      if (DemoScope.of(context).notificationsError != null) {
         return StateMessage(
           icon: Icons.error_outline,
-          title: 'We Couldn’t Load Your Notifications',
-          message: error,
+          title: l.ntfLoadErrorTitle,
+          message: l.ntfLoadErrorBody,
           tone: StateTone.error,
           isAlert: true,
-          primaryLabel: 'Try Again',
+          primaryLabel: l.commonTryAgain,
           onPrimary: () => setState(
             () => _load = DemoScope.read(context).loadNotifications(),
           ),
@@ -103,23 +106,24 @@ class _NotificationsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final store = DemoScope.of(context);
     final notifications = store.notifications;
     if (notifications.isEmpty && store.notificationFilter != null) {
       return StateMessage(
         icon: Icons.filter_alt_off_outlined,
-        title: 'No Notifications',
-        message: context.l10n.ntfEmptyFilter,
-        secondaryLabel: context.l10n.ntfFilterAll,
+        title: l.ntfEmptyTitle,
+        message: l.ntfEmptyFilter,
+        secondaryLabel: l.ntfFilterAll,
         onSecondary: () => store.setNotificationFilter(null),
       );
     }
     if (notifications.isEmpty) {
       return StateMessage(
         icon: Icons.notifications_none,
-        title: 'No Notifications',
-        message: 'Approvals, returned updates, requests from your District Centre and reminders will appear here.',
-        secondaryLabel: 'Back to Home',
+        title: l.ntfEmptyTitle,
+        message: l.ntfEmptyBody,
+        secondaryLabel: l.ntfBackHome,
         onSecondary: () => HomeShell.openTab(context, HomeShell.homeTab),
       );
     }
@@ -137,16 +141,16 @@ class _NotificationsContent extends StatelessWidget {
         Semantics(
           container: true,
           liveRegion: true,
-          label: unread == 0 ? 'All caught up' : '$unread unread',
+          label: unread == 0 ? l.ntfAllCaughtUp : l.moreUnread(unread),
           child: const SizedBox(width: double.infinity, height: 1),
         ),
         if (today.isNotEmpty) ...[
-          const _GroupHeader('Today'),
+          _GroupHeader(l.ntfToday),
           for (final notification in today)
             _NotificationTile(notification: notification, showTime: true),
         ],
         if (earlier.isNotEmpty) ...[
-          const _GroupHeader('Earlier'),
+          _GroupHeader(l.ntfEarlier),
           for (final notification in earlier)
             _NotificationTile(notification: notification, showTime: false),
         ],
@@ -194,18 +198,19 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, foreground, background) = _kindStyle(notification.kind);
     final unread = !notification.read;
+    final l = context.l10n;
     final when = showTime
-        ? '${notification.receivedAt.hour.toString().padLeft(2, '0')}:${notification.receivedAt.minute.toString().padLeft(2, '0')}'
-        : formatDate(notification.receivedAt);
+        ? l.clock24(notification.receivedAt)
+        : l.date(notification.receivedAt);
     return Semantics(
       button: true,
       label: [
-        if (unread) 'Unread',
+        if (unread) l.ntfUnread,
         notification.title,
         notification.message,
         when,
       ].join('. '),
-      hint: notification.opensItem ? 'Opens the related item' : null,
+      hint: notification.opensItem ? l.ntfOpensItem : null,
       excludeSemantics: true,
       onTap: () => openNotification(context, notification),
       child: Material(
@@ -369,9 +374,8 @@ void openNotification(BuildContext context, AppNotification notification) {
       final id = notification.targetId;
       final submission = id == null ? null : store.submissionById(id);
       if (submission == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('This item is no longer available.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.ntfGoneMessage)));
         return;
       }
       navigator.push(
@@ -392,8 +396,8 @@ class _TopicFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = DemoScope.of(context);
     final l = context.l10n;
+    final store = DemoScope.of(context);
     final options = <(String?, String)>[
       (null, l.ntfFilterAll),
       ('grades', l.ntfFilterGrades),

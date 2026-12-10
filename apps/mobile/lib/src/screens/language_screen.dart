@@ -20,27 +20,30 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final store = DemoScope.of(context);
+    final l = lookupAppLocalizations(_selection.locale);
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
           children: motionBlocks('language', [
             Text(
-              context.l10n.languageChooseTitle,
+              l.languageChooseTitle,
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontSize: 22),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'ඔබේ භාෂාව තෝරන්න',
-              style: TextStyle(color: AppColors.inkSoft, fontSize: 13),
-            ),
-            const Text(
-              'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்',
-              style: TextStyle(color: AppColors.inkSoft, fontSize: 13),
-            ),
+            for (final language in store.languages)
+              if (language != _selection)
+                Text(
+                  lookupAppLocalizations(language.locale).languageChooseTitle,
+                  style: const TextStyle(
+                    color: AppColors.inkSoft,
+                    fontSize: 13,
+                  ),
+                ),
             const SizedBox(height: 20),
-            ...DemoScope.of(context).languages.map(
+            ...store.languages.map(
               (language) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _LanguageOption(
@@ -52,7 +55,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              context.l10n.languageChangeLater,
+              l.languageChangeLater,
               style: const TextStyle(color: AppColors.muted, fontSize: 12),
             ),
           ]),
@@ -71,7 +74,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
               child: FilledButton(
                 onPressed: () =>
                     DemoScope.read(context).chooseLanguage(_selection),
-                child: Text(context.l10n.languageContinue),
+                child: Text(l.languageContinue),
               ),
             ),
           ),
@@ -146,13 +149,14 @@ class _LanguageOption extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(
-                      language.englishLabel,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 11,
+                    if (language != AppLanguage.english)
+                      Text(
+                        language.englishLabel,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 11,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -168,4 +172,41 @@ class _LanguageOption extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> showLanguagePicker(BuildContext context) async {
+  final store = DemoScope.read(context);
+  final selected = await showModalBottomSheet<AppLanguage>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: RadioGroup<AppLanguage>(
+        groupValue: store.selectedLanguage,
+        onChanged: (value) {
+          if (value == null) return;
+          Navigator.of(context).pop(value);
+        },
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              title: Text(
+                context.l10n.languageChooseSheet,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            for (final language in store.languages)
+              RadioListTile<AppLanguage>(
+                value: language,
+                title: Text(language.nativeLabel),
+                subtitle: language == AppLanguage.english
+                    ? null
+                    : Text(language.englishLabel),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (context.mounted && selected != null) store.chooseLanguage(selected);
 }

@@ -62,7 +62,7 @@ void main() {
 
     await tester.tap(find.text('தமிழ்'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.tap(find.widgetWithText(FilledButton, 'தொடரவும்'));
     await tester.pumpAndSettle();
     expect(store.selectedLanguage, AppLanguage.tamil);
   });

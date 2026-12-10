@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../state/demo_store.dart';
 import 'state_views.dart';
 
@@ -9,12 +10,12 @@ class DemoLoader extends StatefulWidget {
   const DemoLoader({
     super.key,
     required this.builder,
-    this.loadingLabel = 'Loading',
+    this.loadingLabel,
     this.skeletonCards = 3,
   });
 
   final WidgetBuilder builder;
-  final String loadingLabel;
+  final String? loadingLabel;
   final int skeletonCards;
 
   @override
@@ -45,6 +46,7 @@ class _DemoLoaderState extends State<DemoLoader> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return FutureBuilder<void>(
       future: _future,
       builder: (context, snapshot) {
@@ -58,9 +60,9 @@ class _DemoLoaderState extends State<DemoLoader> {
           return StateMessage(
             icon: Icons.wifi_off,
             tone: StateTone.offline,
-            title: 'You Are Offline',
-            message: 'We could not reach Sarvodaya Connect. Anything you have entered is saved on this phone.',
-            primaryLabel: 'Try Again',
+            title: l.demoOfflineStateTitle,
+            message: l.demoOfflineStateBody,
+            primaryLabel: l.commonTryAgain,
             onPrimary: _retry,
             isAlert: true,
           );
@@ -69,9 +71,9 @@ class _DemoLoaderState extends State<DemoLoader> {
           return StateMessage(
             icon: Icons.error_outline,
             tone: StateTone.error,
-            title: 'Something Went Wrong',
-            message: 'This information could not be loaded. Your saved work has not been changed.',
-            primaryLabel: 'Try Again',
+            title: l.demoErrorStateTitle,
+            message: l.demoErrorStateBody,
+            primaryLabel: l.commonTryAgain,
             onPrimary: _retry,
             isAlert: true,
           );
