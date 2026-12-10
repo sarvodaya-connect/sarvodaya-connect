@@ -57,6 +57,14 @@ export default function PrivacyPage() {
                 permissions. Maps use the coordinates recorded for a society.
               </li>
               <li>
+                <strong>Society location.</strong> During first-time society setup, a Society
+                Officer can choose to let the app capture the phone&apos;s location while the app
+                is open. If the officer chooses to save it, the app sends the coordinates and
+                estimated accuracy to Sarvodaya Connect and stores them as the society&apos;s
+                location for mapping and disaster response. Officers can skip this step. The app
+                does not track the phone&apos;s location in the background.
+              </li>
+              <li>
                 <strong>Activity and service records.</strong> We use operational logs and
                 audit records to troubleshoot the service, protect accounts and track
                 authorised changes.
