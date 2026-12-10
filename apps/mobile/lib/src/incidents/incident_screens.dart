@@ -1394,10 +1394,13 @@ class _Choice extends StatelessWidget {
                 color: selected ? AppColors.leaf : AppColors.muted,
               ),
               const SizedBox(width: 10),
-              Text(
-                label,
-                style: TextStyle(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              // Longer Sinhala and Tamil labels wrap instead of running off.
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
             ],

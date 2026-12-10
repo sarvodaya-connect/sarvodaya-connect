@@ -123,10 +123,14 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
           title: context.l10n.sarvoHqOnlyTitle,
           message: user == null
               ? context.l10n.sarvoSignedInAnother
-              : context.l10n.sarvoSignedInAs(
-                  user.displayName,
-                  user.primaryRole.label,
-                ),
+              : context.l10n.sarvoSignedInAs(user.displayName, switch (user
+                    .primaryRole) {
+                  UserRole.societyOfficer => context.l10n.recRoleSocietyOfficer,
+                  UserRole.programmeCoordinator => context.l10n.roleSpc,
+                  UserRole.deputyDistrictManager => context.l10n.roleDdm,
+                  UserRole.districtManager => context.l10n.roleDm,
+                  UserRole.hqAdmin => context.l10n.incidentOpenerHq,
+                }),
           backLabel: context.l10n.sarvoGoHome,
           onBack: () => Navigator.of(context).maybePop(),
         ),
