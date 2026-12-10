@@ -26,6 +26,9 @@ import '../widgets/state_views.dart';
 import 'national_api.dart';
 import 'national_models.dart';
 import '../classification/methodology.dart';
+import '../widgets/action_tiles.dart';
+import '../widgets/attention_card.dart';
+import '../screens/society_officer_home_screen.dart' show OfficerColours;
 
 /// "98,640"
 String count(int value) {
@@ -72,9 +75,14 @@ class _Loader<T> extends StatefulWidget {
     this.loadingLabel,
     this.errorTitle,
     this.hqOnly = true,
+    this.header,
   });
 
   final Future<T> Function(NationalApi api) load;
+
+  /// Shown above the loading and error states. The loaded view places it
+  /// itself (HQ Home puts it at the top of its scrolling page).
+  final Widget? header;
 
   /// Defaults to the national error title.
   final String? errorTitle;
@@ -110,53 +118,70 @@ class _LoaderState<T> extends State<_Loader<T>> {
   Widget build(BuildContext context) => FutureBuilder<T>(
     future: _future,
     builder: (context, snapshot) {
-      final l = context.l10n;
-      if (snapshot.connectionState != ConnectionState.done) {
-        return LoadingSkeleton(label: widget.loadingLabel ?? l.nationalLoading);
+      final state = _state(context, snapshot);
+      final header = widget.header;
+      if (state == null || header == null) {
+        return state ??
+            RefreshIndicator(
+              onRefresh: () async => _reload(),
+              child: widget.builder(context, snapshot.data as T, _reload),
+            );
       }
-      final error = snapshot.error;
-      if (error is SocietyRecordException &&
-          error.status == 403 &&
-          !widget.hqOnly) {
-        return const NoAccessView();
-      }
-      if (error is SocietyRecordException && error.status == 403) {
-        final user = DemoScope.of(context).user;
-        return NoAccessView(
-          title: l.nationalHqOnlyTitle,
-          message: user == null
-              ? l.nationalHqOnlyMessageAnother
-              : l.nationalHqOnlyMessage(user.displayName),
-          backLabel: l.nationalGoHome,
-          onBack: Navigator.of(context).canPop()
-              ? () => Navigator.of(context).pop()
-              : null,
-        );
-      }
-      if (error is SocietyRecordException && error.status == 404) {
-        return const NoAccessView();
-      }
-      if (error != null) {
-        return StateMessage(
-          icon: Icons.error_outline,
-          title: widget.errorTitle ?? l.nationalErrorTitle,
-          message: error is SocietyRecordException
-              ? (error.failure == null
-                    ? error.message
-                    : l.failure(error.failure!))
-              : l.nationalErrorCheck,
-          tone: StateTone.error,
-          isAlert: true,
-          primaryLabel: l.commonTryAgain,
-          onPrimary: _reload,
-        );
-      }
-      return RefreshIndicator(
-        onRefresh: () async => _reload(),
-        child: widget.builder(context, snapshot.data as T, _reload),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(child: SingleChildScrollView(child: header)),
+          Expanded(child: state),
+        ],
       );
     },
   );
+
+  /// The loading, no-access or error view; null once the data is here.
+  Widget? _state(BuildContext context, AsyncSnapshot<T> snapshot) {
+    final l = context.l10n;
+    if (snapshot.connectionState != ConnectionState.done) {
+      return LoadingSkeleton(label: widget.loadingLabel ?? l.nationalLoading);
+    }
+    final error = snapshot.error;
+    if (error is SocietyRecordException &&
+        error.status == 403 &&
+        !widget.hqOnly) {
+      return const NoAccessView();
+    }
+    if (error is SocietyRecordException && error.status == 403) {
+      final user = DemoScope.of(context).user;
+      return NoAccessView(
+        title: l.nationalHqOnlyTitle,
+        message: user == null
+            ? l.nationalHqOnlyMessageAnother
+            : l.nationalHqOnlyMessage(user.displayName),
+        backLabel: l.nationalGoHome,
+        onBack: Navigator.of(context).canPop()
+            ? () => Navigator.of(context).pop()
+            : null,
+      );
+    }
+    if (error is SocietyRecordException && error.status == 404) {
+      return const NoAccessView();
+    }
+    if (error != null) {
+      return StateMessage(
+        icon: Icons.error_outline,
+        title: widget.errorTitle ?? l.nationalErrorTitle,
+        message: error is SocietyRecordException
+            ? (error.failure == null
+                  ? error.message
+                  : l.failure(error.failure!))
+            : l.nationalErrorCheck,
+        tone: StateTone.error,
+        isAlert: true,
+        primaryLabel: l.commonTryAgain,
+        onPrimary: _reload,
+      );
+    }
+    return null;
+  }
 }
 
 class _Page extends StatelessWidget {
@@ -331,12 +356,18 @@ class _Figure extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
+        // A figure is never broken across lines; it shrinks to fit instead.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
           ),
         ),
         const SizedBox(height: 2),
@@ -349,7 +380,8 @@ class _Figure extends StatelessWidget {
   );
 }
 
-/// Two cards side by side with equal height.
+/// Two cards side by side with equal height, or one above the other when
+/// each would be too narrow (small phones, larger text).
 class _Pair extends StatelessWidget {
   const _Pair(this.left, this.right);
 
@@ -357,15 +389,26 @@ class _Pair extends StatelessWidget {
   final Widget right;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: left),
-        const SizedBox(width: 8),
-        Expanded(child: right),
-      ],
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final scale = MediaQuery.textScalerOf(context).scale(1);
+      if ((box.maxWidth - 8) / 2 < 150 * scale) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [left, const SizedBox(height: 8), right],
+        );
+      }
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: left),
+            const SizedBox(width: 8),
+            Expanded(child: right),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -490,30 +533,14 @@ class NationalDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const header = MotionEntrance(id: 'hq.header', child: _NationalHeader());
+    // The header is the top of the page and scrolls away with it, as on
+    // every other role's Home; it stays above loading and error states.
     return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, constraints) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // At the largest text sizes the header scrolls within this limit, so
-            // the figures below always keep their share of the screen.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: constraints.maxHeight * 0.6,
-              ),
-              child: const MotionEntrance(
-                id: 'hq.header',
-                child: SingleChildScrollView(child: _NationalHeader()),
-              ),
-            ),
-            Expanded(
-              child: _Loader<NationalOverview>(
-                load: (api) => api.fetchOverview(),
-                builder: (context, overview, _) => _Overview(overview),
-              ),
-            ),
-          ],
-        ),
+      body: _Loader<NationalOverview>(
+        header: header,
+        load: (api) => api.fetchOverview(),
+        builder: (context, overview, _) => _Overview(overview, header: header),
       ),
     );
   }
@@ -621,195 +648,264 @@ class _NationalHeader extends StatelessWidget {
 }
 
 class _Overview extends StatelessWidget {
-  const _Overview(this.overview);
+  const _Overview(this.overview, {required this.header});
 
   final NationalOverview overview;
+  final Widget header;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final audit = overview.auditReport;
-    final links = <(String, Widget)>[
-      (l.navDistricts, const DistrictsScreen(standalone: true)),
-      (l.nationalLinkMap, const SocietyMapScreen()),
-      (l.nationalLinkMembership, const NationalMembershipScreen()),
-      (l.nationalLinkAudit, const AuditAgmScreen()),
-      (l.nationalLinkProfit, const ProfitExpensesScreen()),
-      (l.nationalLinkActivities, const NationalActivitiesScreen()),
-    ];
     final sampleSocieties = DemoStore.demoMode
         ? l.nationalSampleSocieties(overview.societiesWithBoth)
         : l.nationalSocieties(overview.societiesWithBoth);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      children: motionBlocks('hq.overview', [
-        SizedBox(
-          height: 48,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: links.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 6),
-            itemBuilder: (context, index) => Center(
-              child: ActionChip(
-                label: Text(links[index].$1),
-                onPressed: () => _push(context, links[index].$2),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        SampleLabel(text: l.nationalDemoData(overview.year.label)),
-        _Card(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Eyebrow(
-                l.nationalSectionStatus,
-                link: l.navDistricts,
-                onLink: () =>
-                    _push(context, const DistrictsScreen(standalone: true)),
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: _Headline(
-                      l.nationalRegistered,
-                      l.number(overview.registered),
-                      AppColors.ink,
-                    ),
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        header,
+        for (final block in motionBlocks('hq.overview', [
+          const SizedBox(height: 4),
+          SampleLabel(text: l.nationalDemoData(overview.year.label)),
+          // What needs HQ, first. Grade requests are decided from each
+          // society's record, so that count has no list of its own here.
+          AttentionCard(
+            items: [
+              AttentionCount(
+                key: const ValueKey('hq.attention.notUpdated'),
+                icon: Icons.update_rounded,
+                colour: AppColors.danger,
+                count: overview.notUpdatedIn90Days,
+                label: l.homeTileNotUpdated,
+                onTap: () => _push(
+                  context,
+                  const NationalSocietiesScreen(
+                    initial: DirectoryQuery(notUpdated: true),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Icon(
-                      Icons.arrow_forward,
-                      size: 18,
-                      color: AppColors.muted,
-                    ),
-                  ),
-                  Flexible(
-                    child: _Headline(
-                      l.nationalActive,
-                      l.number(overview.active),
-                      AppColors.leaf,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              GradeLine(overview.grades),
-              const SizedBox(height: 4),
-              Text(
-                l.nationalStatusNote(
-                  overview.notUpdatedIn90Days,
-                  overview.gradeRequestsWaiting,
                 ),
-                style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+              ),
+              AttentionCount(
+                key: const ValueKey('hq.attention.gradeRequests'),
+                icon: Icons.workspace_premium_outlined,
+                colour: AppColors.warning,
+                count: overview.gradeRequestsWaiting,
+                label: l.homeTileGradeRequests,
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 8),
-        _Pair(
-          _Figure(
-            l.nationalSectionMembers,
-            l.number(overview.members),
-            l.nationalFemaleMaleShare(
-              sharePercent(overview.female, overview.members),
-              sharePercent(overview.male, overview.members),
+          const SizedBox(height: 12),
+          // The reports, as the officer's and SPC's action tiles.
+          ActionSection(
+            key: const ValueKey('hq.reports'),
+            title: l.spcYourWork,
+            child: ActionGrid(
+              actions: [
+                ActionTile(
+                  key: const ValueKey('hq.districts'),
+                  icon: Icons.map_outlined,
+                  label: l.navDistricts,
+                  colour: AppColors.leaf,
+                  filled: true,
+                  onTap: () =>
+                      _push(context, const DistrictsScreen(standalone: true)),
+                ),
+                ActionTile(
+                  key: const ValueKey('hq.map'),
+                  icon: Icons.place_outlined,
+                  label: l.nationalLinkMap,
+                  colour: OfficerColours.members,
+                  onTap: () => _push(context, const SocietyMapScreen()),
+                ),
+                ActionTile(
+                  key: const ValueKey('hq.membership'),
+                  icon: Icons.groups_rounded,
+                  label: l.nationalLinkMembership,
+                  colour: OfficerColours.economy,
+                  onTap: () => _push(context, const NationalMembershipScreen()),
+                ),
+                ActionTile(
+                  key: const ValueKey('hq.audit'),
+                  icon: Icons.verified_outlined,
+                  label: l.nationalLinkAudit,
+                  colour: OfficerColours.societyBusiness,
+                  onTap: () => _push(context, const AuditAgmScreen()),
+                ),
+                ActionTile(
+                  key: const ValueKey('hq.profit'),
+                  icon: Icons.payments_outlined,
+                  label: l.nationalLinkProfit,
+                  colour: OfficerColours.memberBusiness,
+                  onTap: () => _push(context, const ProfitExpensesScreen()),
+                ),
+                ActionTile(
+                  key: const ValueKey('hq.activities'),
+                  icon: Icons.insights_rounded,
+                  label: l.nationalLinkActivities,
+                  colour: OfficerColours.workPlan,
+                  onTap: () => _push(context, const NationalActivitiesScreen()),
+                ),
+              ],
             ),
-            colour: _female,
-            background: const Color(0xFFF6EFF9),
-            border: const Color(0xFFE4D3EC),
-            onTap: () => _push(context, const NationalMembershipScreen()),
           ),
-          _Figure(
-            l.nationalSectionAudit,
-            '${sharePercent(audit.submitted, overview.active)}%',
-            l.nationalUploadedOf(audit.submitted, overview.active),
-            colour: AppColors.leaf,
-            background: const Color(0xFFEEF6EF),
-            border: const Color(0xFFCFE3D3),
-            onTap: () => _push(context, const AuditAgmScreen()),
-          ),
-        ),
-        const SizedBox(height: 8),
-        _Pair(
-          _Figure(
-            l.nationalSectionProfit,
-            lkr(overview.totalProfit, notAdded: l.nationalNotAdded),
-            sampleSocieties,
-            colour: AppColors.leaf,
-            onTap: () => _push(context, const ProfitExpensesScreen()),
-          ),
-          _Figure(
-            l.nationalSectionExpenses,
-            lkr(overview.totalExpenses, notAdded: l.nationalNotAdded),
-            sampleSocieties,
-            colour: const Color(0xFF9A4F12),
-            background: const Color(0xFFFDF3EA),
-            border: const Color(0xFFF0D9C4),
-            onTap: () => _push(context, const ProfitExpensesScreen()),
-          ),
-        ),
-        const SizedBox(height: 8),
-        _Card(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Eyebrow(
-                l.nationalSectionActivities,
-                link: l.nationalLinkActivities,
-                onLink: () => _push(context, const NationalActivitiesScreen()),
-              ),
-              Text.rich(
-                TextSpan(
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
-                  children: styledSpans(
-                    l.nationalCompletedOf(
-                      styledSlot,
-                      overview.planned,
-                      sharePercent(overview.completed, overview.planned),
+          const SizedBox(height: 12),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Eyebrow(
+                  l.nationalSectionStatus,
+                  link: l.navDistricts,
+                  onLink: () =>
+                      _push(context, const DistrictsScreen(standalone: true)),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Flexible(
+                      child: _Headline(
+                        l.nationalRegistered,
+                        l.number(overview.registered),
+                        AppColors.ink,
+                      ),
                     ),
-                    TextSpan(
-                      text: l.number(overview.completed),
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      child: Icon(
+                        Icons.arrow_forward,
+                        size: 18,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    Flexible(
+                      child: _Headline(
+                        l.nationalActive,
+                        l.number(overview.active),
+                        AppColors.leaf,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                GradeLine(overview.grades),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          _Pair(
+            _Figure(
+              l.nationalSectionMembers,
+              l.number(overview.members),
+              l.nationalFemaleMaleShare(
+                sharePercent(overview.female, overview.members),
+                sharePercent(overview.male, overview.members),
+              ),
+              colour: _female,
+              background: const Color(0xFFF6EFF9),
+              border: const Color(0xFFE4D3EC),
+              onTap: () => _push(context, const NationalMembershipScreen()),
+            ),
+            _Figure(
+              l.nationalSectionAudit,
+              '${sharePercent(audit.submitted, overview.active)}%',
+              l.nationalUploadedOf(audit.submitted, overview.active),
+              colour: AppColors.leaf,
+              background: const Color(0xFFEEF6EF),
+              border: const Color(0xFFCFE3D3),
+              onTap: () => _push(context, const AuditAgmScreen()),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _Pair(
+            _Figure(
+              l.nationalSectionProfit,
+              lkr(overview.totalProfit, notAdded: l.nationalNotAdded),
+              sampleSocieties,
+              colour: AppColors.leaf,
+              onTap: () => _push(context, const ProfitExpensesScreen()),
+            ),
+            _Figure(
+              l.nationalSectionExpenses,
+              lkr(overview.totalExpenses, notAdded: l.nationalNotAdded),
+              sampleSocieties,
+              colour: const Color(0xFF9A4F12),
+              background: const Color(0xFFFDF3EA),
+              border: const Color(0xFFF0D9C4),
+              onTap: () => _push(context, const ProfitExpensesScreen()),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Eyebrow(
+                  l.nationalSectionActivities,
+                  link: l.nationalLinkActivities,
+                  onLink: () =>
+                      _push(context, const NationalActivitiesScreen()),
+                ),
+                Text.rich(
+                  TextSpan(
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
+                    children: styledSpans(
+                      l.nationalCompletedOf(
+                        styledSlot,
+                        overview.planned,
+                        sharePercent(overview.completed, overview.planned),
+                      ),
+                      TextSpan(
+                        text: l.number(overview.completed),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l.nationalTopSdgs(overview.year.label),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              if (overview.topSdgs.isEmpty)
+                const SizedBox(height: 6),
                 Text(
-                  l.nationalNoSdgYet,
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
-                )
-              else
-                Row(
-                  children: [
-                    for (final (index, row)
-                        in overview.topSdgs.take(3).indexed) ...[
-                      if (index > 0) const SizedBox(width: 6),
-                      Expanded(child: _SdgTile(row, rank: index + 1)),
-                    ],
-                  ],
+                  l.nationalTopSdgs(overview.year.label),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-            ],
+                const SizedBox(height: 6),
+                if (overview.topSdgs.isEmpty)
+                  Text(
+                    l.nationalNoSdgYet,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
+                  )
+                else
+                  Row(
+                    children: [
+                      for (final (index, row)
+                          in overview.topSdgs.take(3).indexed) ...[
+                        if (index > 0) const SizedBox(width: 6),
+                        Expanded(child: _SdgTile(row, rank: index + 1)),
+                      ],
+                    ],
+                  ),
+              ],
+            ),
           ),
-        ),
-      ]),
+        ]))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: block,
+          ),
+      ],
     );
   }
 }
@@ -946,6 +1042,20 @@ class _DistrictsScreenState extends State<DistrictsScreen> {
                   children: [
                     Row(
                       children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE4EFE5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.map_outlined,
+                            size: 18,
+                            color: AppColors.leaf,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             district.name,
@@ -1205,6 +1315,10 @@ class _NationalSocietiesScreenState extends State<NationalSocietiesScreen> {
                     ),
                 ],
                 child: Chip(
+                  avatar: const Icon(
+                    Icons.workspace_premium_outlined,
+                    size: 18,
+                  ),
                   label: Text(
                     _query.grade == null
                         ? l.dirClassAll
@@ -1213,6 +1327,10 @@ class _NationalSocietiesScreenState extends State<NationalSocietiesScreen> {
                 ),
               ),
               FilterChip(
+                key: const ValueKey('dir.notUpdated'),
+                avatar: const Icon(Icons.update_rounded, size: 18),
+                // The icon stands in for the tick, so the chip keeps its size.
+                showCheckmark: false,
                 label: Text(l.dir90DaysChip),
                 selected: _query.notUpdated,
                 onSelected: (value) => _set(_query.copyWith(notUpdated: value)),

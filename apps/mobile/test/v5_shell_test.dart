@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/theme/app_theme.dart';
+import 'package:sarvodaya_connect_mobile/src/widgets/officer_nav_bar.dart';
 import 'package:sarvodaya_connect_mobile/src/widgets/state_views.dart';
 
 import 'test_helpers.dart';
@@ -12,14 +13,18 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('the V5 bottom bar is icon-only with named tabs', (tester) async {
-    // HQ keeps the V5 bar; the SPC, DDM and DM have the labelled one.
+  testWidgets('HQ has the labelled bar with its V5 tabs', (tester) async {
     final store = testStore()..switchDemoRole(UserRole.hqAdmin);
     await pumpApp(tester, store: store);
 
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    final theme = Theme.of(tester.element(find.byType(NavigationBar)));
-    expect(bar.labelBehavior, isNull);
+    final bar = tester.widget<OfficerNavBar>(find.byType(OfficerNavBar));
+    expect(
+      [for (final item in bar.items) item.label],
+      ['Overview', 'Districts', 'Societies', 'Alerts', 'More'],
+    );
+    // The V5 theme stays for the one bar still icon-only (a Society Officer
+    // with no society, or several).
+    final theme = Theme.of(tester.element(find.byType(OfficerNavBar)));
     expect(
       theme.navigationBarTheme.labelBehavior,
       NavigationDestinationLabelBehavior.alwaysHide,

@@ -236,8 +236,9 @@ class HomeShell extends StatelessWidget {
     );
   }
 
-  /// The labelled, coloured bar for the SPC, DDM and DM, with each role's
-  /// own V5 tabs in the same order; null for roles that keep the V5 bar.
+  /// The labelled, coloured bar for the SPC, DDM, DM and HQ, with each
+  /// role's own V5 tabs in the same order; null for roles that keep the
+  /// V5 bar.
   static List<OfficerNavItem>? _styledNavItems(
     AppLocalizations l10n,
     UserRole role,
@@ -277,6 +278,29 @@ class HomeShell extends StatelessWidget {
           selectedIcon: Icons.key_rounded,
           label: l10n.navAccess,
           colour: OfficerColours.workPlan,
+        ),
+        alerts,
+        more,
+      ],
+      // V5 HQ tabs: Overview, Districts, Societies, Alerts, More.
+      UserRole.hqAdmin => [
+        OfficerNavItem(
+          icon: Icons.grid_view_outlined,
+          selectedIcon: Icons.grid_view_rounded,
+          label: l10n.navOverview,
+          colour: AppColors.leaf,
+        ),
+        OfficerNavItem(
+          icon: Icons.map_outlined,
+          selectedIcon: Icons.map_rounded,
+          label: l10n.navDistricts,
+          colour: OfficerColours.members,
+        ),
+        OfficerNavItem(
+          icon: Icons.apartment_outlined,
+          selectedIcon: Icons.apartment_rounded,
+          label: l10n.navSocieties,
+          colour: OfficerColours.societyBusiness,
         ),
         alerts,
         more,

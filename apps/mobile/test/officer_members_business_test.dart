@@ -217,10 +217,16 @@ void main() {
     expect(find.textContaining('Families'), findsNothing);
   });
 
-  testWidgets('HQ keeps the plain Members card and Edit', (tester) async {
+  testWidgets('HQ gets the styled card and keeps Edit', (tester) async {
     await _record(tester, role: UserRole.hqAdmin);
-    expect(find.text('Member Demographic'), findsNothing);
-    expect(find.byKey(const ValueKey('membership.edit')), findsOneWidget);
+    expect(_card, findsOneWidget);
+    expect(
+      find.descendant(
+        of: _card,
+        matching: find.byKey(const ValueKey('membership.edit')),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('membership.monthly')), findsOneWidget);
   });
 
@@ -236,9 +242,9 @@ void main() {
     );
   });
 
-  testWidgets('HQ sees business cards as before', (tester) async {
+  testWidgets('HQ sees the industry icons too', (tester) async {
     await _record(tester, role: UserRole.hqAdmin, tab: RecordTab.economy);
-    expect(find.byType(IndustryBadge), findsNothing);
+    expect(find.byType(IndustryBadge), findsWidgets);
   });
 
   testWidgets('no "Your access" strip on the record for someone who edits', (

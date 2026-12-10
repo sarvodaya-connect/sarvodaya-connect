@@ -268,16 +268,8 @@ void main() {
       expect(note, greaterThan(bearers));
     });
 
-    testWidgets('other roles keep the note above the list and the old link', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        societyId: _wellawa,
-        // HQ keeps the earlier layout (the SPC, DDM and DM follow the
-        // officer's style).
-        role: UserRole.hqAdmin,
-      );
+    testWidgets('other roles keep the note above the list', (tester) async {
+      await _pump(tester, societyId: _wellawa, role: UserRole.hqAdmin);
       final note = tester
           .getTopLeft(find.byKey(const ValueKey('exco.personalNote')))
           .dy;
@@ -285,11 +277,13 @@ void main() {
           .getTopLeft(find.text('Search name or profession'))
           .dy;
       expect(note, lessThan(search));
-      expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
+      // Every role above the officer now has the coloured card, with Monthly
+      // Membership inside it; only the officer's own rules differ.
       expect(
         find.byKey(const ValueKey('membership.figure.female')),
-        findsNothing,
+        findsOneWidget,
       );
+      expect(find.byKey(const ValueKey('membership.monthly')), findsOneWidget);
     });
   });
 
