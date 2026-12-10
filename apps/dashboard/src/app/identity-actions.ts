@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { authMode, cognitoConfig, cognitoRevoke, cognitoSignIn, CognitoSignInError } from "@/lib/cognito";
 import { DELETE_CONFIRMATION } from "@/lib/accounts";
+import { apiErrorText } from "@/lib/api-messages";
+import { getT } from "@/i18n/server";
 import { PlatformApiError, platformApi } from "@/lib/platform-api";
 import { DESKTOP_ROLES, getCurrentViewer, ROLE_COOKIE } from "@/lib/current-viewer";
 import { REFRESH_COOKIE, SESSION_COOKIE, sessionCookie, SIGN_IN_SECONDS } from "@/lib/session-cookies";
@@ -121,11 +123,11 @@ export async function createAccount(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const viewer = await getCurrentViewer();
-  if (viewer.role !== "HQ_ADMIN") return { error: "HQ access required" };
+  const [viewer, t] = await Promise.all([getCurrentViewer(), getT()]);
+  if (viewer.role !== "HQ_ADMIN") return { error: t("api.m.hqRequired") };
   const password = String(form.get("password") ?? "");
   if (password !== form.get("confirmPassword"))
-    return { error: "The passwords do not match." };
+    return { error: t("acc.mismatch") };
   const input = {
     displayName: form.get("displayName"),
     username: String(form.get("username") ?? "").trim().toLowerCase(),
@@ -143,11 +145,11 @@ export async function createAccount(
     });
     revalidatePath("/accounts");
     return {
-      success: `Account created for ${input.username}. Give the username and password to the person yourself, in person or by phone, not by email or chat.`,
+      success: t("acc.done.created", { username: input.username }),
     };
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Could not create account",
+      error: apiErrorText(e, t, "acc.fail.create"),
     };
   }
 }
@@ -155,20 +157,20 @@ export async function setAccountPassword(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const viewer = await getCurrentViewer();
-  if (viewer.role !== "HQ_ADMIN") return { error: "HQ access required" };
+  const [viewer, t] = await Promise.all([getCurrentViewer(), getT()]);
+  if (viewer.role !== "HQ_ADMIN") return { error: t("api.m.hqRequired") };
   const id = String(form.get("id"));
-  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: "Invalid account" };
+  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: t("api.m.accountNotFound") };
   const password = String(form.get("password") ?? "");
   if (password !== form.get("confirmPassword"))
-    return { error: "The passwords do not match." };
+    return { error: t("acc.mismatch") };
   try {
     await platformApi(`/identity/accounts/${id}/password`, {
       method: "POST",
       body: JSON.stringify({ password }),
     });
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Could not change password" };
+    return { error: apiErrorText(e, t, "acc.fail.password") };
   }
   revalidatePath("/accounts");
   if (id === viewer.id) {
@@ -176,8 +178,7 @@ export async function setAccountPassword(
     redirect("/");
   }
   return {
-    success:
-      "Password set. The old password no longer works and the person has been signed out everywhere. Give the new password to them yourself, in person or by phone, not by email or chat.",
+    success: t("acc.done.password"),
   };
 }
 /** D16: HQ changes a person's role or scope. The API signs them out and ends any temporary district view. */
@@ -185,10 +186,10 @@ export async function updateAccount(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const viewer = await getCurrentViewer();
-  if (viewer.role !== "HQ_ADMIN") return { error: "HQ access required" };
+  const [viewer, t] = await Promise.all([getCurrentViewer(), getT()]);
+  if (viewer.role !== "HQ_ADMIN") return { error: t("api.m.hqRequired") };
   const id = String(form.get("id"));
-  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: "Invalid account" };
+  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: t("api.m.accountNotFound") };
   const input = {
     displayName: form.get("displayName"),
     username: form.get("username"),
@@ -204,10 +205,10 @@ export async function updateAccount(
       body: JSON.stringify(input),
     });
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Could not change the role" };
+    return { error: apiErrorText(e, t, "acc.fail.role") };
   }
   revalidatePath("/accounts");
-  return { success: "Role and scope changed. The person has been signed out and signs in again to see the change." };
+  return { success: t("acc.done.role") };
 }
 /** D16: HQ disables an account. The API signs the person out straight away. */
 /**
@@ -220,12 +221,12 @@ export async function deleteAccount(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const viewer = await getCurrentViewer();
-  if (viewer.role !== "HQ_ADMIN") return { error: "HQ access required" };
+  const [viewer, t] = await Promise.all([getCurrentViewer(), getT()]);
+  if (viewer.role !== "HQ_ADMIN") return { error: t("api.m.hqRequired") };
   const id = String(form.get("id"));
-  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: "Invalid account" };
-  if (form.get("confirmation") !== DELETE_CONFIRMATION) return { error: `Type ${DELETE_CONFIRMATION} to confirm.` };
-  if (id === viewer.id) return { error: "You cannot delete your own account" };
+  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: t("api.m.accountNotFound") };
+  if (form.get("confirmation") !== DELETE_CONFIRMATION) return { error: t("acc.typeToConfirmError", { word: DELETE_CONFIRMATION }) };
+  if (id === viewer.id) return { error: t("api.m.deleteOwn") };
   let result: { signIn?: "DELETED" | "DISABLED" | "NONE" };
   try {
     result = await platformApi(`/identity/accounts/${id}/delete`, {
@@ -233,13 +234,13 @@ export async function deleteAccount(
       body: JSON.stringify({ confirmation: DELETE_CONFIRMATION }),
     });
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Could not delete the account. Nothing was changed." };
+    return { error: apiErrorText(e, t, "acc.fail.delete") };
   }
   return {
     success:
       result.signIn === "DISABLED"
-        ? "Account deleted. The person was signed out and their sign-in was switched off; it will be removed from the sign-in service once the API's new permission is deployed."
-        : "Account deleted. The person was signed out everywhere and can never sign in with this account again.",
+        ? t("acc.done.deletedDisabled")
+        : t("acc.done.deleted"),
   };
 }
 
@@ -247,15 +248,15 @@ export async function disableAccount(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const viewer = await getCurrentViewer();
-  if (viewer.role !== "HQ_ADMIN") return { error: "HQ access required" };
+  const [viewer, t] = await Promise.all([getCurrentViewer(), getT()]);
+  if (viewer.role !== "HQ_ADMIN") return { error: t("api.m.hqRequired") };
   const id = String(form.get("id"));
-  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: "Invalid account" };
+  if (!/^[a-f0-9-]{36}$/i.test(id)) return { error: t("api.m.accountNotFound") };
   try {
     await platformApi(`/identity/accounts/${id}/disable`, { method: "POST" });
   } catch (e) {
-    return { error: e instanceof Error ? e.message : "Could not disable the account" };
+    return { error: apiErrorText(e, t, "acc.fail.disable") };
   }
   revalidatePath("/accounts");
-  return { success: "Account disabled. The person has been signed out and can no longer sign in." };
+  return { success: t("acc.done.disabled") };
 }

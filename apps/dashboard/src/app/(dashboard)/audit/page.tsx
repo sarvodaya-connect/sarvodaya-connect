@@ -18,7 +18,7 @@ import { platformApi } from "@/lib/platform-api";
 import { ROLE_LABELS } from "@/lib/society-record-format";
 import { getT } from "@/i18n/server";
 import { roleName } from "@/i18n/society-record";
-import { localeTag } from "@/i18n/translate";
+import { dateFormatter } from "@/i18n/translate";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { UserRole } from "@sarvodaya-connect/api-contracts";
 
@@ -35,7 +35,7 @@ const chip = {
 export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
   await getCurrentViewer();
   const t = await getT();
-  const when = new Intl.DateTimeFormat(localeTag(t.locale), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" });
+  const when = dateFormatter(t.locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" });
   const filters = parseAuditFilters(await searchParams);
   const query = auditQuery(filters);
   const [{ data }, options]: [{ data: AuditLogEntry[] }, ScopeOptions] = await Promise.all([

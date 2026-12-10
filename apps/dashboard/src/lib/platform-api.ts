@@ -2,6 +2,8 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
+import { API_ERROR_CODES, type ApiErrorCode } from "@sarvodaya-connect/api-contracts";
+
 import { currentPreview } from "./demo-preview";
 import { isRetryableStatus, READ_SLOTS_PER_RENDER, readWithRetry, type ReadResult, ReadSlots, ReadUnreachableError } from "./platform-read";
 import { SESSION_COOKIE } from "./session-cookies";
@@ -12,6 +14,8 @@ export class PlatformApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** The API's structured error code (API_ERROR_CODES), when it sent one. */
+    readonly code?: ApiErrorCode,
   ) {
     super(message);
     this.name = "PlatformApiError";
@@ -92,7 +96,7 @@ function sharedRead(path: string, url: string, init: RequestInit, headers: Heade
 /** Each caller gets its own copy of the answer, so one cannot change another's. */
 function parseResult({ ok, status, text }: ReadResult) {
   if (ok) return JSON.parse(text);
-  let body: { error?: { message?: unknown; details?: unknown }; message?: unknown } = {};
+  let body: { error?: { code?: unknown; message?: unknown; details?: unknown }; message?: unknown } = {};
   try {
     body = JSON.parse(text);
   } catch {
@@ -115,5 +119,6 @@ function parseResult({ ok, status, text }: ReadResult) {
         : message
       : "The request could not be completed. Check the fields and try again.",
     status,
+    API_ERROR_CODES.find((code) => code === body.error?.code),
   );
 }

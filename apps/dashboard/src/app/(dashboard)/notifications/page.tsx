@@ -4,20 +4,22 @@ import { EmptyState, secondaryButtonClass } from "@/components/dashboard/data-st
 import { Icon, type IconName } from "@/components/dashboard/icon";
 import { Pagination } from "@/components/dashboard/national/links";
 import { first } from "@/components/dashboard/national/format";
+import type { MessageKey } from "@/i18n/messages/en";
 import { getT } from "@/i18n/server";
+import { formatDateTime, formatNumber, type Translator } from "@/i18n/translate";
 import { getCurrentViewer } from "@/lib/current-viewer";
 import { type Alert, getAlerts } from "@/lib/national-api";
 
 import { markAllAlertsRead, openAlert } from "./actions";
 
 const FILTERS = [
-  { key: "", label: "All" },
-  { key: "grades", label: "Grade Requests" },
-  { key: "incidents", label: "Incidents" },
-  { key: "access", label: "Access" },
-  { key: "records", label: "Records" },
-  { key: "activities", label: "Activities" },
-] as const;
+  { key: "", label: "alerts.filter.all" },
+  { key: "grades", label: "alerts.filter.grades" },
+  { key: "incidents", label: "alerts.filter.incidents" },
+  { key: "access", label: "alerts.filter.access" },
+  { key: "records", label: "alerts.filter.records" },
+  { key: "activities", label: "alerts.filter.activities" },
+] as const satisfies readonly { key: string; label: MessageKey }[];
 
 const TOPIC_STYLE: Record<string, { icon: IconName; className: string }> = {
   GRADE_REQUEST: { icon: "flag", className: "bg-[#fff5d9] text-[#7a5a00]" },
@@ -29,11 +31,12 @@ const TOPIC_STYLE: Record<string, { icon: IconName; className: string }> = {
   ACTIVITY: { icon: "check", className: "bg-[#e6f0e7] text-[#26744b]" },
 };
 
-function when(value: string) {
-  return new Date(value).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo" });
+function when(value: string, t: Translator) {
+  return formatDateTime(t.locale, value, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-function AlertRow({ alert }: { alert: Alert }) {
+/** Titles and bodies are written by the API in English and shown as sent (see docs/localization.md). */
+function AlertRow({ alert, t }: { alert: Alert; t: Translator }) {
   const style = TOPIC_STYLE[alert.topic ?? ""] ?? { icon: "bell" as IconName, className: "bg-[#f0f1ee] text-[#55605a]" };
   return (
     <li className={alert.read ? "" : "border-r-4 border-brand-forest bg-[#f3f8f3]"}>
@@ -46,10 +49,10 @@ function AlertRow({ alert }: { alert: Alert }) {
           </span>
           <span className="min-w-0 flex-1">
             <strong className="block text-[13px] text-ink">
-              {!alert.read && <span className="sr-only">Unread: </span>}
+              {!alert.read && <span className="sr-only">{t("alerts.unreadPrefix")} </span>}
               {alert.title}
             </strong>
-            <span className="block text-[11px] text-muted">{[alert.body, when(alert.createdAt)].filter(Boolean).join(" · ")}</span>
+            <span className="block text-[11px] text-muted">{[alert.body, when(alert.createdAt, t)].filter(Boolean).join(" · ")}</span>
           </span>
           <Icon aria-hidden className="size-4 text-muted" name="chevron" />
         </button>
@@ -78,12 +81,12 @@ export default async function AlertsPage({ searchParams }: PageProps<"/notificat
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold text-ink">Alerts</h1>
-          <p className="text-[12px] text-ink-soft">{alerts.meta.unreadCount} unread</p>
+          <h1 className="text-[22px] font-bold text-ink">{t("shell.alerts")}</h1>
+          <p className="text-[12px] text-ink-soft">{t("alerts.unread", { count: formatNumber(t.locale, alerts.meta.unreadCount) })}</p>
         </div>
         {alerts.meta.unreadCount > 0 && (
           <form action={markAllAlertsRead}>
-            <button className={secondaryButtonClass} type="submit">Mark All Read</button>
+            <button className={secondaryButtonClass} type="submit">{t("alerts.markAllRead")}</button>
           </form>
         )}
       </div>
@@ -93,7 +96,7 @@ export default async function AlertsPage({ searchParams }: PageProps<"/notificat
           <p className="text-[12px] text-ink">{t("ntf.unavailableBody")}</p>
         </div>
       )}
-      <nav aria-label="Alert Types" className="mt-4 flex flex-wrap gap-2">
+      <nav aria-label={t("alerts.types")} className="mt-4 flex flex-wrap gap-2">
         {FILTERS.map((item) => (
           <Link
             aria-current={item.key === filter ? "page" : undefined}
@@ -101,16 +104,16 @@ export default async function AlertsPage({ searchParams }: PageProps<"/notificat
             href={href({ filter: item.key, page: 1 })}
             key={item.key || "all"}
           >
-            {item.label}
+            {t(item.label)}
           </Link>
         ))}
       </nav>
       <div className="mt-3">
         {alerts.data.length === 0 ? (
-          <EmptyState description={filter ? "No alerts of this type. Choose All to see everything." : "Requests, incidents, access changes and record reminders appear here."} icon="success" title="No Alerts" />
+          <EmptyState description={t(filter ? "alerts.emptyFiltered" : "alerts.emptyBody")} icon="success" title={t("alerts.emptyTitle")} />
         ) : (
           <ul className="divide-y divide-line-soft overflow-hidden rounded-card border border-line bg-surface">
-            {alerts.data.map((alert) => <AlertRow alert={alert} key={alert.id} />)}
+            {alerts.data.map((alert) => <AlertRow alert={alert} key={alert.id} t={t} />)}
           </ul>
         )}
       </div>

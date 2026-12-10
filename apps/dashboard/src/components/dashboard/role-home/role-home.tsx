@@ -21,6 +21,7 @@ import { ACTION_COLOURS, ActionCard, type ActionColour, ActionSection, tint } fr
 import { AccessBanner } from "../ui/access-banner";
 
 import styles from "./role-home.module.css";
+import { apiText } from "@/lib/api-text";
 
 /** "today", "yesterday" or "on 02 Oct", to read inside a sentence. */
 function sinceLabel(value: string, now: Date, t: Translator) {
@@ -217,7 +218,7 @@ function AttentionTable({ items, showSpc, t }: { items: HomeAttentionItem[]; sho
                   {showSpc && item.pendingGrade && <PendingGradeChip pending={item.pendingGrade} t={t} />}
                 </span>
               </td>
-              <td className="px-3 py-3 text-[12.5px] text-ink">{item.reason}</td>
+              <td className="px-3 py-3 text-[12.5px] text-ink">{apiText(item.reason, t)}</td>
               {showSpc && <td className="px-3 py-3 text-[12.5px] text-ink">{item.spcName ?? t("home.notAssigned")}</td>}
               <td className="px-3 py-3 text-right">
                 <AccessPill editable={item.editable} t={t} />
@@ -374,8 +375,8 @@ function SpcRecentCard({ home, now, t }: { home: HomeSummary; now: Date; t: Tran
           {home.recent.map((change, index) => (
             <li key={`${change.at}-${index}`}>
               <strong className="block text-[12.5px] text-ink">
-                {actionLabel(change.action)}
-                {change.detail ? ` · ${change.detail}` : ""}
+                {actionLabel(change.action, t)}
+                {change.detail ? ` · ${apiText(change.detail, t)}` : ""}
                 {change.societyName ? ` · ${change.societyName}` : ""}
               </strong>
               <span className="text-[11px] text-ink-soft">

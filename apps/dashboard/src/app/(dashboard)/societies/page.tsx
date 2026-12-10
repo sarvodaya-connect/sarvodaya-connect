@@ -14,7 +14,7 @@ import { fieldClass } from "@/components/dashboard/ui/section-card";
 import surface from "@/components/dashboard/ui/surface.module.css";
 import type { MessageKey } from "@/i18n/messages/en";
 import { getT } from "@/i18n/server";
-import { localeTag, type Translator } from "@/i18n/translate";
+import { formatDate, type Translator } from "@/i18n/translate";
 import { CreateSocietyGuide } from "@/components/dashboard/society-record/create-society-guide";
 import { canCreateSocieties } from "@/lib/access";
 import { getCurrentViewer } from "@/lib/current-viewer";
@@ -46,7 +46,7 @@ function updatedLabel(value: string, t: Translator) {
   const date = new Date(value);
   const today = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Colombo" });
   if (date.toLocaleDateString("en-GB", { timeZone: "Asia/Colombo" }) === today) return t("home.today");
-  return date.toLocaleDateString(localeTag(t.locale), { day: "2-digit", month: "short", timeZone: "Asia/Colombo" });
+  return formatDate(t.locale, date, { day: "2-digit", month: "short", timeZone: "Asia/Colombo" });
 }
 
 /** SPCs for the filter. The accounts list is HQ only; a failure leaves the filter out. */

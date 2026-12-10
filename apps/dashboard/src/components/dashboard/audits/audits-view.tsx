@@ -6,7 +6,7 @@ import { RegistrarTotalsCards, allFourLabel, percent } from "@/components/dashbo
 import { YearLinks } from "@/components/dashboard/national/links";
 import { Breadcrumb } from "@/components/dashboard/national/parts";
 import { Pill } from "@/components/dashboard/ui/pill";
-import { localeTag, type Translator } from "@/i18n/translate";
+import { dateFormatter, type Translator } from "@/i18n/translate";
 
 /** The D11 figures, from HQ's national endpoints or the scoped one (issue #119). */
 export interface AuditFigures {
@@ -48,7 +48,7 @@ export function AuditsView({
   years: number[];
 }) {
   const audit = figures.byType.find((entry) => entry.documentType === "AUDIT_REPORT")!;
-  const due = new Intl.DateTimeFormat(localeTag(t.locale), { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Colombo" }).format(
+  const due = dateFormatter(t.locale, { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Colombo" }).format(
     new Date(`${figures.auditReportDueOn}T00:00:00+05:30`),
   );
   const fy = figures.financialYear;

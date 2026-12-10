@@ -3,7 +3,8 @@ import type { ActorReference, SocietyGrade, SocietyRecord, UserRole } from "@sar
 import { daysSince } from "@/lib/society-record-format";
 
 import type { MessageKey } from "./messages/en";
-import { formatDate as formatLocaleDate, localeTag, type Translator } from "./translate";
+import { formatList, formatDate as formatLocaleDate, type Translator } from "./translate";
+import { apiText } from "@/lib/api-text";
 
 /**
  * Society record wording in the chosen language (issue #108 phase 3). Stored
@@ -41,7 +42,7 @@ export function officeName(t: Translator, position: string) {
 
 /** "President, Secretary and Treasurer", joined the way the language joins a list. */
 export function officeList(t: Translator, offices: readonly string[], type: "conjunction" | "disjunction" = "conjunction") {
-  return new Intl.ListFormat(localeTag(t.locale), { type }).format(offices.map((office) => officeName(t, office)));
+  return formatList(t.locale, offices.map((office) => officeName(t, office)), type);
 }
 
 export const gradeName = (t: Translator, grade: SocietyGrade) => t(`sr.grade.${grade}` as MessageKey);
@@ -91,6 +92,6 @@ export function excoBadge(t: Translator, exco: { complete: boolean; filled: numb
  * is translated.
  */
 export function excoMissing(t: Translator, status: SocietyRecord["excoStatus"] | undefined, toFill: number) {
-  if (status?.problems) return status.problems;
+  if (status?.problems) return status.problems.map((problem) => apiText(problem, t));
   return toFill ? [t.plural("sr.exco.seatsToFill", toFill)] : [];
 }

@@ -5,11 +5,12 @@ import { count, first } from "@/components/dashboard/national/format";
 import { DataTable, Tbody, Td, Th, Thead, Tr } from "@/components/dashboard/ui/data-table";
 import { Pill } from "@/components/dashboard/ui/pill";
 import { getT } from "@/i18n/server";
-import { localeTag, type Translator } from "@/i18n/translate";
+import { formatDate, type Translator } from "@/i18n/translate";
 import { getCurrentViewer } from "@/lib/current-viewer";
 import { getDistrictOptions, getDistrictSummaries, getHqTasks, getInformationRequests } from "@/lib/national-api";
 
 import { RequestForm } from "./request-form";
+import { apiText } from "@/lib/api-text";
 
 const STATUS = {
   OPEN: { label: "rq.open", tone: "fast-target" },
@@ -18,7 +19,7 @@ const STATUS = {
 } as const;
 
 function day(value: string, t: Translator) {
-  return new Date(`${value}T00:00:00Z`).toLocaleDateString(localeTag(t.locale), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return formatDate(t.locale, new Date(`${value}T00:00:00Z`), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 /** V5 D13 Requests & Tasks (HQ only). */
@@ -89,7 +90,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
                 {tasks.data.map((task) => (
                   <li key={task.id}>
                     <Link className="flex items-center justify-between gap-3 py-3 text-[12px] text-ink hover:text-brand-forest" href={task.href}>
-                      <span>{task.title}</span>
+                      <span>{apiText(task.title, t)}</span>
                       <span className="shrink-0 text-[11px] text-muted">{task.due ? day(task.due, t) : ""}</span>
                     </Link>
                   </li>
