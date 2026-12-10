@@ -54,7 +54,14 @@ Future<void> _pump(WidgetTester tester, DemoStore store) async {
 
 /// Messages that are only an acronym kept in every language (see
 /// docs/localization.md, "What stays untranslated").
-const _acronymOnly = {'navExco', 'officerSpc', 'officerDm'};
+const _acronymOnly = {
+  'navExco',
+  'officerSpc',
+  'officerDm',
+  // Only an acronym and placeholders, nothing to translate.
+  'mbizNicLine',
+  'membCorrectionLine',
+};
 
 void main() {
   final english = _arb('en');

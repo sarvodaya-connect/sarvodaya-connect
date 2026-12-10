@@ -14,22 +14,28 @@ import 'society_record_models.dart';
 /// The family total's copy, in English for now. Sinhala and Tamil follow in
 /// #108, which moves these strings into the catalogs; numbers already follow
 /// the language.
-abstract final class FamilyText {
-  static const title = 'Families';
-  static const add = 'Add Families';
-  static const edit = 'Edit';
-  static const editLabel = 'Edit the number of families';
-  static const notEntered = 'Not added yet';
-  static const note = 'One total for the society. Not part of the members.';
-  static const formTitle = 'Families';
-  static const fieldLabel = 'Number of Families';
-  static const fieldHelp = 'Enter 0 if there are none.';
-  static const required =
-      'Enter the number of families, or 0 if there are none.';
-  static const format = 'Enter a whole number from 0 to 1,000,000.';
-  static const saved = 'Families saved';
-  static const save = 'Save';
-  static const cancel = 'Cancel';
+final class FamilyText {
+  const FamilyText(this._l);
+
+  /// The text in the language the person chose (issue #108).
+  factory FamilyText.of(BuildContext context) => FamilyText(context.l10n);
+
+  final AppLocalizations _l;
+
+  String get title => _l.famTitle;
+  String get add => _l.famAdd;
+  String get edit => _l.famEdit;
+  String get editLabel => _l.famEditLabel;
+  String get notEntered => _l.famNotEntered;
+  String get note => _l.famNote;
+  String get formTitle => _l.famFormTitle;
+  String get fieldLabel => _l.famFieldLabel;
+  String get fieldHelp => _l.famFieldHelp;
+  String get required => _l.famRequired;
+  String get format => _l.famFormat;
+  String get saved => _l.famSaved;
+  String get save => _l.famSave;
+  String get cancel => _l.famCancel;
 }
 
 /// The largest family total the API accepts.
@@ -77,15 +83,15 @@ class FamilyCountCard extends StatelessWidget {
                 children: [
                   Semantics(
                     header: true,
-                    child: const Text(
-                      FamilyText.title,
+                    child: Text(
+                      FamilyText.of(context).title,
                       style: RecordStyle.label,
                     ),
                   ),
                   Text(
                     families != null
                         ? l.number(families)
-                        : FamilyText.notEntered,
+                        : FamilyText.of(context).notEntered,
                     key: const ValueKey('families.total'),
                     style: entered
                         ? const TextStyle(
@@ -108,7 +114,7 @@ class FamilyCountCard extends StatelessWidget {
                 child: entered
                     ? Semantics(
                         button: true,
-                        label: FamilyText.editLabel,
+                        label: FamilyText.of(context).editLabel,
                         // The button's own tap is excluded, so screen readers
                         // need it here to activate Edit.
                         onTap: onEdit,
@@ -123,7 +129,7 @@ class FamilyCountCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                           ),
                           icon: const Icon(Icons.edit_outlined, size: 14),
-                          label: const Text(FamilyText.edit),
+                          label: Text(FamilyText.of(context).edit),
                         ),
                       )
                     : FilledButton.icon(
@@ -135,13 +141,13 @@ class FamilyCountCard extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.padded,
                         ),
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text(FamilyText.add),
+                        label: Text(FamilyText.of(context).add),
                       ),
               ),
           ],
         ),
         const SizedBox(height: 6),
-        const Text(FamilyText.note, style: RecordStyle.caption),
+        Text(FamilyText.of(context).note, style: RecordStyle.caption),
       ],
     );
   }
@@ -181,8 +187,10 @@ class _EditFamiliesScreenState extends State<EditFamiliesScreen> {
   /// total can be changed but not blanked.
   String? get _error {
     final text = _families.text.trim();
-    if (text.isEmpty) return FamilyText.required;
-    if (parseCount(text, max: maxFamilies) == null) return FamilyText.format;
+    if (text.isEmpty) return FamilyText.of(context).required;
+    if (parseCount(text, max: maxFamilies) == null) {
+      return FamilyText.of(context).format;
+    }
     return null;
   }
 
@@ -205,7 +213,7 @@ class _EditFamiliesScreenState extends State<EditFamiliesScreen> {
           .updateRecord(widget.record.id, {'familyCount': families});
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(FamilyText.saved)));
+          .showSnackBar(SnackBar(content: Text(FamilyText.of(context).saved)));
       Navigator.of(context).pop(true);
     } on SocietyRecordException catch (error) {
       // Nothing was saved: the typed figure stays.
@@ -223,19 +231,22 @@ class _EditFamiliesScreenState extends State<EditFamiliesScreen> {
     final error = _submitted ? _error : null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(FamilyText.formTitle, style: RecordStyle.screenTitle),
+        title: Text(
+          FamilyText.of(context).formTitle,
+          style: RecordStyle.screenTitle,
+        ),
       ),
       body: MotionEntrance(
         id: 'families.${widget.record.id}',
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            const RecordNote(
+            RecordNote(
               icon: Icons.family_restroom,
-              message: FamilyText.note,
+              message: FamilyText.of(context).note,
             ),
             const SizedBox(height: 14),
-            const FieldLabel(FamilyText.fieldLabel, required: true),
+            FieldLabel(FamilyText.of(context).fieldLabel, required: true),
             TextField(
               key: const ValueKey('families.field'),
               controller: _families,
@@ -245,7 +256,7 @@ class _EditFamiliesScreenState extends State<EditFamiliesScreen> {
               style: recordInputStyle,
               decoration: changedDecoration(
                 changed: false,
-                helper: FamilyText.fieldHelp,
+                helper: FamilyText.of(context).fieldHelp,
                 error: error,
               ),
               onSubmitted: (_) => _save(),
@@ -272,14 +283,14 @@ class _EditFamiliesScreenState extends State<EditFamiliesScreen> {
                   onPressed: _saving
                       ? null
                       : () => Navigator.of(context).pop(false),
-                  child: const Text(FamilyText.cancel),
+                  child: Text(FamilyText.of(context).cancel),
                 ),
                 MotionPress(
                   enabled: !_saving,
                   child: FilledButton(
                     key: const ValueKey('families.save'),
                     onPressed: _saving ? null : _save,
-                    child: const Text(FamilyText.save),
+                    child: Text(FamilyText.of(context).save),
                   ),
                 ),
               ],

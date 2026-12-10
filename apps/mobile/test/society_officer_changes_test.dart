@@ -84,6 +84,9 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 String _families(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const ValueKey('families.total'))).data!;
 
+/// The Families text in English, as the tests read it.
+final _family = FamilyText(lookupAppLocalizations(const Locale('en')));
+
 void main() {
   group('the family total', () {
     testWidgets('starts as not entered, saves 0, and 0 stays after reopening', (
@@ -103,7 +106,7 @@ void main() {
       expect(find.byType(EditFamiliesScreen), findsOneWidget);
       // Empty is never saved, so not entered cannot turn into 0 by itself.
       await _tap(tester, find.byKey(const ValueKey('families.save')));
-      expect(find.text(FamilyText.required), findsOneWidget);
+      expect(find.text(_family.required), findsOneWidget);
       expect(api.sent, isEmpty);
 
       await tester.enterText(find.byKey(const ValueKey('families.field')), '0');
@@ -148,7 +151,7 @@ void main() {
           bad,
         );
         await _tap(tester, find.byKey(const ValueKey('families.save')));
-        expect(find.text(FamilyText.format), findsOneWidget, reason: bad);
+        expect(find.text(_family.format), findsOneWidget, reason: bad);
       }
       expect(api.sent, isEmpty);
 
@@ -208,7 +211,7 @@ void main() {
             .getSemantics(find.bySemanticsLabel(label))
             .getSemanticsData()
             .hasAction(SemanticsAction.tap);
-        expect(tappable(FamilyText.editLabel), isTrue);
+        expect(tappable(_family.editLabel), isTrue);
         expect(
           tappable('Monthly Membership. Members by age and gender, each month'),
           isTrue,

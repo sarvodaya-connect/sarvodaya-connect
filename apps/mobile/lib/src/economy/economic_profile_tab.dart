@@ -156,16 +156,19 @@ class _EconomicProfileTabState extends State<EconomicProfileTab>
     }
     final businesses = profile.businesses;
     final tabs = Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: SegmentedButton<bool>(
-        key: const ValueKey('vep.tabs'),
+        key: ValueKey('vep.tabs'),
         showSelectedIcon: false,
-        segments: const [
+        segments: [
           ButtonSegment(
             value: false,
-            label: Text(MemberBusinessText.societyTab),
+            label: Text(MemberBusinessText.of(context).societyTab),
           ),
-          ButtonSegment(value: true, label: Text(MemberBusinessText.memberTab)),
+          ButtonSegment(
+            value: true,
+            label: Text(MemberBusinessText.of(context).memberTab),
+          ),
         ],
         selected: {_members},
         onSelectionChanged: (value) => setState(() => _members = value.first),

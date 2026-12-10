@@ -162,77 +162,75 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
     );
   }
 
-  Widget _languageSelector(
-    SarvoAiLanguage selected, {
-    required bool onDark,
-  }) => Wrap(
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 8,
-    runSpacing: 6,
-    children: [
-      Text(
-        'Reply In',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: onDark ? Colors.white70 : AppColors.muted,
-        ),
-      ),
-      Container(
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: onDark
-              ? Colors.white.withValues(alpha: 0.12)
-              : AppColors.stateGrey,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: onDark
-                ? Colors.white.withValues(alpha: 0.24)
-                : AppColors.line,
+  Widget _languageSelector(SarvoAiLanguage selected, {required bool onDark}) =>
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          Text(
+            'Reply In',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: onDark ? Colors.white70 : AppColors.muted,
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final option in SarvoAiLanguage.values)
-              Semantics(
-                button: true,
-                selected: selected == option,
-                label: 'Reply in ${option.label}',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: _working
-                      ? null
-                      : () => setState(() => _overrideLanguage = option),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected == option
-                          ? (onDark ? Colors.white : AppColors.forest)
-                          : Colors.transparent,
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: onDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : AppColors.stateGrey,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: onDark
+                    ? Colors.white.withValues(alpha: 0.24)
+                    : AppColors.line,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final option in SarvoAiLanguage.values)
+                  Semantics(
+                    button: true,
+                    selected: selected == option,
+                    label: 'Reply in ${option.label}',
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      option.label,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: selected == option
-                            ? (onDark ? AppColors.forest : Colors.white)
-                            : (onDark ? Colors.white : AppColors.inkSoft),
+                      onTap: _working
+                          ? null
+                          : () => setState(() => _overrideLanguage = option),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected == option
+                              ? (onDark ? Colors.white : AppColors.forest)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          option.label,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: selected == option
+                                ? (onDark ? AppColors.forest : Colors.white)
+                                : (onDark ? Colors.white : AppColors.inkSoft),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ],
-  );
+              ],
+            ),
+          ),
+        ],
+      );
 
   Widget _conversationLanguageBar(SarvoAiLanguage selected) => Container(
     width: double.infinity,

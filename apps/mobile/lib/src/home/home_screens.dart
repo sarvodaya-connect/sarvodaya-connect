@@ -1169,7 +1169,7 @@ class _RoleHomeScreenState extends State<RoleHomeScreen> {
                 ActionTile(
                   key: const ValueKey('spc.corrections'),
                   icon: Icons.edit_note_rounded,
-                  label: MembershipText.correctionsTitle,
+                  label: MembershipText.of(context).correctionsTitle,
                   colour: OfficerColours.members,
                   onTap: () => _open(
                     context,
