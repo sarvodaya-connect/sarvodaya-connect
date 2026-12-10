@@ -177,31 +177,22 @@ void main() {
     expect(find.text('Needs Follow-Up'), findsNothing);
   });
 
-  testWidgets('each role home opens Audits & AGM', (tester) async {
-    for (final role in [
-      UserRole.programmeCoordinator,
-      UserRole.deputyDistrictManager,
-      UserRole.districtManager,
-    ]) {
+  // Every role's Home has it as a Your Work tile.
+  for (final (role, prefix) in [
+    (UserRole.programmeCoordinator, 'spc'),
+    (UserRole.deputyDistrictManager, 'ddm'),
+    (UserRole.districtManager, 'dm'),
+  ]) {
+    testWidgets('the ${role.name} home opens Audits & AGM', (tester) async {
       await _pump(tester, role: role, home: const RoleHomeScreen());
-      // The SPC's Home has it as a Your Work tile.
-      expect(
-        role == UserRole.programmeCoordinator
-            ? find.byKey(const ValueKey('spc.audits'))
-            : find.text(
-                'Audit reports and Registrar documents in your societies',
-              ),
-        findsOneWidget,
-      );
-    }
-    final link = find.text(
-      'Audit reports and Registrar documents in your societies',
-    );
-    await tester.ensureVisible(link);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    expect(find.byType(RoleAuditsScreen), findsOneWidget);
-  });
+      final tile = find.byKey(ValueKey('$prefix.audits'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byType(RoleAuditsScreen), findsOneWidget);
+    });
+  }
 
   for (final code in ['si', 'ta']) {
     testWidgets('fits a phone in $code with large text', (tester) async {

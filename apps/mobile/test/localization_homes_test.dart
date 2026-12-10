@@ -237,7 +237,9 @@ void main() {
           code: code,
           role: UserRole.deputyDistrictManager,
         );
-        expect(find.text(l.homeTileAssigned), findsOneWidget);
+        // The assigned count heads the list; the counts that need the DDM
+        // are in Needs Your Attention.
+        expect(find.text(l.homeMySocieties), findsOneWidget);
         expect(find.text(l.homeTileGradeRequests), findsOneWidget);
         await _tap(tester, find.byTooltip(l.homeFilterTitle));
         expect(find.text(l.homeFilterNotUpdated), findsOneWidget);

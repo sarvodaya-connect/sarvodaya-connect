@@ -217,8 +217,8 @@ void main() {
     expect(find.textContaining('Families'), findsNothing);
   });
 
-  testWidgets('the DDM keeps the plain Members card and Edit', (tester) async {
-    await _record(tester, role: UserRole.deputyDistrictManager);
+  testWidgets('HQ keeps the plain Members card and Edit', (tester) async {
+    await _record(tester, role: UserRole.hqAdmin);
     expect(find.text('Member Demographic'), findsNothing);
     expect(find.byKey(const ValueKey('membership.edit')), findsOneWidget);
     expect(find.byKey(const ValueKey('membership.monthly')), findsOneWidget);
@@ -236,12 +236,8 @@ void main() {
     );
   });
 
-  testWidgets('other roles see business cards as before', (tester) async {
-    await _record(
-      tester,
-      role: UserRole.districtManager,
-      tab: RecordTab.economy,
-    );
+  testWidgets('HQ sees business cards as before', (tester) async {
+    await _record(tester, role: UserRole.hqAdmin, tab: RecordTab.economy);
     expect(find.byType(IndustryBadge), findsNothing);
   });
 

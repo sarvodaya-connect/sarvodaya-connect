@@ -13,7 +13,8 @@ Widget _host(Widget child) => MaterialApp(
 
 void main() {
   testWidgets('the V5 bottom bar is icon-only with named tabs', (tester) async {
-    final store = testStore()..switchDemoRole(UserRole.districtManager);
+    // HQ keeps the V5 bar; the SPC, DDM and DM have the labelled one.
+    final store = testStore()..switchDemoRole(UserRole.hqAdmin);
     await pumpApp(tester, store: store);
 
     final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
@@ -25,7 +26,7 @@ void main() {
     );
     expect(theme.navigationBarTheme.indicatorColor, AppColors.navIndicator);
     expect(navTab('Societies'), findsOneWidget);
-    expect(navTab('Access'), findsOneWidget);
+    expect(navTab('Districts'), findsOneWidget);
   });
 
   testWidgets('M26 no access names nothing and offers a way back', (

@@ -1478,6 +1478,7 @@
   "spcAllCaughtUp": "All Caught Up: No Activities Waiting",
   "spcReviewNow": "Review Now",
   "spcTileToReview": "To Review",
+  "roleAllClear": "All Caught Up",
   "officerManageSociety": "Manage Your Society",
   "officerAddSocietyBusiness": "Add Society Business",
   "officerAddMemberBusiness": "Add Member Business",
@@ -2082,8 +2083,6 @@
   "progErrorTitle": "Programme Figures Are Unavailable",
   "progLoading": "Loading Programme Figures",
   "progHomeLink": "Programmes & Activities",
-  "progHomeLinkDistrict": "Done vs planned and UN SDGs in your district",
-  "progHomeLinkAssigned": "Done vs planned and UN SDGs for your societies",
   "progDimSocial": "Social",
   "progDimEconomic": "Economic",
   "progDimGovernance": "Governance",
@@ -2543,7 +2542,6 @@
     }
   },
   "actDone": "Done",
-  "roleMembershipTileSubtitle": "Members by category in your societies · counts only",
   "roleMembershipScopeDm": "All societies in {district} · counts only",
   "@roleMembershipScopeDm": {
     "placeholders": {
@@ -2636,7 +2634,6 @@
   "roleMembershipLoading": "Loading Membership",
   "roleAuditsTitle": "Audits & AGM",
   "roleAuditsSubtitle": "Audit report and the other Registrar documents",
-  "roleAuditsTileSubtitle": "Audit reports and Registrar documents in your societies",
   "roleAuditsLoading": "Loading Audits",
   "roleAuditsScopeDm": "All societies in your district",
   "roleAuditsScopeMine": "{count, plural, =1{Your 1 assigned society} other{Your {count} assigned societies}}",

@@ -91,12 +91,13 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       _expectNoSidewaysPage(tester);
-      await _see(tester, find.text('Assigned'));
-      expect(find.text('Assigned'), findsOneWidget);
+      // Top to bottom: what needs the DDM, then their societies.
       await _see(tester, find.text('Grade Requests'));
       expect(find.text('Grade Requests'), findsOneWidget);
       await _see(tester, find.text('Not Updated 90d'));
       expect(find.text('Not Updated 90d'), findsOneWidget);
+      await _see(tester, find.text('My Societies'));
+      expect(find.text('My Societies'), findsOneWidget);
 
       await _see(tester, find.byTooltip('Filter Societies'));
       await tester.tap(find.byTooltip('Filter Societies'));
