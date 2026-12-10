@@ -44,9 +44,9 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | D05n | Create a society record | HQ | 3 Society records |
 | Done | D05c | Create a society: Exco | HQ | 3 Society records |
 | Done | D05a | Assign responsible staff | HQ | 3 Society records |
-| Not started | D16 | Accounts | HQ | 7 Administration and notifications |
-| Not started | D16i | Create an account | HQ | 7 Administration and notifications |
-| Not started | D16t | Set a new password | HQ | 7 Administration and notifications |
+| Done | D16 | Accounts | HQ | 7 Administration and notifications (PR 4) |
+| Done | D16i | Create an account | HQ | 7 Administration and notifications (PR 4) |
+| Done | D16t | Set a new password | HQ | 7 Administration and notifications (PR 4) |
 | Done | D22 | Grade-change queue | HQ | 3 Society records |
 | Done | D22r | Grade-change request | HQ | 3 Society records |
 | Done | D24 | Change & access log | HQ | 4 Records and documents |
@@ -62,30 +62,30 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | D11 | Audits and AGM | HQ | 4 Records and documents |
 | Done | D07 | Programmes and activities | HQ; DM, DDM and SPC over their own societies (issue #117) | 5 Activities and work plans |
 | Done | D18 | Search | HQ | 2 Homes, lists and national views |
-| Not started | D19 | Alerts | HQ | 7 Administration and notifications |
+| Partly done | D19 | Alerts | HQ | 7 Administration and notifications (PR 4) |
 | Done | D13 | Requests and tasks | HQ | 2 Homes, lists and national views |
 | Done | D15 | Reports | HQ | 2 Homes, lists and national views |
 | Done | D12 | Documents | HQ | 4 Records and documents |
 | Done | D17 | Settings | HQ | 7 Administration and notifications |
-| Not started | D40 | SarvoAI: ask a question | HQ | 8 SarvoAI |
-| Not started | D40b | SarvoAI: question typed | HQ | 8 SarvoAI |
-| Not started | D41 | SarvoAI: answering | HQ | 8 SarvoAI |
-| Not started | D42 | SarvoAI: average profit answer | HQ | 8 SarvoAI |
-| Not started | D42h | SarvoAI: how was this answered | HQ | 8 SarvoAI |
-| Not started | D43 | SarvoAI: follow-up question | HQ | 8 SarvoAI |
-| Not started | D44 | SarvoAI: who is the president | HQ | 8 SarvoAI |
-| Not started | D44h | SarvoAI: how the president was found | HQ | 8 SarvoAI |
-| Not started | D45 | SarvoAI: which do you mean | HQ | 8 SarvoAI |
-| Not started | D46 | SarvoAI: profit above an amount for five years | HQ | 8 SarvoAI |
-| Not started | D47 | SarvoAI: yearly figures not submitted | HQ | 8 SarvoAI |
-| Not started | D49a | SarvoAI: no matching societies | HQ | 8 SarvoAI |
-| Not started | D49b | SarvoAI: incomplete data | HQ | 8 SarvoAI |
-| Not started | D49c | SarvoAI: unclear question | HQ | 8 SarvoAI |
-| Not started | D49d | SarvoAI: question it cannot answer | HQ | 8 SarvoAI |
-| Not started | D49e | SarvoAI: service error | HQ | 8 SarvoAI |
-| Not started | D49f | SarvoAI: no access | SPC, DDM, DM | 8 SarvoAI |
-| Not started | D46h | SarvoAI: how the five-year answer was found | HQ | 8 SarvoAI |
-| Not started | D47h | SarvoAI: how the not-submitted list was found | HQ | 8 SarvoAI |
+| Done | D40 | SarvoAI: ask a question | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D40b | SarvoAI: question typed | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D41 | SarvoAI: answering | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D42 | SarvoAI: average profit answer | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D42h | SarvoAI: how was this answered | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D43 | SarvoAI: follow-up question | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D44 | SarvoAI: who is the president | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D44h | SarvoAI: how the president was found | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D45 | SarvoAI: which do you mean | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D46 | SarvoAI: profit above an amount for five years | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D47 | SarvoAI: yearly figures not submitted | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49a | SarvoAI: no matching societies | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49b | SarvoAI: incomplete data | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49c | SarvoAI: unclear question | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49d | SarvoAI: question it cannot answer | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49e | SarvoAI: service error | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D49f | SarvoAI: no access | SPC, DDM, DM | 8 SarvoAI (PR 4, interface) |
+| Done | D46h | SarvoAI: how the five-year answer was found | HQ | 8 SarvoAI (PR 4, interface) |
+| Done | D47h | SarvoAI: how the not-submitted list was found | HQ | 8 SarvoAI (PR 4, interface) |
 | Done | D02k | Dashboard: map zoomed to Kurunegala | HQ | 2 Homes, lists and national views |
 | Done | D02o | Dashboard: two societies at the same place | HQ | 3 Society records |
 | Done | D02s | Dashboard: society chosen on the map | HQ | 3 Society records |

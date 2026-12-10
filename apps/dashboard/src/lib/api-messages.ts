@@ -4,7 +4,7 @@ import { ENGLISH } from "@/i18n/english";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { Translator } from "@/i18n/translate";
 
-import { PlatformApiError } from "./platform-api";
+import { apiText } from "./api-text";
 
 /**
  * Issue #108: the API writes its error messages in English. Each one the API
@@ -115,18 +115,25 @@ export function codeForStatus(status: number): ApiErrorCode {
   return "INTERNAL_ERROR";
 }
 
+/** A refused API request (PlatformApiError), told apart by name so this file needs no server-only import. */
+type ApiFailure = Error & { status: number; code?: ApiErrorCode };
+const isApiFailure = (error: unknown): error is ApiFailure => error instanceof Error && error.name === "PlatformApiError";
+
 /**
  * An error to show the person, in the chosen language. English keeps the
  * API's own wording, exactly as before. `fallback` is used for anything that
  * is not an API error, such as a network failure.
  */
 export function apiErrorText(error: unknown, t: Translator = ENGLISH, fallback?: MessageKey): string {
-  if (!(error instanceof PlatformApiError)) {
-    if (fallback) return t(fallback);
-    return error instanceof Error ? error.message : t("api.code.INTERNAL_ERROR");
+  if (!isApiFailure(error)) {
+    // English keeps any error's own wording, as before; other languages never show an English one.
+    if (t.locale === "en" && error instanceof Error) return error.message;
+    return t(fallback ?? "api.code.INTERNAL_ERROR");
   }
   if (t.locale === "en") return error.message;
   const known = KNOWN_MESSAGES[error.message] ?? KNOWN_MESSAGES[error.message.split(":")[0]!.trim()];
   if (known) return t(known);
+  const sentence = apiText(error.message, t);
+  if (sentence !== error.message) return sentence;
   return t(CODE_MESSAGES[error.code ?? codeForStatus(error.status)]);
 }

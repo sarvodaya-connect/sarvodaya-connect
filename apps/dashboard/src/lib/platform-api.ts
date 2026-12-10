@@ -2,7 +2,10 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-import { API_ERROR_CODES, type ApiErrorCode } from "@sarvodaya-connect/api-contracts";
+import type { ApiErrorCode } from "@sarvodaya-connect/api-contracts";
+
+// Values, not only types, come straight from the contract source (as in activity-catalogue.ts).
+import { API_ERROR_CODES } from "../../../../packages/api-contracts/src/common";
 
 import { currentPreview } from "./demo-preview";
 import { isRetryableStatus, READ_SLOTS_PER_RENDER, readWithRetry, type ReadResult, ReadSlots, ReadUnreachableError } from "./platform-read";

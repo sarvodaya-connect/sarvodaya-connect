@@ -33,6 +33,12 @@ const PATTERNS: Pattern[] = [
   { match: /^No Exco members have been entered yet\.$/, key: "apix.excoEmpty" },
   { match: /^(\d+) of (\d+) seats? (?:is|are) still to fill\.$/, key: "apix.excoToFill", values: ([n, total], t) => ({ count: count(n!, t), total: count(total!, t) }) },
   { match: /^More than one active member holds the same seat\.$/, key: "apix.excoSameSeat" },
+  // Report and change-log scopes (apps/api/src/national/reports.service.ts, audit log)
+  { match: /^National$/, key: "scope.national" },
+  { match: /^([^·]+) District$/, key: "acc.scope.district", values: ([district]) => ({ district: district! }) },
+  // apps/api/src/societies/societies.repository.ts and society-admin.service.ts (S number conflicts)
+  { match: /^S number (\S+) is already used by another society$/, key: "apix.sNumberUsed", values: ([code]) => ({ code: code! }) },
+  { match: /^(\S+) is already used by ([^]+)\. Check the number on the registration\.$/, key: "apix.sNumberUsedBy", values: ([code, name]) => ({ code: code!, name: name! }) },
   // apps/api/src/societies/society-record.service.ts and activities.repository.ts (history)
   { match: /^Exco members updated$/, key: "apix.hExco" },
   { match: /^Exco member NIC recorded$/, key: "apix.hNic" },

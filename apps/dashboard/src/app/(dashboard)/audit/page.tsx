@@ -21,6 +21,7 @@ import { roleName } from "@/i18n/society-record";
 import { dateFormatter } from "@/i18n/translate";
 import type { MessageKey } from "@/i18n/messages/en";
 import type { UserRole } from "@sarvodaya-connect/api-contracts";
+import { apiText } from "@/lib/api-text";
 
 const selectClass =
   "h-[38px] rounded-[10px] border border-line bg-surface px-3 text-xs text-ink outline-none focus:border-brand-leaf focus:ring-3 focus:ring-brand-mint";
@@ -143,10 +144,10 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
                         {entry.societyId ? (
                           <Link className="text-brand-action underline underline-offset-2" href={`/societies/${entry.societyId}`}>{entry.scope}</Link>
                         ) : (
-                          entry.scope
+                          apiText(entry.scope, t)
                         )}
                       </td>
-                      <td className="max-w-[420px] px-3 py-3 text-ink-soft">{entry.detail || "—"}</td>
+                      <td className="max-w-[420px] px-3 py-3 text-ink-soft">{entry.detail ? apiText(entry.detail, t) : "—"}</td>
                       <td className="px-3 py-3">{entry.approvedBy ?? "—"}</td>
                     </tr>
                   );

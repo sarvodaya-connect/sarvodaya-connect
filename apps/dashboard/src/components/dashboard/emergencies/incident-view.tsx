@@ -384,7 +384,7 @@ export function ActionsBoard({ actions, incidentId, canAssign, t = ENGLISH }: { 
                   <span className="w-fit rounded-pill bg-info-bg px-2 py-0.5 text-[10.5px] font-semibold text-info-text">{needLabel(action.need, t)}</span>
                   <strong className="text-[13px] text-ink">{action.forSociety?.name ?? t("em.col.society")}</strong>
                   <span className="text-[11.5px] text-ink-soft">
-                    {quantityLine(action.quantity, action.unit, t)} {action.title === needLabel(action.need) || action.title === needLabel(action.need, t) ? "" : `${action.title} `}·{" "}
+                    {quantityLine(action.quantity, action.unit, t)} {[needLabel(action.need), needLabel(action.need, t)].some((label) => label.toLowerCase() === action.title.toLowerCase()) ? "" : `${action.title} `}·{" "}
                     {action.helpers.length ? t("em.helpingList", { names: action.helpers.map((h) => h.society.name).join(", ") }) : t("em.noHelperYet")}
                   </span>
                   {action.helpers.length > 0 && (

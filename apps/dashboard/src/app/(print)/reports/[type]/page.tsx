@@ -9,6 +9,7 @@ import { getCurrentViewer } from "@/lib/current-viewer";
 import { getReport } from "@/lib/national-api";
 import { isDemoMode } from "@/lib/platform-api";
 import { isReportType } from "@/lib/reports";
+import { apiText } from "@/lib/api-text";
 
 /** V5 D15 "Download PDF": a print-ready page; the browser saves it as PDF. */
 export default async function PrintReportPage({ params, searchParams }: PageProps<"/reports/[type]">) {
@@ -28,7 +29,7 @@ export default async function PrintReportPage({ params, searchParams }: PageProp
           <p className="text-[11px] font-bold tracking-[0.08em] text-brand-forest">{t("pr.eyebrow")}</p>
           <h1 className="text-[22px] font-bold">{report.title}</h1>
           <p className="text-[12px] text-ink-soft">
-            {t("pr.meta", { scope: report.scope, year: report.financialYear.label, date: formatDateTime(t.locale, report.generatedAt) })}
+            {t("pr.meta", { scope: apiText(report.scope, t), year: report.financialYear.label, date: formatDateTime(t.locale, report.generatedAt) })}
           </p>
           {isDemoMode() && <p className="mt-1 text-[11px] font-semibold text-warn-text">{t("n.demoSample")}</p>}
         </div>

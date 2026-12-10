@@ -10,6 +10,7 @@ import { canCreateSocieties } from "@/lib/access";
 import { getDesktopViewer } from "@/lib/current-viewer";
 import { parseCount } from "@/lib/count";
 import { platformApi } from "@/lib/platform-api";
+import { apiErrorText } from "@/lib/api-messages";
 
 export type RecordFormResult = { error?: string };
 
@@ -67,7 +68,7 @@ export async function updateSocietyRecord(
     await platformApi(`/societies/${id}/profile`, { method: "PATCH", body: JSON.stringify(body) });
   } catch (error) {
     // The API's own message stays as sent until the API messages phase.
-    return { error: error instanceof Error ? error.message : t("sr.err.saveSociety") };
+    return { error: apiErrorText(error, t, "sr.err.saveSociety") };
   }
   revalidatePath(`/societies/${id}`, "layout");
   redirect(`/societies/${id}?saved=1`);
@@ -94,7 +95,7 @@ export async function decideGradeRequest(
       body: JSON.stringify(text ? { decision, comment: text } : { decision }),
     });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("sr.err.decision") };
+    return { error: apiErrorText(error, t, "sr.err.decision") };
   }
   revalidatePath(`/societies/${societyId}`, "layout");
   revalidatePath("/reviews", "layout");
@@ -129,7 +130,7 @@ export async function assignStaff(
   try {
     await platformApi(`/societies/${societyId}/assignments`, { method: "PUT", body: JSON.stringify(body) });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("sr.err.assignments") };
+    return { error: apiErrorText(error, t, "sr.err.assignments") };
   }
   revalidatePath(`/societies/${societyId}`, "layout");
   redirect(`/societies/${societyId}?saved=1`);
@@ -142,7 +143,7 @@ export async function revealMemberNic(societyId: string, memberId: string): Prom
     const result = await platformApi(`/societies/${societyId}/council/${memberId}/nic/reveal`, { method: "POST" });
     return { nic: result.nic };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("sr.ex.nicFailed") };
+    return { error: apiErrorText(error, t, "sr.ex.nicFailed") };
   }
 }
 
@@ -193,7 +194,7 @@ export async function updateExco(societyId: string, _previous: RecordFormResult,
     });
     committee = record.committee;
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("sr.err.excoSave") };
+    return { error: apiErrorText(error, t, "sr.err.excoSave") };
   }
   const failed = await storeNics(societyId, seats, committee);
   revalidatePath(`/societies/${societyId}`, "layout");
@@ -234,8 +235,9 @@ export async function createSociety(_previous: CreateSocietyResult, form: FormDa
   try {
     created = await platformApi("/societies", { method: "POST", body: JSON.stringify(body) });
   } catch (error) {
-    const message = error instanceof Error ? error.message : t("sr.err.createSave");
-    return message.includes("is already used by") ? { error: message, field: "societyCode" } : { error: message };
+    const raw = error instanceof Error ? error.message : "";
+    const message = apiErrorText(error, t, "sr.err.createSave");
+    return raw.includes("is already used by") ? { error: message, field: "societyCode" } : { error: message };
   }
   revalidatePath("/societies", "layout");
   // Step 3 · Assign staff opens on the new record.
@@ -273,7 +275,7 @@ export async function startDocumentUpload(
     });
     return { documentId: result.document.id, upload: result.upload };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "The upload could not be started. Try again." };
+    return { error: apiErrorText(error, await getT(), "upload.startFailed") };
   }
 }
 
@@ -283,7 +285,7 @@ export async function completeDocumentUpload(societyId: string, documentId: stri
   try {
     await platformApi(`/documents/${documentId}/complete`, { method: "POST" });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : "The upload could not be confirmed. Try again." };
+    return { error: apiErrorText(error, await getT(), "upload.confirmFailed") };
   }
   revalidatePath(`/societies/${societyId}`, "layout");
   return {};
@@ -341,7 +343,7 @@ export async function createActivity(
   try {
     await platformApi(`/societies/${societyId}/activities`, { method: "POST", body: JSON.stringify(body) });
   } catch (error) {
-    return { error: error instanceof Error ? error.message : t("act.f.saveFailed") };
+    return { error: apiErrorText(error, t, "act.f.saveFailed") };
   }
   revalidatePath(`/societies/${societyId}`, "layout");
   redirect(`/societies/${societyId}/work-plan?year=${body.year}&added=1`);

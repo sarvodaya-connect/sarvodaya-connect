@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 
-import { MEMBERSHIP_COPY as C } from "./monthly-membership-copy";
+import { useI18n } from "@/i18n/provider";
+
+import { membershipCopy } from "./monthly-membership-copy";
 
 type Decide = (comment: string) => Promise<{ error?: string } | undefined>;
 
@@ -17,6 +19,8 @@ const buttonBase =
  * Escape closes it and focus returns to the Reject button.
  */
 export function CorrectionReview({ approve, reject, label }: { approve: Decide; reject: Decide; label: string }) {
+  const { t } = useI18n();
+  const C = membershipCopy(t);
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState<"approve" | "reject">();
   const [rejecting, setRejecting] = useState(false);
