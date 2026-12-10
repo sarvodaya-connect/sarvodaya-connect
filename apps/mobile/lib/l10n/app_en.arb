@@ -616,6 +616,14 @@
       }
     }
   },
+  "nationalMapErrorTitle": "The Map Could Not Load",
+  "nationalMapErrorBody": "Check your connection and try again. The grade counts above are still shown.",
+  "nationalMapRetry": "Retry",
+  "nationalMapNoPinsTitle": "No Society Pins to Show",
+  "nationalMapNoPinsBody": "None of the societies have saved map coordinates yet.",
+  "nationalMapAttribution": "OpenFreeMap © OpenMapTiles · Data from OpenStreetMap",
+  "nationalMapAttributionTitle": "Map Attribution",
+  "nationalMapAttributionBody": "Background street map tiles and styling are provided by OpenFreeMap and OpenMapTiles using OpenStreetMap data.",
   "nationalMembershipTitle": "Membership",
   "nationalMembershipSubtitle": "Counts only — no personal data",
   "nationalTotalMembers": "Total Members",

@@ -273,9 +273,35 @@ class DistrictFigures {
   final int auditPercent;
 }
 
+/// Whether a coordinate pair is a finite WGS84 point suitable for a map pin.
+bool isValidMapCoordinate(double lat, double lng) =>
+    lat.isFinite &&
+    lng.isFinite &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180;
+
 /// M64: a society with a recorded position.
 class MapPoint {
   const MapPoint(this.id, this.name, this.societyClass, this.lat, this.lng);
+
+  /// Parses a point, returning `null` when its coordinates are absent or out
+  /// of range so the map draws pins only for records with valid coordinates.
+  static MapPoint? tryFromJson(Json json) {
+    final lat = (json['latitude'] as num?)?.toDouble();
+    final lng = (json['longitude'] as num?)?.toDouble();
+    if (lat == null || lng == null || !isValidMapCoordinate(lat, lng)) {
+      return null;
+    }
+    return MapPoint(
+      json['id'] as String,
+      json['name'] as String,
+      json['class'] as String,
+      lat,
+      lng,
+    );
+  }
 
   factory MapPoint.fromJson(Json json) => MapPoint(
     json['id'] as String,
@@ -284,6 +310,8 @@ class MapPoint {
     (json['latitude'] as num).toDouble(),
     (json['longitude'] as num).toDouble(),
   );
+
+  bool get hasValidCoordinates => isValidMapCoordinate(lat, lng);
 
   final String id;
   final String name;
@@ -304,7 +332,7 @@ class SocietyMapData {
       _int(counts['notActive']),
       [
         for (final row in json['points'] as List)
-          MapPoint.fromJson(row as Json),
+          ?MapPoint.tryFromJson(row as Json),
       ],
     );
   }
