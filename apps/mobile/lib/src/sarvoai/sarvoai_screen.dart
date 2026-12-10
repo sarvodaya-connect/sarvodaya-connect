@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/user.dart';
 import '../national/national_screens.dart' show count;
 import '../state/demo_store.dart';
@@ -7,20 +8,13 @@ import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
 import 'sarvoai_api.dart';
 
-const _examples = [
-  (Icons.person_outline, 'Who is the president of Pahala Kosgama SSS?'),
-  (
-    Icons.insert_chart_outlined,
-    'What was the average profit for societies in Kurunegala in FY 2025/26?',
-  ),
-  (
-    Icons.bar_chart,
-    'Which societies had more than LKR 100,000 profit in the last five years?',
-  ),
-  (
-    Icons.description_outlined,
-    'Which societies have not submitted their profit and expense figures for FY 2025/26?',
-  ),
+/// Example questions in the chosen language. Tapping one asks it as written
+/// (issue #108: see docs/localization-audit.md for the reply languages).
+List<(IconData, String)> _examples(AppLocalizations l) => [
+  (Icons.person_outline, l.sarvoExamplePresident),
+  (Icons.insert_chart_outlined, l.sarvoExampleAverage),
+  (Icons.bar_chart, l.sarvoExampleFiveYears),
+  (Icons.description_outlined, l.sarvoExampleNotSubmitted),
 ];
 
 const _gold = Color(0xFFF3C44E);
@@ -123,14 +117,16 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
     final replyLanguage = _replyLanguage(store);
     if (!isHq || _refused) {
       return Scaffold(
-        appBar: AppBar(
-          title: const _Title('SarvoAI', 'Opened from a shared link'),
-        ),
+        appBar: AppBar(title: _Title('SarvoAI', context.l10n.sarvoSharedLink)),
         body: NoAccessView(
-          title: 'SarvoAI Is for HQ Only',
-          message:
-              'You are signed in as ${user?.displayName ?? 'another account'}${user == null ? '' : ' (${user.primaryRole.label})'}. Nothing from this link is shown.',
-          backLabel: 'Go to My Home',
+          title: context.l10n.sarvoHqOnlyTitle,
+          message: user == null
+              ? context.l10n.sarvoSignedInAnother
+              : context.l10n.sarvoSignedInAs(
+                  user.displayName,
+                  user.primaryRole.label,
+                ),
+          backLabel: context.l10n.sarvoGoHome,
           onBack: () => Navigator.of(context).maybePop(),
         ),
       );
@@ -139,12 +135,14 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
       appBar: AppBar(
         title: _Title(
           'SarvoAI',
-          demo && _turns.isNotEmpty ? 'HQ Only · Sample Data' : 'HQ Only',
+          demo && _turns.isNotEmpty
+              ? context.l10n.sarvoHqOnlySample
+              : context.l10n.nationalHqOnly,
         ),
         actions: [
           if (_turns.isNotEmpty)
             IconButton(
-              tooltip: 'New Question',
+              tooltip: context.l10n.sarvoNewQuestion,
               onPressed: _working ? null : () => setState(_turns.clear),
               icon: const Icon(Icons.add),
             ),
@@ -169,7 +167,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
         runSpacing: 6,
         children: [
           Text(
-            'Reply In',
+            context.l10n.sarvoReplyIn,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -196,7 +194,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
                   Semantics(
                     button: true,
                     selected: selected == option,
-                    label: 'Reply in ${option.label}',
+                    label: context.l10n.sarvoReplyInLanguage(option.label),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(999),
                       onTap: _working
@@ -288,16 +286,16 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
                           ),
                         ),
                       ),
-                      const Text(
-                        'Collective Wisdom. Intelligent Impact.',
+                      Text(
+                        context.l10n.sarvoTagline,
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
-                      const Text(
-                        'Societies, Exco and yearly profit and expenses',
+                      Text(
+                        context.l10n.sarvoCovers,
                         style: TextStyle(color: Colors.white70, fontSize: 12),
                       ),
                     ],
@@ -308,13 +306,13 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
             const SizedBox(height: 12),
             _languageSelector(replyLanguage, onDark: true),
             const SizedBox(height: 12),
-            _askField('Ask about societies or yearly figures…', onDark: true),
+            _askField(context.l10n.sarvoAskHint, onDark: true),
           ],
         ),
       ),
       const SizedBox(height: 16),
-      const Text(
-        'Try Asking',
+      Text(
+        context.l10n.sarvoTryAsking,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
@@ -323,7 +321,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
         ),
       ),
       const SizedBox(height: 8),
-      for (final (icon, question) in _examples) ...[
+      for (final (icon, question) in _examples(context.l10n)) ...[
         Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
@@ -349,14 +347,14 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
           color: AppColors.stateGrey,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(Icons.lock_outline, size: 16, color: AppColors.inkSoft),
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'HQ only. Uses only yearly total profit and total expenses — never share capital, savings, loans, assets, cash, NICs or passwords.',
+                context.l10n.sarvoPrivacyNote,
                 style: TextStyle(fontSize: 12, color: AppColors.inkBody),
               ),
             ),
@@ -373,7 +371,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
     textInputAction: TextInputAction.send,
     onSubmitted: _ask,
     decoration: InputDecoration(
-      hintText: _working ? 'Waiting for the answer…' : hint,
+      hintText: _working ? context.l10n.sarvoWaiting : hint,
       counterText: '',
       filled: true,
       fillColor: Colors.white,
@@ -385,7 +383,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
       suffixIcon: Padding(
         padding: const EdgeInsets.all(4),
         child: IconButton.filled(
-          tooltip: 'Ask',
+          tooltip: context.l10n.sarvoAsk,
           onPressed: _working ? null : () => _ask(_input.text),
           icon: const Icon(Icons.send, size: 18),
         ),
@@ -400,9 +398,9 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
           ? OutlinedButton.icon(
               onPressed: () => setState(() => _turns.last.stopped = true),
               icon: const Icon(Icons.stop_outlined),
-              label: const Text('Stop'),
+              label: Text(context.l10n.sarvoStop),
             )
-          : _askField('Ask a follow-up…'),
+          : _askField(context.l10n.sarvoFollowUp),
     ),
   );
 
@@ -435,8 +433,8 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
                 minimumSize: const Size(48, 36),
                 foregroundColor: AppColors.muted,
               ),
-              child: const Text(
-                'Edit Question',
+              child: Text(
+                context.l10n.sarvoEditQuestion,
                 style: TextStyle(fontSize: 12),
               ),
             ),
@@ -462,9 +460,9 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
 
   Widget _reply(_Turn turn, int index) {
     if (turn.stopped) {
-      return const _Box(
+      return _Box(
         child: Text(
-          'Stopped. Nothing from this question is shown.',
+          context.l10n.sarvoStopped,
           style: TextStyle(fontSize: 12.5, color: AppColors.muted),
         ),
       );
@@ -472,8 +470,8 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
     if (turn.waiting) {
       return Semantics(
         liveRegion: true,
-        label: 'Working on it',
-        child: const _Box(
+        label: context.l10n.sarvoWorkingLabel,
+        child: _Box(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -486,7 +484,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Working on It…',
+                    context.l10n.sarvoWorking,
                     style: TextStyle(
                       color: AppColors.leaf,
                       fontWeight: FontWeight.w700,
@@ -497,7 +495,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
               ),
               SizedBox(height: 6),
               Text(
-                'Understanding the question and reading the society records HQ can open.',
+                context.l10n.sarvoWorkingBody,
                 style: TextStyle(fontSize: 12.5, color: AppColors.inkBody),
               ),
             ],
@@ -518,9 +516,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                paused
-                    ? 'SarvoAI Is Paused'
-                    : 'SarvoAI Has Reached This Month’s Limit',
+                paused ? context.l10n.sarvoPaused : context.l10n.sarvoLimit,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
@@ -540,13 +536,13 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Icon(Icons.error_outline, color: AppColors.danger, size: 20),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'SarvoAI Isn’t Available Right Now',
+                    context.l10n.sarvoUnavailable,
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -555,8 +551,8 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
             const SizedBox(height: 4),
             Text(
               error.message.contains('switched on')
-                  ? 'SarvoAI is not switched on for this environment. Society records are not affected.'
-                  : 'Your question is kept. Try again in a minute — society records are not affected.',
+                  ? context.l10n.sarvoNotSwitchedOn
+                  : context.l10n.sarvoTryAgainLater,
               style: const TextStyle(fontSize: 12.5, color: AppColors.inkBody),
             ),
             const SizedBox(height: 10),
@@ -565,7 +561,7 @@ class _SarvoAiScreenState extends State<SarvoAiScreen> {
               child: FilledButton.icon(
                 onPressed: () => _ask(turn.question, upTo: index),
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.commonTryAgain),
               ),
             ),
           ],
@@ -675,7 +671,7 @@ class _AnswerView extends StatelessWidget {
   final void Function(String) onAsk;
   final VoidCallback onRefine;
 
-  Widget _scope() {
+  Widget _scope(BuildContext context) {
     final scope = answer.scope;
     if (scope == null) return const SizedBox.shrink();
     final years = scope.financialYears;
@@ -695,8 +691,8 @@ class _AnswerView extends StatelessWidget {
             ),
           _Chip(
             scope.district == null
-                ? 'All Districts'
-                : '${scope.district} District',
+                ? context.l10n.sarvoAllDistricts
+                : context.l10n.sarvoDistrict(scope.district!),
           ),
           if (scope.currency != null)
             _Chip(
@@ -705,10 +701,13 @@ class _AnswerView extends StatelessWidget {
               background: AppColors.stateGrey,
             ),
           if (scope.included != null)
-            _Chip('${count(scope.included!)} societies included'),
+            _Chip(context.l10n.sarvoIncludedChip(count(scope.included!))),
           if ((scope.excluded ?? 0) > 0)
             _Chip(
-              '${count(scope.excluded!)} excluded${scope.excludedReason == null ? '' : ' · ${scope.excludedReason}'}',
+              [
+                context.l10n.sarvoExcludedChip(count(scope.excluded!)),
+                ?scope.excludedReason,
+              ].join(' · '),
               colour: AppColors.warning,
               background: AppColors.warningSoft,
             ),
@@ -753,12 +752,12 @@ class _AnswerView extends StatelessWidget {
         TextButton.icon(
           onPressed: () => _showDetails(context),
           icon: const Icon(Icons.info_outline, size: 16),
-          label: const Text('View Details'),
+          label: Text(context.l10n.sarvoViewDetails),
         ),
-      TextButton(onPressed: onRefine, child: const Text('Refine')),
+      TextButton(onPressed: onRefine, child: Text(context.l10n.sarvoRefine)),
       if (answer.sample)
-        const _Chip(
-          'Sample Data',
+        _Chip(
+          context.l10n.sarvoSampleData,
           colour: AppColors.warning,
           background: AppColors.warningSoft,
         ),
@@ -769,23 +768,37 @@ class _AnswerView extends StatelessWidget {
     final scope = answer.scope;
     final rows = <(String, String)>[
       if (scope != null && scope.financialYears.isNotEmpty)
-        ('Year', scope.financialYears.join(', ')),
-      if (scope != null) ('District', scope.district ?? 'All Districts'),
-      if (scope?.currency != null) ('Currency', scope!.currency!),
+        (context.l10n.sarvoYear, scope.financialYears.join(', ')),
+      if (scope != null)
+        (
+          context.l10n.sarvoDistrictLabel,
+          scope.district ?? context.l10n.sarvoAllDistricts,
+        ),
+      if (scope?.currency != null)
+        (context.l10n.sarvoCurrency, scope!.currency!),
       (
-        'Records Used',
+        context.l10n.sarvoRecordsUsed,
         answer.recordsUsed.isEmpty
-            ? 'None Needed'
+            ? context.l10n.sarvoNoneNeeded
             : answer.recordsUsed.join('\n'),
       ),
       if (scope?.included != null)
-        ('Included', '${count(scope!.included!)} societies'),
+        (
+          context.l10n.sarvoIncluded,
+          context.l10n.sarvoSocieties(count(scope!.included!)),
+        ),
       if ((scope?.excluded ?? 0) > 0)
         (
-          'Excluded',
-          '${count(scope!.excluded!)} · ${scope.excludedReason ?? 'left out'} (not counted as zero)',
+          context.l10n.sarvoExcluded,
+          context.l10n.sarvoExcludedLine(
+            count(scope!.excluded!),
+            scope.excludedReason ?? context.l10n.sarvoLeftOut,
+          ),
         ),
-      ('Data as Of', '${answer.dataAsOf.toLocal()}'.substring(0, 16)),
+      (
+        context.l10n.sarvoDataAsOf,
+        '${answer.dataAsOf.toLocal()}'.substring(0, 16),
+      ),
     ];
     showModalBottomSheet<void>(
       context: context,
@@ -799,8 +812,8 @@ class _AnswerView extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
-                child: const Text(
-                  'How Was This Answered?',
+                child: Text(
+                  context.l10n.sarvoHowAnswered,
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -847,7 +860,7 @@ class _AnswerView extends StatelessWidget {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Done'),
+                  child: Text(context.l10n.incidentDone),
                 ),
               ),
             ],
@@ -897,7 +910,7 @@ class _AnswerView extends StatelessWidget {
         final (icon, title, colour, border, label) = switch (answer.kind) {
           AnswerKind.noMatch => (
             Icons.search,
-            'No Societies Match',
+            context.l10n.sarvoNoMatch,
             AppColors.surface,
             AppColors.line,
             null,
@@ -911,7 +924,7 @@ class _AnswerView extends StatelessWidget {
           ),
           _ => (
             Icons.info_outline,
-            'SarvoAI Can’t Answer This',
+            context.l10n.sarvoCantAnswer,
             AppColors.surface,
             AppColors.line,
             null,
@@ -950,7 +963,7 @@ class _AnswerView extends StatelessWidget {
                             : FontWeight.w400,
                       ),
                     ),
-                    _scope(),
+                    _scope(context),
                     _options(context, label: label),
                     if (answer.kind != AnswerKind.unsupported) _footer(context),
                   ],
@@ -970,7 +983,7 @@ class _AnswerView extends StatelessWidget {
                 answer.summary,
                 style: const TextStyle(fontSize: 14, height: 1.5),
               ),
-              _scope(),
+              _scope(context),
               if (scope?.included != null) ...[
                 const SizedBox(height: 10),
                 IntrinsicHeight(
@@ -979,8 +992,8 @@ class _AnswerView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _Figure(
-                          'Included',
-                          '${count(scope!.included!)} societies',
+                          context.l10n.sarvoIncluded,
+                          context.l10n.sarvoSocieties(count(scope!.included!)),
                           AppColors.leaf,
                           AppColors.mintSoft,
                         ),
@@ -988,8 +1001,10 @@ class _AnswerView extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _Figure(
-                          'Not Included',
-                          '${count(scope.excluded ?? 0)} societies',
+                          context.l10n.sarvoNotIncluded,
+                          context.l10n.sarvoSocieties(
+                            count(scope.excluded ?? 0),
+                          ),
                           AppColors.warning,
                           AppColors.warningSoft,
                         ),
@@ -1071,7 +1086,10 @@ class _AnswerView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    'Showing ${table.rows.length} of ${count(table.totalRows)}',
+                    context.l10n.sarvoShowing(
+                      count(table.rows.length),
+                      count(table.totalRows),
+                    ),
                     style: const TextStyle(
                       fontSize: 11.5,
                       color: AppColors.muted,
