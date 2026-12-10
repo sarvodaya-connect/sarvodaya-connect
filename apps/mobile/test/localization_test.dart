@@ -102,9 +102,13 @@ void main() {
   }
 
   group('which languages the app offers', () {
-    test('store builds offer only reviewed languages', () {
-      expect(availableLanguages(showDrafts: false), [AppLanguage.english]);
-      expect(reviewedLanguages, {AppLanguage.english});
+    test('store builds offer English, Sinhala and Tamil', () {
+      expect(availableLanguages(showDrafts: false), AppLanguage.values);
+      expect(reviewedLanguages, {
+        AppLanguage.english,
+        AppLanguage.sinhala,
+        AppLanguage.tamil,
+      });
     });
 
     test('review builds also offer the drafts', () {
@@ -147,6 +151,30 @@ void main() {
       expect(restarted.selectedLanguage, AppLanguage.tamil);
       expect(restarted.languageChosen, isTrue);
     });
+
+    for (final language in AppLanguage.values) {
+      test(
+        'a store build keeps ${language.name} across sign-out and restart',
+        () async {
+          SharedPreferences.setMockInitialValues({});
+          final storeLanguages = availableLanguages(showDrafts: false);
+          final first = _store(
+            preference: await DeviceLanguagePreference.open(),
+            languages: storeLanguages,
+          );
+          first.chooseLanguage(language);
+          first.signOut();
+          expect(first.selectedLanguage, language);
+
+          final restarted = _store(
+            preference: await DeviceLanguagePreference.open(),
+            languages: storeLanguages,
+          );
+          expect(restarted.selectedLanguage, language);
+          expect(restarted.languageChosen, isTrue);
+        },
+      );
+    }
 
     test('ignores an unknown saved value', () async {
       SharedPreferences.setMockInitialValues({'language': 'fr'});

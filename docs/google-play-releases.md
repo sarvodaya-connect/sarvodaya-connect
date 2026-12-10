@@ -19,8 +19,9 @@ a release.
 3. Enter a version name such as `0.1.1`, a new integer version code such as `2`
    (only if higher than every previous Play upload), and 1-500 characters of notes.
 4. Leave Publish off for a signed build artifact only, or turn it on to distribute
-   through the existing **internal testing** track. Enable translation review only
-   when internal testers should see unreviewed Sinhala/Tamil.
+   through the existing **internal testing** track. English, Sinhala and Tamil are
+   approved and always offered; enable translation review only when internal
+   testers should see a new, unreviewed language.
 5. Approve the `play-internal` environment deployment if a reviewer is configured.
 6. Check the workflow summary and Play Console. Testers receive the update through
    Google Play after processing, according to their Play update settings. A new

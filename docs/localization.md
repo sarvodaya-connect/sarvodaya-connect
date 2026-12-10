@@ -19,11 +19,13 @@ The choice belongs to the browser or device, not the account, so this work needs
 
 **Sinhala and Tamil are drafts until a native speaker approves them.** Drafts are written with AI assistance and must not reach users without review.
 
+**Phone (December 2026):** the owner approved the current English, Sinhala and Tamil wording of the Flutter app for the mobile launch, so phone store builds offer all three. The dashboard's languages are approved separately through `REVIEWED_LOCALES`. New or changed phone text needs the same review before release.
+
 | Build | Languages offered |
 |---|---|
 | Dashboard in production | Reviewed languages only (currently English) |
 | Dashboard in development, or with `SHOW_UNREVIEWED_TRANSLATIONS=true` | All three |
-| Phone release build | Reviewed languages only (currently English) |
+| Phone release build | Reviewed languages: English, Sinhala and Tamil (approved for the mobile launch, December 2026) |
 | Phone debug build, or with `--dart-define=SC_SHOW_UNREVIEWED_TRANSLATIONS=true` | All three |
 
 With only one language available, the dashboard's switcher and the phone's first-run language screen and sign-in language picker are hidden.
