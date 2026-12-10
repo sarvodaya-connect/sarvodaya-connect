@@ -1,14 +1,14 @@
 # Localization
 
-The dashboard and phone app support English, Sinhala (`si`) and Tamil (`ta`). The work is delivered in phases under issue #108, and [`localization-audit.md`](localization-audit.md) tracks every screen. Screens not yet converted still show English.
+The dashboard and phone app support English, Sinhala (`si`) and Tamil (`ta`). The work is delivered in phases under issue #108, and [`localization-audit.md`](localization-audit.md) tracks every screen. Use the [shared glossary](localization-glossary.md) for recurring terms on both platforms. Screens not yet converted still show English.
 
 ## How language choice works
 
 | Question | Dashboard | Phone |
 |---|---|---|
 | Where it is saved | `sc_locale` cookie on this browser, for one year | On this device |
-| Before sign-in | Uses the saved language, and can be changed on the sign-in screen | First run asks, then uses the saved language |
-| After sign-in | Same choice, changed in Settings | Same choice, changed in More › Language |
+| Before sign-in | Uses the saved language, and can be changed on the sign-in screen | First run asks. The sign-in screen uses the saved language and offers a language picker |
+| After sign-in | Same choice, changed in Settings | Same choice, changed in More or Settings › Language |
 | After sign-out, reload or restart | Kept | Kept |
 | Nothing chosen yet | English | English |
 | Different account on the same device | Keeps this device's language | Keeps this device's language |
@@ -26,7 +26,7 @@ The choice belongs to the browser or device, not the account, so this work needs
 | Phone release build | Reviewed languages only (currently English) |
 | Phone debug build, or with `--dart-define=SC_SHOW_UNREVIEWED_TRANSLATIONS=true` | All three |
 
-With only one language available, the dashboard's switcher and the phone's first-run language screen don't appear.
+With only one language available, the dashboard's switcher and the phone's first-run language screen and sign-in language picker are hidden.
 
 To approve a language once reviewed, add it to `REVIEWED_LOCALES` in `apps/dashboard/src/i18n/config.ts` and `reviewedLanguages` in `apps/mobile/lib/src/models/app_language.dart`. Approve only when its whole journey is translated, or people would see mixed languages.
 
@@ -188,3 +188,4 @@ Every dashboard screen for HQ, DM, DDM and SPC now takes its own text from the c
 ### Not yet reviewed
 
 All Sinhala and Tamil in this phase is an AI-assisted draft. **Translation is not complete until a fluent Sinhala speaker and a fluent Tamil speaker review it**, and production still offers English only (`REVIEWED_LOCALES`). New terms to check are in `NEEDS_FLUENT_REVIEW`. The month names and the SarvoAI and account wording are the most visible.
+

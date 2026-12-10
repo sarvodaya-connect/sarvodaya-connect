@@ -6,9 +6,11 @@ import '../motion/app_motion.dart';
 import '../auth/auth_service.dart';
 import '../data/demo_data.dart';
 import '../l10n/l10n.dart';
+import '../models/app_language.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
+import 'language_screen.dart';
 
 /// V5 M03 / M03e - sign-in with the username and password HQ created, through
 /// an injected authentication service.
@@ -18,6 +20,8 @@ class SignInScreen extends StatefulWidget {
   @override
   State<SignInScreen> createState() => _SignInScreenState();
 }
+
+enum _SignInFailure { incorrect, locked, notReady, offline, unavailable }
 
 class _SignInScreenState extends State<SignInScreen> {
   static final _privacyPolicyUrl = Uri.tryParse(
@@ -29,7 +33,22 @@ class _SignInScreenState extends State<SignInScreen> {
   final _password = TextEditingController();
   bool _obscure = true;
   bool _busy = false;
-  String? _error;
+  _SignInFailure? _error;
+  Locale? _validationLocale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_validationLocale != null && _validationLocale != locale) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final form = _formKey.currentState!;
+        if (form.fields.any((field) => field.hasError)) form.validate();
+      });
+    }
+    _validationLocale = locale;
+  }
 
   @override
   void dispose() {
@@ -50,22 +69,22 @@ class _SignInScreenState extends State<SignInScreen> {
       if (!ok) {
         // Keep the username; clear only the password.
         _password.clear();
-        setState(() => _error = context.l10n.signInErrorIncorrect);
+        setState(() => _error = _SignInFailure.incorrect);
       }
     } on AuthLockedException {
       if (!mounted) return;
       _password.clear();
-      setState(() => _error = context.l10n.signInErrorLocked);
+      setState(() => _error = _SignInFailure.locked);
     } on AuthAccountNotReadyException {
       if (!mounted) return;
       _password.clear();
-      setState(() => _error = context.l10n.signInErrorNotReady);
+      setState(() => _error = _SignInFailure.notReady);
     } on OfflineException {
       if (!mounted) return;
-      setState(() => _error = context.l10n.signInErrorOffline);
+      setState(() => _error = _SignInFailure.offline);
     } on AuthServiceException {
       if (!mounted) return;
-      setState(() => _error = context.l10n.signInErrorUnavailable);
+      setState(() => _error = _SignInFailure.unavailable);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -105,6 +124,15 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final store = DemoScope.of(context);
+    final error = switch (_error) {
+      _SignInFailure.incorrect => l10n.signInErrorIncorrect,
+      _SignInFailure.locked => l10n.signInErrorLocked,
+      _SignInFailure.notReady => l10n.signInErrorNotReady,
+      _SignInFailure.offline => l10n.signInErrorOffline,
+      _SignInFailure.unavailable => l10n.signInErrorUnavailable,
+      null => null,
+    };
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -127,6 +155,17 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                   ),
+                  if (store.languages.length > 1)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        onPressed: () => showLanguagePicker(context),
+                        icon: const Icon(Icons.language),
+                        label: Text(
+                          '${l10n.moreLanguage} · ${store.selectedLanguage.nativeLabel}',
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 18),
                   Text(
                     l10n.signInTitle,
@@ -200,11 +239,11 @@ class _SignInScreenState extends State<SignInScreen> {
                     ],
                   ),
                   MotionSize(
-                    child: _error == null
+                    child: error == null
                         ? const SizedBox.shrink()
                         : Padding(
                             padding: const EdgeInsets.only(top: 12),
-                            child: _SignInError(_error!),
+                            child: _SignInError(error),
                           ),
                   ),
                   const SizedBox(height: 14),
@@ -246,16 +285,14 @@ class _SignInScreenState extends State<SignInScreen> {
                     const SizedBox(height: 24),
                     NoticeBanner(
                       icon: Icons.info_outline,
-                      title: 'Demonstration Sign-In',
-                      message:
-                          'This build uses a fictional account. Production authentication will '
-                          'be connected securely through Amazon Cognito.',
+                      title: l10n.signInDemoTitle,
+                      message: l10n.signInDemoBody,
                       action: Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
                           onPressed: _useDemoAccount,
                           style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                          child: const Text('Use Demo Account'),
+                          child: Text(l10n.signInDemoAction),
                         ),
                       ),
                     ),

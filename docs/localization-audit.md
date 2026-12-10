@@ -177,11 +177,11 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 | Done | M31 | Confirm temporary access | DM (M30–M33), DDM (M32 view) | 2 Homes, lists and national views |
 | Done | M32 | Active temporary access | DM (M30–M33), DDM (M32 view) | 2 Homes, lists and national views |
 | Done | M33 | End access early | DM (M30–M33), DDM (M32 view) | 2 Homes, lists and national views |
-| Not started | M16 | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_SPC | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_DDM | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_DM | Notifications | Each role | 7 Administration and notifications |
-| Not started | M16_HQ | Notifications | Each role | 7 Administration and notifications |
+| Done | M16 | Notifications | Each role | 1 Foundation |
+| Done | M16_SPC | Notifications | Each role | 1 Foundation |
+| Done | M16_DDM | Notifications | Each role | 1 Foundation |
+| Done | M16_DM | Notifications | Each role | 1 Foundation |
+| Done | M16_HQ | Notifications | Each role | 1 Foundation |
 | Done | M17 | More | Each role | 7 Administration and notifications |
 | Done | M17_SPC | More | Each role | 7 Administration and notifications |
 | Done | M17_DDM | More | Each role | 7 Administration and notifications |
@@ -256,6 +256,15 @@ Generated from the frames in [`v5-coverage.md`](v5-coverage.md), so each row is 
 - **Stored text stays as entered:** incident titles, descriptions, need titles, units ("packs", "L") and society, district and people's names.
 
 Verified with fictional data: the dashboard disaster screens as HQ and SPC in Sinhala and Tamil, at 1440 px wide, with no sideways overflow (screenshots in `docs/assets/localization/phase-6/`). The phone's disaster screens (M40–M49) follow in phase 6b.
+
+### Mobile shared UI (PR 1)
+
+Sign-in, the language picker, founder welcome, first sign-in society setup, the
+navigation shell, More and Settings, and the shared notifications UI use the
+catalogs. Notification titles and bodies from the API stay as supplied.
+System permission prompts follow the operating system's language. The
+[awaiting-translation list](../apps/mobile/test/l10n_awaiting_translation.dart)
+tracks English fallbacks in role workflows for the later mobile PR.
 
 ### Phone, phase 2 (homes, national views, temporary access)
 

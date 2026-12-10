@@ -43,7 +43,7 @@ void main() {
 
     expect(navTab('முகப்பு'), findsOneWidget);
     expect(navTab('உறுப்பினர்கள்'), findsOneWidget);
-    expect(navTab('பணித் திட்டம்'), findsOneWidget);
+    expect(navTab('வேலைத் திட்டம்'), findsOneWidget);
   });
 
   for (final (role, tabs) in [

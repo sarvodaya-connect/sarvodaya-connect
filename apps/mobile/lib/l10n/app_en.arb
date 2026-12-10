@@ -65,7 +65,8 @@
   "@scopeSocieties": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -77,7 +78,8 @@
   "@moreUnread": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -4516,5 +4518,65 @@
   "ntfErrorTitle": "Couldn’t Open This",
   "ntfErrorBody": "Something went wrong. Try again.",
   "ntfBack": "Back to Notifications",
-  "ntfNothingToOpen": "This notification has nothing to open on the phone."
+  "ntfNothingToOpen": "This notification has nothing to open on the phone.",
+  "configTitle": "This App Is Not Set Up Yet",
+  "configBody": "This build cannot connect to the service. Ask HQ for help.",
+  "signInDemoTitle": "Demonstration Sign-In",
+  "signInDemoBody": "This build uses a fictional account. Production authentication will be connected securely through Amazon Cognito.",
+  "signInDemoAction": "Use Demo Account",
+  "ntfMarkAllRead": "Mark All Read",
+  "ntfLoading": "Loading Notifications",
+  "ntfLoadErrorTitle": "We Couldn’t Load Your Notifications",
+  "ntfEmptyTitle": "No Notifications",
+  "ntfEmptyBody": "Approvals, returned updates, requests from your District Centre and reminders will appear here.",
+  "ntfBackHome": "Back to Home",
+  "ntfAllCaughtUp": "All caught up",
+  "ntfToday": "Today",
+  "ntfEarlier": "Earlier",
+  "ntfUnread": "Unread",
+  "ntfOpensItem": "Opens the related item",
+  "ntfGoneMessage": "This item is no longer available.",
+  "demoOptionsTitle": "Demo Options",
+  "demoOptionsBody": "For demonstrations only. These options show how the app behaves offline, when loading or uploading fails, with no records, without location permission or when the record changes.",
+  "demoPreviewRole": "Preview Role Home",
+  "demoFictionalAccount": "Fictional demonstration account",
+  "demoOfflineTitle": "Offline",
+  "demoOfflineBody": "Loading and sending fail; drafts stay on the phone",
+  "demoLoadErrorTitle": "Loading Error",
+  "demoLoadErrorBody": "Screens show the general error state",
+  "demoNoSubmissionsTitle": "No Submissions Yet",
+  "demoNoSubmissionsBody": "The tracker shows its empty state",
+  "demoNoRecordsTitle": "New Society with No Records",
+  "demoNoRecordsBody": "Documents, Audit and Notifications show their empty states",
+  "demoUploadTitle": "Next Upload Fails",
+  "demoUploadBody": "The next document upload stops part-way so Retry can be shown",
+  "demoSetupTitle": "First Sign-In Setup",
+  "demoSetupBody": "The demo account signs in as a Society Officer who still has to confirm the society, its S number and location",
+  "demoLocationTitle": "Location Permission Denied",
+  "demoLocationBody": "\"Use My Location\" shows Open Settings and Place Pin Manually",
+  "demoNewerRecordTitle": "Simulate a Newer Society Record",
+  "demoNewerRecordBody": "The District Centre saves a newer version; open profile drafts must be reloaded",
+  "demoRecordVersion": "Record is now version {version}. Tap again for another update",
+  "@demoRecordVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "ntfLoadErrorBody": "We couldn’t load your notifications. Check the connection and try again.",
+  "demoOfflineStateTitle": "You Are Offline",
+  "demoOfflineStateBody": "We could not reach Sarvodaya Connect. Anything you have entered is saved on this phone.",
+  "demoErrorStateTitle": "Something Went Wrong",
+  "demoErrorStateBody": "This information could not be loaded. Your saved work has not been changed.",
+  "moreOfflineMessage": "No connection. Connect to load or save information.",
+  "setupCodeMismatch": "This S number does not match your assigned society. Check the number on your society documents and try again, or ask your DM or HQ to check your assignment.",
+  "stateStatusLabel": "Status: {status}",
+  "@stateStatusLabel": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  }
 }

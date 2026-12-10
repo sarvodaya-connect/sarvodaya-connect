@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../models/app_language.dart';
+import 'language_screen.dart';
 import '../models/user.dart';
 import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
@@ -29,7 +30,7 @@ class MoreScreen extends StatelessWidget {
         actions: [
           if (store.isDemo)
             IconButton(
-              tooltip: 'Demo Options',
+              tooltip: l10n.demoOptionsTitle,
               icon: const Icon(Icons.tune),
               onPressed: () => showDemoOptions(context),
             ),
@@ -38,10 +39,7 @@ class MoreScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          if (store.offline)
-            const OfflineBanner(
-              message: 'No connection. Connect to load or save information.',
-            ),
+          if (store.offline) OfflineBanner(message: l10n.moreOfflineMessage),
           if (user.roles.contains(UserRole.hqAdmin)) ...[
             // V5 M17 (HQ) and M80: SarvoAI is HQ only; the API checks it too.
             Material(
@@ -131,7 +129,7 @@ class MoreScreen extends StatelessWidget {
                 icon: Icons.language,
                 title: l10n.moreLanguage,
                 trailing: store.selectedLanguage.nativeLabel,
-                onTap: () => _chooseLanguage(context),
+                onTap: () => showLanguagePicker(context),
               ),
               _MenuRow(
                 icon: Icons.notifications_none,
@@ -219,41 +217,6 @@ class MoreScreen extends StatelessWidget {
       .take(2)
       .map((part) => part[0].toUpperCase())
       .join();
-
-  static void _chooseLanguage(BuildContext context) {
-    final store = DemoScope.read(context);
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: RadioGroup<AppLanguage>(
-          groupValue: store.selectedLanguage,
-          onChanged: (value) {
-            if (value == null) return;
-            store.chooseLanguage(value);
-            Navigator.of(context).pop();
-          },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(
-                  context.l10n.languageChooseSheet,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              for (final language in store.languages)
-                RadioListTile<AppLanguage>(
-                  value: language,
-                  title: Text(language.nativeLabel),
-                  subtitle: Text(language.englishLabel),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// A white card holding rows, as in V5 M17.

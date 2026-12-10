@@ -104,6 +104,20 @@ export function formatList(locale: Locale, items: string[], type: Intl.ListForma
 export const formatCurrency = (locale: Locale, amount: number, { maximumFractionDigits = 2 }: { maximumFractionDigits?: number } = {}) =>
   `LKR ${new Intl.NumberFormat(NUMBER_LOCALES[locale], { maximumFractionDigits }).format(amount)}`;
 
+/** Sri Lanka time, whatever the server's or browser's own time zone. */
+export const SRI_LANKA_TIME_ZONE = "Asia/Colombo";
+
+/** A date and time in the language's own words, in Sri Lanka time unless the options say otherwise. */
+export const formatDateTime = (locale: Locale, value: Date | string, options: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" }) =>
+  new Intl.DateTimeFormat(NUMBER_LOCALES[locale], { timeZone: SRI_LANKA_TIME_ZONE, ...options }).format(typeof value === "string" ? new Date(value) : value);
+
+/**
+ * An amount in Sri Lankan rupees. "LKR" is an official code, so it stays in
+ * Latin letters in every language; only the digits' grouping follows the language.
+ */
+export const formatCurrency = (locale: Locale, amount: number, { maximumFractionDigits = 2 }: { maximumFractionDigits?: number } = {}) =>
+  `LKR ${new Intl.NumberFormat(NUMBER_LOCALES[locale], { maximumFractionDigits }).format(amount)}`;
+
 export function createTranslator(messages: Messages, locale: Locale): Translator {
   const t = ((key, values) => fill(messages[key], values)) as Translator;
   t.locale = locale;
