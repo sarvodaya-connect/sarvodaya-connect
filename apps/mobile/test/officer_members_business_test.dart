@@ -197,8 +197,28 @@ void main() {
     }
   });
 
-  testWidgets('other roles keep their Members card and Edit', (tester) async {
+  testWidgets('the SPC gets the styled card and keeps Edit', (tester) async {
     await _record(tester, role: UserRole.programmeCoordinator);
+    expect(_card, findsOneWidget);
+    expect(
+      find.descendant(
+        of: _card,
+        matching: find.byKey(const ValueKey('membership.edit')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _card,
+        matching: find.byKey(const ValueKey('membership.monthly')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Families'), findsNothing);
+  });
+
+  testWidgets('the DDM keeps the plain Members card and Edit', (tester) async {
+    await _record(tester, role: UserRole.deputyDistrictManager);
     expect(find.text('Member Demographic'), findsNothing);
     expect(find.byKey(const ValueKey('membership.edit')), findsOneWidget);
     expect(find.byKey(const ValueKey('membership.monthly')), findsOneWidget);

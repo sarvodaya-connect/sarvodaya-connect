@@ -6,6 +6,20 @@ import '../state/demo_store.dart';
 /// Whether the signed-in person is a Society Officer. The Society Officer's
 /// screen changes approved by Sarvodaya (Members, monthly membership, work
 /// plan) apply only to them; other roles keep the screens as they were.
+/// The Society Officer's visual style (coloured member figures, business
+/// icons) is shared with the SPC, whose screens follow it. Behaviour that
+/// is the officer's own (no Edit, Families) still checks
+/// [isSocietyOfficerView].
+bool usesOfficerStyle(BuildContext context) {
+  final role = context
+      .dependOnInheritedWidgetOfExactType<DemoScope>()
+      ?.notifier
+      ?.user
+      ?.primaryRole;
+  return role == UserRole.societyOfficer ||
+      role == UserRole.programmeCoordinator;
+}
+
 /// False where there is no signed-in store above (a widget shown on its own).
 bool isSocietyOfficerView(BuildContext context) =>
     context

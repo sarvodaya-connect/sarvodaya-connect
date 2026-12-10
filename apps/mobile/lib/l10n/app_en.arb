@@ -1468,6 +1468,16 @@
   "officerReportDisaster": "Report Disaster",
   "memDemographicTitle": "Member Demographic",
   "memUpdateMonthly": "Update Membership Each Month",
+  "classPrimarySector": "Primary Sector",
+  "classSecondarySectors": "Secondary Sectors",
+  "classPrimarySdg": "Primary SDG",
+  "classSecondarySdgs": "Secondary SDGs",
+  "spcYourWork": "Your Work",
+  "spcReviewActivities": "Review Activities",
+  "spcNeedsAttention": "Needs Your Attention",
+  "spcAllCaughtUp": "All Caught Up: No Activities Waiting",
+  "spcReviewNow": "Review Now",
+  "spcTileToReview": "To Review",
   "officerManageSociety": "Manage Your Society",
   "officerAddSocietyBusiness": "Add Society Business",
   "officerAddMemberBusiness": "Add Member Business",
@@ -2432,14 +2442,6 @@
   "actOnlySpcBody": "Activities are approved by the SPC assigned to each society.",
   "actQueueLoadFailed": "Couldn't Load Activities",
   "actQueueLoading": "Loading Activities to Approve",
-  "actQueueScope": "SPC · you approve activities for your {count} assigned societies",
-  "@actQueueScope": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "actWaitingForYou": "Waiting for You",
   "actNothingWaiting": "Nothing is waiting. New activities appear here when a Society Officer sends one.",
   "actSentWhen": "sent {when}",

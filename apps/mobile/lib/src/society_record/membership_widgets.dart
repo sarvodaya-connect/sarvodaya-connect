@@ -55,6 +55,8 @@ class MembershipCard extends StatelessWidget {
         children: [
           RecordCard(
             title: l.memDemographicTitle,
+            // The SPC may still edit here; the officer uses Monthly Membership.
+            trailing: onEdit == null ? null : _editButton(l),
             children: [
               _TotalMembers(
                 label: l.editTotal,
@@ -136,24 +138,7 @@ class MembershipCard extends StatelessWidget {
       children: [
         RecordCard(
           title: l.memTitle,
-          trailing: onEdit == null
-              ? null
-              : Semantics(
-                  button: true,
-                  label: l.memEditLabel,
-                  excludeSemantics: true,
-                  // Small, but keeps the 48 px touch target.
-                  child: TextButton.icon(
-                    key: const ValueKey('membership.edit'),
-                    onPressed: onEdit,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                    ),
-                    icon: const Icon(Icons.edit_outlined, size: 14),
-                    label: Text(l.recEdit),
-                  ),
-                ),
+          trailing: onEdit == null ? null : _editButton(l),
           children: [
             Text(l.editTotal, style: RecordStyle.label),
             const SizedBox(height: 2),
@@ -205,6 +190,23 @@ class MembershipCard extends StatelessWidget {
       ],
     );
   }
+
+  Widget _editButton(AppLocalizations l) => Semantics(
+    button: true,
+    label: l.memEditLabel,
+    excludeSemantics: true,
+    // Small, but keeps the 48 px touch target.
+    child: TextButton.icon(
+      key: const ValueKey('membership.edit'),
+      onPressed: onEdit,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+      icon: const Icon(Icons.edit_outlined, size: 14),
+      label: Text(l.recEdit),
+    ),
+  );
 
   Widget _updatedLine(AppLocalizations l, DateTime? updated) => Text(
     updated == null

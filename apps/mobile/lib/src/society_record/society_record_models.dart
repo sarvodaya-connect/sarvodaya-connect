@@ -1277,10 +1277,15 @@ class ActivityQueueItem {
     this.householdsBenefited,
     this.sdgs = const [],
     this.approvedAt,
+    this.catalogueRef,
+    this.dimension,
+    this.categories = const [],
   });
 
   factory ActivityQueueItem.fromJson(Map<String, dynamic> json) {
     final society = json['society'] as Map<String, dynamic>;
+    final applied = json['applied'] as Map?;
+    final classification = json['classification'] as Map?;
     return ActivityQueueItem(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -1297,6 +1302,18 @@ class ActivityQueueItem {
       householdsBenefited: _int(json['householdsBenefited']),
       sdgs: [for (final sdg in json['sdgs'] as List? ?? const []) sdg as int],
       approvedAt: _date(json['approvedAt']),
+      catalogueRef: json['catalogueRef'] as String?,
+      // The SPC's classification once given, otherwise what was applied.
+      dimension:
+          (classification?['dimensions'] as List?)?.firstOrNull as String? ??
+          applied?['dimension'] as String?,
+      categories: [
+        for (final code
+            in (classification?['categories'] ?? applied?['categories'])
+                    as List? ??
+                const [])
+          code as String,
+      ],
     );
   }
 
@@ -1313,6 +1330,15 @@ class ActivityQueueItem {
   final int? householdsBenefited;
   final List<int> sdgs;
   final DateTime? approvedAt;
+
+  /// Issue #275 fields, for the methodology icons on M50.
+  final String? catalogueRef;
+
+  /// SOCIAL, ECONOMIC or GOVERNANCE.
+  final String? dimension;
+
+  /// Sector codes.
+  final List<String> categories;
 }
 
 class ActivityQueue {
