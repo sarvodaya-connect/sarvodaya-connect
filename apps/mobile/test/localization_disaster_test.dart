@@ -4,12 +4,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sarvodaya_connect_mobile/src/incidents/demo_incident_api.dart';
+import 'package:sarvodaya_connect_mobile/src/incidents/incident_format.dart'
+    as english;
 import 'package:sarvodaya_connect_mobile/src/incidents/incident_screens.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/incident_l10n.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/l10n.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/l10n_format.dart';
 import 'package:sarvodaya_connect_mobile/src/models/app_language.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
+import 'package:sarvodaya_connect_mobile/src/sarvoai/sarvoai_api.dart';
 import 'package:sarvodaya_connect_mobile/src/sarvoai/sarvoai_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/screens/manual_pin_screen.dart';
 import 'package:sarvodaya_connect_mobile/src/state/demo_store.dart';
@@ -176,6 +179,42 @@ void main() {
         Validators.latitude('12.5', l),
         l.valLatitudeOutside('5.8', '10.0'),
       );
+    });
+  }
+
+  for (final code in ['en', 'si', 'ta']) {
+    final l = lookupAppLocalizations(Locale(code));
+
+    test('every example question has a demonstration answer ($code)', () {
+      for (final question in [
+        l.sarvoExamplePresident,
+        l.sarvoExampleAverage,
+        l.sarvoExampleFiveYears,
+        l.sarvoExampleNotSubmitted,
+      ]) {
+        final answer = demoSarvoAiAnswer(question);
+        expect(answer.kind, isNot(AnswerKind.unsupported), reason: question);
+      }
+    });
+
+    test('the assessment deadline is in the chosen language ($code)', () async {
+      final incident = (await DemoIncidentApi(
+        clock: () => demoNow,
+      ).detail('incident-demo')).incident;
+      final line = l.dueLine(incident, demoNow);
+      if (code == 'en') {
+        expect(line, english.dueLine(incident, demoNow));
+      } else if (line != null) {
+        expect(line, isNot(contains('left')));
+        expect(line, isNot(contains('deadline passed')));
+        expect(
+          l.dueLine(
+            incident,
+            incident.assessmentsDueAt!.add(const Duration(days: 1)),
+          ),
+          endsWith(l.incDeadlinePassed),
+        );
+      }
     });
   }
 

@@ -335,7 +335,8 @@ SarvoAiAnswer demoSarvoAiAnswer(
       sample: true,
     );
   }
-  if (q.contains('president') || q.contains('සභාපති')) {
+  // The example questions in every interface language (issue #108).
+  if (q.contains('president') || q.contains('සභාපති') || q.contains('தலைவர்')) {
     return SarvoAiAnswer(
       kind: AnswerKind.answer,
       summary: si
@@ -422,7 +423,7 @@ SarvoAiAnswer demoSarvoAiAnswer(
       sample: true,
     );
   }
-  if (q.contains('average') || q.contains('සාමාන්‍ය')) {
+  if (q.contains('average') || q.contains('සාමාන්‍ය') || q.contains('சராசரி')) {
     return SarvoAiAnswer(
       kind: AnswerKind.answer,
       summary: si
@@ -465,7 +466,9 @@ SarvoAiAnswer demoSarvoAiAnswer(
       sample: true,
     );
   }
-  if (RegExp(r'not (submitted|added)|missing|ලබා දී නැති|අඩු').hasMatch(q)) {
+  if (RegExp(
+    r'not (submitted|added)|missing|ලබා දී නැති|අඩු|ඉදිරිපත් නොකළ|சமர்ப்பிக்காத',
+  ).hasMatch(q)) {
     return SarvoAiAnswer(
       kind: AnswerKind.answer,
       summary: si

@@ -1065,7 +1065,7 @@ class _IncidentScreenState extends State<IncidentScreen> {
               StateMessage(
                 icon: Icons.lock_outline,
                 tone: StateTone.noAccess,
-                title: "Can't Open This Incident",
+                title: context.l10n.incCantOpen,
                 message: _error!,
                 primaryLabel: context.l10n.commonTryAgain,
                 onPrimary: _load,
@@ -1116,7 +1116,9 @@ class _IncidentScreenState extends State<IncidentScreen> {
                             Expanded(
                               child: _Fact(
                                 label: context.l10n.incOpenedLabel,
-                                value: accessDateTime(detail.incident.openedAt),
+                                value: context.l10n.accessDateTime(
+                                  detail.incident.openedAt,
+                                ),
                               ),
                             ),
                           ],
@@ -1150,7 +1152,10 @@ class _IncidentScreenState extends State<IncidentScreen> {
                             value:
                                 '${detail.incident.closedByName ?? context.l10n.incidentUnknownOpener} · ${context.l10n.accessDateTime(detail.incident.closedAt!)}',
                           ),
-                        ] else if (dueLine(detail.incident, store.now)
+                        ] else if (context.l10n.dueLine(
+                              detail.incident,
+                              store.now,
+                            )
                             case final due?) ...[
                           const SizedBox(height: 10),
                           _Fact(
@@ -2615,7 +2620,7 @@ class _SituationReportScreenState extends State<SituationReportScreen> {
               icon: Icons.error_outline,
               tone: StateTone.error,
               isAlert: true,
-              title: "Couldn't Load the Report",
+              title: context.l10n.incReportLoadFailed,
               message: _error!,
               primaryLabel: context.l10n.commonTryAgain,
               onPrimary: _load,

@@ -5218,5 +5218,8 @@
   "apiErrConflict": "This has changed since you opened it. Refresh and try again.",
   "apiErrLimit": "The limit has been reached. Try again later.",
   "apiErrUnavailable": "This is not available right now. Try again later.",
-  "apiErrRequest": "This could not be done. Check the details and try again."
+  "apiErrRequest": "This could not be done. Check the details and try again.",
+  "incCantOpen": "Can't Open This Incident",
+  "incReportLoadFailed": "Couldn't Load the Report",
+  "incDeadlinePassed": "deadline passed"
 }
