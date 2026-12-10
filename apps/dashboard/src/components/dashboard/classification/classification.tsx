@@ -177,8 +177,19 @@ export function SdgTag({
 const Dash = () => <span className="text-muted">—</span>;
 
 /** Sectors, primary first: for table cells and short summaries. */
-export function SectorList({ sectors, t, inline = false }: { sectors: readonly ClassifiedSector[]; t: Translator; inline?: boolean }) {
-  if (sectors.length === 0) return <Dash />;
+export function SectorList({
+  sectors,
+  t,
+  inline = false,
+  fallback,
+}: {
+  sectors: readonly ClassifiedSector[];
+  t: Translator;
+  inline?: boolean;
+  /** Recorded legacy sector text to show when no methodology sector code resolved. */
+  fallback?: string;
+}) {
+  if (sectors.length === 0) return fallback ? <span className="text-[12px] text-ink-soft">{fallback}</span> : <Dash />;
   const hasPrimary = sectors.some((sector) => sector.primary);
   return (
     <ul className={`relative ${inline ? "flex flex-wrap items-center gap-x-3 gap-y-1.5" : "flex flex-col items-start gap-1.5"}`}>
@@ -233,7 +244,7 @@ export function ClassificationPanel({
   /** One group per row, for narrow columns. */
   stacked?: boolean;
 }) {
-  const { dimension, sectors, sdgs } = classification;
+  const { dimension, sectors, fallbackSector, sdgs } = classification;
   const primarySector = sectors.find((sector) => sector.primary);
   const primarySdg = sdgs.find((goal) => goal.primary);
   return (
@@ -251,7 +262,7 @@ export function ClassificationPanel({
       ) : (
         <div className={stacked ? "" : "lg:col-span-2"}>
           <Group label={t("cls.sectors")}>
-            <SectorList inline sectors={sectors} t={t} />
+            <SectorList fallback={fallbackSector} inline sectors={sectors} t={t} />
           </Group>
         </div>
       )}

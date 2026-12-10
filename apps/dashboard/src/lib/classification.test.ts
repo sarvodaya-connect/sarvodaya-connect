@@ -101,6 +101,45 @@ describe("primary and secondary classifications", () => {
     expect(resolved.sdgs.map((goal) => goal.primary)).toEqual([false, false]);
   });
 
+  it("keeps the legacy sector primary when SPC categories add more sectors", () => {
+    const resolved = resolveClassification({
+      sector: "Agriculture",
+      dimension: "ECONOMIC",
+      classification: { dimensions: ["ECONOMIC"], categories: ["ENVIRONMENT", "AGRICULTURE"] },
+      sdgs: [2, 15],
+    });
+    expect(resolved.sectors).toEqual([
+      { code: "AGRICULTURE", primary: true },
+      { code: "ENVIRONMENT", primary: false },
+    ]);
+    expect(resolved.fallbackSector).toBeUndefined();
+  });
+
+  it("preserves unrecognised legacy sector text when no sector code resolves", () => {
+    expect(resolveClassification({ sector: "Disaster relief", dimension: "SOCIAL" })).toEqual({
+      dimension: "SOCIAL",
+      sectors: [],
+      fallbackSector: "Disaster relief",
+      sdgs: [],
+    });
+    expect(resolveClassification({ sector: "10 · Environment", dimension: "SOCIAL" })).toEqual({
+      dimension: "SOCIAL",
+      sectors: [],
+      fallbackSector: "10 · Environment",
+      sdgs: [],
+    });
+    expect(
+      resolveClassification({
+        sector: "Disaster relief",
+        classification: { dimensions: ["SOCIAL"], categories: ["ENVIRONMENT"] },
+      }),
+    ).toEqual({
+      dimension: "SOCIAL",
+      sectors: [{ code: "ENVIRONMENT", primary: false }],
+      sdgs: [],
+    });
+  });
+
   it("agrees with the PDF's primary columns for every catalogue activity", () => {
     // Checked against pages 3–9 when this was written; the catalogue lists the primary first.
     for (const entry of ACTIVITY_CATALOGUE) {

@@ -93,20 +93,23 @@ export function WorkPlanOverview({ plan, societyId, t = ENGLISH }: { plan: WorkP
               </tr>
             </thead>
             <tbody className="divide-y divide-line-soft">
-              {plan.activities.map((activity) => (
-                <tr key={activity.id}>
-                  <td className="px-4 py-2.5 text-ink-soft">{monthName(t, activity.month, "short")}</td>
-                  <td className="px-4 py-2.5 font-bold text-ink">
-                    {activity.name}
-                    {activity.datesLabel && <span className="block text-[10px] font-normal text-muted">{activity.datesLabel}</span>}
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-soft">{activity.description}</td>
-                  <td className="px-4 py-2.5"><SectorList sectors={resolveClassification(activity).sectors} t={t} /></td>
-                  <td className="px-4 py-2.5"><ActivityStatusPill activity={activity} t={t} /></td>
-                  <td className="px-4 py-2.5"><SdgList inline={false} sdgs={resolveClassification(activity).sdgs} t={t} /></td>
-                  <td className="px-4 py-2.5 font-bold text-ink">{count(activity.allocatedCost)}</td>
-                </tr>
-              ))}
+              {plan.activities.map((activity) => {
+                const classification = resolveClassification(activity);
+                return (
+                  <tr key={activity.id}>
+                    <td className="px-4 py-2.5 text-ink-soft">{monthName(t, activity.month, "short")}</td>
+                    <td className="px-4 py-2.5 font-bold text-ink">
+                      {activity.name}
+                      {activity.datesLabel && <span className="block text-[10px] font-normal text-muted">{activity.datesLabel}</span>}
+                    </td>
+                    <td className="px-4 py-2.5 text-ink-soft">{activity.description}</td>
+                    <td className="px-4 py-2.5"><SectorList fallback={classification.fallbackSector} sectors={classification.sectors} t={t} /></td>
+                    <td className="px-4 py-2.5"><ActivityStatusPill activity={activity} t={t} /></td>
+                    <td className="px-4 py-2.5"><SdgList inline={false} sdgs={classification.sdgs} t={t} /></td>
+                    <td className="px-4 py-2.5 font-bold text-ink">{count(activity.allocatedCost)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           <div className="flex flex-wrap justify-between gap-2 border-t border-line-soft px-4 py-2.5 text-[10px]">

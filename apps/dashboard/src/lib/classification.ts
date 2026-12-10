@@ -76,6 +76,8 @@ export type ClassifiedSdg = { sdg: number; primary: boolean };
 export type ResolvedClassification = {
   dimension?: ActivityDimension;
   sectors: ClassifiedSector[];
+  /** Recorded legacy sector text when no methodology sector code resolved. */
+  fallbackSector?: string;
   sdgs: ClassifiedSdg[];
 };
 
@@ -111,11 +113,13 @@ export function resolveClassification(activity: ClassifiableActivity): ResolvedC
 
   const recordedSectors = unique([...(activity.applied?.categories ?? []), ...(activity.classification?.categories ?? [])]).filter(isSectorCode);
   const sectors = recordedSectors.length ? recordedSectors : legacySector ? [legacySector] : [];
+  const rawSector = activity.sector?.trim() || undefined;
+  const fallbackSector = sectors.length === 0 && rawSector ? rawSector : undefined;
   const primarySector = entry
     ? sectors.includes(entry.sectors[0]!)
       ? entry.sectors[0]
       : undefined
-    : !activity.catalogueRef && sectors.length === 1 && sectors[0] === legacySector
+    : !activity.catalogueRef && legacySector && sectors.includes(legacySector)
       ? legacySector
       : undefined;
 
@@ -126,6 +130,7 @@ export function resolveClassification(activity: ClassifiableActivity): ResolvedC
   return {
     dimension: activity.dimension ?? activity.applied?.dimension ?? activity.classification?.dimensions?.[0] ?? entry?.dimension,
     sectors: ordered(sectors, entry?.sectors ?? [], primarySector).map((code) => ({ code, primary: code === primarySector })),
+    ...(fallbackSector ? { fallbackSector } : {}),
     sdgs: ordered(
       primarySdg === undefined && !entry ? [...sdgs].sort((a, b) => a - b) : sdgs,
       sdgOrder,

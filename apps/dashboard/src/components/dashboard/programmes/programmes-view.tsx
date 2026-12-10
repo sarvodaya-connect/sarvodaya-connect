@@ -176,22 +176,25 @@ export function ProgrammesView({ programmes, role, t, demo, activityId }: Props)
                   <tr>{(["prog.colActivity", "prog.colSector", "prog.colSociety", "prog.colApproved", "prog.colSdgs"] as const).map((heading) => <Th key={heading} scope="col">{t(heading)}</Th>)}</tr>
                 </Thead>
                 <Tbody>
-                  {programmes.recent.map((row) => (
-                    <Tr key={row.id}>
-                      <Td>
-                        <Link aria-current={row.id === selected?.id ? "true" : undefined} className="font-semibold text-ink underline-offset-2 hover:underline" href={`/activities?year=${financialYear.startYear}&activity=${row.id}`}>
-                          {row.name}
-                        </Link>
-                      </Td>
-                      <Td><SectorList sectors={resolveClassification(row).sectors} t={t} /></Td>
-                      <Td className="text-ink-soft">{row.society.name}</Td>
-                      <Td className="text-ink-soft">
-                        {approvedWhen(row.approvedAt, t)}
-                        {row.completed === false && <NotCompletedYet month={row.month} t={t} year={row.year} />}
-                      </Td>
-                      <Td><SdgList inline={false} sdgs={resolveClassification(row).sdgs} t={t} /></Td>
-                    </Tr>
-                  ))}
+                  {programmes.recent.map((row) => {
+                    const classification = resolveClassification(row);
+                    return (
+                      <Tr key={row.id}>
+                        <Td>
+                          <Link aria-current={row.id === selected?.id ? "true" : undefined} className="font-semibold text-ink underline-offset-2 hover:underline" href={`/activities?year=${financialYear.startYear}&activity=${row.id}`}>
+                            {row.name}
+                          </Link>
+                        </Td>
+                        <Td><SectorList fallback={classification.fallbackSector} sectors={classification.sectors} t={t} /></Td>
+                        <Td className="text-ink-soft">{row.society.name}</Td>
+                        <Td className="text-ink-soft">
+                          {approvedWhen(row.approvedAt, t)}
+                          {row.completed === false && <NotCompletedYet month={row.month} t={t} year={row.year} />}
+                        </Td>
+                        <Td><SdgList inline={false} sdgs={classification.sdgs} t={t} /></Td>
+                      </Tr>
+                    );
+                  })}
                 </Tbody>
               </DataTable>
             </div>

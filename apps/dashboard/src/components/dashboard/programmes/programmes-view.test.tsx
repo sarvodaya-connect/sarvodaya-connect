@@ -131,6 +131,17 @@ describe("D07 Programmes & Activities", () => {
     expect(screen.getByTestId("programme-scope")).toHaveTextContent("Your 0 assigned societies");
   });
 
+  it("preserves an unrecognised legacy sector in both the recent table and detail panel", () => {
+    show(
+      {
+        ...national,
+        recent: [{ ...national.recent[0]!, id: "legacy-relief", sector: "Disaster relief" }],
+      },
+      "HQ_ADMIN",
+    );
+    expect(screen.getAllByText("Disaster relief")).toHaveLength(2);
+  });
+
   it.each(["si", "ta"] as const)("is translated in %s, keeping names as stored", (locale) => {
     const t = createTranslator(CATALOGS[locale], locale);
     show(scoped({ kind: "DISTRICT", societies: 2, districts: [{ id: "d1", name: "Kurunegala" }] }), "DISTRICT_MANAGER", locale);

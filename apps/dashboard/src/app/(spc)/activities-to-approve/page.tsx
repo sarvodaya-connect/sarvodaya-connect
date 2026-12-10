@@ -84,13 +84,15 @@ function Classification({ item, t }: { item: ActivityQueueItem; t: Translator })
     );
   }
   const classification = resolveClassification(item);
-  if (!classification.dimension && classification.sectors.length === 0) return <span className="text-muted">—</span>;
+  if (!classification.dimension && classification.sectors.length === 0 && !classification.fallbackSector) return <span className="text-muted">—</span>;
   // The primary sector is enough to sort the queue by; the review page shows the rest.
   const primary = classification.sectors.filter((sector) => sector.primary);
   return (
     <span className="flex flex-col items-start gap-1.5">
       {classification.dimension && <DimensionTag dimension={classification.dimension} size="sm" t={t} />}
-      {classification.sectors.length > 0 && <SectorList sectors={primary.length ? primary : classification.sectors} t={t} />}
+      {(classification.sectors.length > 0 || classification.fallbackSector) && (
+        <SectorList fallback={classification.fallbackSector} sectors={primary.length ? primary : classification.sectors} t={t} />
+      )}
     </span>
   );
 }
@@ -220,7 +222,7 @@ export default async function ActivitiesToApprovePage({ searchParams }: PageProp
                       <td className={`${td} max-w-[260px]`}>{item.name}</td>
                       <td className={td}>{item.society.name}</td>
                       <td className={td}>{approvedLabel(t, item.approvedAt, now)}</td>
-                      <td className={td}><SectorList sectors={classification.sectors} t={t} /></td>
+                      <td className={td}><SectorList fallback={classification.fallbackSector} sectors={classification.sectors} t={t} /></td>
                       <td className={td}><SdgList inline={false} sdgs={classification.sdgs} t={t} /></td>
                     </tr>
                   );

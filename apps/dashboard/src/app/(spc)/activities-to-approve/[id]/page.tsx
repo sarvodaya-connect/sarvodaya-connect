@@ -51,7 +51,7 @@ function reviewKind(activity: ActivityDetail): ReviewKind {
 function ActivityDetails({ activity, t, showClassification = true }: { activity: ActivityDetail; t: Translator; showClassification?: boolean }) {
   const count = (value: number | undefined | null) => (value == null ? "—" : formatNumber(t.locale, value));
   const classification = resolveClassification(activity);
-  const classified = Boolean(classification.dimension || classification.sectors.length || classification.sdgs.length);
+  const classified = Boolean(classification.dimension || classification.sectors.length || classification.fallbackSector || classification.sdgs.length);
   return (
     <section aria-labelledby="details-heading" className="mt-4 rounded-card border border-line bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
