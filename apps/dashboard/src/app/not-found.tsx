@@ -2,8 +2,10 @@ import Link from "next/link";
 
 import { Brand } from "@/components/dashboard/brand";
 import { EmptyState, primaryButtonClass } from "@/components/dashboard/data-states";
+import { getT } from "@/i18n/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getT();
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#f4f5ef] px-6 py-12">
       <Brand />
@@ -11,12 +13,12 @@ export default function NotFound() {
         <EmptyState
           action={
             <Link className={primaryButtonClass} href="/dashboard">
-              Go to My Home
+              {t("notFound.home")}
             </Link>
           }
-          description="The page you requested does not exist or may have moved."
+          description={t("notFound.body")}
           icon="search"
-          title="Page Not Found"
+          title={t("notFound.title")}
         />
       </section>
     </main>

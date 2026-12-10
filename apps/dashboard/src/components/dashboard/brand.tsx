@@ -1,4 +1,8 @@
+"use client";
+
 import Image from "next/image";
+
+import { useI18n } from "@/i18n/provider";
 
 type BrandProps = {
   compact?: boolean;
@@ -7,7 +11,9 @@ type BrandProps = {
   sidebar?: boolean;
 };
 
+/** The logo, with the brand name (never translated) and a tagline in the chosen language. */
 export function Brand({ compact = false, inverse = false, masthead = false, sidebar = false }: BrandProps) {
+  const { t } = useI18n();
   const logoSrc = inverse
     ? "/brand/sarvodaya-connect-logo-white.png"
     : "/brand/sarvodaya-connect-logo.jpg";
@@ -33,7 +39,7 @@ export function Brand({ compact = false, inverse = false, masthead = false, side
           <span
             className={`text-[11px] ${inverse ? "text-[#c9ddcd]" : "text-[#6d7c72]"}`}
           >
-            Village Society Registry
+            {t("brand.tagline")}
           </span>
         </span>
       )}

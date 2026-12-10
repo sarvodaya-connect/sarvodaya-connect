@@ -324,3 +324,20 @@ Verified with fictional data: the dashboard as HQ, DM and SPC in Sinhala and Tam
 | The searchable activity picker and the sector and dimension changes discussed with Sarvodaya | Not built yet | A separate feature pull request | Feature PR |
 
 On the dashboard, English sectors on the work plan and the review page now use the same labels as D07 ("Community Education" for the stored "Community education"). The phone's English is unchanged. In Sinhala, the phone's "Send back" button wraps to two lines on a 390-point screen; it stays readable and reachable.
+
+### Dashboard shared UI (#108 PR 2)
+
+These surfaces aren't V5 frames, so they have no row above. All of them now use the catalogs on the dashboard, for every desktop role.
+
+| Surface | Roles | Status |
+|---|---|---|
+| Browser tab title and description (`<title>`, meta description), and `<html lang>` | All desktop roles, signed in or out | Done |
+| Founder welcome after sign-in (`/welcome`): skip link, portrait description, loading status | All desktop roles | Done |
+| Page not found, with the brand tagline | Everyone | Done |
+| Language choice in the sidebar and the small-screen navigation | HQ, DM, DDM, SPC, System Administrator | Done |
+| Alerts badge count and its accessible name | All desktop roles | Done |
+| "Preview as" role names (demonstration mode only) | All desktop roles | Done |
+| Password show and hide labels, wherever a password box appears | All desktop roles | Done |
+| Status pills (`StatusPill`) | Pages that pass their `t` | Done in the component; callers convert with their phase |
+
+The bell's notification panel for SPC, DM and DDM (`role-alerts.tsx`) is left to the disaster response PR (#284), which already changes that file. Account administration (D16) and the HQ Alerts page (D19) stay in phase 7.

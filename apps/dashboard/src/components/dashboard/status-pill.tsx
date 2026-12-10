@@ -1,3 +1,7 @@
+import { ENGLISH } from "@/i18n/english";
+import type { MessageKey } from "@/i18n/messages/en";
+import type { Translator } from "@/i18n/translate";
+
 const styles: Record<string, string> = {
   ACTIVE: "bg-[#e5f3e8] text-[#25643f] ring-[#c6e2cd]",
   APPROVED: "bg-[#e5f3e8] text-[#25643f] ring-[#c6e2cd]",
@@ -9,20 +13,23 @@ const styles: Record<string, string> = {
   VERIFIED: "bg-[#e5f3e8] text-[#25643f] ring-[#c6e2cd]",
 };
 
-const labels: Record<string, string> = {
-  ACTIVE: "Active",
-  APPROVED: "Approved",
-  INACTIVE: "Inactive",
-  PENDING: "Pending",
-  SUBMITTED: "Submitted",
-  UNDER_REVIEW: "Under Review",
-  UNVERIFIED: "Unverified",
-  VERIFIED: "Verified",
+/** The stored status stays as the API sends it; only its display label is translated. */
+const labels: Record<string, MessageKey> = {
+  ACTIVE: "status.active",
+  APPROVED: "status.approved",
+  INACTIVE: "status.inactive",
+  PENDING: "status.pending",
+  SUBMITTED: "status.submitted",
+  UNDER_REVIEW: "status.underReview",
+  UNVERIFIED: "status.unverified",
+  VERIFIED: "status.verified",
 };
 
-export function StatusPill({ value }: { value: string }) {
+/** Takes the page's `t`; without it, the label stays in English. */
+export function StatusPill({ t = ENGLISH, value }: { t?: Translator; value: string }) {
+  const key = labels[value];
   const label =
-    labels[value] ??
+    (key && t(key)) ??
     value
       .toLowerCase()
       .split("_")

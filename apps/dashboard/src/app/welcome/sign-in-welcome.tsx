@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
+import { useI18n } from "@/i18n/provider";
+
 import { FounderSignature } from "./founder-signature";
 
 const DASHBOARD_URL = "/dashboard";
@@ -28,6 +30,7 @@ const isStillPreview = () =>
 
 export function SignInWelcome() {
   const router = useRouter();
+  const { t } = useI18n();
   const still = useSyncExternalStore(noSubscription, isStillPreview, () => false);
   const [ready, setReady] = useState(false);
   const [portraitFailed, setPortraitFailed] = useState(false);
@@ -72,7 +75,7 @@ export function SignInWelcome() {
           router.replace(DASHBOARD_URL);
         }}
       >
-        Skip to the Dashboard
+        {t("welcome.skip")}
       </a>
 
       <div className="founder-entry-stage relative mx-auto grid min-h-dvh max-w-[1400px] items-center px-5 md:px-10">
@@ -83,7 +86,7 @@ export function SignInWelcome() {
           ) : (
             // eslint-disable-next-line @next/next/no-img-element -- static export; plain img gives direct load and error events
             <img
-              alt="Watercolour portrait of Dr. A. T. Ariyaratne, founder of the Sarvodaya Shramadana Movement."
+              alt={t("welcome.portraitAlt")}
               className={`founder-entry-portrait relative block h-auto ${ready ? "founder-entry-in" : ""}`}
               decoding="async"
               height={1427}
@@ -146,7 +149,7 @@ export function SignInWelcome() {
               <circle className="founder-entry-dot" cx="20" cy="20" fill="#5c4d2e" r="3" />
             </svg>
             <span className="text-sm font-medium tracking-wide text-[#4a3f2a]">
-              Opening the Staff Dashboard
+              {t("welcome.opening")}
             </span>
           </div>
         </figure>
@@ -157,7 +160,7 @@ export function SignInWelcome() {
           className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#18120a]/80 px-4 py-2 text-xs text-white underline-offset-2 hover:underline"
           href={DASHBOARD_ENTRY_PATH}
         >
-          Preview · timer paused — play the timed version
+          {t("welcome.previewPaused")}
         </a>
       ) : null}
     </main>
