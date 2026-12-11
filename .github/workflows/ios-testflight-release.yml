@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main' && github.repository == 'sarvodaya-connect/sarvodaya-connect'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/diag/ios-no-maplibre') && github.repository == 'sarvodaya-connect/sarvodaya-connect'
     name: Build iOS release
     runs-on: macos-26
     timeout-minutes: 45
