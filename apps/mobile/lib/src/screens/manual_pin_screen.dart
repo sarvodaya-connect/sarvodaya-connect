@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../models/society.dart';
+import '../state/demo_store.dart';
 import '../theme/app_theme.dart';
 import '../validation/validators.dart';
 import '../widgets/section_card.dart';
@@ -77,7 +78,10 @@ class _ManualPinScreenState extends State<ManualPinScreen> {
             NoticeBanner(
               icon: Icons.touch_app_outlined,
               title: context.l10n.pinTapMap,
-              message: MapboxConfig.usable(MapboxConfig.token)
+              // Only the demonstration's drawn map is "around the fictional
+              // society"; a store build shows a real street map.
+              message:
+                  MapboxConfig.usable(MapboxConfig.token) || !DemoStore.demoMode
                   ? context.l10n.pinOrType
                   : context.l10n.pinOrTypeDemo,
             ),
