@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:sarvodaya_connect_mobile/src/diag/maplibre_stub.dart';
 import 'package:sarvodaya_connect_mobile/src/l10n/l10n.dart';
 import 'package:sarvodaya_connect_mobile/src/models/user.dart';
 import 'package:sarvodaya_connect_mobile/src/national/demo_national_api.dart';

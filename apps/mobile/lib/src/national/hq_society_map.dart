@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../diag/maplibre_stub.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/l10n.dart';
@@ -632,197 +633,23 @@ class _MapLibreHqSurface extends StatefulWidget {
 }
 
 class _MapLibreHqSurfaceState extends State<_MapLibreHqSurface> {
-  static const _sourceId = 'hq-societies-source';
-  static const _pinsLayerId = 'hq-societies-pins';
-  static const _selectedLayerId = 'hq-societies-selected';
-
-  MapLibreMapController? _controller;
-  bool _styleReady = false;
-  late Map<String, MapPoint> _pointsById;
-
+  // DIAGNOSTIC BUILD: no native map. Report "loaded" so the screen settles.
   @override
   void initState() {
     super.initState();
-    _pointsById = _indexPoints(widget.config.points);
-  }
-
-  Map<String, MapPoint> _indexPoints(List<MapPoint> points) => {
-    for (final point in points) point.id: point,
-  };
-
-  List<Object> _selectedFilter(String? selectedId) => [
-    '==',
-    ['get', 'id'],
-    selectedId ?? '',
-  ];
-
-  bool _samePoints(List<MapPoint> a, List<MapPoint> b) {
-    if (identical(a, b)) return true;
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i].id != b[i].id ||
-          a[i].lat != b[i].lat ||
-          a[i].lng != b[i].lng ||
-          a[i].societyClass != b[i].societyClass) {
-        return false;
-      }
-    }
-    return true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.config.onStyleLoaded();
+    });
   }
 
   @override
-  void didUpdateWidget(covariant _MapLibreHqSurface oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _pointsById = _indexPoints(widget.config.points);
-    final controller = _controller;
-    if (!_styleReady || controller == null) return;
-    if (!_samePoints(oldWidget.config.points, widget.config.points)) {
-      unawaited(
-        controller
-            .setGeoJsonSource(
-              _sourceId,
-              buildSocietyPinsGeoJson(widget.config.points),
-            )
-            .catchError((_) {}),
-      );
-    }
-    if (oldWidget.config.selectedId != widget.config.selectedId) {
-      unawaited(
-        controller
-            .setLayerFilter(
-              _selectedLayerId,
-              _selectedFilter(widget.config.selectedId),
-            )
-            .catchError((_) {}),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller?.onFeatureTapped.remove(_onFeatureTapped);
-    super.dispose();
-  }
-
-  void _onMapCreated(MapLibreMapController controller) {
-    _controller = controller;
-    controller.onFeatureTapped.add(_onFeatureTapped);
-  }
-
-  void _onFeatureTapped(
-    math.Point<double> point,
-    LatLng coordinates,
-    String id,
-    String layerId,
-    Annotation? annotation,
-  ) {
-    if (layerId != _pinsLayerId) return;
-    final society = _pointsById[id];
-    if (society != null) {
-      widget.config.onSelectPoint(society);
-    }
-  }
-
-  Future<void> _onStyleLoaded() async {
-    final controller = _controller;
-    if (!mounted || controller == null) return;
-    try {
-      await controller.addGeoJsonSource(
-        _sourceId,
-        buildSocietyPinsGeoJson(widget.config.points),
-        promoteId: 'id',
-      );
-      await controller.addCircleLayer(
-        _sourceId,
-        _pinsLayerId,
-        CircleLayerProperties(
-          circleRadius: 6.5,
-          circleColor: hqMapGradeColorExpression(),
-          circleStrokeColor: '#FFFFFF',
-          circleStrokeWidth: 1.5,
-        ),
-        enableInteraction: true,
-      );
-      await controller.addCircleLayer(
-        _sourceId,
-        _selectedLayerId,
-        CircleLayerProperties(
-          circleRadius: 10.0,
-          circleColor: hqMapGradeColorExpression(),
-          circleStrokeColor: '#1E2A22',
-          circleStrokeWidth: 2.5,
-        ),
-        filter: _selectedFilter(widget.config.selectedId),
-        enableInteraction: false,
-      );
-      try {
-        await controller.moveCamera(
-          CameraUpdate.newLatLngBounds(
-            widget.config.initialBounds,
-            left: 16,
-            top: 16,
-            right: 16,
-            bottom: 16,
-          ),
-        );
-      } catch (_) {
-        // Keep the initial Sri Lanka centre/zoom if bounds fit is unavailable.
-      }
-      if (!mounted) return;
-      _styleReady = true;
-      widget.config.onStyleLoaded();
-    } catch (_) {
-      if (!mounted) return;
-      widget.config.onLoadError();
-    }
-  }
-
-  Future<void> _onMapClick(math.Point<double> point, LatLng coordinates) async {
-    final controller = _controller;
-    if (!_styleReady || controller == null) return;
-    try {
-      final features = await controller.queryRenderedFeaturesInRect(
-        Rect.fromCircle(center: Offset(point.x, point.y), radius: 22),
-        const [_pinsLayerId],
-        null,
-      );
-      if (!mounted) return;
-      final nearest = pickNearestSocietyFromFeatures(
-        features,
-        _pointsById,
-        coordinates,
-      );
-      widget.config.onSelectPoint(nearest);
-    } catch (_) {
-      // Ignore transient query failures while the map is transitioning.
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MapLibreMap(
-      styleString: widget.config.styleUrl,
-      initialCameraPosition: const CameraPosition(
-        target: HqOpenFreeMapConfig.initialCenter,
-        zoom: HqOpenFreeMapConfig.initialZoom,
-      ),
-      cameraTargetBounds: CameraTargetBounds(widget.config.panBounds),
-      minMaxZoomPreference: MinMaxZoomPreference(
-        widget.config.minZoom,
-        widget.config.maxZoom,
-      ),
-      scrollGesturesEnabled: true,
-      zoomGesturesEnabled: true,
-      doubleClickZoomEnabled: true,
-      rotateGesturesEnabled: false,
-      tiltGesturesEnabled: false,
-      compassEnabled: false,
-      myLocationEnabled: false,
-      logoEnabled: false,
-      attributionEnabled: false,
-      onMapCreated: _onMapCreated,
-      onStyleLoadedCallback: _onStyleLoaded,
-      onMapClick: _onMapClick,
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    color: const Color(0xFFE8ECEF),
+    alignment: Alignment.center,
+    padding: const EdgeInsets.all(16),
+    child: const Text(
+      'Map unavailable in this diagnostic build',
+      textAlign: TextAlign.center,
+    ),
+  );
 }

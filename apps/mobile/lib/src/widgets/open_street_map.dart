@@ -1,7 +1,4 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../l10n/l10n.dart';
 import '../models/society.dart';
@@ -40,12 +37,8 @@ class OpenFreeMapSocietyMap extends StatefulWidget {
 enum _Basemap { checking, ready, failed }
 
 class _OpenFreeMapSocietyMapState extends State<OpenFreeMapSocietyMap> {
-  static const _sourceId = 'society-pin';
-  static const _layerId = 'society-pin-circle';
-
+  // DIAGNOSTIC BUILD (diag/ios-no-maplibre): no native map is drawn.
   _Basemap _basemap = _Basemap.checking;
-  MapLibreMapController? _controller;
-  bool _styleReady = false;
 
   @override
   void initState() {
@@ -60,72 +53,6 @@ class _OpenFreeMapSocietyMapState extends State<OpenFreeMapSocietyMap> {
     if (mounted) {
       setState(() => _basemap = ok ? _Basemap.ready : _Basemap.failed);
     }
-  }
-
-  @override
-  void didUpdateWidget(OpenFreeMapSocietyMap old) {
-    super.didUpdateWidget(old);
-    final location = widget.location;
-    if (location != old.location && _styleReady) {
-      _controller?.setGeoJsonSource(_sourceId, _pinGeoJson(location));
-      if (location != null) {
-        _controller?.animateCamera(
-          CameraUpdate.newLatLng(LatLng(location.latitude, location.longitude)),
-        );
-      }
-    }
-  }
-
-  static Map<String, dynamic> _pinGeoJson(GeoLocation? location) => {
-    'type': 'FeatureCollection',
-    'features': [
-      if (location != null)
-        {
-          'type': 'Feature',
-          'id': 'society',
-          'properties': <String, dynamic>{},
-          'geometry': {
-            'type': 'Point',
-            'coordinates': [location.longitude, location.latitude],
-          },
-        },
-    ],
-  };
-
-  Future<void> _onStyleLoaded() async {
-    final controller = _controller;
-    if (!mounted || controller == null) return;
-    try {
-      await controller.addGeoJsonSource(
-        _sourceId,
-        _pinGeoJson(widget.location),
-      );
-      await controller.addCircleLayer(
-        _sourceId,
-        _layerId,
-        const CircleLayerProperties(
-          circleRadius: 8.0,
-          circleColor: '#2F6D46',
-          circleStrokeColor: '#FFFFFF',
-          circleStrokeWidth: 2.5,
-        ),
-      );
-      _styleReady = true;
-    } catch (_) {
-      if (mounted) setState(() => _basemap = _Basemap.failed);
-    }
-  }
-
-  void _onMapClick(dynamic point, LatLng coordinates) {
-    final onPick = widget.onPick;
-    if (onPick == null) return;
-    double round(double value) => (value * 1000000).roundToDouble() / 1000000;
-    onPick(
-      GeoLocation(
-        latitude: round(coordinates.latitude),
-        longitude: round(coordinates.longitude),
-      ),
-    );
   }
 
   @override
@@ -146,7 +73,10 @@ class _OpenFreeMapSocietyMapState extends State<OpenFreeMapSocietyMap> {
           child: Text(l.nationalMapRetry),
         ),
       ),
-      _Basemap.ready => _map(l.nationalMapAttribution),
+      _Basemap.ready => const _Notice(
+        icon: Icons.map_outlined,
+        title: 'Map unavailable in this diagnostic build',
+      ),
     };
     return Semantics(
       label: widget.semanticLabel ?? 'Street map showing the society location',
@@ -154,56 +84,6 @@ class _OpenFreeMapSocietyMapState extends State<OpenFreeMapSocietyMap> {
         borderRadius: BorderRadius.circular(10),
         child: SizedBox(height: widget.height, child: child),
       ),
-    );
-  }
-
-  Widget _map(String attribution) {
-    final location = widget.location;
-    final picking = widget.onPick != null;
-    return Stack(
-      children: [
-        MapLibreMap(
-          styleString: HqOpenFreeMapConfig.styleUrl,
-          initialCameraPosition: CameraPosition(
-            target: location == null
-                ? HqOpenFreeMapConfig.initialCenter
-                : LatLng(location.latitude, location.longitude),
-            zoom: location == null ? 7 : 14,
-          ),
-          cameraTargetBounds: CameraTargetBounds(HqOpenFreeMapConfig.panBounds),
-          minMaxZoomPreference: const MinMaxZoomPreference(6, 18),
-          // A read-only map in a scrolling page lets the page scroll; the
-          // picker takes pans and pinches so the pin can be placed exactly.
-          scrollGesturesEnabled: picking,
-          zoomGesturesEnabled: picking,
-          doubleClickZoomEnabled: picking,
-          rotateGesturesEnabled: false,
-          tiltGesturesEnabled: false,
-          compassEnabled: false,
-          myLocationEnabled: false,
-          logoEnabled: false,
-          attributionEnabled: false,
-          gestureRecognizers: picking
-              ? {Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new)}
-              : null,
-          onMapCreated: (controller) => _controller = controller,
-          onStyleLoadedCallback: _onStyleLoaded,
-          onMapClick: _onMapClick,
-        ),
-        // OpenStreetMap's licence asks for visible credit on the map.
-        Positioned(
-          right: 4,
-          bottom: 4,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-            color: const Color(0xB3FFFFFF),
-            child: Text(
-              attribution,
-              style: const TextStyle(color: AppColors.ink, fontSize: 9),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
