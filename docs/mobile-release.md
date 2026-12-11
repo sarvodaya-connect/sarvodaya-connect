@@ -27,7 +27,9 @@ Fill in Google Play's **Data safety** form and App Store Connect's **App Privacy
 - **Account:** username and password at sign-in (sent to Amazon Cognito over HTTPS, not stored on the phone); the tokens are kept in memory only.
 - **Society records** the user is allowed to edit: society details, Exco members' names, positions, phone numbers and, for authorised roles, NICs (sent to the API over HTTPS; NICs are stored encrypted by the API and shown one record at a time to authorised viewers).
 - **Yearly total profit and total expenses**, activities, disaster assessments (counts only, no personal details) and documents or photos the user chooses to upload (PDF, JPG or PNG, up to 10 MB). Files go straight to private storage through short-lived links.
-- **Not collected:** location (the map uses society coordinates typed into the record), contacts, camera or microphone access (files come from the system picker), advertising identifiers, analytics or crash reporting SDKs, and no tracking across apps.
+- **Location (optional):** during first-time society setup, a Society Officer can let the app capture the phone's location once, while the app is open. If saved, the coordinates and estimated accuracy are sent to the API as the society's location. The officer can skip this step, and the app never tracks location in the background.
+- **Maps:** store builds without a Mapbox token show OpenFreeMap street tiles (OpenStreetMap data); only the map position is sent to the tile server.
+- **Not collected:** background location, contacts, camera or microphone access (files come from the system picker), advertising identifiers, analytics or crash reporting SDKs, and no tracking across apps.
 - Data is linked to the user's account and used only to run the service. It is not sold or shared with third parties. Deletion and retention terms, the privacy policy URL and the contact address must come from Sarvodaya.
 
 ## Permissions
