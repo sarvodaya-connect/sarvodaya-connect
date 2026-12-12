@@ -575,7 +575,7 @@ class _SocietySummaryCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Stat(
-                        label: l.recMembers,
+                        label: l.officerStatMembers,
                         value: record.memberCount == null
                             ? '—'
                             : l.localeName == 'en'
@@ -737,7 +737,10 @@ class _StaffRows extends StatelessWidget {
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         columnWidths: const {
           0: FixedColumnWidth(26),
-          1: IntrinsicColumnWidth(),
+          // Labels take their own width, but never more than 30% of the
+          // panel: Sinhala's full SPC title wraps instead of squeezing the
+          // names and contact details into a narrow strip.
+          1: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.3)),
           2: FlexColumnWidth(),
           3: IntrinsicColumnWidth(),
         },

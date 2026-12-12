@@ -598,7 +598,9 @@ class _GradeCard extends StatelessWidget {
     final now = DemoScope.of(context).now;
     return RecordCard(
       title: l.recGrade,
-      trailing: LockedNote(l.recSetByHq),
+      // Sinhala's "set by headquarters" is long; it shortens rather than
+      // pushing past the card's edge under large text.
+      trailing: Flexible(child: LockedNote(l.recSetByHq)),
       children: [
         Row(
           children: [

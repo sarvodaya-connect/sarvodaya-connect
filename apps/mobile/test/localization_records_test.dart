@@ -259,7 +259,7 @@ void main() {
           code: code,
           role: UserRole.societyOfficer,
         );
-        expect(find.text(l.recMembers), findsOneWidget);
+        expect(find.text(l.officerStatMembers), findsOneWidget);
         expect(find.text('Pahala Kosgama SSS'), findsOneWidget);
         _noEnglish(tester, [
           'Your access',
