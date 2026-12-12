@@ -868,6 +868,8 @@
   "recLoading": "Loading the Society Record",
   "recLoadError": "Couldn't Load the Society Record",
   "recMembers": "Members",
+  "officerStatMembers": "Members",
+  "@officerStatMembers": {"description": "Society Officer home: label of the member-count tile."},
   "recGrade": "Grade",
   "recLastUpdate": "Last Update",
   "recNoChanges": "No Changes Yet",

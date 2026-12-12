@@ -288,7 +288,7 @@ SarvoAiAnswer demoSarvoAiAnswer(
     return SarvoAiAnswer(
       kind: AnswerKind.clarify,
       summary: si
-          ? '“හොඳම” යන්නෙන් ඔබ අදහස් කරන්නේ කුමක්ද? එකක් තෝරන්න, නැතහොත් මූල්‍ය වර්ෂය සහ දිස්ත්‍රික්කය එක් කරන්න.'
+          ? '“හොඳම” යන්නෙන් ඔබ අදහස් කරන්නේ කුමක්ද? එකක් තෝරන්න, නැතහොත් මූල්‍ය වර්ෂය සහ දිස්ත්‍රික්කය එකතු කරන්න.'
           : 'What do you mean by “best”? Pick one, or add a year and a district.',
       options: si
           ? const [
